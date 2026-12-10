@@ -1,5 +1,12 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+</p>
+
+<p align="center">Форк OpenCode Desktop для параллельной работы над задачами.</p>
+
+<p align="center">
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">релиз и SHA-256</a>
 </p>
 
 <p align="center">
@@ -30,7 +37,5 @@
 [Полный README на русском →](README.md)
 
 Codeberth — форк [OpenCode Desktop](https://github.com/anomalyco/opencode) для тех, кто ведёт несколько задач в одном проекте. Одна сессия меняет поиск, другая проверяет маршруты: откройте их рядом, оставьте каждой свой черновик и посмотрите PR соседней задачи, не выходя из текущей.
-
-**Скачать для macOS на Apple Silicon:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [релиз и SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19).
 
 [Для ревью кода](README.md#для-ревью-кода)

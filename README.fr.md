@@ -1,8 +1,13 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
 </p>
 
-Codeberth est un fork d’[OpenCode Desktop](https://github.com/anomalyco/opencode) pour mener plusieurs tâches dans le même projet. Ouvrez des sessions côte à côte, gardez leurs brouillons séparés et consultez les pull requests de chaque session sans quitter la discussion en cours.
+<p align="center">Codeberth est un fork d’<a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> pour mener plusieurs tâches dans le même projet.</p>
+
+<p align="center">
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">Version et SHA-256</a>
+</p>
 
 <p align="center">
   <a href="README.en.md">English</a> |
@@ -29,9 +34,9 @@ Codeberth est un fork d’[OpenCode Desktop](https://github.com/anomalyco/openco
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-**Télécharger pour Apple Silicon:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [Version et SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19)
-
 ![Codeberth](docs/images/split.png)
+
+Codeberth est un fork d’[OpenCode Desktop](https://github.com/anomalyco/opencode) pour mener plusieurs tâches dans le même projet. Ouvrez des sessions côte à côte, gardez leurs brouillons séparés et consultez les pull requests de chaque session sans quitter la discussion en cours.
 
 Posez une question dans une discussion séparée avec `/btw`, importez des conversations et des consignes de projet, et choisissez les notes transmises au modèle. Le panneau expérimental du simulateur iOS nécessite Xcode.
 

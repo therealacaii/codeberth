@@ -1,8 +1,13 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
 </p>
 
-Codeberth نسخة متفرعة من [OpenCode Desktop](https://github.com/anomalyco/opencode) للعمل على عدة مهام داخل مشروع واحد. افتح الجلسات جنبًا إلى جنب، واحتفظ بمسودات منفصلة، واطّلع على طلبات السحب لكل جلسة دون مغادرة المحادثة الحالية.
+<p align="center">Codeberth نسخة متفرعة من <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> للعمل على عدة مهام داخل مشروع واحد.</p>
+
+<p align="center">
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">الإصدار وبصمة SHA-256</a>
+</p>
 
 <p align="center">
   <a href="README.en.md">English</a> |
@@ -29,9 +34,9 @@ Codeberth نسخة متفرعة من [OpenCode Desktop](https://github.com/anoma
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-**التنزيل لأجهزة Apple Silicon:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [الإصدار وبصمة SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19)
-
 ![Codeberth](docs/images/split.png)
+
+Codeberth نسخة متفرعة من [OpenCode Desktop](https://github.com/anomalyco/opencode) للعمل على عدة مهام داخل مشروع واحد. افتح الجلسات جنبًا إلى جنب، واحتفظ بمسودات منفصلة، واطّلع على طلبات السحب لكل جلسة دون مغادرة المحادثة الحالية.
 
 اطرح أسئلة متابعة في محادثة منفصلة باستخدام `/btw`، واستورد المحادثات وتعليمات المشروع، واختر الملاحظات التي تُرسل إلى النموذج. تتطلب لوحة محاكي iOS التجريبية برنامج Xcode.
 

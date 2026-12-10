@@ -1,8 +1,13 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
 </p>
 
-Codeberth là một bản fork của [OpenCode Desktop](https://github.com/anomalyco/opencode) để xử lý nhiều việc trong cùng một dự án. Mở các phiên cạnh nhau, giữ bản nháp riêng và xem pull request của từng phiên mà không rời cuộc trò chuyện hiện tại.
+<p align="center">Codeberth là một bản fork của <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> để xử lý nhiều việc trong cùng một dự án.</p>
+
+<p align="center">
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">Bản phát hành và SHA-256</a>
+</p>
 
 <p align="center">
   <a href="README.en.md">English</a> |
@@ -29,9 +34,9 @@ Codeberth là một bản fork của [OpenCode Desktop](https://github.com/anoma
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-**Tải cho Apple Silicon:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [Bản phát hành và SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19)
-
 ![Codeberth](docs/images/split.png)
+
+Codeberth là một bản fork của [OpenCode Desktop](https://github.com/anomalyco/opencode) để xử lý nhiều việc trong cùng một dự án. Mở các phiên cạnh nhau, giữ bản nháp riêng và xem pull request của từng phiên mà không rời cuộc trò chuyện hiện tại.
 
 Dùng `/btw` để hỏi thêm trong cuộc trò chuyện riêng, nhập hội thoại và chỉ dẫn dự án, rồi chọn ghi chú được gửi cho mô hình. Bảng mô phỏng iOS thử nghiệm cần Xcode.
 

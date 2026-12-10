@@ -1,8 +1,13 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
 </p>
 
-Codeberth — форк [OpenCode Desktop](https://github.com/anomalyco/opencode) для тех, кто ведёт несколько задач в одном проекте. Одна сессия меняет поиск, другая проверяет маршруты: откройте их рядом, оставьте каждой свой черновик и посмотрите PR соседней задачи, не выходя из текущей.
+<p align="center">Codeberth — форк <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> для тех, кто ведёт несколько задач в одном проекте.</p>
+
+<p align="center">
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">релиз и SHA-256</a>
+</p>
 
 <p align="center">
   <a href="README.en.md">English</a> |
@@ -31,6 +36,8 @@ Codeberth — форк [OpenCode Desktop](https://github.com/anomalyco/opencode)
 
 ![Две независимые сессии Codeberth с разными адресатами и черновиками в одном окне](docs/images/split.png)
 
+Codeberth — форк [OpenCode Desktop](https://github.com/anomalyco/opencode) для тех, кто ведёт несколько задач в одном проекте. Одна сессия меняет поиск, другая проверяет маршруты: откройте их рядом, оставьте каждой свой черновик и посмотрите PR соседней задачи, не выходя из текущей.
+
 ## Что изменилось по сравнению с OpenCode v2.5.0
 
 | Когда это нужно | Что добавляет Codeberth |
@@ -43,8 +50,6 @@ Codeberth — форк [OpenCode Desktop](https://github.com/anomalyco/opencode)
 | Проверяете iOS-приложение вместе с агентом | Экспериментальная панель симулятора открывает живой экран рядом с обсуждением. Передача управления агенту — отдельное действие. |
 
 Выбор моделей, выполнение инструментов, разрешения и MCP предоставляет OpenCode. Форк сохраняет совместимость с общей локальной историей; его основные изменения сосредоточены в рабочем окне, переносе данных и управлении контекстом.
-
-**Скачать для macOS на Apple Silicon:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [релиз и SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19).
 
 ![Боковое уточнение о пустом поисковом запросе рядом с основной задачей в проекте «Атлас»](docs/images/side-chat.png)
 

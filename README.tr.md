@@ -1,8 +1,13 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
 </p>
 
-Codeberth, aynı projede birden fazla görev yürütmek için geliştirilmiş bir [OpenCode Desktop](https://github.com/anomalyco/opencode) çatalıdır. Oturumları yan yana aç, taslakları ayrı tut ve mevcut sohbetten ayrılmadan her oturumun pull request’lerini incele.
+<p align="center">Codeberth, aynı projede birden fazla görev yürütmek için geliştirilmiş bir <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> çatalıdır.</p>
+
+<p align="center">
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">Sürüm ve SHA-256</a>
+</p>
 
 <p align="center">
   <a href="README.en.md">English</a> |
@@ -29,9 +34,9 @@ Codeberth, aynı projede birden fazla görev yürütmek için geliştirilmiş bi
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-**Apple Silicon için indir:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [Sürüm ve SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19)
-
 ![Codeberth](docs/images/split.png)
+
+Codeberth, aynı projede birden fazla görev yürütmek için geliştirilmiş bir [OpenCode Desktop](https://github.com/anomalyco/opencode) çatalıdır. Oturumları yan yana aç, taslakları ayrı tut ve mevcut sohbetten ayrılmadan her oturumun pull request’lerini incele.
 
 Ayrı bir sohbette `/btw` ile ek soru sor, sohbetleri ve proje talimatlarını içe aktar, modele hangi notların iletileceğini seç. Deneysel iOS simülatörü paneli için Xcode gerekir.
 

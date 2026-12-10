@@ -1,8 +1,13 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
 </p>
 
-Το Codeberth είναι fork του [OpenCode Desktop](https://github.com/anomalyco/opencode) για παράλληλες εργασίες στο ίδιο έργο. Άνοιξε συνεδρίες δίπλα δίπλα, διατήρησε ξεχωριστά προσχέδια και δες τα pull requests κάθε συνεδρίας χωρίς να φύγεις από την τρέχουσα συνομιλία.
+<p align="center">Το Codeberth είναι fork του <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> για παράλληλες εργασίες στο ίδιο έργο.</p>
+
+<p align="center">
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">Έκδοση και SHA-256</a>
+</p>
 
 <p align="center">
   <a href="README.en.md">English</a> |
@@ -29,9 +34,9 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-**Λήψη για Apple Silicon:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [Έκδοση και SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19)
-
 ![Codeberth](docs/images/split.png)
+
+Το Codeberth είναι fork του [OpenCode Desktop](https://github.com/anomalyco/opencode) για παράλληλες εργασίες στο ίδιο έργο. Άνοιξε συνεδρίες δίπλα δίπλα, διατήρησε ξεχωριστά προσχέδια και δες τα pull requests κάθε συνεδρίας χωρίς να φύγεις από την τρέχουσα συνομιλία.
 
 Κάνε συμπληρωματικές ερωτήσεις σε ξεχωριστή συνομιλία με `/btw`, εισήγαγε συνομιλίες και οδηγίες έργου και διάλεξε τις σημειώσεις που θα λάβει το μοντέλο. Ο πειραματικός πίνακας προσομοιωτή iOS απαιτεί Xcode.
 

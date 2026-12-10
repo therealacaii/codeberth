@@ -1,8 +1,13 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
 </p>
 
-Codeberth হলো একই প্রকল্পে একাধিক কাজ করার জন্য [OpenCode Desktop](https://github.com/anomalyco/opencode)-এর একটি ফর্ক। পাশাপাশি সেশন খুলুন, খসড়া আলাদা রাখুন এবং বর্তমান চ্যাট ছাড়াই প্রতিটি সেশনের পুল রিকোয়েস্ট দেখুন।
+<p align="center">Codeberth হলো একই প্রকল্পে একাধিক কাজ করার জন্য <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a>-এর একটি ফর্ক। পাশাপাশি সেশন খুলুন, খসড়া আলাদা রাখুন এবং বর্তমান চ্যাট ছাড়াই প্রতিটি সেশনের পুল রিকোয়েস্ট দেখুন।</p>
+
+<p align="center">
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">রিলিজ ও SHA-256</a>
+</p>
 
 <p align="center">
   <a href="README.en.md">English</a> |
@@ -29,9 +34,9 @@ Codeberth হলো একই প্রকল্পে একাধিক কা
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-**Apple Silicon-এর জন্য ডাউনলোড:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [রিলিজ ও SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19)
-
 ![Codeberth](docs/images/split.png)
+
+Codeberth হলো একই প্রকল্পে একাধিক কাজ করার জন্য [OpenCode Desktop](https://github.com/anomalyco/opencode)-এর একটি ফর্ক। পাশাপাশি সেশন খুলুন, খসড়া আলাদা রাখুন এবং বর্তমান চ্যাট ছাড়াই প্রতিটি সেশনের পুল রিকোয়েস্ট দেখুন।
 
 `/btw` দিয়ে আলাদা চ্যাটে পরের প্রশ্ন করুন, কথোপকথন ও প্রকল্পের নির্দেশনা আমদানি করুন এবং মডেলে কোন নোট পাঠাবেন তা বেছে নিন। পরীক্ষামূলক iOS সিমুলেটর প্যানেলের জন্য Xcode প্রয়োজন।
 

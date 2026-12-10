@@ -1,8 +1,13 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
 </p>
 
-Codeberth 是 [OpenCode Desktop](https://github.com/anomalyco/opencode) 的分支，方便在同一项目中并行处理多项任务。可以并排打开会话、分别保存草稿，并在不离开当前聊天的情况下查看各会话的拉取请求。
+<p align="center">Codeberth 是 <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> 的分支，方便在同一项目中并行处理多项任务。</p>
+
+<p align="center">
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">发行说明与 SHA-256</a>
+</p>
 
 <p align="center">
   <a href="README.en.md">English</a> |
@@ -29,9 +34,9 @@ Codeberth 是 [OpenCode Desktop](https://github.com/anomalyco/opencode) 的分�
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-**下载 Apple 芯片版:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [发行说明与 SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19)
-
 ![Codeberth](docs/images/split.png)
+
+Codeberth 是 [OpenCode Desktop](https://github.com/anomalyco/opencode) 的分支，方便在同一项目中并行处理多项任务。可以并排打开会话、分别保存草稿，并在不离开当前聊天的情况下查看各会话的拉取请求。
 
 使用 `/btw` 在独立聊天中追问，导入聊天记录和项目指令，并选择向模型提供哪些记忆笔记。实验性的 iOS 模拟器面板需要 Xcode。
 

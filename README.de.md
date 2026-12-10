@@ -1,8 +1,13 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
 </p>
 
-Codeberth ist ein Fork von [OpenCode Desktop](https://github.com/anomalyco/opencode) für mehrere Aufgaben im selben Projekt. Öffne Sitzungen nebeneinander, behalte getrennte Entwürfe und sieh die Pull Requests jeder Sitzung ein, ohne den aktuellen Chat zu verlassen.
+<p align="center">Codeberth ist ein Fork von <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> für mehrere Aufgaben im selben Projekt.</p>
+
+<p align="center">
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">Release und SHA-256</a>
+</p>
 
 <p align="center">
   <a href="README.en.md">English</a> |
@@ -29,9 +34,9 @@ Codeberth ist ein Fork von [OpenCode Desktop](https://github.com/anomalyco/openc
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-**Download für Apple Silicon:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [Release und SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19)
-
 ![Codeberth](docs/images/split.png)
+
+Codeberth ist ein Fork von [OpenCode Desktop](https://github.com/anomalyco/opencode) für mehrere Aufgaben im selben Projekt. Öffne Sitzungen nebeneinander, behalte getrennte Entwürfe und sieh die Pull Requests jeder Sitzung ein, ohne den aktuellen Chat zu verlassen.
 
 Stelle mit `/btw` Rückfragen in einem separaten Chat, importiere Chats und Projektanweisungen und wähle aus, welche Notizen das Modell erhält. Das experimentelle iOS-Simulatorfenster benötigt Xcode.
 

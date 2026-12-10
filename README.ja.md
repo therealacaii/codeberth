@@ -1,8 +1,13 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
 </p>
 
-Codeberth は、同じプロジェクトで複数の作業を進めるための [OpenCode Desktop](https://github.com/anomalyco/opencode) のフォークです。セッションを並べて開き、下書きを別々に保存し、現在のチャットを離れずにセッションごとのプルリクエストを確認できます。
+<p align="center">Codeberth は、同じプロジェクトで複数の作業を進めるための <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> のフォークです。</p>
+
+<p align="center">
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">リリースと SHA-256</a>
+</p>
 
 <p align="center">
   <a href="README.en.md">English</a> |
@@ -29,9 +34,9 @@ Codeberth は、同じプロジェクトで複数の作業を進めるための 
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-**Apple Silicon 版をダウンロード:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [リリースと SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19)
-
 ![Codeberth](docs/images/split.png)
+
+Codeberth は、同じプロジェクトで複数の作業を進めるための [OpenCode Desktop](https://github.com/anomalyco/opencode) のフォークです。セッションを並べて開き、下書きを別々に保存し、現在のチャットを離れずにセッションごとのプルリクエストを確認できます。
 
 `/btw` で別のチャットに質問し、会話とプロジェクトの指示をインポートできます。モデルと共有するメモは選択できます。実験的な iOS シミュレーターパネルには Xcode が必要です。
 

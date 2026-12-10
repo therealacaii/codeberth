@@ -1,8 +1,13 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
 </p>
 
-Codeberth는 한 프로젝트에서 여러 작업을 병행할 수 있도록 만든 [OpenCode Desktop](https://github.com/anomalyco/opencode) 포크입니다. 세션을 나란히 열고, 초안을 따로 보관하며, 현재 대화를 떠나지 않고 세션별 풀 리퀘스트를 확인할 수 있습니다.
+<p align="center">Codeberth는 한 프로젝트에서 여러 작업을 병행할 수 있도록 만든 <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> 포크입니다.</p>
+
+<p align="center">
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">릴리스 및 SHA-256</a>
+</p>
 
 <p align="center">
   <a href="README.en.md">English</a> |
@@ -29,9 +34,9 @@ Codeberth는 한 프로젝트에서 여러 작업을 병행할 수 있도록 만
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-**Apple Silicon용 다운로드:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [릴리스 및 SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19)
-
 ![Codeberth](docs/images/split.png)
+
+Codeberth는 한 프로젝트에서 여러 작업을 병행할 수 있도록 만든 [OpenCode Desktop](https://github.com/anomalyco/opencode) 포크입니다. 세션을 나란히 열고, 초안을 따로 보관하며, 현재 대화를 떠나지 않고 세션별 풀 리퀘스트를 확인할 수 있습니다.
 
 `/btw`로 별도의 대화에서 추가 질문을 하고 대화와 프로젝트 지침을 가져올 수 있습니다. 모델에 전달할 메모리 항목은 직접 선택합니다. 실험용 iOS 시뮬레이터 패널에는 Xcode가 필요합니다.
 
