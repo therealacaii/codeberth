@@ -169,7 +169,7 @@ function createSplit() {
 
       if (!current || !ready() || tabKey(current) === tabKey(tab)) return
 
-      void startTransition(() => {
+      batch(() => {
         tabs.addSessionTab(current)
         const added = tabs.addSessionTab(tab)
         const open = showing() ? saved.panes : [{ key: tabKey(current), share: 1 }]
@@ -247,7 +247,13 @@ export function SessionSplitView(props: { render: (tab?: SessionTab) => JSX.Elem
   const beside = () => showing() && columns() > 1
 
   // Keep the entire row the same length during a drag. Only the space above each pane's minimum is shared.
+  const [preview, setPreview] = createSignal<number[]>()
+
   const shares = createMemo(() => {
+    const transient = preview()
+
+    if (transient) return transient
+
     const values = split.panes().map((_, index) => split.shares()[index] ?? 1)
 
     return values.some((value) => value > 0) ? values : values.map(() => 1)
@@ -264,7 +270,7 @@ export function SessionSplitView(props: { render: (tab?: SessionTab) => JSX.Elem
 
   const paneWidth = (index: number) => paneSize.minWidth + (shares()[index] ?? 0) * pixelsPerShare()
 
-  const resize = (index: number, size: number) => {
+  const resizedShares = (index: number, size: number) => {
     const unit = pixelsPerShare()
     const current = shares()
     const pair = (current[index] ?? 0) + (current[index + 1] ?? 0)
@@ -272,16 +278,42 @@ export function SessionSplitView(props: { render: (tab?: SessionTab) => JSX.Elem
     if (unit <= 0 || pair <= 0) return
 
     const share = Math.min(pair, Math.max(0, (size - paneSize.minWidth) / unit))
-    split.setShares(
-      current.map((value, position) => {
-        if (position === index) return share
 
-        if (position === index + 1) return pair - share
+    return current.map((value, position) => {
+      if (position === index) return share
 
-        return value
-      }),
-    )
+      if (position === index + 1) return pair - share
+
+      return value
+    })
   }
+
+  let pending: number[] | undefined
+  let frame: number | undefined
+
+  const drag = (index: number, size: number) => {
+    pending = resizedShares(index, size)
+
+    if (frame !== undefined) return
+    frame = requestAnimationFrame(() => {
+      frame = undefined
+      setPreview(pending)
+    })
+  }
+
+  const finishDrag = () => {
+    if (frame !== undefined) cancelAnimationFrame(frame)
+    frame = undefined
+    batch(() => {
+      if (pending && pending.length === split.panes().length) split.setShares(pending)
+      setPreview(undefined)
+    })
+    pending = undefined
+  }
+
+  onCleanup(() => {
+    if (frame !== undefined) cancelAnimationFrame(frame)
+  })
 
   return (
     <Show when={split.ready()} fallback={<SessionLoading />}>
@@ -390,7 +422,10 @@ export function SessionSplitView(props: { render: (tab?: SessionTab) => JSX.Elem
                         size={size()}
                         min={paneSize.minWidth}
                         max={max()}
-                        onResize={(value) => resize(index(), value)}
+                        onResize={(value) => drag(index(), value)}
+                        onDraggingChange={(dragging) => {
+                          if (!dragging) finishDrag()
+                        }}
                         class="group touch-none [-webkit-app-region:no-drag] focus-visible:-outline-offset-2"
                         style={{ "inset-inline-end": "50%" }}
                         role="separator"
@@ -419,7 +454,9 @@ export function SessionSplitView(props: { render: (tab?: SessionTab) => JSX.Elem
                           if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "Home" && key !== "End") return
 
                           event.preventDefault()
-                          resize(index(), target[key])
+                          const values = resizedShares(index(), target[key])
+
+                          if (values) split.setShares(values)
                         }}
                       >
                         <span

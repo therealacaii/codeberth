@@ -370,17 +370,15 @@ export function NavigationSessions(props: {
 
         if (item === "beside")
           return (
-            <Show when={split?.active() && !row.selected ? split : undefined}>
+            <Show when={split?.ready() && split.active() && !row.selected ? split : undefined}>
               {(workspace) => (
                 <Menu.Item
                   onSelect={() => {
                     const entry = entryOf(row.key)
 
-                    if (!entry) return
+                    if (entry && !entry.ctx.data.session.get(entry.session.id)) entry.ctx.data.session.remember(entry.session)
 
-                    if (!entry.ctx.data.session.get(entry.session.id)) entry.ctx.data.session.remember(entry.session)
-
-                    workspace().add({ type: "session", server: entry.server, sessionId: entry.session.id })
+                    workspace().add({ type: "session", server: row.session.server, sessionId: row.session.id })
                   }}
                 >
                   {language.t("session.split.openBeside")}
