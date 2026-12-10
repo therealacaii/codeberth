@@ -1,5 +1,19 @@
 #!/bin/sh
 set -e
+# A Codeberth release tag must point to the current public main, not an earlier build.
+while read -r local_ref local_oid remote_ref remote_oid; do
+  case "$remote_ref" in
+    refs/tags/v*-codeberth.*)
+      [ "$local_ref" != "(delete)" ] || continue
+      commit=$(git rev-parse "$local_oid^{commit}")
+      main=$(git ls-remote --exit-code "$2" refs/heads/main | cut -f1)
+      if [ "$commit" != "$main" ] || [ "$commit" != "$(git rev-parse refs/heads/main)" ]; then
+        echo "Codeberth: сначала обновите публичный main, затем соберите и пометьте его текущий коммит." >&2
+        exit 1
+      fi
+      ;;
+  esac
+done
 # Check if bun version matches package.json
 # keep in sync with packages/script/src/index.ts semver qualifier
 bun -e '

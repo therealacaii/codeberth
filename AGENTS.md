@@ -228,3 +228,11 @@ const table = sqliteTable("session", {
 - Keep delivery vocabulary explicit. Prompts steer by default. At safe step boundaries, steered compaction takes priority up to the first steered move control; other steers retain enqueue order. At an idle boundary, steers take priority; otherwise exactly one queued item delivers before the runner reevaluates continuation. Inbox items may be cancelled or changed between queue and steer before delivery. Promoting new user input resets the selected agent's step allowance; a batch of steers resets it once.
 - One step is one logical LLM call; its durable record covers only the model-visible span. Do not write "provider turn", and do not use bare "turn" for a single call: "turn" is reserved for the future assistant-turn unit containing all steps from prompt promotion until the session would go idle.
 - Keep event replay ownership separate from clustered Session execution ownership.
+
+## Выпуск Codeberth
+
+Команды пользователя «выкатывай», «выкладывай в релиз», «выпускай» и равнозначные формулировки в контексте релиза означают полный выпуск в `therealacaii/codeberth`, включая GitHub Release и установщик. Вопрос, цитата, запрет или явное ограничение «только в main» не являются командой выпустить релиз.
+
+Перед выпуском сверь завершённые исправления с публичным main; если исправление осталось в рабочей копии, проверь и включи его до сборки. Обнови main и ссылки README. Из чистого дерева одного коммита собери приложение и CLI следующей версии. Перед публикацией проверь, что тег и собранный коммит всё ещё совпадают с актуальным main; если main продвинулся — пересобери. Уже опубликованные версии не заменяй.
+
+Проверь запуск из DMG в отдельном профиле, приложи arm64 DMG и SHA256SUMS. Скачай опубликованный файл, сверь SHA-256 с GitHub и пришли страницу релиза, прямую ссылку, сумму и короткую инструкцию первого запуска без Developer ID.
