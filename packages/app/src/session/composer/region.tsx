@@ -660,7 +660,7 @@ export function ActiveSessionComposerRegion(props: {
       return message.type === "user" && !data.session.input.has(info.id, message.id)
     })
 
-    if (last?.type === "idle" && last.outcome === "failed" && SessionError.isConnectionFailure(last.error))
+    if (last?.type === "idle" && last.outcome === "failed" && SessionError.canResumeAfterFailure(last.error))
       return last.id
   })
 

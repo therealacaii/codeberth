@@ -615,10 +615,10 @@ export function status(type: SessionStatus["type"], attempt = 1, id = sessionID)
   })
 }
 
-export function executionFailed(type: string) {
+export function executionFailed(type: string, status?: number) {
   return makeEvent("session.execution.failed", {
     sessionID,
-    error: { type, message: "Fixture failure" },
+    error: { type, message: "Fixture failure", ...(status === undefined ? {} : { status }) },
   })
 }
 

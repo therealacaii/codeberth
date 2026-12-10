@@ -51,7 +51,7 @@ const completed = {
 
 test.describe("static projection", () => {
   for (const locale of ["ru", "en"] as const) {
-    test(`continues only a stopped connection failure without sending the draft (${locale})`, async ({ page }) => {
+    test(`resumes a failed provider request without sending a prompt (${locale})`, async ({ page }) => {
       const resumeStarted = Promise.withResolvers<void>()
       const resumeResponse = Promise.withResolvers<void>()
       const requests: { sessionID: string; failureID: string }[] = []
@@ -72,7 +72,7 @@ test.describe("static projection", () => {
       })
 
       const editor = page.locator('[data-component="composer-editor"]')
-      const draft = "Сохранённый черновик"
+      const draft = locale === "ru" ? "" : "Saved draft"
 
       const continueButton = page.getByRole("button", {
         name: locale === "ru" ? "Продолжить" : "Continue",
@@ -89,7 +89,7 @@ test.describe("static projection", () => {
       await expect(continueButton).toHaveCount(0)
       await send(status("busy"))
 
-      const failure = executionFailed("provider.transport")
+      const failure = locale === "ru" ? executionFailed("provider.auth", 403) : executionFailed("provider.transport")
 
       await send(failure)
       await send(

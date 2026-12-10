@@ -318,7 +318,7 @@ export const make = Effect.fn("Session.make")(function* () {
     if (session.outcome !== "failed" || session.time.archived || session.revert) return
 
     const [failure] = yield* store.messages({ sessionID, type: "idle", limit: 1 }).pipe(Effect.orDie)
-    if (failure?.id !== failureID || failure.type !== "idle" || !SessionError.isConnectionFailure(failure.error)) return
+    if (failure?.id !== failureID || failure.type !== "idle" || !SessionError.canResumeAfterFailure(failure.error)) return
 
     yield* execution.resume(sessionID, { continued: true, startIfIdle: true }).pipe(Effect.orDie)
   })

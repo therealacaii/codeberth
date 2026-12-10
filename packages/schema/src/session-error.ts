@@ -13,6 +13,10 @@ export const Error = Schema.Struct({
   retryAfterMs: NonNegativeInt.pipe(optional),
 }).annotate({ identifier: "Session.StructuredError" })
 
-export function isConnectionFailure(error: Error | undefined) {
-  return error?.type === "provider.transport" || error?.type === "provider.timeout"
+export function canResumeAfterFailure(error: Error | undefined) {
+  return (
+    error?.type === "provider.transport" ||
+    error?.type === "provider.timeout" ||
+    (error?.type === "provider.auth" && error.status === 403)
+  )
 }
