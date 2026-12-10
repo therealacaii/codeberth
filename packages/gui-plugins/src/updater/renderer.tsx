@@ -1,3 +1,4 @@
+import { versionLabel } from "./version-label"
 import { showToast } from "@opencode/ui/toast"
 import { createSignal, lazy, onCleanup, Show, Suspense, untrack } from "solid-js"
 import {
@@ -109,7 +110,7 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
             classList={{ "border-t border-v2-border-border-muted bg-v2-background-bg-base": !!offeredVersion() }}
           >
             <span role="status" class="max-w-full truncate text-12-medium text-v2-text-text-base">
-              <Show when={offeredVersion()}>{(version) => ctx.t("codeberth.available", { version: version() })}</Show>
+              <Show when={offeredVersion()}>{(version) => ctx.t("codeberth.available", { version: versionLabel(version()) })}</Show>
             </span>
             <Show when={offeredVersion()}>
               {(version) => (

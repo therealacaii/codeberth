@@ -1,3 +1,4 @@
+import { versionLabel } from "./version-label"
 import { Button } from "@opencode/ui/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
 import { Icon } from "@opencode/ui/icon"
@@ -58,7 +59,7 @@ export async function check(ctx: Context, client: Client) {
         variant: "success",
         icon: () => <Icon name="circle-check" />,
         title: ctx.t("toast.latest.title"),
-        description: ctx.t("toast.latest.description", { version: ctx.app.version }),
+        description: ctx.t("toast.latest.description", { version: versionLabel(ctx.app.version) }),
       })
     case "ready":
       return void showToast({

@@ -1,3 +1,4 @@
+import { versionLabel } from "./version-label"
 import { showToast } from "@opencode/ui/toast"
 import { Show } from "solid-js"
 import { usePlugin } from "@opencode/plugin/gui"
@@ -38,7 +39,7 @@ export default function UpdatesSection(props: {
   const description = () => {
     const version = props.availableVersion?.()
 
-    if (version) return ctx.t("codeberth.available", { version })
+    if (version) return ctx.t("codeberth.available", { version: versionLabel(version) })
 
     return ctx.t(
       props.action().description ??

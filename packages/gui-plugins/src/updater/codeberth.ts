@@ -20,7 +20,8 @@ export async function checkCodeberth(version: string, signal: AbortSignal, reque
 
   if (!SemVer.isGreaterThan(SemVer.parseUnsafe(next), SemVer.parseUnsafe(version))) return
 
-  const name = `Codeberth-${next}-arm64.dmg`
+  const filenameVersion = latest.tag_name.startsWith("v") ? next : next.replace("-codeberth.", "-")
+  const name = `Codeberth-${filenameVersion}-arm64.dmg`
 
   if (!latest.assets.some((asset) => asset.state === "uploaded" && asset.name === name)) return
 

@@ -3,7 +3,7 @@ set -e
 # A Codeberth release tag must point to the current public main, not an earlier build.
 while read -r local_ref local_oid remote_ref remote_oid; do
   case "$remote_ref" in
-    refs/tags/v*-codeberth.*)
+    refs/tags/*-codeberth.*)
       [ "$local_ref" != "(delete)" ] || continue
       commit=$(git rev-parse "$local_oid^{commit}")
       main=$(git ls-remote --exit-code "$2" refs/heads/main | cut -f1)
