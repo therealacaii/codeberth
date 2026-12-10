@@ -27,6 +27,34 @@
 
 Рабочее дерево — монорепозиторий TypeScript с рабочими пространствами Bun. Базовая версия Bun — 1.4.4. Vite собирает интерфейс SolidJS, electron-vite — части настольного приложения, electron-builder — пакет macOS и образ DMG. В настольную поставку включается CLI. Пользователю не нужно собирать её отдельно.
 
-Для разработчиков в полном рабочем дереве: `bun install --frozen-lockfile` устанавливает зависимости, `bun run check` проверяет проект, `bun run lint:changed v2.5.0` проверяет отличия от базы. Модульные тесты запускаются из каталогов пакетов. Сценарии Playwright используют тестовые проекты и сессии; проверка приложения в Electron выполняется в отдельном профиле.
+## Как проверить отличия от OpenCode
+
+База — OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), срез форка — `1d3c5c7a5883dcb66238f23be636a6bc8253f95a`. Публичная история Codeberth начинается с собственного коммита, поэтому сравниваются два дерева:
+
+```sh
+git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0
+base=$(git rev-parse 'FETCH_HEAD^{commit}')
+fork=1d3c5c7a5883dcb66238f23be636a6bc8253f95a # или HEAD для текущего среза
+git diff --shortstat "$base" "$fork"
+git diff --name-status "$base" "$fork"
+git diff "$base" "$fork" -- packages/cli packages/core packages/protocol packages/server
+```
+
+| Область | Файлов | С чего начать ревью |
+|---|---:|---|
+| `packages/app` | 149 | Навигация, раскладка сессий, редактор и настройки |
+| `packages/gui-plugins` | 60 | Боковой чат, ревью Git, симулятор и уведомления |
+| `packages/desktop` | 44 | Импорт, профиль приложения, запуск службы и упаковка |
+| `packages/core` | 23 | Память, инструкции, сессии и провайдеры |
+| `packages/client`, `packages/protocol`, `packages/schema`, `packages/server` | 22 | HTTP-контракты, обработчики, схема ошибок и сгенерированный клиент |
+| `packages/session-ui`, `packages/ui` | 20 | Лента, компоненты и тема |
+| `packages/cli`, `packages/plugin`, `packages/util` | 3 | Помощник симулятора, контракт плагинов и формат версии |
+| Вне `packages/` | 87 | Документация, изображения, настройки сборки и удалённые upstream-workflows |
+
+**CLI.** Codeberth — форк монорепозитория OpenCode. Его [скрипт сборки CLI](../packages/cli/script/build.ts) собирает бинарник из того же дерева, что и приложение. Electron включает `opencode-cli` и `opencode-cli.version` в [ресурсы приложения](../packages/desktop/electron-builder.config.ts). В этом срезе `packages/cli/src` совпадает с upstream. Единственное отличие в `packages/cli` — [вспомогательный плагин для симулятора](../packages/cli/script/preview-simulator-agent/index.ts). Собранная служба включает изменения в ядре и сервере; патч к готовому бинарнику или обёртка вокруг установленного OpenCode для поставки не нужны.
+
+**Тесты.** В сравнении добавлено 10, изменено 42 и удалён 1 файл `*.test.*` / `*.spec.*`. Это статистика файлов; процент покрытия не опубликован. Примеры: [чаты рядом и восстановление черновиков](../packages/app/e2e/regression/new-navigation.spec.ts), [изоляция боковых вопросов](../packages/app/e2e/regression/btw-sidebar.spec.ts), [продолжение после ошибки провайдера](../packages/app/e2e/regression/timeline-stream.spec.ts), [компонентный тест разделителя](../packages/app/component-tests/resize-handle.spec.ts), [проектная память](../packages/core/test/personal-memory.test.ts), [импорт чатов](../packages/desktop/src/main/files/chat-import.test.ts) и [проверка обновлений](../packages/gui-plugins/src/updater/codeberth.test.ts).
+
+**Линтеры, типизация и CI.** Из корня: `bun install --frozen-lockfile`, затем `bun run check` (включает Oxlint, ast-grep и проверку типов пакетов через Turbo) и `bun run lint:changed "$base"` для изменённых GUI TypeScript-файлов. Модульные тесты запускаются из каталогов пакетов, например `cd packages/core && bun test test/personal-memory.test.ts`. В публичном репозитории нет настроенных GitHub Actions. При установленном Husky [pre-push-хук](../.husky/pre-push) запускает линтер изменённых файлов и общую проверку. Сборка релиза и проверка запуска DMG в отдельном профиле выполняются локально. Полный прогон всех upstream-тестов не опубликован.
 
 [К обзору Codeberth](../README.md)
