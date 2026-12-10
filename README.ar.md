@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth نسخة متفرعة من <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> للعمل على عدة مهام داخل مشروع واحد.</p>
@@ -57,10 +61,10 @@
 
 | ما الذي تريد فعله | أين تجد التفاصيل |
 |---|---|
-| البدء باستخدام التطبيق أو تثبيته أو تحديثه | [التثبيت والتشغيل الأول (بالروسية)](docs/guide.md) |
+| البدء باستخدام التطبيق أو تثبيته أو تحديثه | [التثبيت والتشغيل الأول](docs/guide.ar.md) |
 | التعرّف على أدوات نافذة العمل | [الميزات](#features) · [معرض الصور](#gallery) |
-| نقل المحادثات والقواعد والملاحظات | [الاستيراد والذاكرة (بالروسية)](docs/guide.md#перенос-данных) |
-| معرفة أين يوجد السجل والإعدادات والأدوات | [المعمارية والتقنيات وبنية المشروع (بالروسية)](docs/architecture.md) |
+| نقل المحادثات والقواعد والملاحظات | [الاستيراد والذاكرة](docs/guide.ar.md#import) |
+| معرفة أين يوجد السجل والإعدادات والأدوات | [المعمارية والتقنيات وبنية المشروع](docs/architecture.ar.md) |
 
 ## لمراجعة الشيفرة
 
@@ -68,7 +72,7 @@
 
 تُبنى واجهة سطر الأوامر (CLI) من الشيفرة المصدرية لهذا الفرع نفسه وتُوزَّع ضمن التطبيق. لا يتضمّن المستودع العام مسارات GitHub Actions لـ Codeberth؛ بل تُشغَّل أدوات تدقيق الشيفرة وفحوص الأنواع واختبارات مختارة محليًا. لم تُنشر نسبة تغطية الاختبارات.
 
-[خريطة التغييرات وأوامر المقارنة وروابط الاختبارات (بالروسية)](docs/architecture.md#как-проверить-отличия-от-opencode)
+[خريطة التغييرات وأوامر المقارنة وروابط الاختبارات](docs/architecture.ar.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@
 
 - يتيح لك محرّر المشروع فتح ملف `AGENTS.md` موجود، أو استخدام `CLAUDE.md` بوصفه بديلًا مدعومًا، أو إنشاء قواعد جديدة. وإذا تغيّر الملف من خارج المحرّر، ينبّهك المحرّر إلى وجود تعارض.
 - يمكن أن تكون ملاحظات الذاكرة شخصية أو خاصة بالمشروع. ويمكنك تعطيل إرسالها إلى النموذج. وإذا اقترح التطبيق حفظ ملاحظة من المحادثة، يمكنك تعديل الاقتراح أو قبوله أو رفضه؛ فالاقتراح وحده لا يحفظ شيئًا.
-- يقبل معالج النقل سجلات Claude Code وCodex وKimi Code CLI وOpenCode وGemini CLI وCursor وAntigravity، بالإضافة إلى تنسيق JSON المحمول المدعوم. ويمكنك اختيار ما تريد نقله من الذاكرة والتعليمات كلًّا على حدة في المعاينة. [كيف يعمل النقل → (بالروسية)](docs/guide.md#перенос-данных)
+- يقبل معالج النقل سجلات Claude Code وCodex وKimi Code CLI وOpenCode وGemini CLI وCursor وAntigravity، بالإضافة إلى تنسيق JSON المحمول المدعوم. ويمكنك اختيار ما تريد نقله من الذاكرة والتعليمات كلًّا على حدة في المعاينة. [كيف يعمل النقل →](docs/guide.ar.md#import)
 
 **معالج نقل المحادثات.** اختِيرت محادثتان لمشروع «أطلس»: واحدة من Claude Code والأخرى من Codex. ولن تُستورد محادثة Cursor.
 
@@ -147,7 +151,7 @@
 | الفحوص | Bun Test وPlaywright وسيناريوهات معزولة في Chromium وElectron |
 | التوزيع | صورة قرص DMG لأجهزة Apple Silicon؛ قناة إصدارات Codeberth هي GitHub Releases |
 
-[المزيد عن طبقات التطبيق والفحوص → (بالروسية)](docs/architecture.md)
+[المزيد عن طبقات التطبيق والفحوص →](docs/architecture.ar.md)
 
 ## الأصل والترخيص
 

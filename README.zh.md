@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth 是 <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> 的分支，方便在同一项目中并行处理多项任务。</p>
@@ -57,10 +61,10 @@
 
 | 想做什么 | 去哪里看 |
 |---|---|
-| 上手使用、安装或更新应用 | [安装与首次启动 （俄语）](docs/guide.md) |
+| 上手使用、安装或更新应用 | [安装与首次启动](docs/guide.zh.md) |
 | 了解工作窗口中的工具 | [功能](#features) · [截图展示](#gallery) |
-| 迁移聊天记录、规则和笔记 | [导入与记忆 （俄语）](docs/guide.md#перенос-данных) |
-| 了解历史记录、设置和工具分别放在哪里 | [架构、技术栈与项目结构 （俄语）](docs/architecture.md) |
+| 迁移聊天记录、规则和笔记 | [导入与记忆](docs/guide.zh.md#import) |
+| 了解历史记录、设置和工具分别放在哪里 | [架构、技术栈与项目结构](docs/architecture.zh.md) |
 
 ## 代码审查
 
@@ -68,7 +72,7 @@
 
 CLI 由同一分支的源代码构建，并随应用一同分发。公开仓库中没有用于 Codeberth 的 GitHub Actions；代码检查、类型检查和选定的测试均在本地运行。测试覆盖率未公布。
 
-[变更分布、对比命令和测试链接 （俄语）](docs/architecture.md#как-проверить-отличия-от-opencode)
+[变更分布、对比命令和测试链接](docs/architecture.zh.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ CLI 由同一分支的源代码构建，并随应用一同分发。公开仓库�
 
 - 在项目编辑器中，可以打开现有的 `AGENTS.md`，使用受支持的替代文件 `CLAUDE.md`，或者新建规则。如果文件被外部修改，编辑器会提示冲突。
 - 记忆笔记分为个人笔记和项目笔记。可以关闭向模型传递记忆条目的功能。对话中提出的记忆建议可以修改、接受或拒绝；仅提出建议不会写入任何内容。
-- 迁移向导支持导入 Claude Code、Codex、Kimi Code CLI、OpenCode、Gemini CLI、Cursor、Antigravity 的历史记录，以及受支持的可移植 JSON 格式。可在预览中分别选择要迁移的记忆和指令。[了解迁移流程 → （俄语）](docs/guide.md#перенос-данных)
+- 迁移向导支持导入 Claude Code、Codex、Kimi Code CLI、OpenCode、Gemini CLI、Cursor、Antigravity 的历史记录，以及受支持的可移植 JSON 格式。可在预览中分别选择要迁移的记忆和指令。[了解迁移流程 →](docs/guide.zh.md#import)
 
 **聊天迁移向导。** 为“阿特拉斯”项目选中了两段对话，分别来自 Claude Code 和 Codex。来自 Cursor 的聊天不会导入。
 
@@ -147,7 +151,7 @@ CLI 由同一分支的源代码构建，并随应用一同分发。公开仓库�
 | 检查 | Bun Test、Playwright、在 Chromium 和 Electron 中隔离运行的测试场景 |
 | 分发 | 面向 Apple Silicon 的 DMG 镜像；Codeberth 通过 GitHub Releases 发布 |
 
-[了解应用分层和检查机制 → （俄语）](docs/architecture.md)
+[了解应用分层和检查机制 →](docs/architecture.zh.md)
 
 ## 项目来源与许可证
 

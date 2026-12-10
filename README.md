@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth — форк <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> для тех, кто ведёт несколько задач в одном проекте.</p>

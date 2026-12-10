@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth는 한 프로젝트에서 여러 작업을 병행할 수 있도록 만든 <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> 포크입니다.</p>
@@ -57,10 +61,10 @@
 
 | 하려는 작업 | 참고할 문서 |
 |---|---|
-| 앱을 설치하거나 업데이트하고 사용을 시작하기 | [설치 및 첫 실행 (러시아어)](docs/guide.md) |
+| 앱을 설치하거나 업데이트하고 사용을 시작하기 | [설치 및 첫 실행](docs/guide.ko.md) |
 | 작업 창의 도구 살펴보기 | [기능](#features) · [갤러리](#gallery) |
-| 대화, 규칙, 메모 가져오기 | [가져오기 및 메모리 (러시아어)](docs/guide.md#перенос-данных) |
-| 기록, 설정, 도구가 어디에 있는지 알아보기 | [아키텍처, 기술 스택 및 프로젝트 구조 (러시아어)](docs/architecture.md) |
+| 대화, 규칙, 메모 가져오기 | [가져오기 및 메모리](docs/guide.ko.md#import) |
+| 기록, 설정, 도구가 어디에 있는지 알아보기 | [아키텍처, 기술 스택 및 프로젝트 구조](docs/architecture.ko.md) |
 
 ## 코드 리뷰
 
@@ -68,7 +72,7 @@
 
 CLI는 이 포크의 소스에서 빌드해 앱에 포함합니다. 공개 저장소에는 Codeberth용 GitHub Actions가 없으며, 린터와 타입 검사, 일부 테스트는 로컬에서 실행합니다. 테스트 커버리지 비율은 공개되지 않았습니다.
 
-[변경 사항 목록, 비교 명령어 및 테스트 링크 (러시아어)](docs/architecture.md#как-проверить-отличия-от-opencode)
+[변경 사항 목록, 비교 명령어 및 테스트 링크](docs/architecture.ko.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ CLI는 이 포크의 소스에서 빌드해 앱에 포함합니다. 공개 저�
 
 - 프로젝트 편집기에서 기존 `AGENTS.md`를 열거나, 지원되는 대체 파일인 `CLAUDE.md`를 사용하거나, 새 규칙을 만들 수 있습니다. 파일이 외부에서 변경되면 편집기에 충돌 알림이 표시됩니다.
 - 메모리에는 개인 메모와 프로젝트 메모가 있습니다. 메모를 모델에 전달하는 기능은 끌 수 있습니다. 대화에서 나온 저장 제안은 수정하거나 수락하거나 거절할 수 있으며, 제안이 표시되는 것만으로는 아무것도 저장되지 않습니다.
-- 가져오기 마법사는 Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor, Antigravity의 기록과 지원되는 이식용 JSON 형식을 받아들입니다. 메모리와 지침은 미리보기에서 따로 선택합니다. [가져오기 방식 알아보기 → (러시아어)](docs/guide.md#перенос-данных)
+- 가져오기 마법사는 Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor, Antigravity의 기록과 지원되는 이식용 JSON 형식을 받아들입니다. 메모리와 지침은 미리보기에서 따로 선택합니다. [가져오기 방식 알아보기 →](docs/guide.ko.md#import)
 
 **채팅 가져오기 마법사.** ‘아틀라스’ 프로젝트에 가져올 대화로 Claude Code와 Codex에서 하나씩, 총 두 개를 선택했습니다. Cursor의 채팅은 가져오지 않습니다.
 
@@ -147,7 +151,7 @@ CLI는 이 포크의 소스에서 빌드해 앱에 포함합니다. 공개 저�
 | 검사 | Bun Test, Playwright, 격리된 Chromium 및 Electron 테스트 시나리오 |
 | 배포 | Apple Silicon용 DMG 이미지. Codeberth 릴리스 채널은 GitHub Releases |
 
-[앱 계층과 검사 자세히 알아보기 → (러시아어)](docs/architecture.md)
+[앱 계층과 검사 자세히 알아보기 →](docs/architecture.ko.md)
 
 ## 출처 및 라이선스
 

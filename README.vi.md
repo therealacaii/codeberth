@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth là một bản fork của <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> để xử lý nhiều việc trong cùng một dự án.</p>
@@ -57,10 +61,10 @@ OpenCode cung cấp tính năng chọn mô hình, chạy công cụ, quản lý 
 
 | Việc cần làm | Xem ở đâu |
 |---|---|
-| Bắt đầu sử dụng, cài đặt hoặc cập nhật ứng dụng | [Cài đặt và khởi chạy lần đầu (tiếng Nga)](docs/guide.md) |
+| Bắt đầu sử dụng, cài đặt hoặc cập nhật ứng dụng | [Cài đặt và khởi chạy lần đầu](docs/guide.vi.md) |
 | Tìm hiểu các công cụ trong cửa sổ làm việc | [Tính năng](#features) · [Thư viện ảnh](#gallery) |
-| Chuyển cuộc trò chuyện, quy tắc và ghi chú | [Nhập dữ liệu và bộ nhớ (tiếng Nga)](docs/guide.md#перенос-данных) |
-| Tìm hiểu lịch sử, cài đặt và công cụ nằm ở đâu | [Kiến trúc, bộ công nghệ và cấu trúc dự án (tiếng Nga)](docs/architecture.md) |
+| Chuyển cuộc trò chuyện, quy tắc và ghi chú | [Nhập dữ liệu và bộ nhớ](docs/guide.vi.md#import) |
+| Tìm hiểu lịch sử, cài đặt và công cụ nằm ở đâu | [Kiến trúc, bộ công nghệ và cấu trúc dự án](docs/architecture.vi.md) |
 
 ## Dành cho việc rà soát mã
 
@@ -68,7 +72,7 @@ Bản fork dựa trên [OpenCode v2.5.0](https://github.com/anomalyco/opencode/t
 
 CLI được dựng từ mã nguồn của chính bản fork này và đóng gói cùng ứng dụng. Kho mã công khai không có GitHub Actions dành cho Codeberth; các công cụ lint, bước kiểm tra kiểu và một số bài kiểm thử được chạy cục bộ. Tỷ lệ bao phủ kiểm thử chưa được công bố.
 
-[Tổng quan các thay đổi, lệnh so sánh và liên kết đến các bài kiểm thử (tiếng Nga)](docs/architecture.md#как-проверить-отличия-от-opencode)
+[Tổng quan các thay đổi, lệnh so sánh và liên kết đến các bài kiểm thử](docs/architecture.vi.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ CLI được dựng từ mã nguồn của chính bản fork này và đóng gó
 
 - Trình chỉnh sửa của dự án cho phép mở `AGENTS.md` hiện có, dùng `CLAUDE.md` làm tệp thay thế được hỗ trợ hoặc tạo quy tắc mới. Nếu tệp bị sửa từ bên ngoài, trình chỉnh sửa sẽ báo xung đột.
 - Ghi chú bộ nhớ có thể thuộc phạm vi cá nhân hoặc dự án. Bạn có thể tắt việc gửi các ghi chú này cho mô hình. Với đề xuất tạo ghi chú từ cuộc trò chuyện, bạn có thể chỉnh sửa, chấp nhận hoặc từ chối; bản thân đề xuất không tự ghi gì vào bộ nhớ.
-- Trình hướng dẫn chuyển dữ liệu hỗ trợ lịch sử từ Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor, Antigravity và định dạng JSON di động được hỗ trợ. Bạn chọn riêng bộ nhớ và hướng dẫn ở bước xem trước. [Cách chuyển dữ liệu → (tiếng Nga)](docs/guide.md#перенос-данных)
+- Trình hướng dẫn chuyển dữ liệu hỗ trợ lịch sử từ Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor, Antigravity và định dạng JSON di động được hỗ trợ. Bạn chọn riêng bộ nhớ và hướng dẫn ở bước xem trước. [Cách chuyển dữ liệu →](docs/guide.vi.md#import)
 
 **Trình hướng dẫn chuyển cuộc trò chuyện.** Hai cuộc trò chuyện được chọn cho dự án “Атлас”: một từ Claude Code và một từ Codex. Cuộc trò chuyện từ Cursor sẽ không được nhập.
 
@@ -147,7 +151,7 @@ CLI được dựng từ mã nguồn của chính bản fork này và đóng gó
 | Kiểm tra | Bun Test, Playwright, các kịch bản chạy cô lập trên Chromium và Electron |
 | Phân phối | Tệp ảnh đĩa DMG cho Apple Silicon; kênh phát hành của Codeberth là GitHub Releases |
 
-[Tìm hiểu thêm về các lớp của ứng dụng và quy trình kiểm tra → (tiếng Nga)](docs/architecture.md)
+[Tìm hiểu thêm về các lớp của ứng dụng và quy trình kiểm tra →](docs/architecture.vi.md)
 
 ## Nguồn gốc và giấy phép
 

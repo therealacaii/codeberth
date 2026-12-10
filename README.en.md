@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth is an <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> fork for running several tasks in one project.</p>
@@ -57,10 +61,10 @@ OpenCode provides model selection, tool execution, permissions, and MCP. The for
 
 | What you want to do | Where to look |
 |---|---|
-| Get started, install, or update the app | [Installation and first launch (in Russian)](docs/guide.md) |
+| Get started, install, or update the app | [Installation and first launch](docs/guide.en.md) |
 | Learn how to use the workspace tools | [Features](#features) · [Gallery](#gallery) |
-| Import conversations, rules, and notes | [Import and memory (in Russian)](docs/guide.md#перенос-данных) |
-| Find out where history, settings, and tools live | [Architecture, stack, and project structure (in Russian)](docs/architecture.md) |
+| Import conversations, rules, and notes | [Import and memory](docs/guide.en.md#import) |
+| Find out where history, settings, and tools live | [Architecture, stack, and project structure](docs/architecture.en.md) |
 
 ## For code reviewers
 
@@ -68,7 +72,7 @@ The fork is based on [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tre
 
 The CLI is built from this fork’s source and bundled with the app. The public repository has no GitHub Actions workflows for Codeberth. Linters, type checks, and selected tests are run locally. No coverage percentage has been published.
 
-[Overview of changes, comparison commands, and links to tests (in Russian)](docs/architecture.md#как-проверить-отличия-от-opencode)
+[Overview of changes, comparison commands, and links to tests](docs/architecture.en.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ The CLI is built from this fork’s source and bundled with the app. The public 
 
 - The project editor lets you open an existing `AGENTS.md`, use `CLAUDE.md` as a supported alternative, or create rules. If the file changes outside the editor, you’ll see a conflict notification.
 - Memory notes can be personal or project-specific. You can turn off sharing notes with the model. You can edit, accept, or dismiss a suggestion from the conversation. A suggestion on its own saves nothing.
-- The migration wizard accepts chat history from Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor, and Antigravity, as well as supported portable JSON. Select memory and instructions separately in the preview. [How migration works → (in Russian)](docs/guide.md#перенос-данных)
+- The migration wizard accepts chat history from Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor, and Antigravity, as well as supported portable JSON. Select memory and instructions separately in the preview. [How migration works →](docs/guide.en.md#import)
 
 **Chat migration wizard.** Two conversations are selected for the Atlas project, one from Claude Code and one from Codex. The Cursor chat won’t be imported.
 
@@ -147,7 +151,7 @@ The screenshots were taken in Codeberth’s default Dusty Rose theme using a fic
 | Checks | Bun Test, Playwright, isolated Chromium and Electron scenarios |
 | Distribution | DMG image for Apple Silicon; Codeberth releases are published on GitHub Releases |
 
-[More about the app layers and checks → (in Russian)](docs/architecture.md)
+[More about the app layers and checks →](docs/architecture.en.md)
 
 ## Origins and license
 

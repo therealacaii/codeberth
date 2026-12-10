@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth ist ein Fork von <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> für mehrere Aufgaben im selben Projekt.</p>
@@ -57,10 +61,10 @@ Die Modellauswahl, die Ausführung von Tools, Berechtigungen und MCP stellt Open
 
 | Was du tun möchtest | Wo du nachlesen kannst |
 |---|---|
-| Loslegen, die App installieren oder aktualisieren | [Installation und erster Start (Russisch)](docs/guide.md) |
+| Loslegen, die App installieren oder aktualisieren | [Installation und erster Start](docs/guide.de.md) |
 | Die Werkzeuge im Arbeitsfenster kennenlernen | [Funktionen](#features) · [Galerie](#gallery) |
-| Chatverläufe, Regeln und Notizen übernehmen | [Import und Speicher (Russisch)](docs/guide.md#перенос-данных) |
-| Nachvollziehen, wo Verlauf, Einstellungen und Tools liegen | [Architektur, Technologie-Stack und Projektstruktur (Russisch)](docs/architecture.md) |
+| Chatverläufe, Regeln und Notizen übernehmen | [Import und Speicher](docs/guide.de.md#import) |
+| Nachvollziehen, wo Verlauf, Einstellungen und Tools liegen | [Architektur, Technologie-Stack und Projektstruktur](docs/architecture.de.md) |
 
 ## Für das Code-Review
 
@@ -68,7 +72,7 @@ Der Fork basiert auf [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tre
 
 Die CLI wird aus dem Quellcode desselben Forks gebaut und mit der App ausgeliefert. Im öffentlichen Repository gibt es keine GitHub Actions für Codeberth. Linter, Typprüfungen und ausgewählte Tests werden lokal ausgeführt. Eine Prozentangabe zur Testabdeckung ist nicht veröffentlicht.
 
-[Übersicht der Änderungen, Vergleichsbefehle und Links zu den Tests (Russisch)](docs/architecture.md#как-проверить-отличия-от-opencode)
+[Übersicht der Änderungen, Vergleichsbefehle und Links zu den Tests](docs/architecture.de.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ Die CLI wird aus dem Quellcode desselben Forks gebaut und mit der App ausgeliefe
 
 - Im Projekteditor kannst du eine vorhandene `AGENTS.md` öffnen, die unterstützte Alternative `CLAUDE.md` verwenden oder neue Regeln anlegen. Wird die Datei außerhalb des Editors geändert, meldet der Editor einen Konflikt.
 - Notizen im Speicher können persönlich oder projektbezogen sein. Du kannst die Weitergabe der Einträge an das Modell deaktivieren. Einen Vorschlag aus einem Chat kannst du bearbeiten, annehmen oder ablehnen. Der Vorschlag allein speichert noch nichts.
-- Der Importassistent übernimmt Verläufe aus Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor und Antigravity sowie aus unterstütztem portablem JSON. Speichereinträge und Anweisungen wählst du in der Vorschau separat aus. [So funktioniert die Datenübernahme → (Russisch)](docs/guide.md#перенос-данных)
+- Der Importassistent übernimmt Verläufe aus Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor und Antigravity sowie aus unterstütztem portablem JSON. Speichereinträge und Anweisungen wählst du in der Vorschau separat aus. [So funktioniert die Datenübernahme →](docs/guide.de.md#import)
 
 **Assistent für den Chatimport.** Für das Projekt „Atlas“ sind zwei Chats ausgewählt: einer aus Claude Code und einer aus Codex. Der Chat aus Cursor wird nicht importiert.
 
@@ -147,7 +151,7 @@ Die Screenshots zeigen das fiktive Projekt „Atlas“ im Standarddesign „Altr
 | Prüfungen | Bun Test, Playwright, isolierte Testszenarien in Chromium und Electron |
 | Vertrieb | DMG-Image für Apple Silicon; Codeberth veröffentlicht neue Versionen über GitHub Releases |
 
-[Mehr über die Anwendungsschichten und Prüfungen → (Russisch)](docs/architecture.md)
+[Mehr über die Anwendungsschichten und Prüfungen →](docs/architecture.de.md)
 
 ## Herkunft und Lizenz
 

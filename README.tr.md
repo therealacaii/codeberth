@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth, aynı projede birden fazla görev yürütmek için geliştirilmiş bir <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> çatalıdır.</p>
@@ -57,10 +61,10 @@ Model seçimini, araçların çalıştırılmasını, izinleri ve MCP desteğini
 
 | Ne yapmak istiyorsunuz? | Nereye bakmalı? |
 |---|---|
-| Başlamak, uygulamayı kurmak veya güncellemek | [Kurulum ve ilk çalıştırma (Rusça)](docs/guide.md) |
+| Başlamak, uygulamayı kurmak veya güncellemek | [Kurulum ve ilk çalıştırma](docs/guide.tr.md) |
 | Çalışma penceresindeki araçları tanımak | [Özellikler](#features) · [Galeri](#gallery) |
-| Yazışmaları, kuralları ve notları aktarmak | [İçe aktarma ve bellek (Rusça)](docs/guide.md#перенос-данных) |
-| Geçmişin, ayarların ve araçların nerede tutulduğunu anlamak | [Mimari, teknoloji yığını ve proje yapısı (Rusça)](docs/architecture.md) |
+| Yazışmaları, kuralları ve notları aktarmak | [İçe aktarma ve bellek](docs/guide.tr.md#import) |
+| Geçmişin, ayarların ve araçların nerede tutulduğunu anlamak | [Mimari, teknoloji yığını ve proje yapısı](docs/architecture.tr.md) |
 
 ## Kod incelemesi için
 
@@ -68,7 +72,7 @@ Model seçimini, araçların çalıştırılmasını, izinleri ve MCP desteğini
 
 CLI, aynı çatalın kaynak kodundan derlenir ve uygulamanın içinde dağıtılır. Herkese açık depoda Codeberth için GitHub Actions iş akışı yoktur; linter’lar, tür denetimi ve seçili testler yerel olarak çalıştırılır. Test kapsamı yüzdesi yayımlanmamıştır.
 
-[Değişiklik haritası, karşılaştırma komutları ve test bağlantıları (Rusça)](docs/architecture.md#как-проверить-отличия-от-opencode)
+[Değişiklik haritası, karşılaştırma komutları ve test bağlantıları](docs/architecture.tr.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ CLI, aynı çatalın kaynak kodundan derlenir ve uygulamanın içinde dağıtıl
 
 - Proje düzenleyicisinde mevcut `AGENTS.md` dosyasını açabilir, desteklenen `CLAUDE.md` alternatifini kullanabilir veya yeni kurallar oluşturabilirsiniz. Dosya dışarıdan değiştirilirse düzenleyici çakışmayı bildirir.
 - Bellek notları kişisel olabilir veya bir projeye ait olabilir. Kayıtların modele iletilmesini kapatabilirsiniz. Sohbetten gelen bir öneriyi düzenleyebilir, kabul edebilir veya reddedebilirsiniz; öneri tek başına belleğe hiçbir şey yazmaz.
-- Aktarım sihirbazı Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor ve Antigravity geçmişlerini, ayrıca desteklenen taşınabilir JSON dosyalarını kabul eder. Bellek ve talimatlar önizlemede ayrı ayrı seçilir. [Aktarım nasıl çalışır? → (Rusça)](docs/guide.md#перенос-данных)
+- Aktarım sihirbazı Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor ve Antigravity geçmişlerini, ayrıca desteklenen taşınabilir JSON dosyalarını kabul eder. Bellek ve talimatlar önizlemede ayrı ayrı seçilir. [Aktarım nasıl çalışır? →](docs/guide.tr.md#import)
 
 **Sohbet aktarım sihirbazı.** “Atlas” projesi için Claude Code ve Codex’ten iki sohbet seçildi. Cursor’daki sohbet içe aktarılmayacak.
 
@@ -147,7 +151,7 @@ Ekran görüntüleri, kurgusal “Atlas” projesinde Codeberth’in varsayılan
 | Kontroller | Bun Test, Playwright, yalıtılmış Chromium ve Electron senaryoları |
 | Dağıtım | Apple Silicon için DMG disk görüntüsü; Codeberth sürüm kanalı GitHub Releases |
 
-[Uygulama katmanları ve kontroller hakkında daha fazla bilgi → (Rusça)](docs/architecture.md)
+[Uygulama katmanları ve kontroller hakkında daha fazla bilgi →](docs/architecture.tr.md)
 
 ## Köken ve lisans
 

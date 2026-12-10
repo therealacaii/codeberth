@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth je fork <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a>a za rad na više zadataka u istom projektu.</p>
@@ -57,10 +61,10 @@ OpenCode omogućava izbor modela, pokretanje alata i korištenje MCP-a te upravl
 
 | Šta trebate uraditi | Gdje pogledati |
 |---|---|
-| Početi s radom, instalirati ili ažurirati aplikaciju | [Instalacija i prvo pokretanje (na ruskom)](docs/guide.md) |
+| Početi s radom, instalirati ili ažurirati aplikaciju | [Instalacija i prvo pokretanje](docs/guide.bs.md) |
 | Upoznati alate u radnom prozoru | [Mogućnosti](#features) · [Galerija](#gallery) |
-| Prenijeti prepisku, pravila i bilješke | [Uvoz i memorija (na ruskom)](docs/guide.md#перенос-данных) |
-| Saznati gdje se nalaze historija, postavke i alati | [Arhitektura, tehnološki skup i struktura projekta (na ruskom)](docs/architecture.md) |
+| Prenijeti prepisku, pravila i bilješke | [Uvoz i memorija](docs/guide.bs.md#import) |
+| Saznati gdje se nalaze historija, postavke i alati | [Arhitektura, tehnološki skup i struktura projekta](docs/architecture.bs.md) |
 
 ## Za pregled koda
 
@@ -68,7 +72,7 @@ Osnova izvedenice je [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tre
 
 CLI se gradi iz izvornog koda ove iste izvedenice i isporučuje se unutar aplikacije. U javnom repozitoriju nema GitHub Actions radnih tokova za Codeberth; linteri, provjera tipova i odabrani testovi pokreću se lokalno. Postotak pokrivenosti testovima nije objavljen.
 
-[Mapa izmjena, naredbe za poređenje i linkovi na testove (na ruskom)](docs/architecture.md#как-проверить-отличия-от-opencode)
+[Mapa izmjena, naredbe za poređenje i linkovi na testove](docs/architecture.bs.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ CLI se gradi iz izvornog koda ove iste izvedenice i isporučuje se unutar aplika
 
 - U uređivaču projekta možete otvoriti postojeći `AGENTS.md`, koristiti podržanu zamjenu `CLAUDE.md` ili kreirati pravila. Ako se datoteka izmijeni izvan uređivača, on vas upozorava na sukob.
 - Bilješke u memoriji mogu biti lične ili projektne. Slanje zapisa modelu možete isključiti. Prijedlog iz razgovora možete izmijeniti, prihvatiti ili odbiti; sam prijedlog ništa ne upisuje u memoriju.
-- Čarobnjak za prijenos prihvata historiju iz alata Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor i Antigravity, kao i podržani prenosivi JSON. Memoriju i upute birate zasebno u pretpregledu. [Kako funkcioniše prijenos → (na ruskom)](docs/guide.md#перенос-данных)
+- Čarobnjak za prijenos prihvata historiju iz alata Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor i Antigravity, kao i podržani prenosivi JSON. Memoriju i upute birate zasebno u pretpregledu. [Kako funkcioniše prijenos →](docs/guide.bs.md#import)
 
 **Čarobnjak za prijenos razgovora.** Za projekt „Atlas“ odabrana su dva razgovora — iz alata Claude Code i Codex. Razgovor iz Cursora neće biti uvezen.
 
@@ -147,7 +151,7 @@ Snimci ekrana napravljeni su u standardnoj temi Codebertha „Prašnjava ruža�
 | Provjere | Bun Test, Playwright, izolirani scenariji za Chromium i Electron |
 | Distribucija | DMG slika za Apple Silicon; kanal za izdanja Codebertha je GitHub Releases |
 
-[Više o slojevima aplikacije i provjerama → (na ruskom)](docs/architecture.md)
+[Više o slojevima aplikacije i provjerama →](docs/architecture.bs.md)
 
 ## Porijeklo i licenca
 

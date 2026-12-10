@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth 是 <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> 的分支，方便在同一專案中並行處理多項工作。</p>
@@ -57,10 +61,10 @@
 
 | 想做什麼 | 到哪裡看 |
 |---|---|
-| 開始使用、安裝或更新應用程式 | [安裝與首次啟動 （俄文）](docs/guide.md) |
+| 開始使用、安裝或更新應用程式 | [安裝與首次啟動](docs/guide.zht.md) |
 | 了解工作視窗中的工具 | [功能](#features) · [畫面集錦](#gallery) |
-| 移轉對話、規則和筆記 | [匯入與記憶 （俄文）](docs/guide.md#перенос-данных) |
-| 了解歷程、設定和工具存放在哪裡 | [架構、技術堆疊與專案結構 （俄文）](docs/architecture.md) |
+| 移轉對話、規則和筆記 | [匯入與記憶](docs/guide.zht.md#import) |
+| 了解歷程、設定和工具存放在哪裡 | [架構、技術堆疊與專案結構](docs/architecture.zht.md) |
 
 ## 程式碼審查
 
@@ -68,7 +72,7 @@
 
 CLI 由同一個分支的原始碼建置，並隨應用程式一併提供。公開儲存庫沒有供 Codeberth 使用的 GitHub Actions；程式碼靜態檢查、型別檢查和選定的測試都在本機執行。測試覆蓋率未公開。
 
-[變更一覽、比對指令與測試連結 （俄文）](docs/architecture.md#как-проверить-отличия-от-opencode)
+[變更一覽、比對指令與測試連結](docs/architecture.zht.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ CLI 由同一個分支的原始碼建置，並隨應用程式一併提供。公�
 
 - 專案編輯器可開啟現有的 `AGENTS.md`、使用支援的替代檔案 `CLAUDE.md`，或建立新規則。如果檔案在編輯器外遭到修改，編輯器會提示有衝突。
 - 記憶筆記分為個人和專案兩種。你可以關閉將筆記提供給模型的功能。對話中提出的記憶建議可以修改、接受或拒絕；光是提出建議，不會寫入任何內容。
-- 移轉精靈支援匯入 Claude Code、Codex、Kimi Code CLI、OpenCode、Gemini CLI、Cursor、Antigravity 的歷程，以及受支援的可攜式 JSON。記憶和指示可在預覽時分別選取。[了解移轉方式 → （俄文）](docs/guide.md#перенос-данных)
+- 移轉精靈支援匯入 Claude Code、Codex、Kimi Code CLI、OpenCode、Gemini CLI、Cursor、Antigravity 的歷程，以及受支援的可攜式 JSON。記憶和指示可在預覽時分別選取。[了解移轉方式 →](docs/guide.zht.md#import)
 
 **聊天移轉精靈。** 已為「阿特拉斯」專案選取兩段對話，分別來自 Claude Code 和 Codex。Cursor 的聊天不會匯入。
 
@@ -147,7 +151,7 @@ CLI 由同一個分支的原始碼建置，並隨應用程式一併提供。公�
 | 檢查 | Bun Test、Playwright、獨立執行的 Chromium 和 Electron 測試情境 |
 | 發布 | 適用於 Apple Silicon 的 DMG 映像檔；Codeberth 透過 GitHub Releases 發布 |
 
-[進一步了解應用程式的分層與檢查方式 → （俄文）](docs/architecture.md)
+[進一步了解應用程式的分層與檢查方式 →](docs/architecture.zht.md)
 
 ## 專案來源與授權
 

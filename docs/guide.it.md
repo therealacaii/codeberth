@@ -1,0 +1,40 @@
+# Installazione e primo avvio
+
+La prima versione di Codeberth è pensata per i **Mac con Apple Silicon**. Il programma di installazione e la somma di controllo sono disponibili nella pagina delle [versioni](https://github.com/therealacaii/codeberth/releases). Non è necessario installare Git, Bun o una CLI separata di OpenCode.
+
+1. Dalla versione scelta, scarica il file del tipo `Codeberth-<версия>-arm64.dmg`. Gli archivi *Source code* non sono programmi di installazione.
+2. Apri l’immagine disco e trascina Codeberth in «Applicazioni». Espelli l’immagine disco e avvia l’app da «Applicazioni».
+3. Per la prima versione non è prevista la notarizzazione da parte di Apple. Se macOS blocca il primo avvio, verifica la fonte del download. Puoi autorizzare la singola app in «Impostazioni di Sistema → Privacy e sicurezza».
+4. Apri la cartella del progetto, quindi scegli un provider disponibile e un modello. Puoi partire da una chat vuota o importare conversazioni esistenti.
+
+## Configurazione del simulatore iOS
+
+Apri il pannello del simulatore accanto alla chat. Se non hai ancora Xcode, fai clic su «Installa Xcode dall’App Store», quindi avvia Xcode e completa la configurazione. Se sono selezionati solo i Command Line Tools, seleziona l’installazione completa di Xcode in Xcode → Settings → Locations. In Codeberth, fai clic su «Aggiorna elenco dispositivi», poi su «Installa strumenti del simulatore». Se necessario, scarica il runtime iOS dal pannello e seleziona un dispositivo.
+
+Per Gemini usa una chiave API: in questa versione non è disponibile l’accesso tramite Google AI Plan.
+
+## Finestra di lavoro
+
+Seleziona un progetto nel pannello di navigazione e descrivi l’attività da svolgere. Se hai una domanda su un frammento della risposta, selezionalo e poni la domanda nella chat laterale. Per lavorare in parallelo su un’altra attività, scegli «Apri a fianco» nella relativa sessione. Si tratta di una conversazione separata, ma entrambe le attività possono intervenire sugli stessi file: controlla il branch e la directory prima di apportare modifiche.
+
+Quando l’agente ha finito, apri il riepilogo delle verifiche e seleziona «Visualizza modifiche». Il diff locale riguarda la copia di lavoro, mentre l’elenco delle PR si basa sui link della sessione selezionata. Sono fonti diverse: la presenza di una PR non significa che tutte le modifiche locali siano già state inviate a GitHub.
+
+<a name="import"></a>
+
+## Migrazione dei dati
+
+Nella procedura guidata del primo avvio o tramite il comando di migrazione nella palette, scegli l’origine e il progetto di destinazione. Per la cronologia sono supportati Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor, Antigravity e il formato JSON portabile. La procedura guidata legge i formati locali supportati. Se ripeti l’importazione, le conversazioni già riconosciute non vengono aggiunte una seconda volta.
+
+La migrazione delle chat, delle note di memoria e delle regole del progetto avviene con operazioni distinte. Nell’anteprima del contesto, seleziona le voci desiderate; puoi modificare una nota prima di salvarla. L’importazione delle note non ne abilita automaticamente l’invio al modello.
+
+- **Regole del repository:** «Impostazioni → Progetti → progetto desiderato → Generali». Le modifiche vengono salvate nel file delle regole del progetto e possono essere registrate in Git.
+- **Memoria personale e di progetto:** sezione di personalizzazione nelle impostazioni. Controlla l’ambito di ogni nota e abilita l’uso della memoria solo per le note che vuoi inviare al modello.
+- **Cronologia condivisa di OpenCode:** se ti connetti allo stesso servizio locale, non occorre trasferirne manualmente le sessioni. La cronologia appartiene al servizio, mentre Codeberth ha un proprio profilo per l’interfaccia.
+
+## Aggiornamento dell’applicazione
+
+Nell’implementazione locale, Codeberth controlla le proprie versioni pubblicate su GitHub all’avvio e poi ogni 10 minuti, se la verifica automatica è attiva. Per un controllo manuale: **Impostazioni → Generali → Aggiornamenti**.
+
+Quando viene pubblicata una versione più recente con un’immagine disco compatibile, seleziona **«Scarica aggiornamento»**. Al termine del download, chiudi Codeberth e sostituisci l’app in «Applicazioni». La prima versione non prevede l’installazione automatica con riavvio. Aggiornare OpenCode originale non aggiorna Codeberth.app: per l’applicazione serve una versione separata del fork.
+
+[Torna alla panoramica di Codeberth](../README.it.md)

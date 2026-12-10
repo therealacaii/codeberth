@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth er en fork af <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> til flere opgaver i samme projekt.</p>
@@ -57,10 +61,10 @@ OpenCode står for valg af modeller, kørsel af værktøjer, tilladelser og MCP.
 
 | Hvad vil du gøre? | Hvor finder du det? |
 |---|---|
-| Komme i gang, installere eller opdatere appen | [Installation og første opstart (på russisk)](docs/guide.md) |
+| Komme i gang, installere eller opdatere appen | [Installation og første opstart](docs/guide.da.md) |
 | Lære værktøjerne i arbejdsvinduet at kende | [Funktioner](#features) · [Galleri](#gallery) |
-| Overføre samtaler, regler og noter | [Import og hukommelse (på russisk)](docs/guide.md#перенос-данных) |
-| Finde ud af, hvor historik, indstillinger og værktøjer ligger | [Arkitektur, teknologistak og projektstruktur (på russisk)](docs/architecture.md) |
+| Overføre samtaler, regler og noter | [Import og hukommelse](docs/guide.da.md#import) |
+| Finde ud af, hvor historik, indstillinger og værktøjer ligger | [Arkitektur, teknologistak og projektstruktur](docs/architecture.da.md) |
 
 ## Til kodegennemgang
 
@@ -68,7 +72,7 @@ Forken bygger på [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v
 
 CLI'en bygges fra kildekoden i samme fork og følger med appen. Det offentlige repository har ingen GitHub Actions til Codeberth. Linters, typekontrol og udvalgte tests køres lokalt. Testdækningen i procent er ikke offentliggjort.
 
-[Oversigt over ændringer, kommandoer til sammenligning og links til tests (på russisk)](docs/architecture.md#как-проверить-отличия-от-opencode)
+[Oversigt over ændringer, kommandoer til sammenligning og links til tests](docs/architecture.da.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ CLI'en bygges fra kildekoden i samme fork og følger med appen. Det offentlige r
 
 - I projekteditoren kan du åbne en eksisterende `AGENTS.md`, bruge `CLAUDE.md` som understøttet alternativ eller oprette regler. Hvis filen ændres uden for editoren, får du besked om konflikten.
 - Hukommelsesnoter kan være personlige eller projektspecifikke. Du kan slå deling af noterne med modellen fra. Du kan redigere, acceptere eller afvise et forslag fra samtalen. Forslaget i sig selv gemmer ikke noget.
-- Importguiden kan læse historik fra Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor og Antigravity samt fra understøttet portabel JSON. Hukommelse og instruktioner vælges separat i forhåndsvisningen. [Sådan fungerer overførslen → (på russisk)](docs/guide.md#перенос-данных)
+- Importguiden kan læse historik fra Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor og Antigravity samt fra understøttet portabel JSON. Hukommelse og instruktioner vælges separat i forhåndsvisningen. [Sådan fungerer overførslen →](docs/guide.da.md#import)
 
 **Guide til import af chats.** Til projektet »Atlas« er der valgt to samtaler: én fra Claude Code og én fra Codex. Chatten fra Cursor importeres ikke.
 
@@ -147,7 +151,7 @@ Skærmbillederne er taget i Codeberths standardtema »Støvet rosa« med det fik
 | Kontroller | Bun Test, Playwright, isolerede testscenarier for Chromium og Electron |
 | Distribution | DMG-diskbillede til Apple Silicon. Codeberth udgives via GitHub Releases. |
 
-[Læs mere om appens lag og kontroller → (på russisk)](docs/architecture.md)
+[Læs mere om appens lag og kontroller →](docs/architecture.da.md)
 
 ## Oprindelse og licens
 

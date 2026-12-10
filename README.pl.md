@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth to fork <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> do prowadzenia kilku zadań w jednym projekcie.</p>
@@ -57,10 +61,10 @@ Za wybór modeli, uruchamianie narzędzi, uprawnienia i MCP odpowiada OpenCode. 
 
 | Co chcesz zrobić | Gdzie zajrzeć |
 |---|---|
-| Zacząć pracę, zainstalować lub zaktualizować aplikację | [Instalacja i pierwsze uruchomienie (po rosyjsku)](docs/guide.md) |
+| Zacząć pracę, zainstalować lub zaktualizować aplikację | [Instalacja i pierwsze uruchomienie](docs/guide.pl.md) |
 | Poznać narzędzia okna roboczego | [Funkcje](#features) · [Galeria](#gallery) |
-| Przenieść rozmowy, reguły i notatki | [Import i pamięć (po rosyjsku)](docs/guide.md#перенос-данных) |
-| Dowiedzieć się, gdzie znajdują się historia, ustawienia i narzędzia | [Architektura, stos technologiczny i struktura projektu (po rosyjsku)](docs/architecture.md) |
+| Przenieść rozmowy, reguły i notatki | [Import i pamięć](docs/guide.pl.md#import) |
+| Dowiedzieć się, gdzie znajdują się historia, ustawienia i narzędzia | [Architektura, stos technologiczny i struktura projektu](docs/architecture.pl.md) |
 
 ## Do przeglądu kodu
 
@@ -68,7 +72,7 @@ Podstawą forka jest [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tre
 
 CLI jest budowany z kodu źródłowego tego samego forka i dostarczany wraz z aplikacją. W publicznym repozytorium Codeberth nie ma konfiguracji GitHub Actions. Lintery, sprawdzanie typów i wybrane testy uruchamia się lokalnie. Nie opublikowano odsetka pokrycia kodu testami.
 
-[Mapa zmian, polecenia do porównania i linki do testów (po rosyjsku)](docs/architecture.md#как-проверить-отличия-от-opencode)
+[Mapa zmian, polecenia do porównania i linki do testów](docs/architecture.pl.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ CLI jest budowany z kodu źródłowego tego samego forka i dostarczany wraz z ap
 
 - W edytorze projektu można otworzyć istniejący plik `AGENTS.md`, skorzystać z obsługiwanego zamiennika `CLAUDE.md` lub utworzyć reguły. Jeśli plik zostanie zmieniony poza edytorem, edytor zgłosi konflikt.
 - Notatki w pamięci mogą być osobiste lub projektowe. Przekazywanie wpisów modelowi można wyłączyć. Propozycję zapisu pochodzącą z rozmowy można zmienić, zaakceptować lub odrzucić. Sama propozycja niczego nie zapisuje.
-- Kreator przenoszenia danych obsługuje historię z Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor i Antigravity oraz obsługiwany przenośny format JSON. Pamięć i instrukcje wybiera się osobno w podglądzie. [Jak działa przenoszenie danych → (po rosyjsku)](docs/guide.md#перенос-данных)
+- Kreator przenoszenia danych obsługuje historię z Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor i Antigravity oraz obsługiwany przenośny format JSON. Pamięć i instrukcje wybiera się osobno w podglądzie. [Jak działa przenoszenie danych →](docs/guide.pl.md#import)
 
 **Kreator przenoszenia czatów.** Do projektu „Atlas” wybrano dwie rozmowy — z Claude Code i Codex. Czat z Cursor nie zostanie zaimportowany.
 
@@ -147,7 +151,7 @@ Zrzuty ekranu wykonano w standardowym motywie Codeberth „Pudrowy róż”, na 
 | Kontrole | Bun Test, Playwright, izolowane scenariusze testowe w Chromium i Electron |
 | Dystrybucja | Obraz DMG dla Apple Silicon; kanał wydań Codeberth: GitHub Releases |
 
-[Więcej o warstwach aplikacji i kontrolach → (po rosyjsku)](docs/architecture.md)
+[Więcej o warstwach aplikacji i kontrolach →](docs/architecture.pl.md)
 
 ## Pochodzenie i licencja
 

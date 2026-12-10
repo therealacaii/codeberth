@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth est un fork d’<a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> pour mener plusieurs tâches dans le même projet.</p>
@@ -57,10 +61,10 @@ OpenCode prend en charge le choix des modèles, l’exécution des outils, les a
 
 | Ce que vous voulez faire | Où trouver l’information |
 |---|---|
-| Prendre en main, installer ou mettre à jour l’application | [Installation et premier lancement (en russe)](docs/guide.md) |
+| Prendre en main, installer ou mettre à jour l’application | [Installation et premier lancement](docs/guide.fr.md) |
 | Découvrir les outils de l’espace de travail | [Fonctionnalités](#features) · [Galerie](#gallery) |
-| Transférer les conversations, les règles et les notes | [Importation et mémoire (en russe)](docs/guide.md#перенос-данных) |
-| Comprendre où se trouvent l’historique, les paramètres et les outils | [Architecture, pile technique et structure du projet (en russe)](docs/architecture.md) |
+| Transférer les conversations, les règles et les notes | [Importation et mémoire](docs/guide.fr.md#import) |
+| Comprendre où se trouvent l’historique, les paramètres et les outils | [Architecture, pile technique et structure du projet](docs/architecture.fr.md) |
 
 ## Pour la revue de code
 
@@ -68,7 +72,7 @@ Le fork est basé sur [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tr
 
 La CLI est compilée à partir du code source de ce même fork et livrée avec l’application. Le dépôt public ne contient pas de workflows GitHub Actions pour Codeberth ; les linters, la vérification des types et certains tests sont exécutés localement. Le taux de couverture des tests n’est pas publié.
 
-[Vue d’ensemble des modifications, commandes de comparaison et liens vers les tests (en russe)](docs/architecture.md#как-проверить-отличия-от-opencode)
+[Vue d’ensemble des modifications, commandes de comparaison et liens vers les tests](docs/architecture.fr.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ La CLI est compilée à partir du code source de ce même fork et livrée avec l
 
 - L’éditeur de projet permet d’ouvrir un fichier `AGENTS.md` existant, d’utiliser `CLAUDE.md` comme solution de remplacement prise en charge ou de créer des règles. Si le fichier est modifié en dehors de l’éditeur, celui-ci signale le conflit.
 - Les notes de mémoire peuvent être personnelles ou propres au projet. Vous pouvez désactiver leur transmission au modèle. Une suggestion issue d’une conversation peut être modifiée, acceptée ou refusée ; la suggestion seule n’enregistre rien.
-- L’assistant de migration accepte les historiques de Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor et Antigravity, ainsi que le format JSON portable pris en charge. La mémoire et les instructions se sélectionnent séparément dans l’aperçu. [Comment fonctionne la migration → (en russe)](docs/guide.md#перенос-данных)
+- L’assistant de migration accepte les historiques de Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor et Antigravity, ainsi que le format JSON portable pris en charge. La mémoire et les instructions se sélectionnent séparément dans l’aperçu. [Comment fonctionne la migration →](docs/guide.fr.md#import)
 
 **Assistant de migration des conversations.** Deux conversations ont été sélectionnées pour le projet « Atlas » : l’une vient de Claude Code, l’autre de Codex. La conversation provenant de Cursor ne sera pas importée.
 
@@ -147,7 +151,7 @@ Les captures ont été réalisées dans le projet fictif « Atlas », avec le th
 | Vérifications | Bun Test, Playwright, scénarios isolés sous Chromium et Electron |
 | Distribution | Image DMG pour Apple Silicon ; les versions de Codeberth sont publiées sur GitHub Releases |
 
-[En savoir plus sur les couches de l’application et les vérifications → (en russe)](docs/architecture.md)
+[En savoir plus sur les couches de l’application et les vérifications →](docs/architecture.fr.md)
 
 ## Origine et licence
 

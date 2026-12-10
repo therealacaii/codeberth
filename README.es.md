@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth es un fork de <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> para trabajar en varias tareas de un mismo proyecto.</p>
@@ -57,10 +61,10 @@ OpenCode se encarga de la selección de modelos, la ejecución de herramientas, 
 
 | Qué necesitas hacer | Dónde consultarlo |
 |---|---|
-| Empezar a usar la aplicación, instalarla o actualizarla | [Instalación y primer inicio (en ruso)](docs/guide.md) |
+| Empezar a usar la aplicación, instalarla o actualizarla | [Instalación y primer inicio](docs/guide.es.md) |
 | Conocer las herramientas de la ventana de trabajo | [Funciones](#features) · [Galería](#gallery) |
-| Importar conversaciones, reglas y notas | [Importación y memoria (en ruso)](docs/guide.md#перенос-данных) |
-| Entender dónde se guardan el historial y los ajustes y dónde están las herramientas | [Arquitectura, tecnologías y estructura del proyecto (en ruso)](docs/architecture.md) |
+| Importar conversaciones, reglas y notas | [Importación y memoria](docs/guide.es.md#import) |
+| Entender dónde se guardan el historial y los ajustes y dónde están las herramientas | [Arquitectura, tecnologías y estructura del proyecto](docs/architecture.es.md) |
 
 ## Para la revisión de código
 
@@ -68,7 +72,7 @@ El fork se basa en [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/
 
 La CLI se compila a partir del código fuente de este mismo fork y se distribuye con la aplicación. El repositorio público no tiene GitHub Actions para Codeberth; los linters, la comprobación de tipos y un conjunto de pruebas seleccionadas se ejecutan en local. No se ha publicado el porcentaje de cobertura.
 
-[Mapa de cambios, comandos de comparación y enlaces a las pruebas (en ruso)](docs/architecture.md#как-проверить-отличия-от-opencode)
+[Mapa de cambios, comandos de comparación y enlaces a las pruebas](docs/architecture.es.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ La CLI se compila a partir del código fuente de este mismo fork y se distribuye
 
 - El editor del proyecto permite abrir un `AGENTS.md` existente, usar `CLAUDE.md` como alternativa compatible o crear reglas. Si el archivo se modifica fuera del editor, este avisa del conflicto.
 - Las notas de memoria pueden ser personales o de proyecto. Puedes desactivar el envío de las notas al modelo. Puedes editar, aceptar o rechazar una sugerencia surgida de la conversación; la sugerencia por sí sola no guarda nada.
-- El asistente de importación admite el historial de Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor y Antigravity, así como el formato JSON portátil compatible. La memoria y las instrucciones se seleccionan por separado en la vista previa. [Cómo funciona la importación → (en ruso)](docs/guide.md#перенос-данных)
+- El asistente de importación admite el historial de Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor y Antigravity, así como el formato JSON portátil compatible. La memoria y las instrucciones se seleccionan por separado en la vista previa. [Cómo funciona la importación →](docs/guide.es.md#import)
 
 **Asistente de importación de chats.** Para el proyecto «Atlas» se han seleccionado dos conversaciones: una de Claude Code y otra de Codex. El chat de Cursor no se importará.
 
@@ -147,7 +151,7 @@ Las capturas se hicieron con el tema estándar de Codeberth «Rosa empolvado» y
 | Comprobaciones | Bun Test, Playwright, escenarios aislados de Chromium y Electron |
 | Distribución | Imagen DMG para Apple Silicon; las versiones de Codeberth se publican en GitHub Releases |
 
-[Más información sobre las capas de la aplicación y las comprobaciones → (en ruso)](docs/architecture.md)
+[Más información sobre las capas de la aplicación y las comprobaciones →](docs/architecture.es.md)
 
 ## Origen y licencia
 

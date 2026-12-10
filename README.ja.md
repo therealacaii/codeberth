@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/codeberth-wordmark.svg" width="254" alt="Codeberth">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codeberth-wordmark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/codeberth-wordmark-dark.gif">
+    <img src="docs/images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
+  </picture>
 </p>
 
 <p align="center">Codeberth は、同じプロジェクトで複数の作業を進めるための <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> のフォークです。</p>
@@ -57,10 +61,10 @@
 
 | やりたいこと | 参照先 |
 |---|---|
-| アプリを使い始める、インストールする、アップデートする | [インストールと初回起動 （ロシア語）](docs/guide.md) |
+| アプリを使い始める、インストールする、アップデートする | [インストールと初回起動](docs/guide.ja.md) |
 | 作業ウィンドウのツールを把握する | [機能](#features) · [ギャラリー](#gallery) |
-| チャット履歴、ルール、メモを移行する | [インポートとメモリ （ロシア語）](docs/guide.md#перенос-данных) |
-| 履歴、設定、ツールがどこにあるかを把握する | [アーキテクチャ、技術スタック、プロジェクト構成 （ロシア語）](docs/architecture.md) |
+| チャット履歴、ルール、メモを移行する | [インポートとメモリ](docs/guide.ja.md#import) |
+| 履歴、設定、ツールがどこにあるかを把握する | [アーキテクチャ、技術スタック、プロジェクト構成](docs/architecture.ja.md) |
 
 ## コードレビュー向け
 
@@ -68,7 +72,7 @@
 
 CLIはこのフォークと同じソースコードからビルドされ、アプリに同梱されます。公開リポジトリにはCodeberth用のGitHub Actionsはありません。リンター、型チェック、一部のテストはローカルで実行します。テストカバレッジの割合は公開されていません。
 
-[変更箇所の一覧、比較用コマンド、テストへのリンク （ロシア語）](docs/architecture.md#как-проверить-отличия-от-opencode)
+[変更箇所の一覧、比較用コマンド、テストへのリンク](docs/architecture.ja.md#compare-with-opencode)
 
 <a name="features"></a>
 
@@ -98,7 +102,7 @@ CLIはこのフォークと同じソースコードからビルドされ、ア�
 
 - プロジェクトのエディターでは、既存の `AGENTS.md` を開くほか、対応する代替ファイル `CLAUDE.md` を使ったり、新しいルールを作成したりできます。ファイルが外部で変更されると、エディターが競合を通知します。
 - メモリのメモには、個人用とプロジェクト用があります。モデルへのメモの送信は無効にできます。チャットから提案された内容は編集、承認、却下でき、提案されただけでは何も保存されません。
-- 移行ウィザードは、Claude Code、Codex、Kimi Code CLI、OpenCode、Gemini CLI、Cursor、Antigravityの履歴と、対応する移行用JSONを取り込めます。メモリと指示はプレビューで個別に選択します。[移行の仕組み → （ロシア語）](docs/guide.md#перенос-данных)
+- 移行ウィザードは、Claude Code、Codex、Kimi Code CLI、OpenCode、Gemini CLI、Cursor、Antigravityの履歴と、対応する移行用JSONを取り込めます。メモリと指示はプレビューで個別に選択します。[移行の仕組み →](docs/guide.ja.md#import)
 
 **チャット移行ウィザード。** プロジェクト「アトラス」には、Claude CodeとCodexから1件ずつ、計2件のチャットが選択されています。Cursorのチャットはインポートされません。
 
@@ -147,7 +151,7 @@ CLIはこのフォークと同じソースコードからビルドされ、ア�
 | チェック | Bun Test、Playwright、ChromiumとElectronの分離されたテストシナリオ |
 | 配布 | Apple Silicon向けDMGイメージ。CodeberthのリリースチャネルはGitHub Releases |
 
-[アプリの各レイヤーとチェックの詳細 → （ロシア語）](docs/architecture.md)
+[アプリの各レイヤーとチェックの詳細 →](docs/architecture.ja.md)
 
 ## フォークの由来とライセンス
 
