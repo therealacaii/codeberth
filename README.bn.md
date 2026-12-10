@@ -1,21 +1,11 @@
-<p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
-</p>
-<p align="center">ওপেন সোর্স এআই কোডিং এজেন্ট।</p>
-<p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
-</p>
+<img src="docs/images/codeberth.svg" width="88" height="88" alt="Codeberth">
+
+# Codeberth
+
+Codeberth হলো একই প্রকল্পে একাধিক কাজ করার জন্য [OpenCode Desktop](https://github.com/anomalyco/opencode)-এর একটি ফর্ক। পাশাপাশি সেশন খুলুন, খসড়া আলাদা রাখুন এবং বর্তমান চ্যাট ছাড়াই প্রতিটি সেশনের পুল রিকোয়েস্ট দেখুন।
 
 <p align="center">
-  <a href="README.md">English</a> |
+  <a href="README.en.md">English</a> |
   <a href="README.zh.md">简体中文</a> |
   <a href="README.zht.md">繁體中文</a> |
   <a href="README.ko.md">한국어</a> |
@@ -26,7 +16,7 @@
   <a href="README.da.md">Dansk</a> |
   <a href="README.ja.md">日本語</a> |
   <a href="README.pl.md">Polski</a> |
-  <a href="README.ru.md">Русский</a> |
+  <a href="README.md">Русский</a> |
   <a href="README.bs.md">Bosanski</a> |
   <a href="README.ar.md">العربية</a> |
   <a href="README.no.md">Norsk</a> |
@@ -39,76 +29,20 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+**Apple Silicon-এর জন্য ডাউনলোড:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [রিলিজ ও SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19)
 
----
+![Codeberth](docs/images/split.png)
 
-### ইনস্টলেশন (Installation)
+`/btw` দিয়ে আলাদা চ্যাটে পরের প্রশ্ন করুন, কথোপকথন ও প্রকল্পের নির্দেশনা আমদানি করুন এবং মডেলে কোন নোট পাঠাবেন তা বেছে নিন। পরীক্ষামূলক iOS সিমুলেটর প্যানেলের জন্য Xcode প্রয়োজন।
 
-```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
+## প্রথমবার চালু করা
 
-# Package managers
-npm i -g @opencode/cli@latest      # or bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS and Linux (recommended, always up to date)
-brew install opencode              # macOS and Linux (official brew formula, updated less)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Any OS
-nix run github:anomalyco/opencode  # Nix
-```
+DMG খুলে Codeberth-কে Applications ফোল্ডারে টেনে নিন এবং সেখান থেকে চালু করুন। macOS আটকে দিলে System Settings → Privacy & Security → Open Anyway বেছে নিন।
 
-> [!TIP]
-> ইনস্টল করার আগে ০.১.x এর চেয়ে পুরোনো ভার্সনগুলো মুছে ফেলুন।
+[ইনস্টল ও আমদানির নির্দেশিকা (রুশ ভাষায়)](docs/guide.md)
 
-### ডেস্কটপ অ্যাপ (BETA)
+## কোড পর্যালোচনা
 
-OpenCode ডেস্কটপ অ্যাপ্লিকেশন হিসেবেও উপলব্ধ। [opencode.ai/download](https://opencode.ai/download) থেকে ডাউনলোড করুন।
+এর ভিত্তি OpenCode v2.5.0। একই সোর্স ট্রি থেকে সংযুক্ত CLI তৈরি হয়। GitHub Actions ওয়ার্কফ্লো বা প্রকাশিত টেস্ট কভারেজ রিপোর্ট নেই।
 
-| প্ল্যাটফর্ম           | ডাউনলোড                            |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, or `.AppImage`     |
-
-```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
-```
-
-#### ইনস্টলেশন ডিরেক্টরি (Installation Directory)
-
-ইনস্টল স্ক্রিপ্টটি `$HOME/.opencode/bin`-এ OpenCode ইনস্টল করে।
-
-### এজেন্টস (Agents)
-
-OpenCode এ দুটি বিল্ট-ইন এজেন্ট রয়েছে যা আপনি `Tab` কি(key) দিয়ে পরিবর্তন করতে পারবেন।
-
-- **build** - ডিফল্ট, ডেভেলপমেন্টের কাজের জন্য সম্পূর্ণ অ্যাক্সেসযুক্ত এজেন্ট
-- **plan** - বিশ্লেষণ এবং কোড এক্সপ্লোরেশনের জন্য রিড-ওনলি এজেন্ট
-  - ডিফল্টভাবে ফাইল এডিট করতে দেয় না
-  - ব্যাশ কমান্ড চালানোর আগে অনুমতি চায়
-  - অপরিচিত কোডবেস এক্সপ্লোর করা বা পরিবর্তনের পরিকল্পনা করার জন্য আদর্শ
-
-এছাড়াও জটিল অনুসন্ধান এবং মাল্টিস্টেপ টাস্কের জন্য একটি **general** সাবএজেন্ট অন্তর্ভুক্ত রয়েছে।
-এটি অভ্যন্তরীণভাবে ব্যবহৃত হয় এবং মেসেজে `@general` লিখে ব্যবহার করা যেতে পারে।
-
-এজেন্টদের সম্পর্কে আরও জানুন: [docs](https://opencode.ai/docs/agents)।
-
-### ডকুমেন্টেশন (Documentation)
-
-কিভাবে OpenCode কনফিগার করবেন সে সম্পর্কে আরও তথ্যের জন্য, [**আমাদের ডকস দেখুন**](https://opencode.ai/docs)।
-
-### অবদান (Contributing)
-
-আপনি যদি OpenCode এ অবদান রাখতে চান, অনুগ্রহ করে একটি পুল রিকোয়েস্ট সাবমিট করার আগে আমাদের [কন্ট্রিবিউটিং ডকস](./CONTRIBUTING.md) পড়ে নিন।
-
-### OpenCode এর উপর বিল্ডিং (Building on OpenCode)
-
-আপনি যদি এমন প্রজেক্টে কাজ করেন যা OpenCode এর সাথে সম্পর্কিত এবং প্রজেক্টের নামের অংশ হিসেবে "opencode" ব্যবহার করেন, উদাহরণস্বরূপ "opencode-dashboard" বা "opencode-mobile", তবে দয়া করে আপনার README তে একটি নোট যোগ করে স্পষ্ট করুন যে এই প্রজেক্টটি OpenCode দল দ্বারা তৈরি হয়নি এবং আমাদের সাথে এর কোনো সরাসরি সম্পর্ক নেই।
-
----
-
-**আমাদের কমিউনিটিতে যুক্ত হোন** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+[পরিবর্তন, তুলনার কমান্ড ও পরীক্ষা (রুশ ভাষায়)](docs/architecture.md#как-проверить-отличия-от-opencode) · [MIT](LICENSE)

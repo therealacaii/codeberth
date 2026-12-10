@@ -1,21 +1,11 @@
-<p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
-</p>
-<p align="center">AI-агент для програмування з відкритим кодом.</p>
-<p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
-</p>
+<img src="docs/images/codeberth.svg" width="88" height="88" alt="Codeberth">
+
+# Codeberth
+
+Codeberth — форк [OpenCode Desktop](https://github.com/anomalyco/opencode) для паралельної роботи над кількома завданнями в одному проєкті. Відкривайте сеанси поруч, зберігайте чернетки окремо й переглядайте pull request кожного сеансу, не виходячи з поточного чату.
 
 <p align="center">
-  <a href="README.md">English</a> |
+  <a href="README.en.md">English</a> |
   <a href="README.zh.md">简体中文</a> |
   <a href="README.zht.md">繁體中文</a> |
   <a href="README.ko.md">한국어</a> |
@@ -26,7 +16,7 @@
   <a href="README.da.md">Dansk</a> |
   <a href="README.ja.md">日本語</a> |
   <a href="README.pl.md">Polski</a> |
-  <a href="README.ru.md">Русский</a> |
+  <a href="README.md">Русский</a> |
   <a href="README.bs.md">Bosanski</a> |
   <a href="README.ar.md">العربية</a> |
   <a href="README.no.md">Norsk</a> |
@@ -39,77 +29,20 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+**Завантажити для Apple Silicon:** [Codeberth 2.5.0 (19) · .dmg](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg) · [Випуск і SHA-256](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19)
 
----
+![Codeberth](docs/images/split.png)
 
-### Встановлення
+Ставте уточнення в окремому чаті через `/btw`, імпортуйте розмови та інструкції проєкту й обирайте, які нотатки отримає модель. Експериментальна панель симулятора iOS потребує Xcode.
 
-```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
+## Перший запуск
 
-# Менеджери пакетів
-npm i -g @opencode/cli@latest      # або bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS і Linux (рекомендовано, завжди актуально)
-brew install opencode              # macOS і Linux (офіційна формула Homebrew, оновлюється рідше)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Будь-яка ОС
-nix run github:anomalyco/opencode  # Nix
-```
+Відкрийте DMG, перетягніть Codeberth у «Програми» й запустіть звідти. Якщо macOS заблокує запуск, відкрийте «Системні параметри → Приватність і безпека → Все одно відкрити».
 
-> [!TIP]
-> Перед встановленням видаліть версії старші за 0.1.x.
+[Посібник зі встановлення та імпорту (російською)](docs/guide.md)
 
-### Десктопний застосунок (BETA)
+## Огляд коду
 
-OpenCode також доступний як десктопний застосунок. Завантажуйте з [opencode.ai/download](https://opencode.ai/download).
+База форка — OpenCode v2.5.0. Вбудований CLI збирається з того самого дерева коду. У репозиторії немає GitHub Actions, звіт про покриття тестами не опубліковано.
 
-| Платформа             | Завантаження                       |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm` або AppImage        |
-
-```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
-```
-
-#### Каталог встановлення
-
-Скрипт встановлення встановлює OpenCode в `$HOME/.opencode/bin`.
-
-### Агенти
-
-OpenCode містить два вбудовані агенти, між якими можна перемикатися клавішею `Tab`.
-
-- **build** - Агент за замовчуванням із повним доступом для завдань розробки
-- **plan** - Агент лише для читання для аналізу та дослідження коду
-  - За замовчуванням забороняє редагування файлів
-  - Запитує дозвіл перед запуском bash-команд
-  - Ідеально підходить для дослідження незнайомих кодових баз або планування змін
-
-Також доступний допоміжний агент **general** для складного пошуку та багатокрокових завдань.
-Він використовується всередині системи й може бути викликаний у повідомленнях через `@general`.
-
-Дізнайтеся більше про [agents](https://opencode.ai/docs/agents).
-
-### Документація
-
-Щоб дізнатися більше про налаштування OpenCode, [**перейдіть до нашої документації**](https://opencode.ai/docs).
-
-### Внесок
-
-Якщо ви хочете зробити внесок в OpenCode, будь ласка, прочитайте нашу [документацію для контриб'юторів](./CONTRIBUTING.md) перед надсиланням pull request.
-
-### Проєкти на базі OpenCode
-
-Якщо ви працюєте над проєктом, пов'язаним з OpenCode, і використовуєте "opencode" у назві, наприклад "opencode-dashboard" або "opencode-mobile", додайте примітку до свого README.
-Уточніть, що цей проєкт не створений командою OpenCode і жодним чином не афілійований із нами.
-
----
-
-**Приєднуйтеся до нашої спільноти** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+[Зміни, команди порівняння й тести (російською)](docs/architecture.md#как-проверить-отличия-от-opencode) · [MIT](LICENSE)
