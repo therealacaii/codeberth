@@ -1,4 +1,4 @@
-import { versionLabel } from "./version-label"
+import { versionLabel } from "@opencode/util/codeberth-version"
 import { showToast } from "@opencode/ui/toast"
 import { Show } from "solid-js"
 import { usePlugin } from "@opencode/plugin/gui"

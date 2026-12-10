@@ -2,6 +2,7 @@ import { createEffect, createMemo, createResource, createSignal, onCleanup, Show
 import { writeClipboard } from "@opencode/session-ui/copy"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Tooltip } from "@opencode/ui/tooltip"
+import { versionLabel } from "@opencode/util/codeberth-version"
 import { isCodeberth } from "@/runtime/brand"
 import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
@@ -47,7 +48,7 @@ export function SettingsAbout(props: { active: boolean }) {
   const [copyState, setCopyState] = createSignal(INITIAL_ABOUT_COPY_STATE)
   const copy = createMemo(() => selectAboutCopyView(copyState()))
   const version = () => platform.version ?? language.t("settings.about.devVersion")
-  const versionLabel = () => language.t("settings.about.version", { version: version() })
+  const copyLabel = () => isCodeberth ? `Codeberth ${versionLabel(version())}` : language.t("settings.about.version", { version: version() })
   let copyTimer: ReturnType<typeof setTimeout> | undefined
 
   const [otherContributors] = createResource(
@@ -135,10 +136,10 @@ export function SettingsAbout(props: { active: boolean }) {
               class="settings-about-version"
               disabled={copy().disabled}
               aria-label={language.t(copy().copied ? "common.copied" : "ui.message.copy")}
-              onClick={() => dispatchCopy({ type: "copy.requested", text: versionLabel() })}
+              onClick={() => dispatchCopy({ type: "copy.requested", text: copyLabel() })}
             >
               <span>
-                {language.rich("settings.about.version", {
+                {isCodeberth ? <bdi dir="ltr">{copyLabel()}</bdi> : language.rich("settings.about.version", {
                   version: <bdi dir="ltr">{version()}</bdi>,
                 })}
               </span>
