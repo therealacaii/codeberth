@@ -1,0 +1,354 @@
+/* New navigation Sessions list. Rows are the tab rows (tab-nav.css); only what the list adds is styled here. */
+
+[data-slot="navigation-row"][data-archived] [data-titlebar-tab] {
+  opacity: 0.5;
+}
+
+[data-slot="navigation-row"][data-archived]:is(:hover, :focus-within, [data-selected]) [data-titlebar-tab] {
+  opacity: 1;
+}
+
+/* The shelf's divider runs the sidebar's full width, past the list's insets. */
+[data-slot="navigation-running-shelf"] {
+  margin-block-end: 12px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--v2-border-border-muted);
+}
+
+[data-slot="navigation-running-shelf"][data-bottom] {
+  margin-block: 8px 0;
+  padding-block: 8px 0;
+  border-block-start: 1px solid var(--v2-border-border-muted);
+  border-block-end: 0;
+}
+
+/* Detailed rows number their project icon while ⌘ is held, as tab rows do. */
+[data-slot="navigation-row-icon"] :is([data-slot="project-avatar-initial"], [data-slot="project-avatar-label"]) {
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out,
+    filter 160ms ease-out,
+    visibility 160ms;
+}
+
+[data-slot="navigation-row-icon"] [data-slot="project-avatar-label"] {
+  opacity: 0;
+  transform: translateY(6px);
+  filter: blur(1px);
+}
+
+[data-shortcut-hints] [data-slot="navigation-row-icon"] [data-slot="project-avatar-label"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+[data-shortcut-hints]
+  [data-slot="navigation-row-icon"]
+  [data-slot="project-avatar-initial"]:has(~ [data-slot="project-avatar-label"]) {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="navigation-row-icon"] :is([data-slot="project-avatar-initial"], [data-slot="project-avatar-label"]) {
+    transition: none;
+  }
+}
+
+/*
+ * Inline row actions take the status mark's place while the pointer or focus is on the row. Behind them the row's own
+ * fill fades in, so the title fades out under the buttons instead of being cut. The fade widens with more buttons.
+ */
+[data-slot="navigation-row"] {
+  --navigation-row-fill: transparent;
+  --navigation-row-fade: 16px;
+}
+
+[data-slot="navigation-row-indicator"] {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 4px;
+  z-index: 11;
+  display: flex;
+}
+
+[data-slot="navigation-row-indicator"]:empty {
+  display: none;
+}
+
+[data-slot="navigation-row"]:has(> [data-slot="navigation-row-indicator"]:not(:empty)) {
+  --navigation-indicator-space: 28px;
+  --tab-link-end-inset: var(--navigation-indicator-space);
+}
+
+[data-slot="navigation-row"]:has(> [data-slot="navigation-row-indicator"]:not(:empty))
+  :nth-child(1 of [data-slot="navigation-row-line"]) {
+  padding-inline-end: var(--navigation-indicator-space);
+}
+
+[data-slot="navigation-row"]:has(> [data-slot="navigation-row-indicator"]:not(:empty))
+  [data-titlebar-tab][data-status] {
+  --tab-link-end-inset: calc(var(--navigation-indicator-space) + 20px);
+}
+
+[data-slot="navigation-row"]:has(> [data-slot="navigation-row-indicator"]:not(:empty))
+  [data-titlebar-tab]:not([data-editing="true"])
+  [data-slot="tab-link"] {
+  mask-image: none;
+}
+
+[data-slot="navigation-row"]:has(> [data-slot="navigation-row-indicator"]:not(:empty))
+  [data-titlebar-tab]:not([data-editing="true"])
+  [data-titlebar-tab-title] {
+  text-overflow: ellipsis;
+}
+
+[data-slot="navigation-row"]:has(> [data-slot="navigation-row-indicator"]:not(:empty)) [data-slot="tab-close"] {
+  inset-inline-end: var(--navigation-indicator-space);
+}
+
+[data-slot="navigation-row"] [data-slot="tab-close"]:not(:has(> button)) [data-slot="tab-status"] {
+  inset-inline-end: 0;
+}
+
+[data-slot="navigation-row"][data-details="detailed"] > [data-slot="navigation-row-indicator"] {
+  inset-block-start: 4px;
+}
+
+[data-project-section] > [data-slot="navigation-section-header"] {
+  height: 34px;
+}
+
+[data-project-section] + [data-project-section] {
+  margin-block-start: 4px;
+}
+
+[data-project-section] > [data-titlebar-tab-list] {
+  width: auto;
+  margin-inline-start: 18px;
+  margin-block-start: 4px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--v2-border-border-muted);
+}
+
+[data-project-section] > [data-slot="navigation-section-header"] > [data-slot="navigation-section-toggle"] {
+  height: 100%;
+  gap: 6px;
+  color: var(--v2-text-text-base);
+}
+
+[data-project-section] [data-slot="navigation-section-label"] {
+  flex: 1;
+}
+
+[data-project-section] [data-slot="navigation-section-leading"],
+[data-project-section] [data-slot="navigation-section-leading"] [data-component="project-avatar-v2"] {
+  width: 22px;
+  height: 22px;
+}
+
+[data-project-section] [data-slot="navigation-section-leading"] [data-slot="project-avatar-surface"] {
+  border-radius: 6px;
+}
+
+[data-working-card] [data-slot="navigation-row-icon"],
+[data-working-card] [data-slot="navigation-row-icon"] [data-component="project-avatar-v2"] {
+  width: 18px;
+  height: 18px;
+}
+
+[data-working-card] [data-slot="navigation-row-lines"] {
+  gap: 2px;
+  padding: 3px 8px;
+}
+
+[data-working-card] [data-slot="navigation-row-line"]:nth-child(1 of [data-slot="navigation-row-line"]) {
+  height: 18px;
+}
+
+[data-working-card] [data-slot="navigation-row-line"] + [data-slot="navigation-row-line"] {
+  padding-inline-start: 26px;
+  font-size: 12px;
+}
+
+[data-working-card] [data-slot="navigation-row-age"] {
+  margin-inline-start: auto;
+}
+
+[data-working-card][data-details="detailed"] > [data-slot="navigation-row-indicator"] {
+  inset-block-start: 2px;
+}
+
+[data-working-section] > [data-slot="navigation-section-header"],
+[data-working-section] [data-slot="navigation-section-toggle"] {
+  height: 24px;
+}
+
+[data-working-section] [data-slot="navigation-section-toggle"] {
+  color: var(--v2-text-text-muted);
+}
+
+[data-slot="navigation-row"]:has([data-editing="true"], [data-slot="navigation-rename"])
+  > [data-slot="navigation-row-indicator"] {
+  display: none;
+}
+
+[data-slot="navigation-row"]:has(> [data-slot="navigation-row-actions"] > :nth-child(2)) {
+  --navigation-row-fade: 24px;
+}
+
+[data-slot="navigation-row"]:is(:hover, :focus-within) {
+  --navigation-row-fill: var(--v2-overlay-simple-overlay-hover);
+}
+
+[data-slot="navigation-row"][data-selected] {
+  --navigation-row-fill: var(--v2-overlay-simple-overlay-pressed);
+}
+
+[data-theme="codeberth"] [data-slot="navigation-row"][data-selected] {
+  --navigation-row-fill: color-mix(in srgb, var(--v2-text-text-accent) 15%, var(--v2-background-bg-deep));
+}
+
+[data-slot="navigation-row-actions"] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--navigation-indicator-space, 0);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  margin-block: auto;
+  padding-inline: var(--navigation-row-fade) 4px;
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
+  background:
+    linear-gradient(to right, transparent, var(--navigation-row-fill) var(--navigation-row-fade)),
+    linear-gradient(to right, transparent, var(--v2-background-bg-deep) var(--navigation-row-fade));
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-slot="navigation-row-actions"]:dir(rtl) {
+  background:
+    linear-gradient(to left, transparent, var(--navigation-row-fill) var(--navigation-row-fade)),
+    linear-gradient(to left, transparent, var(--v2-background-bg-deep) var(--navigation-row-fade));
+}
+
+[data-slot="navigation-row-actions"]:empty {
+  display: none;
+}
+
+/* On a two-line row they sit on the first line, over the time. */
+[data-slot="navigation-row"][data-details="detailed"] > [data-slot="navigation-row-actions"] {
+  inset-block: 0 auto;
+  height: 32px;
+  border-end-end-radius: 0;
+}
+
+[data-working-card][data-details="detailed"] > [data-slot="navigation-row-actions"] {
+  height: 24px;
+}
+
+[data-slot="navigation-row"]:is(:hover, :focus-within):not(:has([data-editing="true"], [data-slot="navigation-rename"]))
+  > [data-slot="navigation-row-actions"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  [data-slot="navigation-row"]:has(> [data-slot="navigation-row-actions"]:not(:empty)):is(:hover, :focus-within)
+    :is(
+      [data-slot="tab-status"],
+      [data-slot="tab-label"],
+      :nth-child(1 of [data-slot="navigation-row-line"]) [data-slot="navigation-row-age"],
+      [data-slot="navigation-row-status"]
+    ) {
+    opacity: 0;
+  }
+}
+
+/* Group squares in menus line up with menu icons. */
+[data-component="menu-v2-item"] [data-slot="pinned-group-rect"] {
+  margin: 3px;
+}
+
+@media (forced-colors: active) {
+  [data-slot="navigation-row-link"][data-state="active"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* Under a project heading the hidden avatar takes no room; holding the mod key brings its slot back for the number. */
+[data-slot="navigation-row"][data-under-project] [data-slot="project-avatar-slot"] {
+  width: 0;
+  margin-inline-end: -8px;
+}
+
+[data-shortcut-hints] [data-slot="navigation-row"][data-under-project] [data-slot="project-avatar-slot"] {
+  width: 16px;
+  margin-inline-end: 0;
+}
+
+/* Session names are regular weight in text-base. */
+[data-slot="navigation-row"] [data-slot="tab-link"] {
+  font-weight: var(--font-weight-regular);
+  color: var(--v2-text-text-base);
+}
+
+/* The current session's title is medium, so it stands out from the rest without a second colour. */
+[data-slot="navigation-row"][data-selected] :is([data-slot="tab-link"], [data-slot="navigation-row-title"]) {
+  font-weight: var(--font-weight-medium);
+}
+
+[data-component="navigation-list"] [data-titlebar-tab-list][data-orientation="vertical"] {
+  gap: 3px;
+}
+
+/* With a server line under the project's name, the line would cross the server icon, so it starts at the first child. */
+[data-slot="navigation-row"]:has([data-slot="navigation-row-lines"][data-lines="3"])
+  > [data-slot="navigation-subagent-stem"][data-nesting="named"] {
+  display: none;
+}
+
+/* A group you made: its colour square alone, at the start edge where project avatars sit, as far before the group's
+   name as an avatar is before a title. */
+[data-slot="navigation-section-leading"]:has(> [data-slot="navigation-group-mark"]) {
+  width: auto;
+  justify-content: flex-start;
+}
+
+[data-slot="navigation-group-mark"] {
+  display: flex;
+}
+
+/* A group's sessions sit under its marker, with a line from the marker down to the last title, as subagents sit under
+   their parent. They indent to the group's name, so the line runs through the marker's centre. */
+[data-titlebar-tab-list][data-group-rail] {
+  position: relative;
+  padding-inline-start: 18px;
+}
+
+[data-titlebar-tab-list][data-group-rail]::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 12.5px;
+  inset-block: 0 6px;
+  width: 1px;
+  background: var(--v2-border-border-strong);
+  pointer-events: none;
+}
+
+[data-titlebar-tab-list][data-group-rail="detailed"]::before {
+  inset-block-end: 8px;
+}
+
+/* Groups folded down to their headings sit 6px apart, half the gap between sections, so they read as one list. */
+[data-kind="group"][data-collapsed] + [data-kind="group"] {
+  margin-block-start: -6px;
+}

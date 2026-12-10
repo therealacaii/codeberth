@@ -1,0 +1,43 @@
+.codeberth-square-wave {
+  --codeberth-wave-color: var(--v2-text-text-accent);
+  mask-size: 100% 100%;
+}
+
+[data-component="new-session-wordmark"] .codeberth-square-wave {
+  --codeberth-wave-color: color-mix(in srgb, var(--v2-text-text-accent) 64%, var(--v2-background-bg-base));
+}
+
+.codeberth-wave-light {
+  background: linear-gradient(
+    90deg,
+    transparent 27%,
+    color-mix(in srgb, var(--codeberth-wave-color) 45%, transparent) 37%,
+    var(--codeberth-wave-color) 50%,
+    color-mix(in srgb, var(--codeberth-wave-color) 45%, transparent) 63%,
+    transparent 73%
+  );
+  transform: translateX(-75%);
+  /* The band travels 1.5 wordmark widths, advancing one square column per step. */
+  animation: codeberth-square-wave 2200ms steps(calc(var(--codeberth-wave-columns) * 1.5));
+}
+
+.codeberth-square-wave[data-paused] .codeberth-wave-light,
+#root:has(> [data-component="startup-overlay"]) [data-component="new-session-wordmark"] .codeberth-wave-light {
+  animation-play-state: paused;
+}
+
+@keyframes codeberth-square-wave {
+  to {
+    transform: translateX(75%);
+  }
+}
+
+:root[data-motion="reduce"] .codeberth-square-wave {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .codeberth-square-wave {
+    display: none;
+  }
+}

@@ -19,7 +19,7 @@ Codeberth — форк [OpenCode Desktop](https://github.com/anomalyco/opencode)
 
 Выбор моделей, выполнение инструментов, разрешения и MCP предоставляет OpenCode. Форк сохраняет совместимость с общей локальной историей; его основные изменения сосредоточены в рабочем окне, переносе данных и управлении контекстом.
 
-**Платформа первого выпуска:** macOS на Apple Silicon. **Статус:** локальное превью. Здесь опубликована документация; публичного установщика и исходников Codeberth пока нет. Когда выйдет первый установщик, он появится в [GitHub Releases](https://github.com/therealacaii/codeberth/releases).
+**Скачать для macOS на Apple Silicon:** [Codeberth 2.5.0-codeberth.18 (.dmg)](https://github.com/therealacaii/codeberth/releases/download/v2.5.0-codeberth.18/Codeberth-2.5.0-codeberth.18-arm64.dmg) · [релиз и SHA-256](https://github.com/therealacaii/codeberth/releases/tag/v2.5.0-codeberth.18).
 
 ![Боковое уточнение о пустом поисковом запросе рядом с основной задачей в проекте «Атлас»](docs/images/side-chat.png)
 

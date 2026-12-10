@@ -1,0 +1,57 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "id": "codeberth",
+  "name": "Dusty Rose",
+  "light": {
+    "palette": {
+      "neutral": "#FFFFFF",
+      "ink": "#241B21",
+      "primary": "#963C65",
+      "accent": "#60505C",
+      "interactive": "#963C65",
+      "success": "#16874A",
+      "warning": "#946900",
+      "error": "#C83940",
+      "info": "#3462AA"
+    },
+    "overrides": {
+      "background-base": "#FAF8F9"
+    },
+    "v2Overrides": {
+      "v2-grey-100": "#FAF8F9",
+      "v2-background-bg-accent": "#963C65",
+      "v2-text-text-accent": "var(--v2-background-bg-accent)",
+      "v2-text-text-accent-hover": "#79304F",
+      "v2-icon-icon-accent": "var(--v2-text-text-accent)",
+      "v2-icon-icon-accent-hover": "var(--v2-text-text-accent-hover)",
+      "v2-border-border-focus": "var(--v2-text-text-accent)"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#1C191C",
+      "ink": "#FBEAF3",
+      "primary": "#F3A5C3",
+      "accent": "#FBEAF3",
+      "interactive": "#F3A5C3",
+      "success": "#66C88F",
+      "warning": "#F1BE55",
+      "error": "#F27D86",
+      "info": "#8DB4FF"
+    },
+    "overrides": {
+      "background-base": "#161416"
+    },
+    "v2Overrides": {
+      "v2-grey-1200": "#161416",
+      "v2-grey-1100": "#1C191C",
+      "v2-grey-1000": "#211D21",
+      "v2-background-bg-accent": "#963C65",
+      "v2-text-text-accent": "#F3A5C3",
+      "v2-text-text-accent-hover": "#FBC5DA",
+      "v2-icon-icon-accent": "var(--v2-text-text-accent)",
+      "v2-icon-icon-accent-hover": "var(--v2-text-text-accent-hover)",
+      "v2-border-border-focus": "var(--v2-text-text-accent)"
+    }
+  }
+}

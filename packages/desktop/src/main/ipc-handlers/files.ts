@@ -1,0 +1,63 @@
+import { Effect, Predicate } from "effect"
+import { homedir } from "node:os"
+import path from "node:path"
+import { FileRpcs } from "../../shared/ipc-rpc"
+import { DesktopFiles, openExternalURL } from "../files"
+import { discoverChats, loadChat } from "../files/chat-import"
+import { discoverProjectContext } from "../files/project-context"
+import { IpcPortHandoff } from "../ipc-transport"
+import { sender } from "./context"
+
+export const fileHandlers = FileRpcs.toLayer(
+  Effect.gen(function* () {
+    const files = yield* DesktopFiles.Service
+    const handoff = yield* IpcPortHandoff
+
+    return FileRpcs.of({
+      FilesPickProjectContext: (options) =>
+        files.openDirectoryPicker(options).pipe(
+          Effect.flatMap((directory) =>
+            Predicate.isString(directory)
+              ? Effect.promise(() =>
+                  discoverProjectContext(directory, {
+                    claude: process.env.CLAUDE_CONFIG_DIR || path.join(homedir(), ".claude"),
+                    codex: process.env.CODEX_HOME || path.join(homedir(), ".codex"),
+                  }),
+                )
+              : Effect.succeed(null),
+          ),
+        ),
+      FilesDiscoverChats: () => Effect.promise(() => discoverChats(homedir())),
+      FilesLoadChat: (ref) => Effect.promise(() => loadChat(homedir(), ref).catch(() => null)),
+      FilesOpenDirectoryPicker: ({ options }) => files.openDirectoryPicker(options),
+      FilesOpenFilePicker: ({ options }, context) =>
+        files
+          .openFilePicker(
+            sender(handoff, context).id,
+            options ? { ...options, extensions: options.extensions && [...options.extensions] } : undefined,
+          )
+          .pipe(Effect.orDie),
+      FilesReadPickedFile: ({ token, path }, context) =>
+        files.readPickedFile(sender(handoff, context).id, token, path).pipe(
+          Effect.map((buffer) => new Uint8Array(buffer)),
+          Effect.orDie,
+        ),
+      FilesReleasePickedFiles: ({ token }, context) =>
+        Effect.sync(() => files.releasePickedFiles(sender(handoff, context).id, token)),
+      FilesSaveFile: ({ options, content }) => files.saveFile(options, content).pipe(Effect.orDie),
+      FilesOpenExternal: ({ url }) => openExternalURL(url).pipe(Effect.asVoid),
+      FilesOpenBrowser: ({ url }) => (/^https?:/i.test(url) ? openExternalURL(url) : Effect.succeed(false)),
+      FilesOpenPath: ({ path, application }) =>
+        files.openPath(path, application).pipe(
+          Effect.map((result) => result ?? null),
+          Effect.orDie,
+        ),
+      FilesRevealPath: ({ path }) => files.revealPath(path),
+      FilesActions: ({ path }) => files.fileActions(path),
+      FilesSaveCopy: ({ path }) => files.saveFileCopy(path).pipe(Effect.orDie),
+      FilesStartDrag: ({ path }, context) => files.startDrag(sender(handoff, context), path),
+      FilesReadClipboardImage: () => files.readClipboardImage(),
+      FilesWriteClipboardText: ({ text }) => files.writeClipboardText(text),
+    })
+  }),
+)

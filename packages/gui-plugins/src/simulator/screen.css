@@ -1,0 +1,44 @@
+.simulator-stage {
+  container-type: size;
+}
+.simulator-chassis {
+  --rim: 4px;
+  --corner: 10px;
+  position: relative;
+  border-radius: calc(var(--corner) + var(--rim));
+  padding: var(--rim);
+  background: var(--v2-grey-1200);
+  box-shadow:
+    0 0 0 1px var(--v2-grey-800),
+    0 0 0 2px var(--v2-grey-600),
+    0 4px 8px var(--v2-alpha-dark-20);
+}
+.simulator-chassis[data-phone="true"] {
+  --rim: clamp(4px, 1.6cqmin, 8px);
+  --corner: clamp(8px, min(10cqw, 5cqh), 52px);
+}
+.simulator-chassis img {
+  max-width: calc(100cqw - 16px - 2 * var(--rim));
+  max-height: calc(100cqh - 16px - 2 * var(--rim));
+  border-radius: var(--corner);
+}
+.simulator-chassis[data-phone="true"]::before,
+.simulator-chassis[data-phone="true"]::after {
+  content: "";
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--v2-grey-800);
+  pointer-events: none;
+}
+.simulator-chassis[data-phone="true"]::before {
+  left: -4px;
+  top: 25%;
+  height: 6%;
+  box-shadow: 0 8cqh var(--v2-grey-800);
+}
+.simulator-chassis[data-phone="true"]::after {
+  right: -4px;
+  top: 31%;
+  height: 10%;
+}
