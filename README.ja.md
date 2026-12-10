@@ -1,6 +1,6 @@
-<img src="docs/images/codeberth.svg" width="88" height="88" alt="Codeberth">
-
-# Codeberth
+<p align="center">
+  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+</p>
 
 Codeberth は、同じプロジェクトで複数の作業を進めるための [OpenCode Desktop](https://github.com/anomalyco/opencode) のフォークです。セッションを並べて開き、下書きを別々に保存し、現在のチャットを離れずにセッションごとのプルリクエストを確認できます。
 

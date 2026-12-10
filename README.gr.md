@@ -1,6 +1,6 @@
-<img src="docs/images/codeberth.svg" width="88" height="88" alt="Codeberth">
-
-# Codeberth
+<p align="center">
+  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+</p>
 
 Το Codeberth είναι fork του [OpenCode Desktop](https://github.com/anomalyco/opencode) για παράλληλες εργασίες στο ίδιο έργο. Άνοιξε συνεδρίες δίπλα δίπλα, διατήρησε ξεχωριστά προσχέδια και δες τα pull requests κάθε συνεδρίας χωρίς να φύγεις από την τρέχουσα συνομιλία.
 

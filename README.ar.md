@@ -1,6 +1,6 @@
-<img src="docs/images/codeberth.svg" width="88" height="88" alt="Codeberth">
-
-# Codeberth
+<p align="center">
+  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+</p>
 
 Codeberth نسخة متفرعة من [OpenCode Desktop](https://github.com/anomalyco/opencode) للعمل على عدة مهام داخل مشروع واحد. افتح الجلسات جنبًا إلى جنب، واحتفظ بمسودات منفصلة، واطّلع على طلبات السحب لكل جلسة دون مغادرة المحادثة الحالية.
 

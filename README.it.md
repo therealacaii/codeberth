@@ -1,6 +1,6 @@
-<img src="docs/images/codeberth.svg" width="88" height="88" alt="Codeberth">
-
-# Codeberth
+<p align="center">
+  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+</p>
 
 Codeberth è un fork di [OpenCode Desktop](https://github.com/anomalyco/opencode) per seguire più attività nello stesso progetto. Apri le sessioni affiancate, tieni separate le bozze e consulta le pull request di ciascuna sessione senza lasciare la chat corrente.
 

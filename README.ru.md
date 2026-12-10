@@ -1,4 +1,6 @@
-# Codeberth
+<p align="center">
+  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+</p>
 
 <p align="center">
   <a href="README.en.md">English</a> |
@@ -25,7 +27,7 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[Полный README на русском →](README.md#codeberth)
+[Полный README на русском →](README.md)
 
 Codeberth — форк [OpenCode Desktop](https://github.com/anomalyco/opencode) для тех, кто ведёт несколько задач в одном проекте. Одна сессия меняет поиск, другая проверяет маршруты: откройте их рядом, оставьте каждой свой черновик и посмотрите PR соседней задачи, не выходя из текущей.
 

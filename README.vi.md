@@ -1,6 +1,6 @@
-<img src="docs/images/codeberth.svg" width="88" height="88" alt="Codeberth">
-
-# Codeberth
+<p align="center">
+  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+</p>
 
 Codeberth là một bản fork của [OpenCode Desktop](https://github.com/anomalyco/opencode) để xử lý nhiều việc trong cùng một dự án. Mở các phiên cạnh nhau, giữ bản nháp riêng và xem pull request của từng phiên mà không rời cuộc trò chuyện hiện tại.
 

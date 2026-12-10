@@ -1,6 +1,6 @@
-<img src="docs/images/codeberth.svg" width="88" height="88" alt="Иконка Codeberth">
-
-# Codeberth
+<p align="center">
+  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+</p>
 
 Codeberth — форк [OpenCode Desktop](https://github.com/anomalyco/opencode) для тех, кто ведёт несколько задач в одном проекте. Одна сессия меняет поиск, другая проверяет маршруты: откройте их рядом, оставьте каждой свой черновик и посмотрите PR соседней задачи, не выходя из текущей.
 

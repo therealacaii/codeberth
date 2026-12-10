@@ -1,6 +1,6 @@
-<img src="docs/images/codeberth.svg" width="88" height="88" alt="Codeberth">
-
-# Codeberth
+<p align="center">
+  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+</p>
 
 Codeberth হলো একই প্রকল্পে একাধিক কাজ করার জন্য [OpenCode Desktop](https://github.com/anomalyco/opencode)-এর একটি ফর্ক। পাশাপাশি সেশন খুলুন, খসড়া আলাদা রাখুন এবং বর্তমান চ্যাট ছাড়াই প্রতিটি সেশনের পুল রিকোয়েস্ট দেখুন।
 

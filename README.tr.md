@@ -1,6 +1,6 @@
-<img src="docs/images/codeberth.svg" width="88" height="88" alt="Codeberth">
-
-# Codeberth
+<p align="center">
+  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+</p>
 
 Codeberth, aynı projede birden fazla görev yürütmek için geliştirilmiş bir [OpenCode Desktop](https://github.com/anomalyco/opencode) çatalıdır. Oturumları yan yana aç, taslakları ayrı tut ve mevcut sohbetten ayrılmadan her oturumun pull request’lerini incele.
 

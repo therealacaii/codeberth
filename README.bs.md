@@ -1,6 +1,6 @@
-<img src="docs/images/codeberth.svg" width="88" height="88" alt="Codeberth">
-
-# Codeberth
+<p align="center">
+  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+</p>
 
 Codeberth je fork [OpenCode Desktop](https://github.com/anomalyco/opencode)a za rad na više zadataka u istom projektu. Otvori sesije jednu pored druge, čuvaj nacrte odvojeno i pregledaj pull requestove svake sesije bez napuštanja trenutnog razgovora.
 

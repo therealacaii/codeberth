@@ -1,6 +1,6 @@
-<img src="docs/images/codeberth.svg" width="88" height="88" alt="Codeberth">
-
-# Codeberth
+<p align="center">
+  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+</p>
 
 Codeberth 是 [OpenCode Desktop](https://github.com/anomalyco/opencode) 的分支，方便在同一專案中並行處理多項工作。你可以並排開啟工作階段、分開保留草稿，並在不離開目前對話的情況下檢視各工作階段的提取要求。
 

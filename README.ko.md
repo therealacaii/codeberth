@@ -1,6 +1,6 @@
-<img src="docs/images/codeberth.svg" width="88" height="88" alt="Codeberth">
-
-# Codeberth
+<p align="center">
+  <img src="docs/images/codeberth-wordmark.svg" width="460" alt="Codeberth">
+</p>
 
 Codeberth는 한 프로젝트에서 여러 작업을 병행할 수 있도록 만든 [OpenCode Desktop](https://github.com/anomalyco/opencode) 포크입니다. 세션을 나란히 열고, 초안을 따로 보관하며, 현재 대화를 떠나지 않고 세션별 풀 리퀘스트를 확인할 수 있습니다.
 
