@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createResource, createSignal } from "solid-js"
+import { For, Show, Suspense, createMemo, createResource, createSignal } from "solid-js"
 import { isConflictError, type ExperimentalMemoryGetOutput, type OpenCodeClient } from "@opencode/client/promise"
 import { Button } from "@opencode/ui/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
@@ -23,7 +23,11 @@ export function MemorySettings() {
     <section class="settings-section" aria-label={language.t("settings.memory.section")}>
       <h3 class="settings-section-title">{language.t("settings.memory.section")}</h3>
       <Show when={sdk()} fallback={<p>{language.t("settings.memory.unavailable")}</p>} keyed>
-        {(api) => <MemoryEditor api={api} />}
+        {(api) => (
+          <Suspense fallback={<p role="status">{language.t("common.loading")}</p>}>
+            <MemoryEditor api={api} />
+          </Suspense>
+        )}
       </Show>
     </section>
   )
