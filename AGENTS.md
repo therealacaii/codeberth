@@ -1,7 +1,17 @@
 - After changing the public Protocol or Server `HttpApi`, run `bun run generate` from `packages/client`. Do not edit generated client files directly.
 - Keep runtime dependencies directed from Schema to Core and Protocol, then from Core and Protocol to Server. Client runtime code may depend on Schema and Protocol but never Core or Server; `sdk` composes Client, Core, and Server.
 - This repository does not use Changesets. Do not add `.changeset` files; follow the existing release workflow instead.
-- The default branch is `dev`. Base branches and worktrees on `origin/dev`, target PRs at `dev`, and diff against `origin/dev` unless told otherwise.
+
+## Репозиторий и база изменений
+
+- Для Codeberth базовая ветка — публичная `main` в [`therealacaii/codeberth`](https://github.com/therealacaii/codeberth). От неё создавай ветки и worktree, в неё направляй PR этого форка и с ней сравнивай изменения. Для задач в оригинальном [`anomalyco/opencode`](https://github.com/anomalyco/opencode) используй `dev` того репозитория.
+- Перед выбором базы или публикацией сверяй URL remote. В рабочей копии с историей OpenCode и в копии для выпуска имя `origin` может указывать на разные репозитории. Remote с оригинальным OpenCode в копии для выпуска необязателен.
+
+## Локализация Codeberth
+
+- Добавляй переводы одновременно с новой функцией или изменением интерфейса. В том же изменении обновляй английский исходный текст и все остальные поддерживаемые локали (сейчас их 63, включая английскую). Правило распространяется на приложение, общие компоненты, нативный интерфейс Desktop и встроенные плагины.
+- Переводи весь новый и изменённый текст интерфейса: названия, описания, меню, подсказки, ошибки, уведомления, статусы, пустые состояния и подписи для программ чтения с экрана. Сохраняй параметры, идентификаторы и названия продуктов; добавляй нужные каждой локали формы множественного числа.
+- Перед сдачей проверь наличие переводов и подключение словарей для всех локалей, совпадение параметров с исходником и отображение текста в затронутых состояниях. Английский запасной текст не считается переводом.
 
 ## Live TUI Testing
 
@@ -46,10 +56,10 @@ Examples: `fix(tui): simplify thinking toggle styling`, `docs: update contributi
 
 ## Pull Requests
 
-- Before opening or updating a PR, load the `pull-request` skill in `.opencode/skills/pull-request`.
+- Before opening or updating a PR, read the `pull-request` skill from `.opencode/skills/pull-request/SKILL.md` if present, or from [OpenCode `dev`](https://github.com/anomalyco/opencode/blob/dev/.opencode/skills/pull-request/SKILL.md). Follow this file for the target repository and branch.
 - Always use `.github/pull_request_template.md` verbatim, keeping all five required `###` headings (`### Issue for this PR`, `### Type of change`, `### What does this PR do?`, `### How did you verify your code works?`, `### Checklist`), checking at least one `Type of change` box and both `Checklist` boxes. Keep the write-up brief.
 - `fix`, `chore`, and `test` PRs must reference an existing issue (`Closes #<number>` or `Fixes #<number>`) under `### Issue for this PR`; `feat`, `docs`, and `refactor` PRs are exempt.
-- Keep each PR focused on one logical change. Split large or multi-feature diffs before opening; review automation closes oversized multi-feature PRs.
+- Keep each PR focused on one logical change. Split large or multi-feature diffs before opening.
 - For UI changes, include before/after screenshots or a short recording when practical.
 
 ## Style Guide
@@ -199,14 +209,14 @@ const table = sqliteTable("session", {
 - Avoid mocks as much as possible, you shouldn't be using globalThis.\* at all unless it's the only option.
 - Test actual implementation, do not duplicate logic into tests
 - Tests cannot run from repo root (guard: `do-not-run-tests-from-root`); run from package directories such as `packages/core`.
-- Before writing or changing tests, read the matching skill in `.opencode/skills`: `unit-tests` (bun test), `tui-tests` (OpenTUI renderer tests), `app-e2e-tests` (Playwright in `packages/app/e2e`) or `component-tests` (Playwright on Lab pages, `packages/lab`). They cover what has made tests slow or flaky in CI.
+- Before writing or changing tests, read the matching skill: `unit-tests` (Bun), `tui-tests` (OpenTUI), `app-e2e-tests` (Playwright in `packages/app/e2e`) or `component-tests` (Playwright on Lab pages). Use `.opencode/skills/<name>/SKILL.md` if present, or the [skills directory on OpenCode `dev`](https://github.com/anomalyco/opencode/tree/dev/.opencode/skills).
 
 ## Checks
 
 - Run `bun run check` from the repository root as the canonical full lint and type-check verification.
-- When changing files in GUI packages (`packages/app`, `packages/desktop`, `packages/gui-plugins`, `packages/plugin/src/gui`, `packages/ui`, `packages/session-ui`), also run `bun run lint:changed`. `bun run check` does not run it, while CI's `typecheck` job runs `bun run lint:changed HEAD^1` and fails on warn-level `anti-slop` oxlint diagnostics.
+- When changing files in GUI packages (`packages/app`, `packages/desktop`, `packages/gui-plugins`, `packages/plugin/src/gui`, `packages/ui`, `packages/session-ui`), also run `bun run lint:changed <base-commit>`. For Codeberth use the public `main` commit on which the work is based; use `v2.5.0` only when auditing the fork against that upstream snapshot. `bun run check` does not include this lint. Run it explicitly: the pre-push hook may skip it in a clone without a `dev` ref.
 - During focused iteration, run `bun typecheck` from the affected package directory (for example, `packages/core`). Never run `tsc` directly.
-- Local `typecheck` scripts use `bun check`. CI and package publishing run `typecheck:tsc`, which uses the official TypeScript compiler (`@typescript/native`). When the two disagree, `tsc` is the source of truth; reproduce with `bun run typecheck:tsc` from the package directory.
+- Local `typecheck` scripts use `bun check`. Upstream CI and package publishing run `typecheck:tsc`, which uses the official TypeScript compiler (`@typescript/native`). Codeberth's public repository does not run GitHub Actions; verify locally. When the compilers disagree, `tsc` is the source of truth; reproduce with `bun run typecheck:tsc` from the package directory.
 - `bun check` aims to match TypeScript 7.1, not the `7.0.2` that `process.versions.typescript` reports (oven-sh/bun#46536). When `bun check` and `tsc` from the pinned `@typescript/native` report different errors, file a minimal, dependency-free repro at https://github.com/oven-sh/bun/issues, with the output of both. `bun check` writes no declaration files, so declaration-emit errors such as TS5088 or TS2883 are expected to appear only in `tsc`; do not report those.
 
 ## Plugin Loading
@@ -235,6 +245,8 @@ const table = sqliteTable("session", {
 
 Команды пользователя «выкатывай», «выкладывай в релиз», «выпускай» и равнозначные формулировки в контексте релиза означают полный выпуск в `therealacaii/codeberth`, включая GitHub Release и установщик. Вопрос, цитата, запрет или явное ограничение «только в main» не являются командой выпустить релиз.
 
-Перед выпуском сверь завершённые исправления с публичным main; если исправление осталось в рабочей копии, проверь и включи его до сборки. Обнови main и ссылки README. Из чистого дерева одного коммита собери приложение и CLI следующей версии. Перед публикацией проверь, что тег и собранный коммит всё ещё совпадают с актуальным main; если main продвинулся — пересобери. Уже опубликованные версии не заменяй.
-
-Проверь запуск из DMG в отдельном профиле, приложи arm64 DMG и SHA256SUMS. Скачай опубликованный файл, сверь SHA-256 с GitHub и пришли страницу релиза, прямую ссылку, сумму и короткую инструкцию первого запуска без Developer ID.
+1. Проверь изменения в оригинальном OpenCode. Перенеси только нужные исправления и проверь их в Codeberth. Сверь уже завершённые исправления с публичным `main` Codeberth; если нужное исправление осталось в рабочей копии, проверь и включи его до сборки.
+2. Обнови `main` в `therealacaii/codeberth` и ссылки на выпуск в README. Из чистого дерева одного коммита собери приложение и CLI следующей версии. Проверь запуск из DMG в отдельном профиле.
+3. До публикации проверь обновляторы установленных .18/.19 на тестовом ответе GitHub с планируемым тегом и фактическими именами файлов. Убедись, что они находят установщик, оба имени DMG содержат один и тот же образ и обе суммы есть в `SHA256SUMS`.
+4. Перед публикацией сверь коммит тега и сборки с актуальным публичным `main` Codeberth. Если `main` продвинулся, пересобери. Приложи оба имени arm64 DMG и `SHA256SUMS`. Уже опубликованные версии не заменяй.
+5. Скачай опубликованный основной образ, сверь SHA-256 с GitHub и проверь обновление с установленной версии (19), включая сохранение истории и настроек. Пришли страницу релиза, прямую ссылку, сумму и короткую инструкцию первого запуска без Developer ID.
