@@ -108,7 +108,7 @@ The CLI is built from this fork’s source and bundled with the app. The public 
 
 ![Chat migration wizard showing the destination folder, three sources, and two selected conversations](docs/images/chat-import.png)
 
-**Project memory.** The Atlas preview shows one shared note and two project notes. The “Included in Request” label shows which notes the model will receive.
+**Project memory.** The Atlas preview shows one shared note and two project notes. The “Included in the preview” label shows which notes the model will receive.
 
 ![Memory settings showing the selected Atlas project and the scope of each note](docs/images/project-memory.png)
 
@@ -118,7 +118,7 @@ The CLI is built from this fork’s source and bundled with the app. The public 
 - The experimental iOS Simulator panel puts a device next to the chat. You can choose a device and iOS version, see the live screen, and tap or swipe. It requires macOS, Xcode, and a simulator runtime. Agent control is enabled separately for the selected device and requires a configured integration.
 - Codeberth features are available in Russian and English, with keyboard controls and layouts for narrow windows.
 
-**Simulator next to the chat.** On the left, a conversation about testing gestures in the Atlas project. On the right, an iPhone 17 running the test app. The “Hand Control to Agent” button is visible above the device screen.
+**Simulator next to the chat.** On the left, a conversation about testing gestures in the Atlas project. On the right, an iPhone 17 running the test app. The “Give agent control” button is visible above the device screen.
 
 ![Codeberth in the Dusty Rose theme, with a chat about testing touch input and an iPhone 17 simulator running iOS 27.2 in the adjacent panel](docs/images/ios-simulator.png)
 
