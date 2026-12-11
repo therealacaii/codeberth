@@ -65,6 +65,7 @@ OpenCode provides model selection, tool execution, permissions, and MCP. The for
 | Learn how to use the workspace tools | [Features](#features) · [Gallery](#gallery) |
 | Import conversations, rules, and notes | [Import and memory](docs/guide.en.md#import) |
 | Find out where history, settings, and tools live | [Architecture, stack, and project structure](docs/architecture.en.md) |
+| See planned features and future directions | [Codeberth roadmap](docs/desktop-preview/ROADMAP.md) (Russian) |
 
 ## For code reviewers
 
