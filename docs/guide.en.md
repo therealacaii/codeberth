@@ -37,4 +37,4 @@ In the local implementation, Codeberth checks its own GitHub Releases at startup
 
 When a newer release with a compatible disk image is published, select **“Download Update.”** Once the download finishes, quit Codeberth and replace the app in Applications. Automatic installation and restart are not included in the first release. Updating the original OpenCode does not update Codeberth.app either: the app requires a separate release of the fork.
 
-[Back to the Codeberth overview](../README.en.md)
+[Back to the Codeberth overview](../README.md)

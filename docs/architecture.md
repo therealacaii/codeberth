@@ -57,4 +57,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Линтеры, типизация и CI.** Из корня: `bun install --frozen-lockfile`, затем `bun run check` (включает Oxlint, ast-grep и проверку типов пакетов через Turbo) и `bun run lint:changed "$base"` для изменённых GUI TypeScript-файлов. Модульные тесты запускаются из каталогов пакетов, например `cd packages/core && bun test test/personal-memory.test.ts`. В публичном репозитории нет настроенных GitHub Actions. При установленном Husky [pre-push-хук](../.husky/pre-push) запускает линтер изменённых файлов и общую проверку. Сборка релиза и проверка запуска DMG в отдельном профиле выполняются локально. Полный прогон всех upstream-тестов не опубликован.
 
-[К обзору Codeberth](../README.md)
+[К обзору Codeberth](../README.ru.md)

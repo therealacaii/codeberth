@@ -6,15 +6,15 @@
   </picture>
 </p>
 
-<p align="center">Codeberth — форк <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> для тех, кто ведёт несколько задач в одном проекте.</p>
+<p align="center">Codeberth is an <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> fork for running several tasks in one project.</p>
 
 <p align="center">
   <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">релиз и SHA-256</a>
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">Release and SHA-256</a>
 </p>
 
 <p align="center">
-  <a href="README.en.md">English</a> |
+  <a href="README.md">English</a> |
   <a href="README.zh.md">简体中文</a> |
   <a href="README.zht.md">繁體中文</a> |
   <a href="README.ko.md">한국어</a> |
@@ -25,7 +25,7 @@
   <a href="README.da.md">Dansk</a> |
   <a href="README.ja.md">日本語</a> |
   <a href="README.pl.md">Polski</a> |
-  <a href="README.md">Русский</a> |
+  <a href="README.ru.md">Русский</a> |
   <a href="README.bs.md">Bosanski</a> |
   <a href="README.ar.md">العربية</a> |
   <a href="README.no.md">Norsk</a> |
@@ -38,117 +38,121 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-![Две независимые сессии Codeberth с разными адресатами и черновиками в одном окне](docs/images/split.png)
+![Two independent Codeberth sessions with different recipients and drafts in one window](docs/images/split.png)
 
-Одна сессия меняет поиск, другая проверяет маршруты: откройте их рядом, оставьте каждой свой черновик и посмотрите PR соседней задачи, не выходя из текущей.
+One session is updating search while another is checking routes. Open them side by side, keep a separate draft in each, and view the other task’s PR without leaving your current session.
 
-## Что изменилось по сравнению с OpenCode v2.5.0
+## What’s changed since OpenCode v2.5.0
 
-| Когда это нужно | Что добавляет Codeberth |
+| When you need it | What Codeberth adds |
 |---|---|
-| Две задачи идут параллельно | Полные сессии бок о бок. У каждой свой редактор, адресат и боковые вкладки; ширина панелей и черновики сохраняются. |
-| Нужна подробность из ответа, но основной вопрос уже набран | Боковой разговор по выделенной цитате. Из него можно вернуть ровно один фрагмент в основной черновик, не перенося всю переписку. |
-| У соседней задачи готов pull request | Карточка PR прямо у строки сессии: состояние и ссылка без смены активного чата. |
-| Переезжаете из другого инструмента | Мастер собирает выбранные чаты из нескольких источников в один проект. Правила и заметки переносятся отдельно с предпросмотром. |
-| Несколько моделей должны знать правила проекта | Редактор файла инструкций и управляемая память с личной и проектной областями. Вы выбираете, что сохранить и передавать моделям. |
-| Проверяете iOS-приложение вместе с агентом | Экспериментальная панель симулятора открывает живой экран рядом с обсуждением. Передача управления агенту — отдельное действие. |
+| You’re working on two tasks in parallel | Full sessions side by side. Each has its own message editor, recipient, and sidebar tabs. Panel widths and drafts are saved. |
+| You need a detail from a reply, but you’ve already drafted your main question | A side conversation about a quote you select. You can bring just the snippet you need back into your main draft without copying the whole conversation. |
+| The other task has a pull request ready | A PR card right next to the session entry, with its status and a link. No need to switch chats. |
+| You’re moving from another tool | A wizard brings selected chats from multiple sources into one project. Rules and notes are imported separately, with a preview. |
+| Multiple models need to know the project rules | An instruction file editor and managed memory with personal and project scopes. You choose what to save and what to share with models. |
+| You’re testing an iOS app with an agent | An experimental simulator panel shows the live screen next to the conversation. Handing control over to the agent is a separate action. |
 
-Выбор моделей, выполнение инструментов, разрешения и MCP предоставляет OpenCode. Форк сохраняет совместимость с общей локальной историей; его основные изменения сосредоточены в рабочем окне, переносе данных и управлении контекстом.
+OpenCode provides model selection, tool execution, permissions, and MCP. The fork remains compatible with the shared local history. Most of its changes are in the workspace, data migration, and context management.
 
-![Боковое уточнение о пустом поисковом запросе рядом с основной задачей в проекте «Атлас»](docs/images/side-chat.png)
+![A side conversation about an empty search query next to the main task in the Atlas project](docs/images/side-chat.png)
 
-## Документация
+## Documentation
 
-| Что нужно сделать | Где посмотреть |
+| What you want to do | Where to look |
 |---|---|
-| Начать работу, установить или обновить приложение | [Установка и первый запуск](docs/guide.md) |
-| Разобраться в инструментах рабочего окна | [Возможности](#возможности) · [Галерея](#галерея) |
-| Перенести переписку, правила и заметки | [Импорт и память](docs/guide.md#перенос-данных) |
-| Понять, где живут история, настройки и инструменты | [Архитектура, стек и структура проекта](docs/architecture.md) |
+| Get started, install, or update the app | [Installation and first launch](docs/guide.en.md) |
+| Learn how to use the workspace tools | [Features](#features) · [Gallery](#gallery) |
+| Import conversations, rules, and notes | [Import and memory](docs/guide.en.md#import) |
+| Find out where history, settings, and tools live | [Architecture, stack, and project structure](docs/architecture.en.md) |
 
-## Для ревью кода
+## For code reviewers
 
-База форка — [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0). На [проверенном срезе `main`](https://github.com/therealacaii/codeberth/tree/1d3c5c7a5883dcb66238f23be636a6bc8253f95a) разница составляет **408 файлов, +15 235 / −10 693 строк**. В подсчёт входят документация, тесты, сгенерированный клиент и удалённые upstream-workflows.
+The fork is based on [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0). At the [reviewed `main` snapshot](https://github.com/therealacaii/codeberth/tree/1d3c5c7a5883dcb66238f23be636a6bc8253f95a), the diff spans **408 files, +15,235 / −10,693 lines**. The count includes documentation, tests, the generated client, and removed upstream workflows.
 
-CLI собирается из исходников этого же форка и поставляется внутри приложения. В публичном репозитории нет GitHub Actions для Codeberth; линтеры, проверку типов и выбранные тесты запускают локально. Процент покрытия не опубликован.
+The CLI is built from this fork’s source and bundled with the app. The public repository has no GitHub Actions workflows for Codeberth. Linters, type checks, and selected tests are run locally. No coverage percentage has been published.
 
-[Карта изменений, команды для сравнения и ссылки на тесты](docs/architecture.md#как-проверить-отличия-от-opencode)
+[Overview of changes, comparison commands, and links to tests](docs/architecture.en.md#compare-with-opencode)
 
-## Возможности
+<a name="features"></a>
 
-### Проекты и параллельные задачи
+## Features
 
-- Найдите сессию через поиск, откройте недавнюю или закрепите проект. Блок «В работе» собирает активные задачи и непросмотренные результаты; фильтр «Требуют ответа» помогает найти запросы, которые ждут решения.
-- Откройте сессию рядом с текущей. У каждой панели свой чат, ввод, черновик и боковые вкладки. Ширину можно менять разделителем. В узком окне остаётся переключение между открытыми панелями; при расширении раскладка восстанавливается.
-- Проверяйте адресата сообщения рядом с редактором. Ветка и рабочая копия помогают отличить две задачи в одном репозитории. Открытие чата рядом само по себе не создаёт новую рабочую копию Git.
+### Projects and parallel tasks
 
-### Переписка, цели и уточнения
+- Use search to find a session, reopen a recent one, or pin a project. The “In Progress” section brings together active tasks and results you haven’t viewed. The “Needs a Response” filter helps you find requests that are waiting for a decision.
+- Open a session next to your current one. Each panel has its own chat, input field, draft, and sidebar tabs. Drag the divider to adjust the width. In a narrow window, you can still switch between open panels. Widen the window to restore the layout.
+- Check who will receive your message right next to the editor. The branch and working copy help you tell two tasks apart in the same repository. Opening a chat side by side doesn’t create a new Git working copy on its own.
 
-- Ведите основной разговор с агентом, выбирайте модель, прикладывайте контекст. Чтобы поставить задачу как цель, включите переключатель перед отправкой. Цель можно приостановить, продолжить или очистить.
-- Выделите текст ответа и задайте вопрос по цитате или откройте боковой чат командой `/btw`. У уточнений отдельные история и черновики. Нужный фрагмент ответа можно перенести в основной черновик: уже набранный текст сохранится, отправка остаётся за вами.
-- После ответа можно принять подсказку следующего сообщения. После сетевого сбоя действие «Продолжить» возвращает к запросу без повторной отправки того же текста.
-- Смотрите ход работы в ленте, включая промежуточные комментарии. План, задачи, контекст и артефакты открываются по запросу и не занимают место у редактора постоянно.
+### Conversations, goals, and follow-ups
 
-### Файлы, проверки и GitHub
+- Chat with the agent in your main conversation, choose a model, and attach context. To set a task as a goal, turn on the toggle before sending. You can pause, resume, or clear the goal.
+- Select text in a reply and ask a question about the quote, or open a side chat with `/btw`. Side chats have their own history and drafts. You can copy the part of a reply you need into your main draft without losing what you’ve already typed. Nothing is sent until you send it.
+- After a reply, you can accept a suggested next message. If the connection drops, “Continue” picks up where the request left off without resending the same text.
+- Follow progress in the feed, including interim comments. Open the plan, tasks, context, and artifacts when you need them so they don’t take up space next to the editor all the time.
 
-- Из сводки результата переходите к изменениям рабочей копии. В обзоре видны ветка, основа сравнения, список файлов, добавленные и удалённые строки. Замечание к строке сохраняет связь с исходным файлом и diff.
-- Сводка проверок рядом с ответом показывает команды и их результаты. Она помогает отличить выполненную проверку от проверки, которую агент лишь предложил запустить.
-- Ссылки на pull request собраны **по сессиям**. Посмотреть PR соседней задачи можно прямо из навигации. Повторные ссылки не дублируются; при доступных метаданных видно, открыт PR, закрыт или уже влит.
-- Для локального файла доступны переход к источнику и действия Finder. В боковой области можно открыть файл, терминал или браузер; ссылки на файлы из GitHub Releases поддерживают скачивание.
+### Files, checks, and GitHub
 
-### Инструкции, память и переезд из других инструментов
+- Jump from the result summary to the changes in your working copy. The review shows the branch, comparison base, file list, and added and deleted lines. A comment on a line stays linked to the source file and the diff.
+- The check summary next to the reply shows commands and their results. It helps you tell which checks actually ran and which ones the agent merely suggested running.
+- Pull request links are grouped **by session**. View the other task’s PR right from the navigation pane. Duplicate links are shown only once. When metadata is available, you can see whether the PR is open, closed, or merged.
+- For local files, you can jump to the source or use Finder actions. Open a file, terminal, or browser in the sidebar. Links to files in GitHub Releases support downloads.
 
-- Редактор проекта позволяет открыть существующий `AGENTS.md`, использовать поддерживаемую замену `CLAUDE.md` или создать правила. При внешнем изменении файла редактор сообщает о конфликте.
-- Заметки памяти бывают личными и проектными. Передачу записей модели можно отключить. Предложение из переписки можно изменить, принять или отклонить; само предложение ничего не записывает.
-- Мастер переноса принимает историю Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor, Antigravity и поддерживаемый переносимый JSON. Память и инструкции выбираются отдельно в предпросмотре. [Как устроен перенос →](docs/guide.md#перенос-данных)
+### Instructions, memory, and migration from other tools
 
-**Мастер переноса чатов.** Для проекта «Атлас» выбраны два разговора — из Claude Code и Codex. Чат из Cursor останется за пределами импорта.
+- The project editor lets you open an existing `AGENTS.md`, use `CLAUDE.md` as a supported alternative, or create rules. If the file changes outside the editor, you’ll see a conflict notification.
+- Memory notes can be personal or project-specific. You can turn off sharing notes with the model. You can edit, accept, or dismiss a suggestion from the conversation. A suggestion on its own saves nothing.
+- The migration wizard accepts chat history from Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor, and Antigravity, as well as supported portable JSON. Select memory and instructions separately in the preview. [How migration works →](docs/guide.en.md#import)
 
-![Мастер переноса чатов: папка назначения, три источника и две отмеченные переписки](docs/images/chat-import.png)
+**Chat migration wizard.** Two conversations are selected for the Atlas project, one from Claude Code and one from Codex. The Cursor chat won’t be imported.
 
-**Проектная память.** Предпросмотр для «Атласа» показывает одну общую заметку и две проектные. Отметка «Войдёт в запрос» показывает, какие записи получит модель.
+![Chat migration wizard showing the destination folder, three sources, and two selected conversations](docs/images/chat-import.png)
 
-![Настройки памяти с выбранным проектом «Атлас» и областями действия заметок](docs/images/project-memory.png)
+**Project memory.** The Atlas preview shows one shared note and two project notes. The “Included in Request” label shows which notes the model will receive.
 
-### Инструменты разработчика и симулятор iOS
+![Memory settings showing the selected Atlas project and the scope of each note](docs/images/project-memory.png)
 
-- Клиент использует возможности OpenCode: провайдеры моделей, агенты, инструменты, разрешения, плагины и MCP-серверы. Доступность конкретной интеграции зависит от настроек службы.
-- Экспериментальная панель iOS Simulator показывает устройство рядом с чатом: выбор устройства и версии iOS, живой экран, нажатия и свайпы. Нужны macOS, Xcode и среда выполнения симулятора. Управление со стороны агента включается отдельно для выбранного устройства и требует настроенной интеграции.
-- Для функций Codeberth предусмотрены русский и английский интерфейсы, клавиатурное управление и раскладки для узкого окна.
+### Developer tools and iOS Simulator
 
-**Симулятор рядом с чатом.** Слева — обсуждение проверки жестов в проекте «Атлас», справа — запущенный iPhone 17 с тестовым приложением. Над экраном устройства видна кнопка «Передать управление агенту».
+- The client uses OpenCode’s model providers, agents, tools, permissions, plugins, and MCP servers. The availability of each integration depends on how the service is configured.
+- The experimental iOS Simulator panel puts a device next to the chat. You can choose a device and iOS version, see the live screen, and tap or swipe. It requires macOS, Xcode, and a simulator runtime. Agent control is enabled separately for the selected device and requires a configured integration.
+- Codeberth features are available in Russian and English, with keyboard controls and layouts for narrow windows.
 
-![Codeberth в теме «Пыльная роза»: чат о проверке касаний и экран симулятора iPhone 17 с iOS 27.2 в соседней панели](docs/images/ios-simulator.png)
+**Simulator next to the chat.** On the left, a conversation about testing gestures in the Atlas project. On the right, an iPhone 17 running the test app. The “Hand Control to Agent” button is visible above the device screen.
 
-## Галерея
+![Codeberth in the Dusty Rose theme, with a chat about testing touch input and an iPhone 17 simulator running iOS 27.2 in the adjacent panel](docs/images/ios-simulator.png)
 
-Снимки сделаны в стандартной теме Codeberth «Пыльная роза» на вымышленном проекте «Атлас». В основной сессии обсуждают поиск по каталогу; в соседней — маршруты. На первом экране README видны оба редактора, а выше — боковое уточнение с собственным полем ввода.
+<a name="gallery"></a>
 
-**PR соседней задачи.** Открыта карточка PR сессии «Маршруты каталога», а черновик вопроса о поиске остаётся в текущей сессии.
+## Gallery
 
-![Просмотр pull request соседнего чата из списка сессий](docs/images/pull-requests.png)
+The screenshots were taken in Codeberth’s default Dusty Rose theme using a fictional project called Atlas. The main session is about catalog search, and the session next to it is about routes. The first screenshot in the README shows both editors; the screenshot above shows a side conversation with its own input field.
 
-**Основная сессия.** Ответ агента, результат работы и следующий вопрос в черновике.
+**PR for the other task.** The PR card for the “Catalog Routes” session is open, while the draft question about search stays in the current session.
 
-![Чат «Поиск по каталогу» с планом изменений и неотправленным сообщением](docs/images/session.png)
+![Viewing the pull request for a neighboring chat from the session list](docs/images/pull-requests.png)
 
-**Ревью рабочей копии.** Ответ остаётся слева, справа показаны ветка, основа сравнения и изменённый файл.
+**Main session.** The agent’s reply, the result of its work, and the next question still in draft.
 
-![Панель изменений Git для src/catalog/search.ts рядом с обсуждением задачи](docs/images/review.png)
+![Catalog Search chat with a plan for the changes and an unsent message](docs/images/session.png)
 
-## Технологии
+**Working copy review.** The reply stays on the left. The branch, comparison base, and changed file are shown on the right.
 
-| Часть | Реализация |
+![Git changes panel for src/catalog/search.ts next to the task discussion](docs/images/review.png)
+
+## Technologies
+
+| Component | Implementation |
 |---|---|
-| Настольное приложение | Electron, electron-vite, electron-builder |
-| Интерфейс | TypeScript, SolidJS, Vite, общие компоненты OpenCode |
-| Служба и инструменты | Bun, Effect, CLI OpenCode с изменениями Codeberth |
-| Локальные данные | SQLite, Drizzle ORM; настройки интерфейса в профиле приложения |
-| Проверки | Bun Test, Playwright, изолированные сценарии Chromium и Electron |
-| Распространение | Образ DMG для Apple Silicon; канал выпусков Codeberth — GitHub Releases |
+| Desktop app | Electron, electron-vite, electron-builder |
+| User interface | TypeScript, SolidJS, Vite, shared OpenCode components |
+| Service and tools | Bun, Effect, OpenCode CLI with Codeberth changes |
+| Local data | SQLite, Drizzle ORM; UI settings are stored in the app profile |
+| Checks | Bun Test, Playwright, isolated Chromium and Electron scenarios |
+| Distribution | DMG image for Apple Silicon; Codeberth releases are published on GitHub Releases |
 
-[Подробнее о слоях приложения и проверках →](docs/architecture.md)
+[More about the app layers and checks →](docs/architecture.en.md)
 
-## Происхождение и лицензия
+## Origins and license
 
-Автор форка — [Maksim Ziryanov (ACAII)](https://github.com/therealacaii). Исходная база — OpenCode `v2.5.0`; дальнейшие исправления переносятся отдельно. Оригинальный проект и его участники: [anomalyco/opencode](https://github.com/anomalyco/opencode). [Лицензия MIT](LICENSE).
+The fork was created by [Maksim Ziryanov (ACAII)](https://github.com/therealacaii). It is based on OpenCode `v2.5.0`; later fixes are brought over separately. Original project and contributors: [anomalyco/opencode](https://github.com/anomalyco/opencode). [MIT License](LICENSE).

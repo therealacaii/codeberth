@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Linting, type checking, and CI.** From the repository root, run `bun install --frozen-lockfile`, then `bun run check` (which runs Oxlint, ast-grep, and package type checks via Turbo) and `bun run lint:changed "$base"` for changed GUI TypeScript files. Run unit tests from the package directories, for example `cd packages/core && bun test test/personal-memory.test.ts`. The public repository has no GitHub Actions configured. With Husky installed, the [pre-push hook](../.husky/pre-push) lints changed files and runs the overall check. Release builds and launch tests from the DMG in a separate profile are performed locally. Results from a full run of the upstream test suite have not been published.
 
-[Back to the Codeberth overview](../README.en.md)
+[Back to the Codeberth overview](../README.md)
