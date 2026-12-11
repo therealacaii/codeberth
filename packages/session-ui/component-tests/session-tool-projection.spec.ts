@@ -1,5 +1,12 @@
 import { expect, test } from "../../lab/playwright/test"
 
+test("the tool group names unrecognized calls once in the current locale", async ({ mount }) => {
+  const timeline = await mount("current-session-research-agents--unknown-tools", { globals: { locale: "de" } })
+  const group = timeline.locator('[data-timeline-part-ids="tool_custom_one,tool_custom_two"]')
+
+  await expect(group.getByRole("button")).toHaveAccessibleName("2 Werkzeug verwendet")
+})
+
 // Moved from packages/app/e2e/regression/session-timeline-projection.spec.ts
 test("renders every admitted tool family and hides timeline-only exclusions", async ({ mount }) => {
   const timeline = await mount("current-session-research-agents--agent-research", { args: { scenario: "workflow" } })

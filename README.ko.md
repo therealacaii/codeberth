@@ -9,8 +9,8 @@
 <p align="center">Codeberth는 한 프로젝트에서 여러 작업을 병행할 수 있도록 만든 <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> 포크입니다.</p>
 
 <p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">릴리스 및 SHA-256</a>
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.20/Codeberth-2.5.0-20-arm64.dmg">Codeberth 2.5.0 (20) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.20">릴리스 및 SHA-256</a>
 </p>
 
 <p align="center">

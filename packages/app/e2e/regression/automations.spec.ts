@@ -134,6 +134,96 @@ test("inspects event and timer automations and manages the selected row", async 
     .toBe("Summarize open PRs every weekday at 9 AM")
 })
 
+test("German automation controls resume, pause, filter, and confirm deletion", async ({ page }) => {
+  const directory = "/projects/release"
+  const name = "Build-Prüfung «Nacht»"
+
+  await mockWorkspace(page, {
+    name: "Release",
+    directory,
+    automations: [
+      {
+        id: "aut_release_check",
+        name,
+        directory,
+        trigger: { type: "every", every: "1 day" },
+        action: { type: "prompt", prompt: "Check the release.", to: { session: "ses_release" } },
+        status: "paused",
+        runCount: 0,
+        time: { created: 1, updated: 1 },
+      },
+    ],
+    seed: { locale: "de" },
+  })
+  await page.goto("/automations")
+
+  const row = page.getByRole("button", { name: new RegExp(name) })
+  const detail = page.getByRole("article")
+  const remove = detail.getByRole("button", { name: "Löschen", exact: true })
+  const dialog = page.getByRole("dialog", { name: "Automatisierung löschen" })
+  const resume = detail.getByRole("button", { name: "Fortsetzen", exact: true })
+  const pause = detail.getByRole("button", { name: "Pause", exact: true })
+  const search = page.getByRole("searchbox", { name: "Suchen", exact: true })
+
+  await row.click()
+  await expect(detail.getByText("Intervall: 1 Tag", { exact: true })).toBeVisible()
+  await resume.click()
+  await expect(pause).toBeVisible()
+  await pause.click()
+  await expect(resume).toBeVisible()
+  await search.fill("Keine passende Suche")
+  await expect(page.getByText("Keine passenden Automatisierungen gefunden.", { exact: true })).toBeVisible()
+  await expect(row).toHaveCount(0)
+  await search.clear()
+  await row.click()
+  await remove.click()
+  await expect(
+    dialog.getByText(`„${name}“ löschen? Die Automatisierung wird danach nicht mehr ausgelöst.`, { exact: true }),
+  ).toBeVisible()
+  await dialog.getByRole("button", { name: "Abbrechen", exact: true }).click()
+  await expect(row).toBeVisible()
+  await expect(dialog).toHaveCount(0)
+
+  await remove.click()
+  await dialog.getByRole("button", { name: "Löschen", exact: true }).click()
+  await expect(row).toHaveCount(0)
+})
+
+test("Polish schedules show the right minute form in the list and the inspector", async ({ page }) => {
+  const directory = "/projects/cadence"
+
+  const schedules = [
+    { count: 2, label: "Co 2 minuty" },
+    { count: 5, label: "Co 5 minut" },
+  ]
+
+  await mockWorkspace(page, {
+    name: "Automation schedules",
+    directory,
+    automations: schedules.map(({ count }) => ({
+      id: `aut_cadence_${count}`,
+      name: `Cadence ${count}`,
+      directory,
+      trigger: { type: "cron", cron: `*/${count} * * * *` },
+      action: { type: "prompt", prompt: "Check cadence", to: { session: "ses_cadence" } },
+      status: "active",
+      runCount: 0,
+      time: { created: 1, updated: 1 },
+    })),
+    seed: { locale: "pl" },
+  })
+  await page.goto("/automations")
+
+  const inspector = page.getByRole("article")
+
+  for (const schedule of schedules) {
+    const row = page.getByRole("button", { name: new RegExp(`^Cadence ${schedule.count}\\b`) })
+    await expect(row).toContainText(schedule.label)
+    await row.click()
+    await expect(inspector.getByText(schedule.label, { exact: true })).toBeVisible()
+  }
+})
+
 test("keeps the entry for an empty server and withdraws New automation when the server removes its command", async ({
   page,
 }) => {

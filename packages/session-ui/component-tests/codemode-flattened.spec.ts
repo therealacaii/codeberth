@@ -12,24 +12,30 @@ test.describe("New timeline flattened Code Mode", () => {
       await root
         .page()
         .goto(
-          `${new URL(root.page().url()).origin}/?id=codemode-flattened-scenarios--scenarios&scenario=builtins&preset=everything&flag=on&flatten=on`,
+          `${new URL(root.page().url()).origin}/?id=codemode-flattened-scenarios--scenarios&scenario=builtins&preset=everything&flag=on&flatten=on&globals=locale:de`,
         )
       await root.page().waitForSelector('[data-component="session-timeline"]')
 
       const timeline = root.page().locator('[data-component="session-timeline"]')
-      await expect(timeline.locator('[data-component="tool-loaded-item"]')).toHaveAttribute(
+      const discovery = timeline.locator('[data-component="tool-loaded-item"]')
+
+      await expect(discovery.filter({ hasText: "opencode" })).toHaveAttribute(
         "aria-label",
-        "Loaded opencode tools",
+        "Werkzeuge von opencode geladen",
       )
-      await expect(timeline).toContainText("Read")
+      await expect(discovery.filter({ hasText: "config" })).toHaveAttribute(
+        "aria-label",
+        "Nach Werkzeugen gesucht config",
+      )
+      await expect(timeline).toContainText("Lesen")
       await expect(timeline).toContainText("config.ts")
-      await expect(timeline).toContainText("Fetch")
+      await expect(timeline).toContainText("Abrufen")
       await expect(timeline).toContainText("Shell")
       // Script file diff cards remain visible with full_codemode on, with no inline Output row.
       await expect(timeline.locator("[data-script-changes]")).toHaveCount(1)
       await expect(timeline.locator("[data-script-output]")).toHaveCount(0)
-      await expect(timeline).not.toContainText("Execute")
-      await expect(timeline).not.toContainText("Output")
+      await expect(timeline).not.toContainText("Ausführen")
+      await expect(timeline).not.toContainText("Ausgabe")
     },
   )
 
@@ -86,13 +92,17 @@ test.describe("New timeline flattened Code Mode", () => {
     await root
       .page()
       .goto(
-        `${origin}/?id=codemode-flattened-scenarios--scenarios&scenario=mcp-tools&preset=compact&flag=on&flatten=on`,
+        `${origin}/?id=codemode-flattened-scenarios--scenarios&scenario=mcp-tools&preset=compact&flag=on&flatten=on&globals=locale:de`,
       )
     await root.page().waitForSelector('[data-component="session-timeline"]')
 
     const timeline = root.page().locator('[data-component="session-timeline"]')
     const chips = timeline.locator('[data-slot="codemode-namespace-chip"]')
     await expect(chips).toHaveText(["figma", "anomaly_slack", "browser", "agent-canvas", "artifacts"])
+    await expect(timeline.locator('[data-component="context-tool-group-trigger"]')).toHaveAttribute(
+      "aria-label",
+      "Ausgeführt 1 Befehl · verwendet figma anomaly_slack browser agent-canvas artifacts",
+    )
 
     // Expand group to reveal individual MCP tool calls
     await timeline
@@ -103,16 +113,25 @@ test.describe("New timeline flattened Code Mode", () => {
     await expect(timeline).toContainText("get_frame")
     await expect(timeline).toContainText("add_images")
 
+    await root
+      .page()
+      .goto(
+        `${origin}/?id=codemode-flattened-scenarios--scenarios&scenario=mcp-tools&preset=compact&flag=on&flatten=off&globals=locale:de`,
+      )
+    await expect(timeline.locator('[data-component="context-tool-group-trigger"]')).toHaveAttribute(
+      "aria-label",
+      "Ausgeführt 1 Befehl · Werkzeug",
+    )
+
     // Switch to Everything -> separate rows, no collapsed tool group
     await root
       .page()
       .goto(
-        `${origin}/?id=codemode-flattened-scenarios--scenarios&scenario=mcp-tools&preset=everything&flag=on&flatten=on`,
+        `${origin}/?id=codemode-flattened-scenarios--scenarios&scenario=mcp-tools&preset=everything&flag=on&flatten=on&globals=locale:de`,
       )
     await root.page().waitForSelector('[data-component="session-timeline"]')
     await expect(timeline.locator('[data-component="collapsed-tool-group"]')).toHaveCount(0)
-    await expect(timeline).toContainText("Called")
-    await expect(timeline).toContainText("figma.get_frame")
+    await expect(timeline.getByRole("button", { name: /^Aufgerufen figma\.get_frame/ })).toBeVisible()
     await expect(timeline).toContainText('(fileKey: "abc", nodeId: "12:34")')
     await expect(timeline).toContainText("figma.get_styles")
 
@@ -134,7 +153,7 @@ test.describe("New timeline flattened Code Mode", () => {
       await root
         .page()
         .goto(
-          `${origin}/?id=codemode-flattened-scenarios--scenarios&scenario=polling-loop&preset=everything&flag=on&flatten=on`,
+          `${origin}/?id=codemode-flattened-scenarios--scenarios&scenario=polling-loop&preset=everything&flag=on&flatten=on&globals=locale:pl`,
         )
       await root.page().waitForSelector('[data-component="session-timeline"]')
       const timeline = root.page().locator('[data-component="session-timeline"]')
@@ -143,15 +162,15 @@ test.describe("New timeline flattened Code Mode", () => {
       await root
         .page()
         .goto(
-          `${origin}/?id=codemode-flattened-scenarios--scenarios&scenario=fanout-and-pure-js&preset=everything&flag=on&flatten=on`,
+          `${origin}/?id=codemode-flattened-scenarios--scenarios&scenario=fanout-and-pure-js&preset=everything&flag=on&flatten=on&globals=locale:pl`,
         )
       await root.page().waitForSelector('[data-component="session-timeline"]')
-      await expect(timeline).toContainText("Script")
-      await expect(timeline).toContainText("Explore Agent")
+      await expect(timeline.getByRole("button", { name: "Skrypt", exact: true })).toBeVisible()
+      await expect(timeline.getByRole("button", { name: "Skrypt Działa w tle", exact: true })).toBeVisible()
+      await expect(timeline).toContainText("Agent Explore")
       await expect(timeline).toContainText("Locate timeline row consumers")
-      await expect(timeline).toContainText("Model")
-      await expect(timeline).toContainText("Classify diff risk")
-      await expect(timeline).toContainText("18 reads, 18 model calls")
+      await expect(timeline.getByRole("button", { name: "Model Classify diff risk", exact: true })).toBeVisible()
+      await expect(timeline).toContainText("18 wywołań modelu")
     },
   )
 

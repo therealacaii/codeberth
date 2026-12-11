@@ -1,4 +1,6 @@
 export default {
+  "link.confirm": "Открыть ссылку из терминала?",
+  "link.open": "Открыть ссылку",
   "command.category": "Терминал",
   "command.toggle": "Переключить терминал",
   "command.new": "Новый терминал",

@@ -13,7 +13,7 @@ import {
   type JSX,
 } from "solid-js"
 import { Schema } from "effect"
-import { createMediaQuery } from "@solid-primitives/media"
+import { useDesktopLayout } from "@/runtime/platform/desktop-layout"
 import {
   SESSION_REVIEW_V2_SIDEBAR_WIDTH_DEFAULT,
   SESSION_REVIEW_V2_SIDEBAR_WIDTH_MAX,
@@ -241,8 +241,8 @@ export function createRegion(input: {
     return entry ? paneOf(entry) : sessionTabPane(input.tabs().tabs(), key)
   }
 
-  // Narrow screens never select a transient tab: a stored one falls back like a missing tab.
-  const desktop = createMediaQuery("(min-width: 768px)")
+  // The mobile layout never selects a transient tab: a stored one falls back like a missing tab.
+  const desktop = useDesktopLayout()
 
   const active = createMemo(() => {
     const value = input.tabs().active()

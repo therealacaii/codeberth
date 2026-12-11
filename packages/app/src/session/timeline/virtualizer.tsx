@@ -25,7 +25,7 @@ import {
 } from "solid-js"
 import { createStore, reconcile } from "solid-js/store"
 import { Key } from "@solid-primitives/keyed"
-import { createMediaQuery } from "@solid-primitives/media"
+import { useDesktopLayout } from "@/runtime/platform/desktop-layout"
 import type { createTimelineProjection } from "./projection"
 import { observeElementOffsetReconnectAware } from "./observe-element-offset"
 import { filterVirtualIndexes } from "./virtual-items"
@@ -151,7 +151,7 @@ type ViewProps = {
 export function createTimelineVirtualizer(input: Input) {
   const language = useLanguage()
   const active = () => input.active?.() !== false
-  const isDesktop = createMediaQuery("(min-width: 768px)")
+  const isDesktop = useDesktopLayout()
   const topOffset = () => (input.showHeader() ? 64 : isDesktop() ? 0 : 16)
   // The live status lane takes 36px. The remaining 22px keep the last content above the dock's 20px fade.
   const tailSize = () => 58 + (input.tailExtra?.() ?? 0)
@@ -1262,7 +1262,10 @@ export function createTimelineVirtualizer(input: Input) {
           class="relative min-w-0 w-full h-full"
           style={{ "--sticky-accordion-top": input.showHeader() ? "var(--session-header-height, 48px)" : "0px" }}
         >
-          <Show when={input.showHeader()} fallback={<div aria-hidden="true" class="h-4 md:hidden" />}>
+          <Show
+            when={input.showHeader()}
+            fallback={<Show when={!isDesktop()}><div aria-hidden="true" class="h-4" /></Show>}
+          >
             {props.headerInset}
           </Show>
           <div

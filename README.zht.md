@@ -9,8 +9,8 @@
 <p align="center">Codeberth 是 <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> 的分支，方便在同一專案中並行處理多項工作。</p>
 
 <p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">發行說明與 SHA-256</a>
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.20/Codeberth-2.5.0-20-arm64.dmg">Codeberth 2.5.0 (20) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.20">發行說明與 SHA-256</a>
 </p>
 
 <p align="center">

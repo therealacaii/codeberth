@@ -8,6 +8,7 @@ import {
   createMemo,
   createEffect,
   createSignal,
+  createUniqueId,
   on,
   onCleanup,
   untrack,
@@ -160,6 +161,7 @@ function SessionScreenContent(props: {
   })
 
   const sideVisible = createMemo(() => isDesktop() && screen.side.open())
+  const sideContentID = createUniqueId()
 
   const location = {
     directory: () => session.data.info()?.location.directory,
@@ -214,6 +216,12 @@ function SessionScreenContent(props: {
     element: () => sidePresence,
     distance: screen.side.width,
   })
+
+  const stackedSideFlex = () => {
+    const size = screen.side.stackedHeight()
+
+    return sideMotion.present() && size ? `0 0 ${size.height}px` : undefined
+  }
 
   // The pinned header toggle tabs in the chat's order, so a settled open panel shows its own copy in its strip.
   const toggleInPanel = createMemo(() => sideVisible() && sideMotion.openAtRest())
@@ -589,12 +597,16 @@ function SessionScreenContent(props: {
           ref={screen.panel.ref}
           data-pane-row
           class="relative flex-1 min-h-0 flex flex-col gap-2"
-          classList={{ "md:flex-row": !screen.side.stacked() }}
+          classList={{ "flex-row": isDesktop() && !screen.side.stacked() }}
         >
           <div
             ref={chat}
-            class="relative z-10 min-w-0 flex flex-col min-h-0 flex-1"
-            classList={{ "h-full md:flex-none": !screen.side.stacked() }}
+            class="relative z-10 min-w-0 flex flex-col min-h-0"
+            classList={{
+              "h-full": !screen.side.stacked(),
+              "flex-1": !isDesktop() || screen.side.stacked(),
+              "flex-none": isDesktop() && !screen.side.stacked(),
+            }}
             data-slot="session-chat-panel"
             data-scrollbar-hidden={store.timelineScrollbarHidden}
             onPointerMove={revealTimelineScrollbar}
@@ -639,8 +651,61 @@ function SessionScreenContent(props: {
                     "absolute inset-y-0 end-0 w-0 [content-visibility:hidden]"
                   : "relative flex-1"
               }`}
+              style={{ flex: stackedSideFlex() }}
             >
+              <Show when={sideVisible() && screen.side.stackedHeight()}>
+                {(bounds) => (
+                  <div onPointerDown={(event) => screen.size.start(event)}>
+                    <ResizeHandle
+                      class="group -top-1 touch-none [-webkit-app-region:no-drag] focus-visible:-outline-offset-2"
+                      direction="vertical"
+                      size={bounds().height}
+                      min={bounds().min}
+                      max={bounds().max}
+                      role="separator"
+                      tabIndex={0}
+                      aria-orientation="horizontal"
+                      aria-controls={sideContentID}
+                      aria-label={language.t("session.panel.reviewAndFiles")}
+                      aria-valuemin={bounds().min}
+                      aria-valuemax={bounds().max}
+                      aria-valuenow={bounds().height}
+                      onResize={(height) => {
+                        screen.size.touch()
+                        screen.side.resizeStacked(height)
+                      }}
+                      onDraggingChange={setPanelResizing}
+                      onKeyDown={(event) => {
+                        if (event.altKey || event.ctrlKey || event.metaKey) return
+
+                        const step = event.shiftKey ? 48 : 16
+                        const key = event.key
+                        const size = bounds()
+
+                        if (key !== "ArrowUp" && key !== "ArrowDown" && key !== "Home" && key !== "End") return
+
+                        event.preventDefault()
+
+                        const height = {
+                          ArrowUp: size.height + step,
+                          ArrowDown: size.height - step,
+                          Home: size.min,
+                          End: size.max,
+                        }[key]
+
+                        screen.side.resizeStacked(height)
+                      }}
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="pointer-events-none absolute start-1/2 top-1/2 h-0.5 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full bg-v2-border-border-strong group-hover:bg-v2-icon-icon-muted group-data-[dragging]:bg-v2-icon-icon-accent rtl:translate-x-1/2"
+                      />
+                    </ResizeHandle>
+                  </div>
+                )}
+              </Show>
               <div
+                id={sideContentID}
                 ref={sideContent}
                 data-slot="session-side-panel-content"
                 class="absolute inset-y-0 start-0 size-full [contain:layout_style] will-change-[opacity]"

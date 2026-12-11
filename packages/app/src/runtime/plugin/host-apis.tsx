@@ -44,6 +44,7 @@ import {
   type BuiltinStoreOptions,
 } from "@opencode/plugin/gui/builtin"
 import { usePlatform } from "@/runtime/platform/platform"
+import { useDesktopLayout } from "@/runtime/platform/desktop-layout"
 import { startDragOut } from "@/runtime/platform/drag-out"
 import { Persist, persisted, removePersisted } from "@/runtime/persistence/storage"
 import { useGlobal, type ServerCtx } from "@/runtime/server/runtime"
@@ -143,8 +144,7 @@ export function createHostApis() {
   const platform = usePlatform()
   const dialog = useDialog()
   const language = useLanguage()
-  // The session screen's breakpoint, negated, so no fractional width is both narrow and desktop.
-  const desktop = createMediaQuery("(min-width: 768px)")
+  const desktop = useDesktopLayout()
   const narrow = () => !desktop()
   const systemDark = createMediaQuery("(prefers-color-scheme: dark)")
   // A plain signal: the interface holds live functions and SDK clients, which a store would wrap in proxies.
@@ -542,7 +542,7 @@ export function createPluginAttachment(apis: HostApis) {
   const platform = usePlatform()
   const theme = useTheme()
   const menu = createSessionPanelMenu()
-  const desktop = createMediaQuery("(min-width: 768px)")
+  const desktop = useDesktopLayout()
   const narrow = () => !desktop()
   const [screens, setScreens] = createSignal<{ view: Accessor<MountedSession>; screen: SessionScreen }[]>([])
   const [regions, setRegions] = createSignal<{ view: Accessor<MountedSession>; region: Region; sidebar: PanelSidebar }[]>([])

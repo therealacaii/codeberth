@@ -1,4 +1,11 @@
 export default {
+  "tab.activity": "نشاط الوكيل",
+  "open.app.windowsTerminal": "Windows Terminal",
+  "preview.unavailable": "تعذر فتح ملف مساحة العمل هذا في جزء المتصفح. تحقّق من إضافة المتصفح وحاول مجددًا.",
+  "preview.outside": "يقع ملف HTML هذا خارج مساحة عمل الجلسة الحالية، لذا لا يمكن فتحه في جزء المتصفح.",
+  "comment.send": "إرسال التعليق",
+  "comment.steer": "إرسال التعليق إلى العمل الجاري",
+  "comment.queue": "إضافة التعليق إلى قائمة الانتظار",
   "tree.all": "كل الملفات",
   "tab.notFound": "الملف غير موجود: ⁨{{name}}⁩",
   "mobile.title": "الملفات",

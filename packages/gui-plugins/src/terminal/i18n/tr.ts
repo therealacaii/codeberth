@@ -1,4 +1,6 @@
 export default {
+  "link.confirm": "Terminaldeki bu bağlantı açılsın mı?",
+  "link.open": "Bağlantıyı aç",
   "command.category": "Terminal",
   "command.toggle": "Terminali aç/kapat",
   "command.new": "Yeni terminal",

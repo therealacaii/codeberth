@@ -3,6 +3,10 @@ import { DESKTOP_NATIVE_ENGLISH } from "./desktop-native"
 export const dict = {
   "experiment.voiceCalls": "Voice calls",
   "automations.title": "Automations",
+  "automations.trigger.minutes.one": "Every {{count}} minute",
+  "automations.trigger.minutes.other": "Every {{count}} minutes",
+  "automations.trigger.hours.one": "Every {{count}} hour at :{{minute}}",
+  "automations.trigger.hours.other": "Every {{count}} hours at :{{minute}}",
   "automations.new": "New automation",
   "automations.search": "Search",
   "automations.status.active": "Active",

@@ -648,3 +648,51 @@
   [data-slot="session-review-v2-toolbar"] {
   padding-inline: 8px 54px;
 }
+
+[data-component="session-review-v2"][data-compact-toolbar] [data-slot="session-review-v2-toolbar"] {
+  height: auto;
+  min-height: 48px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  padding-block: 9px;
+}
+
+[data-component="session-review-v2"][data-compact-toolbar][data-sidebar-collapsed][data-sidebar-toggle]
+  [data-slot="session-review-v2-toolbar"] {
+  padding-inline: 8px;
+}
+
+[data-component="session-review-v2"][data-compact-toolbar] .session-review-v2-toolbar-group--start {
+  display: contents;
+}
+
+[data-component="session-review-v2"][data-compact-toolbar] [data-slot="session-review-v2-toolbar-collapsed-meta"] {
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  min-height: 28px;
+  padding-inline-end: 0;
+}
+
+[data-component="session-review-v2"][data-compact-toolbar][data-sidebar-toggle] {
+  --review-compact-toggle-space: 38px;
+}
+
+[data-component="session-review-v2"][data-compact-toolbar][data-sidebar-toggle-gap="10"] {
+  --review-compact-toggle-space: 46px;
+}
+
+[data-component="session-review-v2"][data-compact-toolbar][data-sidebar-toggle][data-sidebar-side="start"]
+  [data-slot="session-review-v2-toolbar-collapsed-meta"] {
+  padding-inline-start: var(--review-compact-toggle-space);
+}
+
+[data-component="session-review-v2"][data-compact-toolbar][data-sidebar-toggle][data-sidebar-side="end"]
+  [data-slot="session-review-v2-toolbar-collapsed-meta"] {
+  padding-inline-end: var(--review-compact-toggle-space);
+}
+
+[data-component="session-review-v2"][data-compact-toolbar] .session-review-v2-toolbar-group--segments {
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}

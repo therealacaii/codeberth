@@ -9,8 +9,8 @@
 <p align="center">Το Codeberth είναι fork του <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> για παράλληλες εργασίες στο ίδιο έργο.</p>
 
 <p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">Έκδοση και SHA-256</a>
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.20/Codeberth-2.5.0-20-arm64.dmg">Codeberth 2.5.0 (20) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.20">Έκδοση και SHA-256</a>
 </p>
 
 <p align="center">

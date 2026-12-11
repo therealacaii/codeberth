@@ -283,7 +283,7 @@ export function NavigationLayoutDialog(props: { layout: RowLayout; onSave: (layo
               variant="ghost"
               size="small"
               icon="outline-reset"
-              class="ms-[68px] self-start"
+              class="ms-27 self-start"
               data-action="navigation-layout-reset"
               onClick={() => update(() => resetLayout())}
             >
@@ -332,7 +332,7 @@ function LaneView(props: ChipActions & { lane: Lane; layout: RowLayout; dragging
 
   return (
     <div data-slot="navigation-layout-lane" data-lane={props.lane} class="flex items-center gap-3">
-      <span class="w-14 shrink-0 text-12-medium text-v2-text-text-muted">{props.laneLabel(props.lane)}</span>
+      <span class="w-24 shrink-0 text-12-medium break-words text-v2-text-text-muted">{props.laneLabel(props.lane)}</span>
       <div
         ref={droppable.ref}
         role="list"
@@ -398,6 +398,9 @@ function Chip(
 
   const formItem = () => (isFormItem(props.item) ? props.item : undefined)
 
+  // The menu names physical directions; the lane orders items in reading direction.
+  const rtl = () => language.direction() === "rtl"
+
   return (
     <div
       ref={(element) => {
@@ -451,10 +454,16 @@ function Chip(
               )}
             </For>
             <Menu.Separator />
-            <Menu.Item disabled={props.first} onSelect={() => props.onNudge(props.item, -1)}>
+            <Menu.Item
+              disabled={rtl() ? props.last : props.first}
+              onSelect={() => props.onNudge(props.item, rtl() ? 1 : -1)}
+            >
               {language.t("navigation.layout.moveLeft")}
             </Menu.Item>
-            <Menu.Item disabled={props.last} onSelect={() => props.onNudge(props.item, 1)}>
+            <Menu.Item
+              disabled={rtl() ? props.first : props.last}
+              onSelect={() => props.onNudge(props.item, rtl() ? -1 : 1)}
+            >
               {language.t("navigation.layout.moveRight")}
             </Menu.Item>
             <Show when={formItem()}>

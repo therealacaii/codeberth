@@ -1,5 +1,5 @@
 import { type DiffLineAnnotation, type SelectedLineRange } from "@pierre/diffs"
-import { createEffect, createMemo, createSignal, onCleanup, Show, untrack, type Accessor, type JSX } from "solid-js"
+import { createEffect, createMemo, createSignal, getOwner, onCleanup, Show, untrack, type Accessor, type JSX } from "solid-js"
 import { render as renderSolid } from "solid-js/web"
 import { useI18n } from "@opencode/ui/context/i18n"
 import { createHoverComment, type HoverComment, type HoverCommentLine } from "../pierre/comment-hover"
@@ -103,6 +103,9 @@ export function createLineCommentAnnotationRenderer<T, C, D>(props: {
   commentElement: (view: Accessor<C>) => JSX.Element
   draftElement: (view: Accessor<D>) => JSX.Element
 }) {
+  // Pierre mounts annotations outside the Solid tree; their roots still need the viewer's locale.
+  const owner = getOwner()
+
   const nodes = new Map<
     string,
     {
@@ -119,31 +122,36 @@ export function createLineCommentAnnotationRenderer<T, C, D>(props: {
     host.setAttribute("data-prevent-autofocus", "")
     const [current, setCurrent] = createSignal(meta)
 
-    const dispose = renderSolid(() => {
-      const active = current()
+    const dispose = renderSolid(
+      () => {
+        const active = current()
 
-      if (active.kind === "comment") {
+        if (active.kind === "comment") {
+          const view = createMemo(() => {
+            const next = current()
+
+            if (next.kind !== "comment") return props.renderComment(active.comment)
+
+            return props.renderComment(next.comment)
+          })
+
+          return props.commentElement(view)
+        }
+
         const view = createMemo(() => {
           const next = current()
 
-          if (next.kind !== "comment") return props.renderComment(active.comment)
+          if (next.kind !== "draft") return props.renderDraft(active.range)
 
-          return props.renderComment(next.comment)
+          return props.renderDraft(next.range)
         })
 
-        return props.commentElement(view)
-      }
-
-      const view = createMemo(() => {
-        const next = current()
-
-        if (next.kind !== "draft") return props.renderDraft(active.range)
-
-        return props.renderDraft(next.range)
-      })
-
-      return props.draftElement(view)
-    }, host)
+        return props.draftElement(view)
+      },
+      host,
+      undefined,
+      { owner },
+    )
 
     const node = { host, dispose, setMeta: setCurrent }
     nodes.set(meta.key, node)

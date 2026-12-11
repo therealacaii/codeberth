@@ -13,10 +13,7 @@ import {
 
 describe("desktop native translations", () => {
   test.each([
-    ["hr", "Instaliraj CLI...", "Forum za podršku", "CLI je instaliran", "Zadani projekt"],
-    ["hu", "CLI telepítése...", "Támogatási fórum", "CLI telepítve", "Alapértelmezett projekt"],
-    ["is", "Setja upp CLI...", "Aðstoðarspjallborð", "CLI uppsett", "Sjálfgefið verkefni"],
-    ["lt", "Įdiegti CLI...", "Pagalbos forumas", "CLI įdiegtas", "Numatytasis projektas"],
+    ["ru", "Установить CLI...", "Форум поддержки", "CLI установлен", "Проект по умолчанию"],
   ] as const)(
     "keeps %s native labels attached to their actions",
     async (locale, install, support, installed, project) => {
@@ -41,6 +38,7 @@ describe("desktop native translations", () => {
   test("rejects unsupported locales and mismatched key sets", () => {
     const bundle = createDesktopNativeBundle("en", (key) => DESKTOP_NATIVE_ENGLISH[key])
     expect(parseDesktopNativeBundle({ ...bundle, locale: "en-US" })).toBeUndefined()
+    expect(parseDesktopNativeBundle({ ...bundle, locale: "pl" })).toBeUndefined()
     expect(
       parseDesktopNativeBundle({
         ...bundle,
@@ -65,6 +63,12 @@ describe("desktop native translations", () => {
 })
 
 describe("desktop native locale detection", () => {
+  test("exposes the supported app and desktop locales", () => {
+    expect([...DESKTOP_NATIVE_LOCALES].sort()).toEqual(
+      (["en", "ru", "es", "fr", "de", "it", "zh", "zht", "ja", "ko", "ar", "hi", "tr", "uk"] as const).toSorted(),
+    )
+  })
+
   test("follows preference order and skips invalid or unsupported tags", () => {
     expect(detectDesktopNativeLocale(["not_a_locale", "fr-FR"])).toBe("fr")
     expect(detectDesktopNativeLocale(["eo", "de-DE"])).toBe("de")
@@ -73,17 +77,9 @@ describe("desktop native locale detection", () => {
   test.each([
     [["zh-TW"], "zht"],
     [["zh-SG"], "zh"],
-    [["pa-PK"], "pa"],
-    [["pa-IN", "fr"], "fr"],
-    [["az-Cyrl", "de"], "de"],
-    [["sr-Cyrl"], "sr"],
-    [["sr-Latn", "en"], "en"],
-    [["uz-Latn"], "uz"],
-    [["no"], "no"],
-    [["nb-NO"], "no"],
-    [["nn-NO"], "no"],
-    [["he"], "he"],
-    [["he-IL"], "he"],
+    [["pl-PL"], "en"],
+    [["nb-NO", "fr"], "fr"],
+    [["he-IL"], "en"],
   ])("uses Unicode likely subtags to map %p to %p", (tags, locale) => {
     expect<string | undefined>(detectDesktopNativeLocale([...tags])).toBe(locale)
   })

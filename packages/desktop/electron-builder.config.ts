@@ -1,10 +1,16 @@
-import { copyFile, readdir, stat } from "node:fs/promises"
+import { copyFile, mkdir, readdir, stat, writeFile } from "node:fs/promises"
+import { existsSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { Arch, type Configuration } from "electron-builder"
 import { NativeArch } from "../../script/native-arch"
-import { DESKTOP_NATIVE_ENGLISH, type DesktopNativeKey } from "@opencode/app/i18n/desktop-native"
+import {
+  DESKTOP_NATIVE_ENGLISH,
+  DESKTOP_NATIVE_LOCALE_TAGS,
+  DESKTOP_NATIVE_LOCALES,
+  type DesktopNativeKey,
+} from "@opencode/app/i18n/desktop-native"
 import { CLI_BINARIES, getCurrentCli, nodePtyPackage } from "./script/utils"
 import { previewBinding, verifyPreviewBinding } from "./script/preview-binding"
 
@@ -12,13 +18,44 @@ const packageDir = path.dirname(fileURLToPath(import.meta.url))
 
 const codeberthPreview = process.platform === "darwin" && process.env.OPENCODE_CODEBERTH_PREVIEW === "1"
 
+const quotaStage = process.env.OPENCODE_QUOTA_GUI_STAGE
+
+if (quotaStage && !codeberthPreview) throw new Error("Quota staging is only supported in Codeberth preview builds")
+
+if (quotaStage && !path.isAbsolute(quotaStage)) throw new Error("OPENCODE_QUOTA_GUI_STAGE must be an absolute path")
+
+if (quotaStage) {
+  for (const file of [
+    "package.json",
+    "package-lock.json",
+    "THIRD-PARTY-NOTICES.txt",
+    "node_modules/opencode-quota-gui/dist/index.js",
+    "node_modules/opencode-quota-gui/dist/gui-experimental.cjs",
+  ]) {
+    if (!existsSync(path.join(quotaStage, file))) throw new Error(`Incomplete quota staging: missing ${file}`)
+  }
+}
+
 const macIcon = codeberthPreview ? "icons/codeberth/icon.icns" : "resources/icons/icon.icns"
 
-function usageDescription(key: DesktopNativeKey) {
-  const message = DESKTOP_NATIVE_ENGLISH[key]
-
+function usageDescription(message: string) {
   return codeberthPreview ? message.replaceAll("OpenCode", "Codeberth") : message
 }
+
+// macOS reads these descriptions before the renderer can send its native translation bundle.
+const macUsageKeys = {
+  NSMicrophoneUsageDescription: "desktop.microphoneUsage",
+  // Without a camera description macOS terminates the app when a browser site requests it.
+  NSCameraUsageDescription: "desktop.cameraUsage",
+  // Access from the bundled CLI and its terminals is attributed to the app.
+  NSDocumentsFolderUsageDescription: "desktop.documentsFolderUsage",
+  NSDesktopFolderUsageDescription: "desktop.desktopFolderUsage",
+  NSDownloadsFolderUsageDescription: "desktop.downloadsFolderUsage",
+  NSNetworkVolumesUsageDescription: "desktop.networkVolumesUsage",
+  NSRemovableVolumesUsageDescription: "desktop.removableVolumesUsage",
+} as const
+
+const macUsageEntries = Object.entries(macUsageKeys)
 
 // The Electron 42 packaging update briefly installed Linux launchers/icons under
 // "opencode-desktop". Keep that hidden desktop entry around so existing GNOME/KDE
@@ -133,6 +170,17 @@ const getBase = (appId: string): Configuration => {
         to: "",
         filter: ["opencode-cli", "opencode-cli.exe", "opencode-cli.version"],
       },
+      ...(quotaStage
+        ? [{
+            from: quotaStage,
+            to: "quota-gui",
+            filter: ["package.json", "package-lock.json", "THIRD-PARTY-NOTICES.txt"],
+          }, {
+            from: path.join(quotaStage, "node_modules"),
+            to: "quota-gui/node_modules",
+            filter: ["**/*"],
+          }]
+        : []),
     ],
     // Electron stores cookies in plain text by default. The browser pane keeps sign-ins, so encrypt them with the OS
     // key store (Keychain, DPAPI, libsecret or kwallet). This is one-way: turning it off again loses every cookie.
@@ -172,8 +220,27 @@ const getBase = (appId: string): Configuration => {
 
       // With an Icon Composer mac.icon, electron-builder bundles the ICNS that actool generates as the pre-macOS 26
       // fallback. That one tops out at 256px and draws a light ring around the squircle, so ship ours instead.
-      if (context.electronPlatformName === "darwin")
+      if (context.electronPlatformName === "darwin") {
         await copyFile(path.join(packageDir, macIcon), path.join(resources, "icon.icns"))
+        await Promise.all(
+          DESKTOP_NATIVE_LOCALES.map(async (locale) => {
+            const translated: { dict: Partial<Record<DesktopNativeKey, string>> } = await import(
+              `../app/src/runtime/i18n/${locale}.ts`
+            )
+
+            const entries = macUsageEntries.map(([key, dictKey]) => {
+              const value = translated.dict[dictKey] ?? DESKTOP_NATIVE_ENGLISH[dictKey]
+
+              return `${JSON.stringify(key)} = ${JSON.stringify(usageDescription(value))};\n`
+            })
+
+            const localization = path.join(resources, `${DESKTOP_NATIVE_LOCALE_TAGS[locale]}.lproj`)
+
+            await mkdir(localization, { recursive: true })
+            await writeFile(path.join(localization, "InfoPlist.strings"), entries.join(""))
+          }),
+        )
+      }
 
       if (context.electronPlatformName !== "win32") return
 
@@ -204,16 +271,9 @@ const getBase = (appId: string): Configuration => {
       category: "public.app-category.developer-tools",
       icon: macIcon,
       extendInfo: {
-        NSMicrophoneUsageDescription: usageDescription("desktop.microphoneUsage"),
-        // Sites in the browser pane may ask for the camera; without this key macOS ends the app when it asks.
-        NSCameraUsageDescription: usageDescription("desktop.cameraUsage"),
-        // The CLI server and its terminals run as children of the app, so macOS asks for their access to
-        // these protected locations in the app's name. The prompt shows the description (#56479).
-        NSDocumentsFolderUsageDescription: usageDescription("desktop.documentsFolderUsage"),
-        NSDesktopFolderUsageDescription: usageDescription("desktop.desktopFolderUsage"),
-        NSDownloadsFolderUsageDescription: usageDescription("desktop.downloadsFolderUsage"),
-        NSNetworkVolumesUsageDescription: usageDescription("desktop.networkVolumesUsage"),
-        NSRemovableVolumesUsageDescription: usageDescription("desktop.removableVolumesUsage"),
+        ...Object.fromEntries(
+          macUsageEntries.map(([key, dictKey]) => [key, usageDescription(DESKTOP_NATIVE_ENGLISH[dictKey])]),
+        ),
         NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac: true,
       },
       target: ["dmg", "zip"],

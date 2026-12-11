@@ -1,4 +1,6 @@
 export default {
+  "link.confirm": "क्या टर्मिनल से यह लिंक खोलना है?",
+  "link.open": "लिंक खोलें",
   "command.category": "टर्मिनल",
   "command.toggle": "टर्मिनल टॉगल करें",
   "command.new": "नया टर्मिनल",

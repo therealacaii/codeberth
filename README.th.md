@@ -9,8 +9,8 @@
 <p align="center">Codeberth เป็นฟอร์กของ <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> สำหรับทำหลายงานในโปรเจกต์เดียว เปิดเซสชันเคียงข้างกัน เก็บข้อความร่างแยกกัน และดู pull request ของแต่ละเซสชันได้โดยไม่ต้องออกจากแชตปัจจุบัน</p>
 
 <p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">รุ่นและ SHA-256</a>
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.20/Codeberth-2.5.0-20-arm64.dmg">Codeberth 2.5.0 (20) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.20">รุ่นและ SHA-256</a>
 </p>
 
 <p align="center">

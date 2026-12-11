@@ -1,8 +1,12 @@
 import { Title } from "@solidjs/meta"
-import { createEffect, createMemo, Show, Suspense, type ParentProps } from "solid-js"
+import { createEffect, createMemo, createSignal, Show, Suspense, type ParentProps } from "solid-js"
 import { createStore } from "solid-js/store"
-import { createMediaQuery } from "@solid-primitives/media"
+import { createWindowSize } from "@solid-primitives/resize-observer"
+import { useDesktopLayout } from "@/runtime/platform/desktop-layout"
 import { ResizeHandle } from "@opencode/ui/resize-handle"
+import { Icon } from "@opencode/ui/icon"
+import { IconButton } from "@opencode/ui/icon-button"
+import { Tooltip } from "@opencode/ui/tooltip"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { prefersReducedMotion } from "@opencode/ui/motion"
 import { Titlebar } from "@/shell/titlebar/titlebar"
@@ -17,7 +21,7 @@ import { PluginServerCover } from "@/runtime/plugin/server-shell"
 import { PluginSlot } from "@/runtime/plugin/render"
 import { COMMAND_SEARCH_ID, useCommand } from "@/shell/commands/command"
 import { useLanguage } from "@/runtime/i18n/language"
-import { appName } from "@/runtime/brand"
+import { appName, isCodeberth } from "@/runtime/brand"
 import {
   CollapsedSidebarToggle,
   collapsedSidebarToggleEnd,
@@ -48,6 +52,10 @@ const settingsWindowsTitlebarHeight = 44
 const settingsWindowsControlsBaseWidth = 138
 
 const settingsMinTitlebarZoom = 0.25
+
+const nextProjectMode = { full: "icons", icons: "hidden", hidden: "full" } as const
+
+const projectModeIcon = { full: "layout-left-full", icons: "layout-left-partial", hidden: "layout-left" } as const
 
 function SettingsWindowShell(props: ParentProps) {
   const platform = usePlatform()
@@ -138,7 +146,16 @@ function MainShell(props: ParentProps) {
   const language = useLanguage()
   const dialog = useDialog()
   const layout = useLayout()
-  const mobile = createMediaQuery("(max-width: 767px)")
+  const desktop = useDesktopLayout()
+  const mobile = () => !desktop()
+  const projectRail = isCodeberth && platform.platform === "desktop"
+  const projectMode = preferences.appearance.projectSidebarMode
+  const windowSize = createWindowSize()
+  const projectWidthMax = () => Math.min(640, Math.max(136, windowSize.width - 224))
+  const projectFullWidth = () => Math.min(layout.tabsSidebar.width(), projectWidthMax())
+  const [sidebarDragging, setSidebarDragging] = createSignal(false)
+  let projectToggle: HTMLButtonElement | undefined
+  let projectSidebar: HTMLElement | undefined
 
   createTipToasts()
 
@@ -148,10 +165,14 @@ function MainShell(props: ParentProps) {
     tabsMount: HTMLElement | undefined
     tabsAside: HTMLElement | undefined
     tabsPanel: HTMLElement | undefined
+    actionsMount: HTMLDivElement | undefined
+    projectIconsMount: HTMLDivElement | undefined
   }>({
     tabsMount: undefined,
     tabsAside: undefined,
     tabsPanel: undefined,
+    actionsMount: undefined,
+    projectIconsMount: undefined,
   })
 
   const verticalTabs = () => preferences.appearance.tabLayout() !== "horizontal" && !mobile()
@@ -159,7 +180,13 @@ function MainShell(props: ParentProps) {
   const organizedSidebar = () =>
     preferences.appearance.tabLayout() === "vertical" && preferences.general.sidebarOrganize() !== "list"
 
-  const toggleSidebar = () => preferences.appearance.setSidebarOpen(!preferences.appearance.sidebarOpen())
+  const toggleSidebar = () => {
+    if (!projectRail) return preferences.appearance.setSidebarOpen(!preferences.appearance.sidebarOpen())
+
+    if (projectSidebar?.contains(document.activeElement)) projectToggle?.focus({ preventScroll: true })
+
+    preferences.appearance.setProjectSidebarMode(nextProjectMode[projectMode()])
+  }
 
   // How far closed the docked sidebar is, and how far in its peek has it, undefined while it isn't peeking.
   const sidebar: SidebarPose = {
@@ -176,6 +203,7 @@ function MainShell(props: ParentProps) {
   // A peek slides the contents in its own box, where docking slides them by sizing the aside. Reduced motion fades
   // them in place instead.
   const paintSidebarContents = () => {
+    if (projectRail) return
     const mount = state.tabsMount
 
     if (!mount) return
@@ -221,16 +249,18 @@ function MainShell(props: ParentProps) {
       paintCollapsedSlots(closed)
     },
     // The contents slide by their own width, which a peek widens past the docked sidebar's.
-    measure: () =>
-      measureSidebarToggles((state.tabsMount?.offsetWidth ?? layout.tabsSidebar.width()) * sidebarHidden()),
+    measure: () => {
+      if (!projectRail)
+        measureSidebarToggles((state.tabsMount?.offsetWidth ?? layout.tabsSidebar.width()) * sidebarHidden())
+    },
     // A dock from a peek already shows the sidebar, so reduced motion has nothing to fade in.
     element: () => (peek.handedOff() ? undefined : state.tabsPanel),
     distance: () => layout.tabsSidebar.width(),
   })
 
   const peek = createSidebarPeek({
-    enabled: verticalTabs,
-    available: () => verticalTabs() && !preferences.appearance.sidebarOpen() && !sidebarMotion.present(),
+    enabled: () => !projectRail && verticalTabs(),
+    available: () => !projectRail && verticalTabs() && !preferences.appearance.sidebarOpen() && !sidebarMotion.present(),
     open: preferences.appearance.sidebarOpen,
     aside: () => state.tabsAside,
     panel: () => state.tabsPanel,
@@ -312,7 +342,15 @@ function MainShell(props: ParentProps) {
           : "max(0px, calc(8px - var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))))",
       }}
     >
-      <Titlebar verticalTabs={verticalTabs() ? { mount: state.tabsMount } : undefined} />
+      <Titlebar
+        verticalTabs={verticalTabs() ? { mount: state.tabsMount } : undefined}
+        projectRail={projectRail
+          ? {
+              actions: state.actionsMount,
+              projects: verticalTabs() && projectMode() === "icons" ? state.projectIconsMount : undefined,
+            }
+          : undefined}
+      />
       <div class="relative flex flex-1 min-h-0 min-w-0 flex-row">
         {/* The empty inset above the panels moves the window, as the titlebar does. */}
         <Show when={dragInset()}>
@@ -323,7 +361,79 @@ function MainShell(props: ParentProps) {
             data-tauri-drag-region
           />
         </Show>
-        <Show when={verticalTabs()}>
+        <Show when={projectRail}>
+          <div
+            data-slot="project-action-rail"
+            class="relative z-20 flex w-11 shrink-0 flex-col items-center gap-1 pt-2"
+          >
+            <Show when={verticalTabs()}>
+              <Tooltip value={language.t("command.sidebar.toggle")} placement="bottom">
+                <IconButton
+                  ref={projectToggle}
+                  type="button"
+                  variant="ghost-muted"
+                  size="large"
+                  aria-label={language.t("command.sidebar.toggle")}
+                  aria-controls="vertical-tabs-sidebar"
+                  aria-expanded={projectMode() !== "hidden"}
+                  onClick={toggleSidebar}
+                  icon={<Icon name={projectModeIcon[projectMode()]} />}
+                />
+              </Tooltip>
+            </Show>
+            <div
+              ref={(element) => setState("actionsMount", element)}
+              class="flex min-h-0 flex-1 flex-col items-center"
+            />
+          </div>
+        </Show>
+        <Show when={projectRail && verticalTabs()}>
+          <aside
+            ref={projectSidebar}
+            id="vertical-tabs-sidebar"
+            data-slot="vertical-tabs-sidebar"
+            data-project-mode={projectMode()}
+            data-focus-scope
+            aria-label={language.t("home.projects")}
+            inert={projectMode() === "hidden"}
+            class="relative z-10 h-full min-h-0 shrink-0"
+            classList={{
+              "transition-[width] duration-200 ease-out [html[data-motion=reduce]_&]:transition-none":
+                !sidebarDragging(),
+            }}
+            style={{ width: { full: `${projectFullWidth()}px`, icons: "44px", hidden: "0px" }[projectMode()] }}
+          >
+            <div class="absolute inset-0 overflow-clip">
+              <div
+                ref={(element) => setState("tabsMount", element)}
+                inert={projectMode() !== "full"}
+                class="absolute inset-y-0 start-0 flex flex-col pe-1 pb-2 pt-2"
+                style={{ width: `${projectFullWidth()}px` }}
+                classList={{ invisible: projectMode() !== "full" }}
+              />
+              <Show when={projectMode() === "icons"}>
+                <div
+                  ref={(element) => setState("projectIconsMount", element)}
+                  class="absolute inset-y-0 start-0 flex w-11 flex-col items-center overflow-y-auto pt-2 pb-2"
+                />
+              </Show>
+            </div>
+            <Show when={projectMode() === "full"}>
+              <ResizeHandle
+                direction="horizontal"
+                size={projectFullWidth()}
+                min={136}
+                max={projectWidthMax()}
+                onResize={layout.tabsSidebar.resize}
+                onDraggingChange={(dragging) => {
+                  setSidebarDragging(dragging)
+                  setPanelResizing(dragging)
+                }}
+              />
+            </Show>
+          </aside>
+        </Show>
+        <Show when={!projectRail && verticalTabs()}>
           <aside
             id="vertical-tabs-sidebar"
             data-slot="vertical-tabs-sidebar"
@@ -405,7 +515,9 @@ function MainShell(props: ParentProps) {
             <Suspense>{props.children}</Suspense>
           </PluginServerCover>
         </main>
-        <CollapsedSidebarToggle />
+        <Show when={!projectRail}>
+          <CollapsedSidebarToggle />
+        </Show>
       </div>
       {/* On touch devices the active composer moves its actions here: the bottom edge, or the top of the keyboard.
           Last in order, so it stays below a bottom titlebar (also order-last, but earlier in the DOM). */}

@@ -1,4 +1,11 @@
 export default {
+  "tab.activity": "Actividad del agente",
+  "open.app.windowsTerminal": "Windows Terminal",
+  "preview.unavailable": "No se puede abrir este archivo del espacio de trabajo en el panel del navegador. Comprueba el complemento del navegador e inténtalo de nuevo.",
+  "preview.outside": "Este archivo HTML está fuera del espacio de trabajo de la sesión y no se puede abrir en el panel del navegador.",
+  "comment.send": "Enviar comentario",
+  "comment.steer": "Incorporar el comentario al trabajo en curso",
+  "comment.queue": "Poner comentario en cola",
   "tree.all": "Todos los archivos",
   "tab.notFound": "Archivo no encontrado: {{name}}",
   "mobile.title": "Archivos",

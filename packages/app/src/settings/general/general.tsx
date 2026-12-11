@@ -234,7 +234,7 @@ const LanguageSetting = () => {
   const language = useLanguage()
 
   const options = createMemo(() =>
-    language.locales.map((locale) => ({
+    language.locales.filter((locale) => ["en", "ru", "es", "fr", "de", "it", "zh", "zht", "ja", "ko", "ar", "hi", "tr", "uk"].includes(locale)).map((locale) => ({
       value: locale,
       label: language.label(locale),
     })),
@@ -250,7 +250,7 @@ const LanguageSetting = () => {
         options={options()}
         placement="bottom-end"
         gutter={6}
-        current={options().find((option) => option.value === language.locale())}
+        current={{ value: language.locale(), label: language.label(language.locale()) }}
         value={(option) => option.value}
         label={(option) => option.label}
         onSelect={(option) => option && language.setLocale(option.value)}

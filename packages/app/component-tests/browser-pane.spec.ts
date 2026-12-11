@@ -1100,7 +1100,7 @@ test(
           comment: "",
           subject: `the "button.primary" element in browser tab tab_11111111-1111-1111-1111-111111111111 at https://alpha.example/ (role button; accessible name "Save changes"; selector ${JSON.stringify(value)})`,
           live: {
-            href: "tab_11111111-1111-1111-1111-111111111111#e7",
+            href: "tab_11111111-1111-1111-1111-111111111111?url=https%3A%2F%2Falpha.example%2F#e7",
             subject: `the "button.primary" element in browser tab tab_11111111-1111-1111-1111-111111111111 at https://alpha.example/ (role button; accessible name "Save changes"; selector ${JSON.stringify(value)}; browser ref @e7, usable as ref in any browser tool including browser.evaluate until the page navigates)`,
           },
         }),
@@ -2238,12 +2238,16 @@ test("keeps the keys inside a page prompt, and leaves them to the window once th
   await page.keyboard.type(" two")
   await log()
 
+  const mac = await page.evaluate(() => /Mac/.test(navigator.platform))
+  const modifier = mac ? "Meta" : "Control"
+  const history = mac ? "Meta+[" : "Alt+ArrowLeft"
+
   // Reload, the agent switch, find, close and new tab, zoom and history do nothing here.
-  for (const chord of ["Control+r", "Control+.", "Control+f", "Control+w", "Control+t", "Control+Equal", "Alt+ArrowLeft", "F5"])
+  for (const chord of [`${modifier}+r`, `${modifier}+.`, `${modifier}+f`, `${modifier}+w`, `${modifier}+t`, `${modifier}+Equal`, history, "F5"])
     await page.keyboard.press(chord)
-  expect(await log()).toEqual(["r", ".", "f", "w", "t", "=", "ArrowLeft", "F5"].map((key) => `${key}:prevented`))
+  expect(await log()).toEqual(["r", ".", "f", "w", "t", "=", mac ? "[" : "ArrowLeft", "F5"].map((key) => `${key}:prevented`))
   // Editing keys edit the field as they do anywhere.
-  await page.keyboard.press("Control+a")
+  await page.keyboard.press(`${modifier}+a`)
   await page.keyboard.press("ArrowRight")
   await page.keyboard.press("Backspace")
   expect(await log()).toEqual(["a:default", "ArrowRight:default", "Backspace:default"])
@@ -2254,9 +2258,9 @@ test("keeps the keys inside a page prompt, and leaves them to the window once th
 
   // With the keyboard in the composer, its keys are the app's and the prompt stays open.
   await root.getByRole("textbox", { name: "Composer stand-in" }).focus()
-  await page.keyboard.press("Control+r")
+  await page.keyboard.press(`${modifier}+r`)
   expect(await log()).toEqual(["r:default"])
-  expect(await behind()).toEqual(["Control", "r"])
+  expect(await behind()).toEqual([modifier, "r"])
   await expect(dialog).toBeVisible()
 
   await field.focus()

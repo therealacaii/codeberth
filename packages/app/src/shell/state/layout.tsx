@@ -66,6 +66,8 @@ export type TabRegions = {
   setBottomOpened(opened: boolean): void
   sessionWidth: Accessor<number | undefined>
   setSessionWidth(width: number): void
+  stackedSideRatio: Accessor<number | undefined>
+  setStackedSideRatio(ratio: number): void
   bottomHeight: Accessor<number | undefined>
   setBottomHeight(height: number): void
   splitRatio: Accessor<number | undefined>
@@ -635,6 +637,8 @@ export const { use: useLayout, provider: LayoutProvider } = createSimpleContext(
           },
           side: {
             opened: regions.sideOpened,
+            stackedRatio: createMemo(() => regions.stackedSideRatio() ?? 0.5),
+            resizeStacked: regions.setStackedSideRatio,
             toggle() {
               regions.setSideOpened(!regions.sideOpened())
             },

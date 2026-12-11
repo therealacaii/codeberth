@@ -1,4 +1,11 @@
 export default {
+  "tab.activity": "Ajan etkinliği",
+  "open.app.windowsTerminal": "Windows Terminal",
+  "preview.unavailable": "Bu çalışma alanı dosyası tarayıcı bölmesinde açılamıyor. Tarayıcı eklentisini kontrol edip tekrar deneyin.",
+  "preview.outside": "Bu HTML dosyası mevcut oturumun çalışma alanı dışında olduğundan tarayıcı bölmesinde açılamaz.",
+  "comment.send": "Yorumu gönder",
+  "comment.steer": "Yorumu mevcut çalışmaya gönder",
+  "comment.queue": "Yorumu kuyruğa ekle",
   "tree.all": "Tüm dosyalar",
   "tab.notFound": "Kaldır Dosya bulunamadı: {{name}}",
   "mobile.title": "Dosyalar",

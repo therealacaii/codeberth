@@ -1,4 +1,11 @@
 export default {
+  "tab.activity": "エージェントの活動",
+  "open.app.windowsTerminal": "Windows Terminal",
+  "preview.unavailable": "このワークスペースのファイルをブラウザーペインで開けません。ブラウザープラグインを確認して、もう一度お試しください。",
+  "preview.outside": "この HTML ファイルは現在のセッションのワークスペース外にあるため、ブラウザーペインで開けません。",
+  "comment.send": "コメントを送信",
+  "comment.steer": "コメントを現在の作業に反映",
+  "comment.queue": "コメントをキューに追加",
   "tree.all": "すべてのファイル",
   "tab.notFound": "ファイルが見つかりません: {{name}}",
   "mobile.title": "ファイル",

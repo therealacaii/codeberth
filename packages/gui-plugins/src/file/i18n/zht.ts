@@ -1,4 +1,11 @@
 export default {
+  "tab.activity": "代理程式活動",
+  "open.app.windowsTerminal": "Windows Terminal",
+  "preview.unavailable": "無法在瀏覽器面板中開啟此工作區檔案。請檢查瀏覽器外掛程式後再試一次。",
+  "preview.outside": "此 HTML 檔案位於目前工作階段的工作區之外，無法在瀏覽器面板中開啟。",
+  "comment.send": "傳送留言",
+  "comment.steer": "將留言傳送到目前的工作中",
+  "comment.queue": "將留言加入佇列",
   "tree.all": "所有檔案",
   "tab.notFound": "找不到檔案：{{name}}",
   "mobile.title": "文件",

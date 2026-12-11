@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, Match, on, onCleanup, Show, Switch, untrack } from "solid-js"
+import { createEffect, createMemo, createSignal, For, Match, on, onCleanup, Show, Switch, untrack } from "solid-js"
 import { Portal } from "solid-js/web"
 import { useLocation } from "@solidjs/router"
 import { uuid } from "@opencode/util/uuid"
@@ -7,6 +7,7 @@ import { IconButton } from "@opencode/ui/icon-button"
 import { Icon } from "@opencode/ui/icon"
 import { Keybind } from "@opencode/ui/keybind"
 import { Tooltip } from "@opencode/ui/tooltip"
+import { displayName } from "@opencode/ui/project-avatar"
 
 import { useLayout } from "@/shell/state/layout"
 import { usePlatform } from "@/runtime/platform/platform"
@@ -34,7 +35,7 @@ import {
 } from "@/shell/navigation/sidebar"
 import { NavigationTabs } from "@/shell/navigation/tabs"
 import { makeEventListener } from "@solid-primitives/event-listener"
-import { createMediaQuery } from "@solid-primitives/media"
+import { useDesktopLayout } from "@/runtime/platform/desktop-layout"
 import { readSessionTabsRemovedDetail, SESSION_TABS_REMOVED_EVENT } from "@/shell/titlebar/session-events"
 import { useGlobal } from "@/runtime/server/runtime"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
@@ -45,6 +46,7 @@ import { MobileDrawer, MobileDrawerContent, MobileDrawerLabel, MobileDrawerTrigg
 import { sessionTabTitle } from "./tab-title"
 import { SessionTabAvatarView } from "@/shell/layout/session-tab-avatar"
 import { useSessionTabAvatarState } from "@/shell/layout/project-avatar-state"
+import { ProjectIcon } from "@/shell/layout/project-icon"
 import { ActivityRing } from "@opencode/ui/activity-ring"
 import { RecentlyClosedTabsMenu } from "./recently-closed-tabs-menu"
 import { SidebarAction, useSidebarHomeLabel } from "./sidebar-action"
@@ -89,7 +91,10 @@ const macTrafficLightsBaseWidth = 74
 // titlebar row stays 16px clear of it, as ChatGPT's phone header does. Without one, 8px matches the content gap below.
 const mobileTopClearance = "max(8px, min(16px, env(safe-area-inset-top, 0px) * 1000))"
 
-export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
+export function Titlebar(props: {
+  verticalTabs?: { mount?: HTMLElement }
+  projectRail?: { actions?: HTMLElement; projects?: HTMLElement }
+}) {
   const platform = usePlatform()
   const command = useCommand()
   const language = useLanguage()
@@ -98,7 +103,8 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
   const openSettings = useSettingsDialog()
   const dialog = useDialog()
   const location = useLocation()
-  const mobile = createMediaQuery("(max-width: 767px)")
+  const desktop = useDesktopLayout()
+  const mobile = () => !desktop()
   const bottom = createMemo(() => mobile() && settings.general.mobileTitlebarPosition() === "bottom")
   const mobileTop = createMemo(() => platform.platform === "web" && mobile() && !bottom())
 
@@ -106,7 +112,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
   const windows = createMemo(() => platform.platform === "desktop" && platform.os === "windows")
   const linux = createMemo(() => platform.platform === "desktop" && platform.os === "linux")
   const macTrafficLights = createMemo(() => mac() && !platform.windowFullscreen?.())
-  const macVerticalTabs = createMemo(() => mac() && !!props.verticalTabs)
+  const macVerticalTabs = createMemo(() => mac() && !!props.verticalTabs && !props.projectRail)
   const zoom = () => platform.webviewZoom?.() ?? 1
   const titlebarZoom = () => (windows() ? Math.max(zoom(), minTitlebarZoom) : zoom())
 
@@ -161,7 +167,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
   const path = () => `${location.pathname}${location.search}${location.hash}`
 
   const titlebarItems = useTitlebarItems()
-  const hideVerticalTitlebar = createMemo(() => !!props.verticalTabs && !windows())
+  const hideVerticalTitlebar = createMemo(() => !!props.verticalTabs && !windows() && !props.projectRail)
   const actionInSidebarHeader = () => !windows() && !macTrafficLights() && !linux()
 
   command.register(() => [
@@ -385,6 +391,17 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
 
             const toggleAutomations = () =>
               tabs.toggleAutomations({ automations: layout.route().type === "automations", current: currentTab() })
+
+            const railActions = [
+              {
+                icon: "magnifying-glass",
+                label: "command.session.search",
+                run: () => command.trigger("sessions.search"),
+              },
+              { icon: "sessions-stack", label: "navigation.allSessions", route: "home", run: toggleHome },
+              { icon: "clock", label: "automations.title", route: "automations", run: toggleAutomations },
+              { icon: "settings-gear", label: "sidebar.settings", route: "settings", run: openSettings },
+            ] as const
 
             const homeButton = (vertical = false) => (
               <Show
@@ -804,10 +821,75 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                         <Show when={(windows() || linux()) && !hideVerticalTitlebar()}>
                           <WindowsAppMenu command={command} platform={platform} />
                         </Show>
-                        <Show when={windows() && props.verticalTabs}>
+                        <Show when={props.projectRail?.actions} keyed>
+                          {(mount) => (
+                            <Portal
+                              mount={mount}
+                              ref={(element) => (element.className = "flex min-h-0 flex-1 flex-col items-center gap-1")}
+                            >
+                              <RecentlyClosedTabsMenu
+                                onNewTab={openNewTab}
+                                tooltip={language.t("command.session.new")}
+                              />
+                              <For each={railActions}>
+                                {(action) => (
+                                  <Tooltip value={language.t(action.label)} placement="bottom">
+                                    <IconButton
+                                      type="button"
+                                      variant="ghost-muted"
+                                      size="large"
+                                      aria-label={language.t(action.label)}
+                                      aria-pressed={
+                                        "route" in action ? layout.route().type === action.route : undefined
+                                      }
+                                      state={"route" in action && layout.route().type === action.route ? "pressed" : undefined}
+                                      icon={<Icon name={action.icon} />}
+                                      onClick={action.run}
+                                    />
+                                  </Tooltip>
+                                )}
+                              </For>
+                              <div class="mt-auto flex flex-col gap-1 pb-2">
+                                <TitlebarItems items={titlebarItems} vertical />
+                              </div>
+                            </Portal>
+                          )}
+                        </Show>
+                        <Show when={props.projectRail?.projects} keyed>
+                          {(mount) => (
+                            <Portal
+                              mount={mount}
+                              ref={(element) => (element.className = "flex flex-col items-center gap-1")}
+                            >
+                              <For each={servers.visible}>
+                                {(connection) => {
+                                  const server = ServerConnection.key(connection)
+
+                                  return (
+                                    <For each={global.serverCtx(server)?.projects.list()}>
+                                      {(project) => (
+                                        <Tooltip value={displayName(project)} placement="bottom">
+                                          <IconButton
+                                            type="button"
+                                            variant="ghost-muted"
+                                            size="large"
+                                            aria-label={displayName(project)}
+                                            icon={<ProjectIcon project={project} class="size-5" />}
+                                            onClick={() => browseProjects({ server, directory: project.worktree })}
+                                          />
+                                        </Tooltip>
+                                      )}
+                                    </For>
+                                  )
+                                }}
+                              </For>
+                            </Portal>
+                          )}
+                        </Show>
+                        <Show when={windows() && props.verticalTabs && !props.projectRail}>
                           <SidebarToggle />
                         </Show>
-                        <Show when={!mobile() && !props.verticalTabs}>
+                        <Show when={!mobile() && !props.verticalTabs && !props.projectRail}>
                           {/* Pulls the first tab's avatar 10px from Search, past the row gap plus the tab's own inset. */}
                           <div class="-me-0.5 flex shrink-0 items-center gap-0.5">
                             {homeButton()}
@@ -987,15 +1069,17 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                     onReorder={(keys) => tabsStoreActions.reorder(keys)}
                                   />
                                 </Show>
-                                <RecentlyClosedTabsMenu
-                                  onNewTab={openNewTab}
-                                  tooltip={
-                                    <>
-                                      {language.t("command.session.new")}
-                                      <Keybind keys={command.keybindParts("tab.new")} variant="neutral" />
-                                    </>
-                                  }
-                                />
+                                <Show when={!props.projectRail}>
+                                  <RecentlyClosedTabsMenu
+                                    onNewTab={openNewTab}
+                                    tooltip={
+                                      <>
+                                        {language.t("command.session.new")}
+                                        <Keybind keys={command.keybindParts("tab.new")} variant="neutral" />
+                                      </>
+                                    }
+                                  />
+                                </Show>
                               </>
                             }
                           >
@@ -1006,7 +1090,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                     mount={mount}
                                     ref={(element) => (element.className = "flex size-full min-h-0 flex-col")}
                                   >
-                                    <Show when={!windows()}>
+                                    <Show when={!windows() && !props.projectRail}>
                                       <div
                                         data-slot="sidebar-header"
                                         data-has-action={actionInSidebarHeader() || linux() ? "" : undefined}
@@ -1048,25 +1132,27 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                       </div>
                                     </Show>
                                     <Show when={!navigationSessions()}>
-                                      <div class="flex w-full shrink-0 flex-col gap-[3px]">
-                                        <Show when={!actionInSidebarHeader()}>{firstSidebarAction()}</Show>
-                                        <Show
-                                          when={settings.appearance.navigationPrototype()}
-                                          fallback={
-                                            <>
-                                              {searchButton(true)}
-                                              {automationsButton(true)}
-                                              <Show when={projectNavigation()} fallback={newSessionButton()}>
-                                                {settingsButton()}
-                                              </Show>
-                                            </>
-                                          }
-                                        >
-                                          {homeButton(true)}
-                                          {automationsButton(true)}
-                                          {settingsButton()}
-                                        </Show>
-                                      </div>
+                                      <Show when={!props.projectRail}>
+                                        <div class="flex w-full shrink-0 flex-col gap-[3px]">
+                                          <Show when={!actionInSidebarHeader()}>{firstSidebarAction()}</Show>
+                                          <Show
+                                            when={settings.appearance.navigationPrototype()}
+                                            fallback={
+                                              <>
+                                                {searchButton(true)}
+                                                {automationsButton(true)}
+                                                <Show when={projectNavigation()} fallback={newSessionButton()}>
+                                                  {settingsButton()}
+                                                </Show>
+                                              </>
+                                            }
+                                          >
+                                            {homeButton(true)}
+                                            {automationsButton(true)}
+                                            {settingsButton()}
+                                          </Show>
+                                        </div>
+                                      </Show>
                                       <Show
                                         when={isGroupedSidebarList()}
                                         fallback={<div class="h-4 w-full shrink-0" aria-hidden="true" />}
@@ -1081,14 +1167,16 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                             <NavigationSessions
                                               navigation={navigation()}
                                               groups={navigationGroups}
-                                              onNewSession={openNewTab}
-                                              settingsAction={settingsButton()}
+                                              onNewSession={props.projectRail ? undefined : openNewTab}
+                                              settingsAction={props.projectRail ? undefined : settingsButton()}
                                               actions={
-                                                <>
-                                                  {searchButton(true)}
-                                                  {homeButton(true)}
-                                                  {automationsButton(true)}
-                                                </>
+                                                !props.projectRail && (
+                                                  <>
+                                                    {searchButton(true)}
+                                                    {homeButton(true)}
+                                                    {automationsButton(true)}
+                                                  </>
+                                                )
                                               }
                                             />
                                           )}
@@ -1124,7 +1212,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                         </Match>
                                       </Switch>
                                     </div>
-                                    <Show when={titlebarItems.ids().length > 0}>
+                                    <Show when={!props.projectRail && titlebarItems.ids().length > 0}>
                                       <div data-slot="vertical-tabs-footer" class="mt-2 flex w-full shrink-0 flex-col">
                                         <TitlebarItems items={titlebarItems} vertical />
                                       </div>
@@ -1138,7 +1226,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                         <Show when={!mobile()}>
                           <div class="flex-1" />
                         </Show>
-                        <Show when={!props.verticalTabs}>
+                        <Show when={!props.verticalTabs && !props.projectRail}>
                           <div class="relative z-20 flex shrink-0 items-center justify-end gap-0 overflow-visible">
                             <TitlebarItems items={titlebarItems} />
                           </div>

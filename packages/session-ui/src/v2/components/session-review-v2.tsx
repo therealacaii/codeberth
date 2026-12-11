@@ -9,8 +9,9 @@ import type { SessionReviewDiffStyle } from "../../components/session-review"
 import { ResizeHandle } from "@opencode/ui/resize-handle"
 import { useLocale } from "@kobalte/core/i18n"
 import { makeEventListener } from "@solid-primitives/event-listener"
+import { createResizeObserver } from "@solid-primitives/resize-observer"
 import { prefersReducedMotion } from "@opencode/ui/motion"
-import { Show, createEffect, createMemo, createSignal, on, onCleanup, untrack, type JSX } from "solid-js"
+import { Show, createEffect, createMemo, createSignal, on, onCleanup, untrack, type Accessor, type JSX } from "solid-js"
 import { getWorkerPool } from "../../pierre/worker"
 import {
   SIDEBAR_EXIT_TIMEOUT_MS,
@@ -30,6 +31,8 @@ export const SESSION_REVIEW_V2_SIDEBAR_WIDTH_DEFAULT = 240
 export const SESSION_REVIEW_V2_SIDEBAR_WIDTH_MIN = 200
 
 export const SESSION_REVIEW_V2_SIDEBAR_WIDTH_MAX = 480
+
+const SPLIT_DIFF_MIN_WIDTH = 480
 
 export type SessionReviewExpandMode = "expand" | "collapse"
 
@@ -51,7 +54,7 @@ export type SessionReviewV2Props = {
   onDiffStyleChange?: (style: SessionReviewDiffStyle) => void
   expandMode: SessionReviewExpandMode
   onExpandModeChange: (mode: SessionReviewExpandMode) => void
-  preview?: JSX.Element
+  preview?: (diffStyle: Accessor<SessionReviewDiffStyle>) => JSX.Element
   hasDiffs: boolean
 }
 
@@ -202,8 +205,15 @@ export function SessionReviewV2Sidebar(props: SessionReviewV2SidebarProps) {
 export function SessionReviewV2(props: SessionReviewV2Props) {
   const i18n = useI18n()
   const locale = useLocale()
+  const [preview, setPreview] = createSignal<HTMLDivElement>()
+  const [compact, setCompact] = createSignal(false)
+  const diffStyle = () => (compact() ? "unified" : props.diffStyle)
   let previousButton: HTMLButtonElement | undefined
   let nextButton: HTMLButtonElement | undefined
+
+  createResizeObserver(preview, ({ width }) => {
+    if (width > 0) setCompact(width < SPLIT_DIFF_MIN_WIDTH)
+  })
 
   createEffect(() => {
     getWorkerPool()
@@ -358,7 +368,7 @@ export function SessionReviewV2(props: SessionReviewV2Props) {
       </SegmentedControl>
       <Show when={props.onDiffStyleChange}>
         <SegmentedControl
-          value={props.diffStyle}
+          value={diffStyle()}
           onChange={(value) => {
             if (value !== "unified" && value !== "split") return
             props.onDiffStyleChange?.(value)
@@ -372,7 +382,7 @@ export function SessionReviewV2(props: SessionReviewV2Props) {
             </SegmentedControlItem>
           </Tooltip>
           <Tooltip openDelay={2000} value={i18n.t("ui.sessionReviewV2.splitDiff")}>
-            <SegmentedControlItem value="split" aria-label={i18n.t("ui.sessionReviewV2.splitDiff")}>
+            <SegmentedControlItem value="split" disabled={compact()} aria-label={i18n.t("ui.sessionReviewV2.splitDiff")}>
               <Icon name="split" />
             </SegmentedControlItem>
           </Tooltip>
@@ -389,12 +399,14 @@ export function SessionReviewV2(props: SessionReviewV2Props) {
       sidebarSide={props.sidebarSide}
       onSidebarSideChange={props.onSidebarSideChange}
       toolbar={props.hasDiffs || props.sidebarOpen === false}
+      compactToolbar={compact()}
       toolbarStart={toolbarStart()}
       toolbarEnd={toolbarEnd()}
+      previewRef={setPreview}
     >
       <Show when={props.hasDiffs} fallback={props.empty}>
         <Show when={props.activeFile} fallback={<SessionFilePanelV2Empty>{props.empty}</SessionFilePanelV2Empty>}>
-          {props.preview}
+          {props.preview?.(diffStyle)}
         </Show>
       </Show>
     </SessionFilePanelV2>

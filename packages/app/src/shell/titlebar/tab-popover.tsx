@@ -1,7 +1,7 @@
 import { HoverCard } from "@kobalte/core/hover-card"
 import { createComputed, createSignal, For, onCleanup, Show, untrack, type JSXElement } from "solid-js"
 import { useLanguage } from "@/runtime/i18n/language"
-import { createMediaQuery } from "@solid-primitives/media"
+import { useDesktopLayout } from "@/runtime/platform/desktop-layout"
 import {
   INITIAL_TAB_PREVIEW_STATE,
   selectTabPreviewInstant,
@@ -55,10 +55,10 @@ export function TabPreviewPopover(props: {
   orientation?: "horizontal" | "vertical"
 }) {
   const language = useLanguage()
-  const mobile = createMediaQuery("(max-width: 767px)")
+  const desktop = useDesktopLayout()
   let triggerEl: HTMLDivElement | undefined
   const owner: TabPreviewOwner = { close: () => props.onOpenChange(false) }
-  const open = () => props.open && !mobile()
+  const open = () => props.open && desktop()
 
   // Observe accepted, controlled state, including drag/menu suppression in TabNav. A computed commits the preview
   // before Kobalte mounts the card, so the card's ref and `data-instant` already see it.

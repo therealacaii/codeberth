@@ -1,4 +1,11 @@
 export default {
+  "tab.activity": "Agentenaktivität",
+  "open.app.windowsTerminal": "Windows Terminal",
+  "preview.unavailable": "Diese Arbeitsbereichsdatei kann nicht im Browserbereich geöffnet werden. Überprüfe das Browser-Plugin und versuche es erneut.",
+  "preview.outside": "Diese HTML-Datei liegt außerhalb des Arbeitsbereichs dieser Sitzung und kann nicht im Browserbereich geöffnet werden.",
+  "comment.send": "Kommentar senden",
+  "comment.steer": "Kommentar in die laufende Arbeit einbringen",
+  "comment.queue": "Kommentar in die Warteschlange stellen",
   "tree.all": "Alle Dateien",
   "tab.notFound": "Datei nicht gefunden: {{name}}",
   "mobile.title": "Dateien",

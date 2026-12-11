@@ -105,11 +105,13 @@ const [cfg, spec] = await Promise.all([
   tools.read({ path: "/repo/src/client/config.ts" }),
   fetch("https://api.example.com/openapi.json"),
 ])
+search({ query: "config" })
 return { hits: hits.items.length, ok: spec.ok }`,
     [
       { tool: "search", status: "completed", input: { namespace: "opencode" } },
       { tool: "read", status: "completed", input: { path: "/repo/src/client/config.ts" } },
       { tool: "fetch", status: "completed", input: { method: "GET", url: "https://api.example.com/openapi.json" } },
+      { tool: "search", status: "completed", input: { query: "config" } },
     ],
     { output: '{"hits":12,"ok":true}' },
   ),
@@ -171,6 +173,7 @@ return { frame: frame.name, styles: styles.length }`,
 const evalRes = await tools.browser.evaluate({ tabID: "tab_1", expression: "document.title" })
 await tools["agent-canvas"].add_images({ fileId: "f1", sectionId: "s1", images: [] })
 await tools.artifacts.read({ artifact: "timeline-spec" })
+await tools.shell({ command: "printf ready" })
 return { msgs: msgs.length, title: evalRes }`,
     [
       { tool: "anomaly_slack.slack_search_public", status: "completed", input: { query: "timeline codemode" } },
@@ -185,6 +188,7 @@ return { msgs: msgs.length, title: evalRes }`,
         },
       },
       { tool: "artifacts.read", status: "completed", input: { artifact: "timeline-spec" } },
+      { tool: "shell", status: "completed", input: { command: "printf ready" } },
     ],
     { output: '{"msgs":4,"title":"Lab"}' },
   ),
@@ -228,6 +232,13 @@ const fanoutDoc = makeDoc("Audit all 24 components in parallel, run a quick JS c
 return { status, checkedAt: 1795618643 }`,
     [],
     { output: '{"status":"ready","checkedAt":1795618643}' },
+  ),
+  labTool(
+    "exec_background",
+    "execute",
+    "completed",
+    { code: 'return await tools.read({ path: "/repo/src/index.ts" })' },
+    { metadata: { background: true, jobID: "job_read_index" } },
   ),
   execPart(
     "exec_agents_small",

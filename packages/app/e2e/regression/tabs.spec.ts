@@ -818,10 +818,10 @@ test("an unread tab whose run failed shows the failed dot, as the inbox does", a
   await expect(tab(c.id).locator('[data-mark="unread"]')).toBeHidden()
 })
 
-test("the tab menu copies the session ID, title and project ID", async ({ page, context }) => {
+test("the German tab menu copies the session ID, title and project ID", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
 
-  const workspace = await mockWorkspace(page, { name: "CopyTabs", sessions: [a, b] })
+  const workspace = await mockWorkspace(page, { name: "CopyTabs", sessions: [a, b], seed: { locale: "de" } })
 
   await page.goto(sessionHref(a.id))
 
@@ -829,18 +829,18 @@ test("the tab menu copies the session ID, title and project ID", async ({ page, 
 
   const copy = async (item: string) => {
     await link.click({ button: "right" })
-    await page.getByRole("menuitem", { name: "Copy", exact: true }).hover()
+    await page.getByRole("menuitem", { name: "Kopieren", exact: true }).hover()
     await page.getByRole("menu").last().getByRole("menuitem", { name: item, exact: true }).click()
     await expect(page.getByRole("menu")).toHaveCount(0)
   }
 
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
 
-  await copy("Session ID")
+  await copy("Sitzungs-ID")
   await expect.poll(clipboard).toBe(b.id)
-  await copy("Session title")
+  await copy("Sitzungstitel")
   await expect.poll(clipboard).toBe(b.title)
-  await copy("Project ID")
+  await copy("Projekt-ID")
   await expect.poll(clipboard).toBe(workspace.projectID)
 })
 

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 import type { OpenCodeEvent } from "@opencode/client/promise"
-import { holdRoute, project, sessionHref, tabKey } from "../utils/app"
+import { NO_PROVIDER, REMOTE_SERVER, SERVER, holdRoute, project, seed, session, sessionHref, tabKey } from "../utils/app"
+import { mockServers } from "../utils/mock-server"
 import { mockWorkspace } from "../utils/workspace"
 import { readSessionDraftText } from "../utils/drafts"
 import { expectSessionTitle } from "../utils/waits"
@@ -27,6 +28,7 @@ const sessionsMode = (
     groupBy?: string
     show?: string
     subagents?: boolean
+    tabPosition?: "top" | "side"
   } = {},
 ) => ({
   settings: {
@@ -35,7 +37,7 @@ const sessionsMode = (
   },
 })
 
-async function openSettings(page: Page, tab: "Preferences" | "Experimental") {
+async function openSettings(page: Page, tab: string) {
   const mac = await page.evaluate(() => /(Mac|iPod|iPhone|iPad)/.test(navigator.platform))
   await page.keyboard.press(mac ? "Meta+," : "Control+,")
   const settings = page.getByTestId("settings-screen")
@@ -109,7 +111,7 @@ test("enabling New navigation from top tabs seeds top tabs", async ({ page }) =>
   await expect(settings.locator('[data-action="settings-navigation-tab-position"]')).toHaveText(/Top/)
 })
 
-test("Group by Status lists a session waiting on you under Needs you first", async ({ page }) => {
+test("the German status grouping explains the pending decision and the session's approval request", async ({ page }) => {
   await mockWorkspace(page, {
     name: "NavStatus",
     sessions: [
@@ -119,30 +121,70 @@ test("Group by Status lists a session waiting on you under Needs you first", asy
     sessionPermissions: {
       [b.id]: [{ id: "permission-nav-b", sessionID: b.id, action: "shell", resources: ["ls"], metadata: {}, save: [] }],
     },
-    seed: {
-      settings: {
-        appearance: { tabLayout: "vertical" },
-        navigation: { enabled: true, seeded: true, mode: "sessions", groupBy: "status" },
-      },
-    },
+    seed: { ...sessionsMode({ groupBy: "status", rowDetails: "detailed" }), locale: "de" },
   })
   await page.goto(sessionHref(a.id))
   await expectSessionTitle(page, a.title)
   const list = page.locator('[data-component="navigation-list"]')
   const sections = list.locator("[data-section]")
   const attention = list.locator('[data-section="status:attention"]')
-  await expect(attention.getByText("Needs you", { exact: true })).toBeVisible()
+  const heading = attention.getByText("Aufmerksamkeit erforderlich", { exact: true })
+
+  await expect(heading).toBeVisible()
   await expect(attention.locator('[data-slot="navigation-row"]')).toHaveCount(1)
-  await expect(attention.getByText(b.title, { exact: true })).toBeVisible()
+  await expect(attention.getByRole("button", { name: /^Genehmigung erforderlich Nav B session/ })).toBeVisible()
   await expect(sections.first()).toHaveAttribute("data-section", "status:attention")
   await expect(list.locator('[data-section="status:recent"]').getByText(a.title, { exact: true })).toBeVisible()
 
-  const filter = list.getByRole("button", { name: "Needs a reply", exact: true })
+  await heading.click()
+  await expect(attention.getByTitle("Entscheidung erforderlich", { exact: true })).toBeVisible()
+  await heading.click()
+  await expect(attention.getByText(b.title, { exact: true })).toBeVisible()
+
+  const filter = list.getByRole("button", { name: "Antwort erforderlich", exact: true })
   await filter.click()
   await expect(filter).toHaveAttribute("aria-pressed", "true")
   await expect(attention.getByText(b.title, { exact: true })).toBeVisible()
   await expect(list.getByText(a.title, { exact: true })).toHaveCount(0)
   await filter.click()
+  await expect(list.getByText(a.title, { exact: true })).toBeVisible()
+})
+
+test("the German session list explains how to start when it is empty", async ({ page }) => {
+  await mockWorkspace(page, {
+    name: "Empty Navigation",
+    sessions: [],
+    seed: { ...sessionsMode(), locale: "de" },
+  })
+  await page.goto("/")
+
+  const list = page.locator('[data-component="navigation-list"]')
+  await expect(list.getByText("Noch keine Sitzungen", { exact: true })).toBeVisible()
+  await expect(
+    list.getByText("Wenn Sie eine neue Sitzung starten, erscheint sie hier.", { exact: true }),
+  ).toBeVisible()
+})
+
+test("the German reply filter shows a localized empty state and restores the session list", async ({ page }) => {
+  await mockWorkspace(page, {
+    name: "Navigation Replies",
+    sessions: [a],
+    seed: { ...sessionsMode(), locale: "de" },
+  })
+  await page.goto(sessionHref(a.id))
+  await expectSessionTitle(page, a.title)
+
+  const list = page.locator('[data-component="navigation-list"]')
+  const filter = list.getByRole("button", { name: "Antwort erforderlich", exact: true })
+  const empty = list.getByText("Keine Sitzung wartet auf eine Antwort.", { exact: true })
+
+  await expect(list.getByText(a.title, { exact: true })).toBeVisible()
+  await filter.click()
+  await expect(filter).toHaveAttribute("aria-pressed", "true")
+  await expect(empty).toBeVisible()
+  await filter.click()
+  await expect(filter).toHaveAttribute("aria-pressed", "false")
+  await expect(empty).toHaveCount(0)
   await expect(list.getByText(a.title, { exact: true })).toBeVisible()
 })
 
@@ -161,11 +203,23 @@ test("a collapsed project announces when a session needs a decision", async ({ p
   const project = page.locator("[data-project-section]").filter({ has: page.getByText("NavCollapsedDecision", { exact: true }) })
   await expect(project.getByText(b.title, { exact: true })).toBeVisible()
   const toggle = project.locator('[data-slot="navigation-section-toggle"]')
+  const options = project.locator('[data-action="navigation-group-options"]')
   await toggle.click()
   await expect(toggle).toHaveAttribute("aria-expanded", "false")
   await expect(toggle).toHaveAccessibleName(/Нужно решение/)
   await expect(toggle.locator('[data-slot="navigation-section-mark"]')).toBeVisible()
   await expect(project.getByText(b.title, { exact: true })).toHaveCount(0)
+  await toggle.click()
+  await expect(toggle).toHaveAttribute("aria-expanded", "true")
+  await toggle.click()
+  await expect(toggle).toHaveAttribute("aria-expanded", "false")
+  await expect(options).toHaveCSS("opacity", "1")
+  await page.mouse.move(800, 100)
+  await expect(options).toHaveCSS("opacity", "0")
+  await page.keyboard.press("Tab")
+  await expect(options).toBeFocused()
+  await options.press("Enter")
+  await expect(page.getByRole("menu")).toBeVisible()
 })
 
 test("collapsing a project resets Show more only for that project", async ({ page }) => {
@@ -269,26 +323,154 @@ test("Group by Server with one server shows a flat list and drops Server from Gr
   await expect(page.getByRole("menuitemradio", { name: "Server", exact: true })).toHaveCount(0)
 })
 
-test("archiving from the row action selects the next row and lists the session under Archived", async ({ page }) => {
+test("the German grouping menu changes how sessions from two servers are listed", async ({ page }) => {
+  const local = { ...a, directory: "C:/OpenCode/GroupLocal", projectID: "proj_group_local" }
+  const remote = { ...b, directory: "/srv/group-remote", projectID: "proj_group_remote" }
+  const secondLocal = { ...c, directory: "C:/OpenCode/GroupOther", projectID: "proj_group_other" }
+  const localProject = project({ id: local.projectID, directory: local.directory, name: "Local project" })
+
+  await mockServers(page, {
+    [SERVER]: {
+      directory: local.directory,
+      project: localProject,
+      projects: [
+        localProject,
+        project({ id: secondLocal.projectID, directory: secondLocal.directory, name: "Other project" }),
+      ],
+      provider: NO_PROVIDER,
+      sessions: [session(local), session(secondLocal)],
+    },
+    [REMOTE_SERVER]: {
+      directory: remote.directory,
+      project: project({ id: remote.projectID, directory: remote.directory, name: "Remote project" }),
+      provider: NO_PROVIDER,
+      sessions: [session(remote)],
+    },
+  })
+
+  await seed(page, { ...sessionsMode({ groupBy: "none" }), locale: "de", servers: [REMOTE_SERVER] })
+  await page.goto(sessionHref(local.id))
+  const list = page.locator('[data-component="navigation-list"]')
+  const inSection = (section: string, title: string) => list.locator(section).getByText(title, { exact: true })
+
+  await expect(inSection('[data-section="main"]', local.title)).toBeVisible()
+  await expect(inSection('[data-section="main"]', remote.title)).toBeVisible()
+  await list.getByRole("button", { name: "Listenoptionen", exact: true }).click()
+  await page
+    .getByRole("menuitem")
+    .filter({ has: page.getByText("Gruppieren nach", { exact: true }) })
+    .press("ArrowRight")
+
+  for (const [label, section, groups] of [
+    ["Status", '[data-section="status:recent"]', 1],
+    ["Projekt", '[data-section^="project:"]', 3],
+    ["Server", '[data-section^="server:"]', 2],
+    ["Nicht gruppieren", '[data-section="main"]', 1],
+  ] as const) {
+    const option = page.getByRole("menuitemradio", { name: label, exact: true })
+    await option.click()
+    await expect(option).toHaveAttribute("aria-checked", "true")
+    await expect(list.locator(section)).toHaveCount(groups)
+    await expect(inSection(section, local.title)).toBeVisible()
+    await expect(inSection(section, remote.title)).toBeVisible()
+    await expect(inSection(section, secondLocal.title)).toBeVisible()
+
+    const localGroup = list.locator(section).filter({ has: page.getByText(local.title, { exact: true }) })
+
+    await expect(localGroup.getByText(secondLocal.title, { exact: true })).toHaveCount(groups === 3 ? 0 : 1)
+    await expect(localGroup.getByText(remote.title, { exact: true })).toHaveCount(groups === 1 ? 1 : 0)
+    await expect(list.locator('[data-slot="navigation-row"]')).toHaveCount(3)
+  }
+})
+
+test("the German row actions archive and restore the session and announce both changes", async ({ page }) => {
   await mockWorkspace(page, {
     name: "NavArchive",
     sessions: dated,
-    seed: sessionsMode({ rowActions: ["archive"], archived: true }),
+    seed: { ...sessionsMode({ rowActions: ["archive"], archived: true }), locale: "de" },
   })
   await page.goto(sessionHref(a.id))
   await expectSessionTitle(page, a.title)
   const list = page.locator('[data-component="navigation-list"]')
   const row = (title: string) => list.locator('[data-slot="navigation-row"]').filter({ hasText: title })
+  const announcer = page.locator('[data-slot="navigation-announcer"]')
+
   await expect(row(a.title)).toHaveAttribute("data-selected", "")
 
   await row(a.title).hover()
-  await row(a.title).getByRole("button", { name: "Archive", exact: true }).click()
+  await row(a.title).getByRole("button", { name: "Archivieren", exact: true }).click()
   await expectSessionTitle(page, b.title)
   await expect(row(b.title)).toHaveAttribute("data-selected", "")
   const archived = list.locator('[data-section="archived"]')
+
   await expect(archived.getByText(a.title, { exact: true })).toBeVisible()
   await expect(row(a.title)).toHaveAttribute("data-archived", "")
-  await expect(page.locator('[data-slot="navigation-announcer"]')).toHaveText(`Archived ${a.title}.`)
+  await expect(announcer).toHaveText(`Sitzung „${a.title}“ archiviert.`)
+
+  await row(a.title).hover()
+  await row(a.title).getByRole("button", { name: "Wiederherstellen", exact: true }).click()
+  await expect(announcer).toHaveText(`Sitzung „${a.title}“ wiederhergestellt.`)
+  await expect(archived.getByText(a.title, { exact: true })).toHaveCount(0)
+  await expect(row(a.title)).toBeVisible()
+  await expect(row(b.title)).toHaveAttribute("data-selected", "")
+})
+
+test("Polish auto-archive moves only eligible sessions and announces each threshold using the matching plural", async ({
+  page,
+}) => {
+  const day = 86_400_000
+  const now = Date.now()
+
+  const stale = [40, 40, 15, 15, 15, 15, 15].map((days, index) => ({
+    id: `ses_nav_auto_archive_${index}`,
+    title: `Auto-archive candidate ${index}`,
+    created: now - days * day,
+  }))
+
+  await mockWorkspace(page, {
+    name: "NavAutoArchive",
+    sessions: [
+      { ...a, created: now - 40 * day },
+      { ...b, created: now - 40 * day },
+      { ...c, created: now - day },
+      ...stale,
+    ],
+    seed: { ...sessionsMode({ archived: true }), locale: "pl", tabs: [a.id, b.id] },
+  })
+  await page.goto(sessionHref(a.id))
+  await expectSessionTitle(page, a.title)
+  const list = page.locator('[data-component="navigation-list"]')
+  const archived = list.locator('[data-section="archived"]')
+  const announcer = page.locator('[data-slot="navigation-announcer"]')
+
+  const selectThreshold = async (threshold: string) => {
+    const settings = await openSettings(page, "Preferencje")
+    const archive = settings.locator('[data-action="settings-navigation-auto-archive"]')
+    await archive.click()
+    await page.getByRole("option", { name: threshold, exact: true }).click()
+    await expect(archive).toHaveText(threshold)
+    await settings.getByRole("button", { name: "Wróć do aplikacji", exact: true }).click()
+  }
+
+  await expect(list.getByText(stale[0]!.title, { exact: true })).toBeVisible()
+  await selectThreshold("Po 30 dniach")
+  await expect(announcer).toHaveText("Automatycznie zarchiwizowano 2 sesje bez aktywności od 30 dni.")
+  await expect(archived.locator('[data-slot="navigation-row"]')).toHaveCount(2)
+  await expect(archived.getByText(stale[0]!.title, { exact: true })).toBeVisible()
+  await expect(archived.getByText(stale[2]!.title, { exact: true })).toHaveCount(0)
+
+  await selectThreshold("Po 7 dniach")
+  await expect(announcer).toHaveText("Automatycznie zarchiwizowano 5 sesji bez aktywności od 7 dni.")
+  await expect(archived.locator('[data-slot="navigation-row"]')).toHaveCount(stale.length)
+
+  for (const candidate of stale) {
+    await expect(archived.getByText(candidate.title, { exact: true })).toBeVisible()
+  }
+
+  for (const kept of [a, b, c]) {
+    await expect(archived.getByText(kept.title, { exact: true })).toHaveCount(0)
+    await expect(list.getByText(kept.title, { exact: true })).toBeVisible()
+  }
 })
 
 test("Hide until reply removes the row and a reply keeps it in Working until read", async ({ page }) => {
@@ -396,6 +578,123 @@ test("a Custom row layout from the layout editor persists across reload", async 
   await expect(reopened.locator('[data-action="settings-navigation-row-details"]')).toHaveText(/Custom/)
 })
 
+test("the German row layout editor announces moves, discards edits on cancel, and saves the custom layout", async ({
+  page,
+}) => {
+  await mockWorkspace(page, {
+    name: "NavDetailsMenu",
+    sessions: dated,
+    vcs: { current: "details-branch", default: "main" },
+    seed: { ...sessionsMode({ rowDetails: "compact" }), locale: "de" },
+  })
+  await page.goto(sessionHref(a.id))
+  const list = page.locator('[data-component="navigation-list"]')
+  const row = list.locator('[data-slot="navigation-row"]').filter({ has: page.getByText(a.title, { exact: true }) })
+  const branch = row.getByText("details-branch", { exact: true })
+  const option = (name: string) => page.getByRole("menuitemradio", { name, exact: true })
+
+  const dialog = page.getByRole("dialog", { name: "Zeilenlayout", exact: true })
+  const hiddenBranch = dialog.locator('[data-lane="hidden"] [data-item="branch"]')
+  const announcement = dialog.locator('[aria-live="polite"]')
+
+  const hideBranch = async () => {
+    await expect(dialog.locator('[data-slot="navigation-layout-preview"]')).toHaveAttribute("aria-label", "Vorschau")
+    await dialog.locator('[data-item="branch"]').getByRole("button", { name: /Branch/ }).click()
+    const hide = page.getByRole("menuitem", { name: /aus(?:ge)?blend/i })
+
+    await hide.click()
+    await expect(hiddenBranch).toBeVisible()
+    await expect(announcement).toContainText(/Branch/)
+    await expect(announcement).toContainText(/Ausgeblendet/i)
+    await expect(announcement).not.toContainText("{{")
+  }
+
+  const openDetails = async () => {
+    await list.getByRole("button", { name: "Listenoptionen", exact: true }).click()
+    await page
+      .getByRole("menuitem")
+      .filter({ has: page.getByText("Zeilendetails", { exact: true }) })
+      .press("ArrowRight")
+  }
+
+  await expect(row).toHaveAttribute("data-details", "compact")
+  await openDetails()
+  await expect(option("Kompakt")).toHaveAttribute("aria-checked", "true")
+  await option("Detailliert").click()
+  await expect(option("Detailliert")).toHaveAttribute("aria-checked", "true")
+  await expect(row).toHaveAttribute("data-details", "detailed")
+  await expect(branch).toBeVisible()
+  await option("Kompakt").click()
+  await expect(option("Kompakt")).toHaveAttribute("aria-checked", "true")
+  await expect(row).toHaveAttribute("data-details", "compact")
+  await expect(branch).toHaveCount(0)
+
+  await option("Benutzerdefiniert").click()
+  await expect(
+    dialog.getByText("Ausgeblendet", { exact: true }).evaluate(async (label) => {
+      await document.fonts.ready
+      const text = document.createRange()
+      text.selectNodeContents(label)
+      const target = label.nextElementSibling
+
+      return !!target && text.getBoundingClientRect().right <= target.getBoundingClientRect().left
+    }),
+  ).resolves.toBe(true)
+  await hideBranch()
+  await page.keyboard.press("Escape")
+  await expect(dialog).toHaveCount(0)
+  await openDetails()
+  await expect(option("Kompakt")).toHaveAttribute("aria-checked", "true")
+
+  await option("Benutzerdefiniert").click()
+  await expect(dialog.locator('[data-item="branch"]')).toBeVisible()
+  await expect(hiddenBranch).toHaveCount(0)
+  await hideBranch()
+  await dialog.getByRole("button", { name: "Fertig", exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(row).toHaveAttribute("data-details", "detailed")
+
+  await page.reload()
+  await expect(row).toHaveAttribute("data-details", "detailed")
+  await expect(branch).toHaveCount(0)
+  await openDetails()
+  await expect(option("Benutzerdefiniert")).toHaveAttribute("aria-checked", "true")
+  await page.getByRole("menuitem", { name: "Layout bearbeiten", exact: true }).click()
+  await expect(hiddenBranch).toBeVisible()
+})
+
+test("the Arabic row layout editor moves items in the direction named by the menu", async ({ page }) => {
+  await mockWorkspace(page, { name: "NavLayoutRTL", sessions: dated, seed: { ...sessionsMode(), locale: "ar" } })
+  await page.goto(sessionHref(a.id))
+  const list = page.locator('[data-component="navigation-list"]')
+  await list.getByRole("button", { name: "خيارات القائمة", exact: true }).click()
+  await page
+    .getByRole("menuitem")
+    .filter({ has: page.getByText("تفاصيل الصف", { exact: true }) })
+    .press("ArrowLeft")
+  await page.getByRole("menuitemradio", { name: "مخصص", exact: true }).click()
+
+  const dialog = page.getByRole("dialog", { name: "تخطيط الصف", exact: true })
+  const title = dialog.locator('[data-item="title"]')
+  const menu = title.getByRole("button", { name: /العنوان/ })
+  const left = page.getByRole("menuitem", { name: "نقل إلى اليسار", exact: true })
+  const right = page.getByRole("menuitem", { name: "نقل إلى اليمين", exact: true })
+
+  await expect(title).toBeVisible()
+  const before = await title.boundingBox()
+
+  if (!before) throw new Error("Missing title chip")
+
+  await menu.click()
+  await left.click()
+  await expect.poll(async () => (await title.boundingBox())?.x).toBeLessThan(before.x)
+
+  await menu.click()
+  await expect(left).toBeDisabled()
+  await right.click()
+  await expect.poll(async () => (await title.boundingBox())?.x).toBeCloseTo(before.x)
+})
+
 test("the first enable moves an old manual tab group into a Manual group", async ({ page }) => {
   await mockWorkspace(page, {
     name: "NavMigrate",
@@ -433,6 +732,48 @@ test("the first enable moves an old manual tab group into a Manual group", async
   await expect(tabs.locator('[data-slot="tab-group-name"]')).toHaveText(["Old group"])
 })
 
+test("German navigation settings switch to side tabs and the tab menu creates and ungroups a named group", async ({
+  page,
+}) => {
+  await mockWorkspace(page, {
+    name: "NavGermanTabs",
+    sessions: dated,
+    seed: { ...sessionsMode({ tabPosition: "top" }), locale: "de" },
+  })
+  await page.goto(sessionHref(a.id))
+  await expectSessionTitle(page, a.title)
+
+  const settings = await openSettings(page, "Präferenzen")
+  const navigation = settings.getByRole("region", { name: "Navigation", exact: true })
+  const position = navigation.locator('[data-action="settings-navigation-tab-position"]')
+  await expect(navigation.getByRole("radio", { name: "Sitzungen", exact: true })).toBeChecked()
+  await navigation.getByRole("group", { name: "Layout", exact: true }).getByText("Tabs", { exact: true }).click()
+  await expect(navigation.getByRole("radio", { name: "Tabs", exact: true })).toBeChecked()
+  await expect(position).toHaveText("Oben")
+  await position.click()
+  await page.getByRole("option", { name: "Seitlich", exact: true }).click()
+  await settings.getByRole("button", { name: "Zurück zur App", exact: true }).click()
+
+  const tabs = page.locator('[data-component="navigation-tabs"]')
+  const tab = tabs.getByText(a.title, { exact: true })
+  await expect(tabs).toHaveAttribute("data-position", "side")
+  await tab.click({ button: "right" })
+  await page.getByRole("menuitem", { name: "Zu Gruppe hinzufügen", exact: true }).press("ArrowRight")
+  await page.getByRole("menuitem", { name: "Neue Gruppe…", exact: true }).click()
+
+  const name = tabs.getByRole("textbox", { name: "Gruppenname", exact: true })
+  await expect(name).toBeFocused()
+  await expect(name).toHaveValue("Gruppe 1")
+  await name.fill("Testgruppe")
+  await name.press("Enter")
+  const group = tabs.locator("[data-tab-group-header]").filter({ hasText: "Testgruppe" })
+  await group.hover()
+  await group.getByRole("button", { name: "Gruppenoptionen", exact: true }).click()
+  await page.getByRole("menuitem", { name: "Gruppierung aufheben", exact: true }).click()
+  await expect(group).toHaveCount(0)
+  await expect(tab).toBeVisible()
+})
+
 test("Show limits the recent list, and All lifts the limit", async ({ page }) => {
   const sessions = Array.from({ length: 7 }, (_, index) => ({
     id: `ses_nav_show_${index}`,
@@ -463,6 +804,104 @@ test("Show limits the recent list, and All lifts the limit", async ({ page }) =>
   await page.getByRole("option", { name: "All", exact: true }).click()
   await settings.getByRole("button", { name: "Back to app", exact: true }).click()
   await expect(rows).toHaveCount(7)
+})
+
+test("the German session list applies each localized range", async ({ page }) => {
+  const now = new Date("2026-02-01T00:00:00Z")
+
+  const sessions = Array.from({ length: 32 }, (_, index) => {
+    // Only four sessions were updated in the past seven days, and all were created earlier.
+    const updated = Date.UTC(2026, 0, 31 - (index < 4 ? index : index + 4), 23)
+
+    return {
+      id: `ses_nav_range_${index}`,
+      title: `Nav range ${index}`,
+      time: { created: Date.UTC(2025, 11, 1), updated },
+    }
+  })
+
+  await page.clock.setFixedTime(now)
+  await mockWorkspace(page, {
+    name: "NavListOptions",
+    sessions,
+    seed: { ...sessionsMode({ groupBy: "none", show: "5" }), locale: "de" },
+  })
+  await page.goto(sessionHref(sessions[0].id))
+  const list = page.locator('[data-component="navigation-list"]')
+
+  const titles = list
+    .locator('[data-slot="navigation-row"]')
+    .locator('[data-slot="tab-title"], [data-slot="navigation-row-title"]')
+
+  const firstTitles = (count: number) => sessions.slice(0, count).map((session) => session.title)
+  await expect(titles).toHaveText(firstTitles(5))
+  await list.getByRole("button", { name: "Listenoptionen", exact: true }).click()
+
+  await expect(page.getByRole("menuitem", { name: "Anzeigen", exact: true })).toBeVisible()
+  await page
+    .getByRole("menuitem")
+    .filter({ has: page.getByText("Anzuzeigende Sitzungen", { exact: true }) })
+    .press("ArrowRight")
+
+  await expect(page.getByRole("menuitemradio", { name: "Die letzten 5", exact: true })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  )
+
+  for (const [label, count] of [
+    ["Die letzten 10", 10],
+    ["Die letzten 30", 30],
+    ["Aktiv in den letzten 7 Tagen", 4],
+    ["Alle", 32],
+    ["Die letzten 5", 5],
+  ] as const) {
+    const option = page.getByRole("menuitemradio", { name: label, exact: true })
+    await option.click()
+    await expect(option).toHaveAttribute("aria-checked", "true")
+    await expect(titles).toHaveText(firstTitles(count))
+  }
+})
+
+test("the German Show menu controls subagents, archived sessions, and the running shelf", async ({ page }) => {
+  const child = { id: "ses_nav_show_child", title: "Working child", parentID: b.id }
+  const archived = { ...c, time: { archived: Date.UTC(2026, 0, 5) } }
+
+  await mockWorkspace(page, {
+    name: "NavShowToggles",
+    sessions: [a, b, child, archived],
+    sessionStatus: { [b.id]: { type: "running" }, [child.id]: { type: "running" } },
+    seed: { ...sessionsMode({ groupBy: "none", subagents: false, archived: false }), locale: "de" },
+  })
+  await page.goto(sessionHref(a.id))
+  const list = page.locator('[data-component="navigation-list"]')
+  const shelfAbove = list.locator('[data-slot="navigation-running-shelf"]:has(+ [data-slot="navigation-scroll"])')
+  const shelfBelow = list.locator('[data-slot="navigation-scroll"] + [data-slot="navigation-running-shelf"]')
+
+  await expect(shelfAbove.getByText(b.title, { exact: true })).toBeVisible()
+  await expect(list.getByText(child.title, { exact: true })).toHaveCount(0)
+  await expect(list.getByText(archived.title, { exact: true })).toHaveCount(0)
+  await list.getByRole("button", { name: "Listenoptionen", exact: true }).click()
+  await page.getByRole("menuitem", { name: "Anzeigen", exact: true }).press("ArrowRight")
+
+  const subagents = page.getByRole("menuitemcheckbox", { name: "Unteragenten", exact: true })
+  const archive = page.getByRole("menuitemcheckbox", { name: "Archiviert", exact: true })
+  const working = page.getByRole("menuitemcheckbox", { name: "Laufende Sitzungen unten", exact: true })
+
+  await expect(subagents).toHaveAttribute("aria-checked", "false")
+  await subagents.click()
+  await expect(subagents).toHaveAttribute("aria-checked", "true")
+  await expect(shelfAbove.locator("[data-subagent]").getByText(child.title, { exact: true })).toBeVisible()
+
+  await expect(archive).toHaveAttribute("aria-checked", "false")
+  await archive.click()
+  await expect(archive).toHaveAttribute("aria-checked", "true")
+  await expect(list.locator('[data-section="archived"]').getByText(archived.title, { exact: true })).toBeVisible()
+
+  await expect(working).toHaveAttribute("aria-checked", "false")
+  await working.click()
+  await expect(working).toHaveAttribute("aria-checked", "true")
+  await expect(shelfBelow.getByText(b.title, { exact: true })).toBeVisible()
+  await expect(shelfAbove).toHaveCount(0)
 })
 
 test("Sidebar grouping and search are available directly above the session list", async ({ page }) => {
@@ -636,7 +1075,7 @@ test("the session menu starts a side chat that can be collapsed and reopened fro
   await mockWorkspace(page, {
     name: "NavSideQuestion",
     sessions: dated,
-    seed: sessionsMode(),
+    seed: { ...sessionsMode(), locale: "de" },
     generate: (input) => {
       generated.resolve(input.sessionID)
 
@@ -649,9 +1088,9 @@ test("the session menu starts a side chat that can be collapsed and reopened fro
   const list = page.locator('[data-component="navigation-list"]')
   const row = list.locator('[data-slot="navigation-row"]').filter({ hasText: b.title })
   await row.getByText(b.title, { exact: true }).click({ button: "right" })
-  await page.getByRole("menuitem", { name: "Start a side chat", exact: true }).click()
+  await page.getByRole("menuitem", { name: "Seitenchat starten", exact: true }).click()
 
-  const question = page.getByRole("dialog", { name: "Ask a side question" }).getByRole("textbox")
+  const question = page.getByRole("dialog", { name: "Im Seitenchat fragen" }).getByRole("textbox")
   await expect(question).toBeFocused()
   await question.fill("Which session is this?")
   await question.press("Enter")
@@ -659,7 +1098,7 @@ test("the session menu starts a side chat that can be collapsed and reopened fro
   await expectSessionTitle(page, b.title)
 
   const child = list.getByRole("button", { name: "Which session is this?", exact: true })
-  const disclosure = list.getByRole("button", { name: "Side chats", exact: true })
+  const disclosure = list.getByRole("button", { name: "Seitenchats", exact: true })
   const panel = page.locator('[data-slot="session-btw-panel"]')
   await expect(panel.getByText("Side answer", { exact: true })).toBeVisible()
   await expect(child).toBeVisible()
@@ -754,7 +1193,7 @@ test("keeps split editors and their drafts separate, including when seven chats 
   await mockWorkspace(page, {
     name: "Navigation Split",
     sessions,
-    seed: { ...sessionsMode({ groupBy: "project" }), locale: "ru" },
+    seed: { ...sessionsMode({ groupBy: "project" }), locale: "de" },
     pageMessages: (sessionID) => ({
       items: [{ id: `msg_${sessionID}`, type: "user", text: `Переписка ${sessionID}`, time: { created: 1 } }],
     }),
@@ -765,7 +1204,7 @@ test("keeps split editors and their drafts separate, including when seven chats 
 
   const list = page.locator('[data-component="navigation-list"]')
   const editor = page.locator('[data-component="composer-editor"]')
-  const strip = page.getByRole("group", { name: "Сессии в разделённом виде" })
+  const strip = page.getByRole("group", { name: "Sitzungen in geteilter Ansicht" })
   const recipient = page.locator('[data-slot="composer-recipient"]')
   const select = (title: string) => strip.getByRole("button", { name: title, exact: true })
 
@@ -774,7 +1213,7 @@ test("keeps split editors and their drafts separate, including when seven chats 
 
   const openBeside = async (title: string) => {
     await list.locator('[data-section^="project:"]').getByText(title, { exact: true }).click({ button: "right" })
-    await page.getByRole("menuitem", { name: "Открыть рядом", exact: true }).click()
+    await page.getByRole("menuitem", { name: "Nebeneinander öffnen", exact: true }).click()
     await expect(select(title)).toBeVisible()
   }
 
@@ -782,11 +1221,11 @@ test("keeps split editors and their drafts separate, including when seven chats 
   await expect(recipient).toHaveCount(0)
   await openBeside(b.title)
   await expect(paneEditor(a.title)).toHaveText("Черновик первого чата")
-  await expect(pane(a.title).locator('[data-slot="composer-recipient"]')).toHaveText(`В чат: ${a.title}`)
-  await expect(paneEditor(a.title)).toHaveAccessibleDescription(`В чат: ${a.title}`)
+  await expect(pane(a.title).locator('[data-slot="composer-recipient"]')).toHaveText(`Nachricht an: ${a.title}`)
+  await expect(paneEditor(a.title)).toHaveAccessibleDescription(`Nachricht an: ${a.title}`)
   await expect(paneEditor(b.title)).toBeInViewport()
-  await expect(pane(b.title).locator('[data-slot="composer-recipient"]')).toHaveText(`В чат: ${b.title}`)
-  await expect(paneEditor(b.title)).toHaveAccessibleDescription(`В чат: ${b.title}`)
+  await expect(pane(b.title).locator('[data-slot="composer-recipient"]')).toHaveText(`Nachricht an: ${b.title}`)
+  await expect(paneEditor(b.title)).toHaveAccessibleDescription(`Nachricht an: ${b.title}`)
   await paneEditor(b.title).fill("Отправить во второй чат")
   await paneEditor(b.title).press("Enter")
   await expect.poll(() => sent).toEqual([{ sessionID: b.id, text: "Отправить во второй чат" }])
@@ -795,7 +1234,7 @@ test("keeps split editors and their drafts separate, including when seven chats 
 
   await openBeside(extra[0].title)
   await expect(paneEditor(extra[0].title)).toBeInViewport()
-  const divider = page.getByRole("separator", { name: `Изменить ширину чата «${a.title}»` })
+  const divider = page.getByRole("separator", { name: `Größe von „${a.title}“ ändern`, exact: true })
   const bounds = await divider.boundingBox()
 
   if (!bounds) throw new Error("Missing split divider")
@@ -836,11 +1275,11 @@ test("keeps split editors and their drafts separate, including when seven chats 
   for (const chat of [extra[4], a, b]) {
     await select(chat.title).click()
     await expect(paneEditor(chat.title)).toBeVisible()
-    await expect(recipient).toHaveText(`В чат: ${chat.title}`)
+    await expect(recipient).toHaveText(`Nachricht an: ${chat.title}`)
   }
 
   await expect(paneEditor(b.title)).toHaveText("Черновик второго чата")
-  const closeActive = strip.getByRole("button", { name: `Убрать «${b.title}» из разделённого вида`, exact: true })
+  const closeActive = strip.getByRole("button", { name: `„${b.title}“ aus der geteilten Ansicht entfernen`, exact: true })
 
   await closeActive.press("Enter")
   await expect(select(b.title)).toHaveCount(0)
@@ -1016,6 +1455,7 @@ test("a cold split pane keeps its title and shows history when the slow request 
 for (const labels of [
   { locale: "ru", expand: "Показать все (6)", collapse: "Свернуть список агентов" },
   { locale: "en", expand: "View all 6", collapse: "Show fewer agents" },
+  { locale: "de", expand: "Alle 6 anzeigen", collapse: "Weniger Agenten anzeigen" },
 ] as const) {
   test(`expands and collapses all subagents in the ${labels.locale} navigation`, async ({ page }) => {
     const children = Array.from({ length: 6 }, (_, index) => ({

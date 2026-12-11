@@ -1297,13 +1297,13 @@ test("localizes the active goal indicator and its actions", async ({ page }) => 
 
   await page.goto("/settings")
   await page.getByTestId("settings-screen").locator('[data-action="settings-language"]').click()
-  await page.getByRole("listbox").getByRole("option", { name: "English", exact: true }).click()
-  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  await page.getByRole("listbox").getByRole("option", { name: "Deutsch", exact: true }).click()
+  await expect(page.locator("html")).toHaveAttribute("lang", "de")
   await page.goBack()
 
-  await page.getByRole("button", { name: "Following goal", exact: true }).click()
-  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Clear", exact: true })).toBeVisible()
+  await page.getByRole("button", { name: "Ziel wird verfolgt", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Pausieren", exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Ziel entfernen", exact: true })).toBeVisible()
 })
 
 test("executes a selected slash command after creating its worktree", async ({ page }) => {

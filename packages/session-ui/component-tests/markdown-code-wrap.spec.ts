@@ -4,7 +4,7 @@ import { expect, test } from "../../lab/playwright/test"
 test(
   "code blocks offer Wrap only when a line overflows, and a block's choice overrides the setting",
   async ({ mount, page }) => {
-    const root = await mount("components-markdown--long-code-lines")
+    const root = await mount("components-markdown--long-code-lines", { globals: { locale: "de" } })
     await expect(root.locator('[data-component="markdown"]')).toHaveAttribute("data-markdown-ready", "")
     const blocks = root.locator('[data-component="markdown-code"]')
     const [shell, ts, short] = [blocks.nth(0), blocks.nth(1), blocks.nth(2)]
@@ -18,18 +18,21 @@ test(
     await expect(wrapButton(short)).toBeHidden()
 
     await shell.hover()
+    await expect(wrapButton(shell)).toHaveAccessibleName("Zeilen umbrechen")
     await wrapButton(shell).click()
     await expect(pre(shell)).toHaveCSS("white-space", "pre-wrap")
     await expect(pre(ts)).toHaveCSS("white-space", "pre")
     // A wrapped block still measures its unwrapped lines, so it keeps the button to unwrap.
     await expect(shell).toHaveAttribute("data-code-overflow", "")
-    await expect(wrapButton(shell)).toHaveAccessibleName("Don't wrap lines")
+    await expect(wrapButton(shell)).toHaveAccessibleName("Zeilen nicht umbrechen")
 
     await page.getByLabel("Wrap code blocks setting").check()
     await expect(pre(ts)).toHaveCSS("white-space", "pre-wrap")
     await ts.hover()
+    await expect(wrapButton(ts)).toHaveAccessibleName("Zeilen nicht umbrechen")
     await wrapButton(ts).click()
     await expect(pre(ts)).toHaveCSS("white-space", "pre")
+    await expect(wrapButton(ts)).toHaveAccessibleName("Zeilen umbrechen")
     await expect(pre(shell)).toHaveCSS("white-space", "pre-wrap")
 
     // Choosing the default again follows the setting from then on.

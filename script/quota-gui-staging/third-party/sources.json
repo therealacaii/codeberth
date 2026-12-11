@@ -1,0 +1,69 @@
+[
+  {
+    "file": "opencode-LICENSE",
+    "url": "https://raw.githubusercontent.com/anomalyco/opencode/6f0514052a3c859894ad01bb14cc14dda1e44b96/LICENSE",
+    "sha256": "625f0f619133f89bbbb2abe37369613dfa1885eba1e50d02170deb62bb42cb6b",
+    "packages": [
+      {
+        "name": "@opencode/ai",
+        "version": "2.4.1",
+        "integrity": "sha512-XcVddFFpTNsMDo3Z8WnStZ+a8kJD6IcB/kT+ZHd+UBsXOkf9r2zf+Qrh4kIZt0VdC3Df+l9hKtv57cRexIftSg=="
+      },
+      {
+        "name": "@opencode/client",
+        "version": "2.4.1",
+        "integrity": "sha512-VKMsNqK8p8EplzwhS3rKBtnBR08Xiz76r6yJ/eZ/7hNF5CTdvWVEjVKZB6dTp5CJ/fyGJBaVPtSPiBaNmhWU+g=="
+      },
+      {
+        "name": "@opencode/plugin",
+        "version": "2.4.1",
+        "integrity": "sha512-yfBFf8Gp7Q1lLdEU+75bcZ+q5/nEzqqTcZQuc68gtjDC3e9h5TIgqbqjVGXJDQH5vTimHalpk98hnCuY7Ez3OQ=="
+      },
+      {
+        "name": "@opencode/protocol",
+        "version": "2.4.1",
+        "integrity": "sha512-RYG7ZTmKMVQZifntclOzSFr+WoukftY6h46niMS1k1YJHa8PqqLPlZuXYVv3dcjWexyOTKnMrOLdNP1Fx/nifQ=="
+      },
+      {
+        "name": "@opencode/schema",
+        "version": "2.4.1",
+        "integrity": "sha512-lYkxvxAEbsJEf56o3P8C5ukTThhFRYqJuSGqsGr6QV9mmRxDyhI36ExuuMirXKoa3vmZOeU9tEm8U6Mp5rSnvw=="
+      },
+      {
+        "name": "@opencode/util",
+        "version": "2.4.1",
+        "integrity": "sha512-g3cPLcQNx1ZgiqA6T0ukvOKfxmtSXuqTED62AnJFJENtRut76VWv8Dm4vaapBtY44+0ci+xBQ9xcTKpkePmdkQ=="
+      }
+    ]
+  },
+  {
+    "file": "sigstore-LICENSE",
+    "url": "https://raw.githubusercontent.com/sigstore/sigstore-js/c1dc7d4778a450787fc72b083f2490ad02b714c6/LICENSE",
+    "sha256": "364a130d2ca340bd56eb1e6d045fc6929bb0f9d0aa018f2c1949b29517e1cdd0",
+    "gitHead": "c1dc7d4778a450787fc72b083f2490ad02b714c6",
+    "packages": [
+      {
+        "name": "@sigstore/verify",
+        "version": "3.1.1",
+        "integrity": "sha512-qv7+G3J2cc6wwFj3yKvXOamzqhMwSk1ogPGmhpS8iXllcPrJaIIBA+4HbttlHVu1pqWTdmaCH/WE7UOC51kdoA=="
+      }
+    ]
+  },
+  {
+    "file": "aws-LICENSE",
+    "url": "https://raw.githubusercontent.com/aws/aws-sdk-js-v3/1142402824e09af52408273fe3c9bd1d90f5ab24/LICENSE",
+    "sha256": "edea91454b811f127fbdea3d86f378f6719bd372ed440abf82b232f6fca06c3d",
+    "packages": [
+      {
+        "name": "@aws-sdk/credential-provider-http",
+        "version": "3.972.91",
+        "integrity": "sha512-aX4yPNSZxcf1l96hf/1Js498Ed9v6oHf7S5iJz4yciNgEenocOgAxltt8msJgVQcvw+lG0TXTZWEK4lqKNoOQQ=="
+      },
+      {
+        "name": "@aws-sdk/credential-provider-login",
+        "version": "3.972.96",
+        "integrity": "sha512-eh6FwSXyGOT9mA2M8XMnAmKXzYtFtqtjJ2d9mHm3lJe/6lKUphV2eYUCRDUm1uMPiuNJYGo++1E7zaJBbo3k9Q=="
+      }
+    ]
+  }
+]

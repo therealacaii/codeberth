@@ -111,7 +111,8 @@ export function MemoryEntryDialog(props: {
             aria-label={language.t("settings.memory.scope")}
             options={props.options}
             current={props.options.find((item) => item.id === scope())}
-            value={(item) => item.id}
+            // Select treats an empty key as no selection; the saved global scope is still null.
+            value={(item) => item.id || "all-projects"}
             label={(item) => item.label}
             disabled={busy()}
             onSelect={(item) => setScope(item?.id ?? "")}

@@ -129,8 +129,50 @@ test("a settings page survives refresh", async ({ page }) => {
   await expect(page).toHaveURL("/settings?tab=appearance")
 })
 
+test("searches, clears, and selects the German name of the Codeberth theme", async ({ page }) => {
+  await mockWorkspace(page, {
+    name: "Theme search",
+    seed: { locale: "de", theme: { id: "oc-2", scheme: "light" } },
+  })
+  await page.goto("/settings?tab=appearance")
+
+  const picker = page.getByTestId("settings-screen").getByRole("button", { name: "Thema", exact: true })
+  await picker.click()
+
+  const search = page.getByRole("combobox", { name: "Themen suchen", exact: true })
+  const clear = page.getByRole("button", { name: "Filter löschen", exact: true })
+  const rose = page.getByRole("option", { name: "Altrosa", exact: true })
+  const github = page.getByRole("option", { name: "GitHub", exact: true })
+
+  await expect(search).toHaveAttribute("placeholder", "Themen suchen")
+  await expect(github).toHaveCount(1)
+  await search.fill("Altrosa")
+  await expect(rose).toBeVisible()
+  await expect(github).toHaveCount(0)
+  await clear.click()
+  await expect(search).toBeFocused()
+  await expect(search).toHaveValue("")
+  await expect(github).toHaveCount(1)
+
+  await search.fill("Altrosa")
+  await expect(rose).toBeVisible()
+  await search.press("Enter")
+  await expect(search).toHaveCount(0)
+  await expect(picker).toHaveText("Altrosa")
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "codeberth")
+})
+
 // The Arabic dictionary chunks: built (`_assets/ar-<hash>.js`) and dev (`.../i18n/ar.ts`), for the app and the UI.
 const arabic = /\/(?:_assets\/ar-[\w-]+\.js|i18n\/ar\.ts)(?:\?|$)/
+
+test("language picker offers the selected languages", async ({ page }) => {
+  const { settings } = await open(page)
+  await settings.locator('[data-action="settings-language"]').click()
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveText([
+    "English", "简体中文", "繁體中文", "한국어", "Deutsch", "Español", "Français", "日本語",
+    "Русский", "Українська", "العربية", "Türkçe", "हिन्दी", "Italiano",
+  ])
+})
 
 async function pickArabic(page: Page) {
   const { settings } = await open(page)
@@ -155,6 +197,24 @@ test("a language switch keeps settings on screen and flips direction only with t
   await expect(html).toHaveAttribute("dir", "rtl")
   await expect(html).toHaveAttribute("lang", "ar")
 })
+
+for (const locale of [
+  { id: "ru", tab: "Экспериментальные функции", timeline: "Новая хронология", nested: "Новая хронология Code Mode" },
+  { id: "de", tab: "Experimentell", timeline: "Neue Timeline", nested: "Neue Timeline für Code Mode" },
+  { id: "ar", tab: "تجريبي", timeline: "مخطط زمني جديد", nested: "مخطط زمني جديد لـ Code Mode" },
+] as const) {
+  test(`experimental settings name the nested timeline switch in ${locale.id}`, async ({ page }) => {
+    await mockWorkspace(page, { name: "Settings demo", seed: { locale: locale.id } })
+    await page.setViewportSize({ width: 760, height: 900 })
+    await page.goto("/settings?tab=experimental")
+    const settings = page.getByTestId("settings-screen")
+    await expect(settings.getByRole("heading", { name: locale.tab, exact: true })).toBeVisible()
+    const nested = settings.getByRole("switch", { name: locale.nested, exact: true })
+    await expect(nested).toBeDisabled()
+    await settings.getByRole("switch", { name: locale.timeline, exact: true }).press("Space")
+    await expect(nested).toBeEnabled()
+  })
+}
 
 test("a language whose chunk fails to load keeps English and says so", async ({ page }) => {
   await page.route(arabic, (route) => route.abort("failed"))
@@ -500,6 +560,85 @@ test("single-server settings expose scoped pages without a server picker", async
 
   await page.getByRole("option", { name: "bash", exact: true }).click()
   expect((await updated).postDataJSON()).toEqual({ shell: "bash" })
+})
+
+test("localizes the code block wrapping setting and lets it be toggled", async ({ page }) => {
+  await mockWorkspace(page, {
+    name: "Code block wrapping",
+    seed: { locale: "de", settings: { general: { wrapCodeBlocks: false } } },
+  })
+  await page.goto("/settings?tab=general")
+
+  const settings = page.getByTestId("settings-screen")
+  const wrap = settings.locator('[data-action="settings-wrap-code-blocks"]').getByRole("switch")
+
+  await expect(settings.getByText("Zeilenumbruch in Codeblöcken", { exact: true })).toBeVisible()
+  await expect(
+    settings.getByText(
+      "Lange Zeilen in Codeblöcken umbrechen, damit sie ohne horizontales Scrollen lesbar bleiben. Beim Darüberfahren mit der Maus lässt sich der Umbruch pro Block umschalten",
+      { exact: true },
+    ),
+  ).toBeVisible()
+  await expect(wrap).toBeEnabled()
+  await expect(wrap).not.toBeChecked()
+  await wrap.press("Space")
+  await expect(wrap).toBeChecked()
+})
+
+test("localizes the title model setting and its automatic value after reset", async ({ page }) => {
+  await mockWorkspace(page, {
+    name: "Title model",
+    provider: NO_PROVIDER,
+    configEntries: [
+      {
+        type: "document",
+        path: "/home/test/.config/opencode/opencode.jsonc",
+        info: { agents: { title: { model: "opencode/qa-title" } } },
+      },
+    ],
+    seed: { locale: "de" },
+  })
+  await page.goto("/settings?tab=models")
+
+  const settings = page.getByTestId("settings-screen")
+  const model = settings.getByRole("button", { name: "Modell für Sitzungstitel", exact: true })
+  const reset = settings.getByRole("button", { name: "Zurücksetzen", exact: true })
+
+  await expect(settings.getByText("Modell für Sitzungstitel", { exact: true })).toBeVisible()
+  await expect(
+    settings.getByText("Modell zum Erstellen und erneuten Generieren von Sitzungstiteln", { exact: true }),
+  ).toBeVisible()
+  await expect(model).toHaveText("opencode/qa-title")
+
+  const updated = page.waitForRequest(
+    (request) => request.method() === "PATCH" && new URL(request.url()).pathname === "/api/experimental/config",
+  )
+
+  await reset.click()
+  expect((await updated).postDataJSON()).toEqual({ agents: { title: { model: null } } })
+  await expect(model).toHaveText("Automatisch")
+  await expect(reset).toHaveCount(0)
+})
+
+test("the German server menu hides a connection and makes it visible again", async ({ page }) => {
+  await mockRemoteServer(page, { name: "Build server" })
+  await mockWorkspace(page, { name: "Server visibility", seed: { locale: "de" } })
+  await page.goto("/settings?tab=servers")
+
+  const settings = page.getByTestId("settings-screen")
+  const server = settings.getByRole("region", { name: "Build server", exact: true })
+  const options = server.getByRole("button", { name: "Weitere Optionen", exact: true })
+  const hidden = server.getByText("Ausgeblendet", { exact: true })
+
+  await expect(hidden).toHaveCount(0)
+  await options.click()
+  await page.getByRole("menuitem", { name: "Ausblenden", exact: true }).click()
+  await expect(hidden).toBeVisible()
+
+  await options.click()
+  await page.getByRole("menuitem", { name: "Anzeigen", exact: true }).click()
+  await expect(hidden).toHaveCount(0)
+  await expect(server).toBeVisible()
 })
 
 test("several servers share one selected server across per-server pages", async ({ page }) => {
@@ -1415,6 +1554,23 @@ test.describe("pages open before slow data", () => {
       await expect(website).toBeFocused()
     })
   }
+})
+
+test("the Arabic About screen opens localized font notices and closes them with Escape", async ({ page }) => {
+  await mockWorkspace(page, { name: "Arabic notices", seed: { locale: "ar" } })
+  await page.route(contributors, (route) => route.abort("failed"))
+  await page.goto("/settings?tab=about")
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl")
+
+  const notices = page.getByRole("button", { name: "إشعارات الجهات الخارجية", exact: true })
+  await notices.click()
+  const dialog = page.getByRole("dialog", { name: "إشعارات الجهات الخارجية", exact: true })
+
+  await expect(dialog.getByText(/^خط الشيفرة والطرفية، مبني على خط.*Iosevka/)).toBeVisible()
+  await expect(dialog.getByText(/^أيقونات الطرفية في خط.*OpenMono/)).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+  await expect(notices).toBeFocused()
 })
 
 test("the version's Copied tooltip closes when another settings page opens", async ({ page, context }) => {
@@ -2392,24 +2548,41 @@ test("providers: the account options rename and remove the active account", asyn
   await expect.poll(() => removed).toEqual(["cred_work"])
 })
 
-test("providers: a disconnect that finds no stored credentials keeps the provider connected", async ({ page }) => {
+test("the German provider dialog explains disconnecting and keeps the provider when no credentials are found", async ({
+  page,
+}) => {
   // No integration lists OpenRouter, so the server's integration lookup reports no credentials to remove.
-  const { settings } = await open(page, {
+  await mockWorkspace(page, {
+    name: "German provider settings",
     provider: { all: [{ id: "openrouter", name: "OpenRouter", models: {} }], connected: ["openrouter"], default: {} },
     integrations: [],
+    seed: { locale: "de" },
   })
+  await page.goto("/settings?tab=providers")
 
-  await settings.getByRole("tab", { name: "Providers", exact: true }).click()
+  const settings = page.getByTestId("settings-screen")
   const connected = settings.locator('[data-component="connected-providers-section"]')
-  const disconnect = connected.getByRole("button", { name: "Disconnect", exact: true })
+  const disconnect = connected.getByRole("button", { name: "Trennen", exact: true })
+  const confirm = page.getByRole("dialog", { name: "Verbindung zu OpenRouter trennen?", exact: true })
+
   await expect(connected.getByText("OpenRouter", { exact: true })).toBeVisible()
 
   await disconnect.click()
-  await page
-    .getByRole("dialog", { name: "Disconnect OpenRouter?", exact: true })
-    .getByRole("button", { name: "Disconnect", exact: true })
-    .click()
-  await expect(page.getByText("No removable credentials found for OpenRouter", { exact: true })).toBeVisible()
+  await expect(
+    confirm.getByText(
+      "Die gespeicherten Anmeldedaten werden entfernt und die Modelle des Anbieters sind nicht mehr verfügbar.",
+      { exact: true },
+    ),
+  ).toBeVisible()
+  await confirm.getByRole("button", { name: "Abbrechen", exact: true }).click()
+  await expect(confirm).toBeHidden()
+  await expect(connected.getByText("OpenRouter", { exact: true })).toBeVisible()
+
+  await disconnect.click()
+  await confirm.getByRole("button", { name: "Trennen", exact: true }).click()
+  await expect(
+    page.getByText("Für OpenRouter wurden keine entfernbaren Anmeldeinformationen gefunden.", { exact: true }),
+  ).toBeVisible()
   await expect(connected.getByText("OpenRouter", { exact: true })).toBeVisible()
   await expect(disconnect).toBeVisible()
 })

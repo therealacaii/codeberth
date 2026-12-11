@@ -63,6 +63,51 @@ test("shows a pending question dock", async ({ page }) => {
   expect(rejectRequests).toEqual([])
 })
 
+test("the Arabic question composer localizes selection limits and sends only a valid answer", async ({ page }) => {
+  await mockServer(page, {
+    forms: [
+      {
+        id: "frm_question_limits",
+        sessionID,
+        title: "Questions",
+        metadata: { kind: "question" },
+        fields: [{
+          key: "q0",
+          type: "multiselect",
+          title: "Choices",
+          description: "Choose two or three",
+          required: true,
+          minItems: 2,
+          maxItems: 3,
+          options: ["Alpha", "Beta", "Gamma", "Delta"].map((label) => ({ value: label, label })),
+        }],
+      },
+    ],
+    seed: { locale: "ar", settings: { general: { questionComposer: true } } },
+  })
+  await page.goto(sessionHref(sessionID))
+  await expectSessionTitle(page, title)
+  const question = page.locator('[data-component="dock-prompt"][data-kind="question"]')
+  const send = question.getByRole("button", { name: "إرسال", exact: true })
+  const problem = question.locator('[data-slot="question-problem"]')
+
+  await send.click()
+  await expect(problem).toHaveText("اختر 2 إجابتين على الأقل")
+
+  for (const label of ["Alpha", "Beta", "Gamma", "Delta"]) {
+    await question.getByRole("option", { name: label, exact: true }).click()
+  }
+
+  await send.click()
+  await expect(problem).toHaveText("اختر 3 إجابات كحد أقصى")
+
+  await question.getByRole("option", { name: "Delta", exact: true }).click()
+  const reply = waitForReply(page, "frm_question_limits")
+
+  await send.click()
+  expect((await reply).postDataJSON()).toEqual({ answer: { q0: ["Alpha", "Beta", "Gamma"] } })
+})
+
 test("replies with predefined choices and the edited custom multiselect answer", async ({ page }) => {
   await mockServer(page, {
     forms: [includeForm("frm_question_multiselect")],

@@ -1,4 +1,11 @@
 export default {
+  "tab.activity": "एजेंट की गतिविधि",
+  "open.app.windowsTerminal": "Windows Terminal",
+  "preview.unavailable": "इस कार्यस्थान की फ़ाइल को ब्राउज़र पैन में नहीं खोला जा सकता। ब्राउज़र प्लगइन जाँचें और फिर से कोशिश करें।",
+  "preview.outside": "यह HTML फ़ाइल मौजूदा सत्र के कार्यस्थान के बाहर है, इसलिए इसे ब्राउज़र पैन में नहीं खोला जा सकता।",
+  "comment.send": "टिप्पणी भेजें",
+  "comment.steer": "टिप्पणी मौजूदा काम में भेजें",
+  "comment.queue": "टिप्पणी कतार में डालें",
   "tree.all": "सभी फ़ाइलें",
   "tab.notFound": "फ़ाइल नहीं मिली: {{name}}",
   "mobile.title": "फ़ाइलें",

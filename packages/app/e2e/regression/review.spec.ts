@@ -15,6 +15,7 @@ test.use({ viewport: { width: 1440, height: 900 } })
 test("opens working-tree review directly from a completed result", async ({ page }) => {
   const workspace = await mockWorkspace(page, {
     name: "ReviewFromResult",
+    seed: { locale: "de" },
     vcs: { current: "feature", default: "main" },
     vcsDiff: ({ mode }) =>
       mode === "working" ? [fileDiff("working.ts", { additions: 3, deletions: 2 })] : [fileDiff("branch.ts")],
@@ -37,10 +38,10 @@ test("opens working-tree review directly from a completed result", async ({ page
   const diff = await holdRoute(page, (url) => url.pathname === "/api/vcs/diff" && url.searchParams.get("mode") === "working")
   await page.goto(sessionHref(workspace.sessions[0].id))
 
-  const summary = page.getByText("Working tree", { exact: true })
+  const summary = page.getByText("Arbeitsverzeichnis", { exact: true })
   const answer = page.getByText("Updated the documentation.", { exact: true })
   const dock = page.locator('[data-component="session-composer-dock"]')
-  const review = page.getByRole("button", { name: "View changes", exact: true })
+  const review = page.getByRole("button", { name: "Änderungen anzeigen", exact: true })
 
   await diff.arrived
   await expect(answer).toBeInViewport()
@@ -61,7 +62,7 @@ test("opens working-tree review directly from a completed result", async ({ page
       return result && message ? Math.abs(result.x - message.x) : Number.POSITIVE_INFINITY
     })
     .toBeLessThan(1)
-  await expect(page.getByText("1 file changed", { exact: true })).toBeVisible()
+  await expect(page.getByText("1 Datei geändert", { exact: true })).toBeVisible()
   await expect(page.getByText("+3", { exact: true })).toBeVisible()
 
   await page.setViewportSize({ width: 900, height: 640 })
@@ -78,7 +79,7 @@ test("opens working-tree review directly from a completed result", async ({ page
   await expect.poll(clearance).toBeGreaterThanOrEqual(20)
   await review.click()
   const panel = page.locator("#review-panel")
-  await expect(panel.getByRole("button", { name: "Git changes", exact: true })).toBeVisible()
+  await expect(panel.getByRole("button", { name: "Git-Änderungen", exact: true })).toBeVisible()
   await expect(panel.getByRole("treeitem", { name: "working.ts", exact: true })).toBeVisible()
   await expect(panel.getByRole("treeitem", { name: "branch.ts", exact: true })).toHaveCount(0)
 })
@@ -90,6 +91,7 @@ test("a sent review comment opens the exact file and its diff", async ({ page })
   const selection = { startLine: 2, endLine: 2, startChar: 0, endChar: 0 }
   await openSession(page, {
     name: "ReviewCommentSource",
+    seed: { locale: "de" },
     vcs: { current: "feature", default: "main" },
     vcsDiff: [fileDiff(file)],
     fileContent: (path) => path === file || path === changed ? `// Header\n${line}\n` : undefined,
@@ -114,45 +116,89 @@ test("a sent review comment opens the exact file and its diff", async ({ page })
   const reference = (comment: string) => page.locator('[data-slot="user-message-quotes"] > div')
     .filter({ has: page.getByText(comment, { exact: true }) })
 
-  await reference("Changed selection").getByRole("button", { name: "Go to source" }).click()
-  await expect(page.getByText("Source is unavailable", { exact: true })).toBeVisible()
+  await reference("Changed selection").getByRole("button", { name: "Zur Quelle springen", exact: true }).click()
+  await expect(page.getByText("Quelle nicht verfügbar", { exact: true })).toBeVisible()
   const original = reference("Confirmed selection")
-  await original.getByRole("button", { name: "Go to source" }).click()
+  await original.getByRole("button", { name: "Zur Quelle springen", exact: true }).click()
   const side = page.locator("#review-panel")
   await expect(side.getByRole("tab", { name: "commented.ts", exact: true })).toHaveAttribute("aria-selected", "true")
   await expect(side.getByText(line, { exact: true })).toBeVisible()
 
-  await original.getByRole("button", { name: "Open diff" }).click()
+  await original.getByRole("button", { name: "Diff öffnen", exact: true }).click()
   await expect(side.locator('[data-slot="session-review-v2-file-name"]')).toHaveText("commented.ts")
 })
+
+for (const action of [
+  { mode: "send", busy: false, preference: "steer", label: "Kommentar senden" },
+  { mode: "steer", busy: true, preference: "steer", label: "Kommentar ohne Unterbrechung senden" },
+  { mode: "queue", busy: true, preference: "queue", label: "Kommentar in die Warteschlange stellen" },
+] as const) {
+  test(`review comments label the ${action.mode} action in German`, async ({ page }) => {
+    const id = "ses_review_comment_action"
+    const deliveries: string[] = []
+
+    await openSession(page, {
+      name: "ReviewCommentAction",
+      sessions: [{ id }],
+      sessionStatus: { [id]: { type: action.busy ? "busy" : "idle" } },
+      seed: { locale: "de", settings: { general: { followUpBehavior: action.preference } } },
+      vcsDiff: [fileDiff("review.ts")],
+      onPrompt: (input) => void deliveries.push(String(input.body.delivery)),
+    })
+
+    await page.getByRole("button", { name: "Überprüfung umschalten", exact: true }).click()
+    const panel = page.locator("#review-panel")
+
+    await panel.getByRole("button", { name: /^Überprüfung/ }).click()
+    await panel.getByText("export const value = 'after'", { exact: true }).hover()
+    await panel.getByRole("button", { name: "Kommentieren", exact: true, includeHidden: true }).dispatchEvent("click")
+    await panel.locator('[data-slot="line-comment-v2-textarea"]').fill("Bitte diesen Wert prüfen.")
+
+    const modifier = (await isMac(page)) ? "Meta" : "Control"
+
+    await page.keyboard.down(modifier)
+    await panel.getByRole("button", { name: action.label, exact: true }).click({ modifiers: [modifier] })
+    await page.keyboard.up(modifier)
+    await expect.poll(() => deliveries).toEqual([action.mode === "queue" ? "queue" : "steer"])
+  })
+}
 
 test("review names the comparison source for the selected mode in a narrow pane", async ({ page }) => {
   await openSession(page, {
     name: "Review comparison",
-    vcs: { current: "feature/длинное-название-рабочей-ветки", default: "dev" },
+    vcs: { current: "feature/langer-name-für-den-arbeitsbranch", default: "dev" },
     vcsDiff: () => [fileDiff("app.ts")],
-    seed: { locale: "ru" },
+    seed: { locale: "de" },
   })
 
   const panel = page.locator("#review-panel")
-  await page.getByRole("button", { name: "Переключить обзор", exact: true }).click()
-  await panel.getByRole("button", { name: /^Обзор/ }).click()
+  await page.getByRole("button", { name: "Überprüfung umschalten", exact: true }).click()
+  await panel.getByRole("button", { name: /^Überprüfung/ }).click()
   const comparison = panel.locator('[data-slot="review-comparison"]')
 
-  await expect(comparison.locator("dt")).toHaveText(["Текущая ветка:", "Сравнение с:"])
-  await expect(comparison.locator("dd")).toHaveText(["feature/длинное-название-рабочей-ветки", "HEAD"])
-  await panel.getByRole("button", { name: "Изменения Git", exact: true }).click()
-  await page.getByRole("option", { name: "Изменения ветки", exact: true }).click()
-  await expect(comparison.locator("dd")).toHaveText(["feature/длинное-название-рабочей-ветки", "dev"])
+  await expect(comparison.locator("dt")).toHaveText(["Aktueller Branch:", "Verglichen mit:"])
+  await expect(comparison.locator("dd")).toHaveText(["feature/langer-name-für-den-arbeitsbranch", "HEAD"])
+  await expect(comparison.locator("p")).toHaveText(
+    "Zeigt Änderungen ohne Commit. Vor dem ersten Commit erscheinen Dateien als neu.",
+  )
+  await panel.getByRole("button", { name: "Git-Änderungen", exact: true }).click()
+  await page.getByRole("option", { name: "Branch-Änderungen", exact: true }).click()
+  await expect(comparison.locator("dd")).toHaveText(["feature/langer-name-für-den-arbeitsbranch", "dev"])
+  await expect(comparison.locator("p")).toHaveText(
+    "Zeigt Änderungen seit dem letzten gemeinsamen Commit dieser Branches, einschließlich Änderungen ohne Commit.",
+  )
 
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole("tab", { name: "Изменений", exact: true }).click()
+  await page.getByRole("tab", { name: "Änderungen", exact: true }).click()
   const mobile = page.locator('[data-slot="review-comparison"]:visible')
 
   await expect(mobile.getByText("dev", { exact: true })).toBeVisible()
-  await page.getByRole("button", { name: "Изменения ветки", exact: true }).click()
-  await page.getByRole("option", { name: "Изменения последнего хода", exact: true }).click()
-  await expect(mobile.getByText("Состояние до последнего хода", { exact: true })).toBeVisible()
+  await page.getByRole("button", { name: "Branch-Änderungen", exact: true }).click()
+  await page.getByRole("option", { name: "Änderungen der letzten Runde", exact: true }).click()
+  await expect(mobile.getByText("Vor der letzten Runde", { exact: true })).toBeVisible()
+  await expect(mobile.locator("p")).toHaveText(
+    "Zeigt die Änderungen, die in der letzten Runde dieser Sitzung erfasst wurden.",
+  )
 })
 
 test("review toggle shows its tooltip with the side panel open or closed", async ({ page }) => {
@@ -2388,6 +2434,113 @@ test("a chosen mode the session stops offering shows as Git, and comes back when
   await expect(file).toHaveText("beta.ts")
 })
 
+test("a narrow review keeps its controls usable and temporarily shows a unified diff", async ({ page }) => {
+  await page.setViewportSize({ width: 1728, height: 900 })
+  await openSession(page, {
+    name: "NarrowReview",
+    vcs: { current: "", default: "main" },
+    vcsDiff: [fileDiff("src/alpha.ts"), fileDiff("src/beta.ts")],
+    seed: { locale: "de" },
+  })
+
+  await page.getByRole("button", { name: "Überprüfung umschalten", exact: true }).click()
+  const panel = page.locator("#review-panel")
+  await panel.getByRole("button", { name: /^Überprüfung/ }).click()
+  const comparison = panel.locator('[data-slot="review-comparison"]')
+
+  await expect(comparison.locator("dt")).toHaveText(["Aktueller Branch:", "Verglichen mit:"])
+  await expect(comparison.locator("dd")).toHaveText(["Kein Branch erkannt", "HEAD"])
+
+  const tree = panel.getByRole("button", { name: "Dateibaum umschalten" })
+  await tree.click()
+  const toolbar = panel.locator('[data-slot="session-review-v2-toolbar"]')
+  const split = toolbar.getByRole("button", { name: "Geteilter Diff", exact: true })
+  const unified = toolbar.getByRole("button", { name: "Vereinheitlichter Diff", exact: true })
+  const next = toolbar.getByRole("button", { name: "Nächste Datei", exact: true })
+  const position = toolbar.locator('[data-slot="session-review-v2-file-position"]')
+  await expect(split).toBeEnabled()
+  await split.click()
+  await expect(split).toHaveAttribute("aria-pressed", "true")
+  await expect(position).toHaveText("1/2")
+
+  await page.setViewportSize({ width: 810, height: 900 })
+  await expect(unified).toHaveAttribute("aria-pressed", "true")
+  await expect(split).toBeDisabled()
+  await expect(position).toBeInViewport()
+  await next.click()
+  await expect(position).toHaveText("2/2")
+  await expect(panel.locator('[data-slot="session-review-v2-file-name"]')).toHaveText("beta.ts")
+
+  await tree.click({ button: "right" })
+  await page.getByRole("menuitem", { name: "Position der Sidebar", exact: true }).press("ArrowRight")
+  await expect(page.getByRole("menuitemradio", { name: "Links", exact: true })).toBeVisible()
+  await page.getByRole("menuitemradio", { name: "Rechts", exact: true }).press("Enter")
+  await expect(tree).toHaveAttribute("aria-expanded", "false")
+  await expect(position).toBeInViewport()
+  await expect
+    .poll(async () => {
+      const [count, toggle, navigation] = await Promise.all([position.boundingBox(), tree.boundingBox(), next.boundingBox()])
+
+      return (
+        !!count && !!toggle && !!navigation && count.x + count.width <= toggle.x && count.y + count.height <= navigation.y
+      )
+    })
+    .toBe(true)
+
+  await page.setViewportSize({ width: 1728, height: 900 })
+  await expect(split).toBeEnabled()
+  await expect(split).toHaveAttribute("aria-pressed", "true")
+  await expect(position).toHaveText("2/2")
+})
+
+test("resizes stacked chat and review panes and remembers their split", async ({ page }) => {
+  const narrow = { width: 780, height: 900 }
+
+  await page.setViewportSize(narrow)
+
+  const { editor } = await openSession(page, {
+    name: "StackedReview",
+    vcsDiff: [fileDiff("alpha.ts")],
+  })
+
+  await page.getByRole("button", { name: "Toggle review", exact: true }).click()
+
+  const panel = page.locator("#review-panel")
+
+  await openReviewLauncher(panel)
+  await editor.fill("Keep this draft")
+
+  const divider = page.getByRole("separator", { name: "Review and files", exact: true })
+  const chat = page.locator('[data-slot="session-chat-panel"]')
+
+  await expect(divider).toHaveAttribute("aria-orientation", "horizontal")
+  const handle = (await divider.boundingBox())!
+  const initialChat = (await chat.boundingBox())!.height
+  const initialReview = (await panel.boundingBox())!.height
+  const x = handle.x + handle.width / 2
+  const y = handle.y + handle.height / 2
+
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y + 64, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(async () => Math.round((await chat.boundingBox())!.height - initialChat)).toBe(64)
+  await expect.poll(async () => Math.round(initialReview - (await panel.boundingBox())!.height)).toBe(64)
+
+  await divider.press("ArrowUp")
+  await expect.poll(async () => Math.round(initialReview - (await panel.boundingBox())!.height)).toBe(48)
+  await expect(editor).toHaveText("Keep this draft")
+  await expect(panel.locator('[data-slot="session-review-v2-file-name"]')).toHaveText("alpha.ts")
+
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(divider).toHaveCount(0)
+  await page.setViewportSize(narrow)
+  await page.reload()
+  await expect(divider).toBeVisible()
+  await expect.poll(async () => Math.round(initialReview - (await panel.boundingBox())!.height)).toBe(48)
+  await expect(editor).toHaveText("Keep this draft")
+})
+
 test("names a single change source and keeps the review header rows at 48px", async ({ page }) => {
   // Turn changes are offered only for Git, so another VCS offers one source.
   await openSession(page, { name: "ReviewHeader", project: { vcs: "hg" }, vcsDiff: [fileDiff("src/alpha.ts")] })
@@ -2399,6 +2552,7 @@ test("names a single change source and keeps the review header rows at 48px", as
   const toolbar = panel.locator('[data-slot="session-review-v2-toolbar"]')
 
   await expect(header.getByText("Git changes", { exact: true })).toBeVisible()
+  await expect(panel.locator('[data-slot="review-comparison"]').getByText("Parent commit", { exact: true })).toBeVisible()
   await expect(panel.getByRole("button", { name: "Git changes" })).toHaveCount(0)
   await expect(toggle).toHaveAttribute("aria-expanded", "true")
   await expect(header).toHaveCSS("height", "48px")

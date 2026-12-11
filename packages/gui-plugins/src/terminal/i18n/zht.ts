@@ -1,4 +1,6 @@
 export default {
+  "link.confirm": "要開啟終端機中的這個連結嗎？",
+  "link.open": "開啟連結",
   "command.category": "終端機",
   "command.toggle": "切換終端機",
   "command.new": "新增終端機",

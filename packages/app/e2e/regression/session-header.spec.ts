@@ -1,6 +1,6 @@
 import type { SessionMessageInfo } from "@opencode/client/promise"
 import { expect, test, type Page } from "@playwright/test"
-import { REMOTE_SERVER, seed, sessionHref } from "../utils/app"
+import { holdRoute, REMOTE_SERVER, seed, sessionHref } from "../utils/app"
 import { fixture, mockStressTimeline } from "../utils/session-fixture"
 import { reviewTabs } from "../utils/side-panel"
 import {
@@ -18,6 +18,53 @@ import { expectSessionTitle } from "../utils/waits"
 import { mockRemoteServer, mockWorkspace, openSession } from "../utils/workspace"
 
 const tabs = (page: Page) => page.locator('[data-slot="titlebar-tabs"] a')
+
+for (const outcome of [
+  {
+    timeout: false,
+    title: "Titel unverändert",
+    description: "Für diese Sitzung konnte kein neuer Titel erstellt werden",
+  },
+  {
+    timeout: true,
+    title: "Titel konnte nicht neu erstellt werden",
+    description: "Beim erneuten Erstellen des Sitzungstitels ist ein Fehler aufgetreten",
+  },
+]) {
+  test(`localizes a ${outcome.timeout ? "timed-out" : "completed"} title regeneration that keeps the old title`, async ({
+    page,
+  }) => {
+    const session = { id: "ses_regenerate_title", title: "Release planning" }
+    const endpoint = (url: URL) => url.pathname === `/api/session/${session.id}`
+
+    await page.clock.install()
+    await mockWorkspace(page, { name: "Regenerate title", sessions: [session], seed: { locale: "de" } })
+    await page.route(endpoint, (route) =>
+      route.request().method() === "PATCH" ? route.fulfill({ status: 204 }) : route.fallback(),
+    )
+    const stalled = outcome.timeout ? await holdRoute(page, endpoint, { method: "PATCH" }) : undefined
+
+    try {
+      await page.goto(sessionHref(session.id))
+      await expectSessionTitle(page, session.title)
+      const header = page.locator("[data-session-title]")
+
+      await header.getByRole("button", { name: "Weitere Optionen", exact: true }).click()
+      await page.getByRole("menuitem", { name: "Titel neu erstellen", exact: true }).click()
+
+      if (stalled) {
+        await stalled.arrived
+        await page.clock.fastForward(91_000)
+      }
+
+      await expect(page.getByText(outcome.title, { exact: true })).toBeVisible()
+      await expect(page.getByText(outcome.description, { exact: true })).toBeVisible()
+      await expectSessionTitle(page, session.title)
+    } finally {
+      stalled?.release()
+    }
+  })
+}
 
 for (const direction of ["ltr", "rtl"] as const) {
   test(`session header groups controls and exposes session details in ${direction}`, async ({ page }) => {
@@ -335,6 +382,52 @@ async function commandListBuilds(page: Page) {
       .filter((item) => item.url === list.url && item.startOffset === list.start && item.endOffset === list.end)
       .reduce((count, item) => count + item.count, 0)
   }
+}
+
+for (const locale of [
+  {
+    id: "de",
+    label: "Plan, Aufgaben und Artefakte",
+    tasks: "Aufgaben",
+    artifacts: "Artefakte",
+    planEmpty: "Die geladenen Nachrichten enthalten keine Antwort im Planmodus.",
+    tasksEmpty: "Die geladenen Nachrichten enthalten keine Aufgabenliste.",
+  },
+  {
+    id: "ar",
+    label: "الخطة والمهام والمخرجات",
+    tasks: "المهام",
+    artifacts: "المخرجات",
+    planEmpty: "لا تحتوي الرسائل المحمّلة على ردّ في وضع التخطيط.",
+    tasksEmpty: "لا تحتوي الرسائل المحمّلة على قائمة مهام.",
+  },
+  {
+    id: "he",
+    label: "תוכנית, משימות וארטיפקטים",
+    tasks: "משימות",
+    artifacts: "ארטיפקטים",
+    planEmpty: "אין תשובה במצב תכנון בהודעות שנטענו.",
+    tasksEmpty: "אין רשימת משימות בהודעות שנטענו.",
+  },
+  {
+    id: "da",
+    label: "Plan, opgaver og artefakter",
+    tasks: "Opgaver",
+    artifacts: "Artefakter",
+    planEmpty: "Ingen svar i Plan-tilstand i de indlæste beskeder.",
+    tasksEmpty: "Ingen opgaveliste i de indlæste beskeder.",
+  },
+] as const) {
+  test(`the session work dialog localizes tabs and empty states (${locale.id})`, async ({ page }) => {
+    await openSession(page, { name: "Localized session work", seed: { locale: locale.id } })
+
+    await page.getByRole("button", { name: locale.label, exact: true }).click()
+    const work = page.getByRole("dialog", { name: locale.label, exact: true })
+    await expect(work.getByText(locale.planEmpty, { exact: true })).toBeVisible()
+    await work.getByRole("tab", { name: locale.tasks, exact: true }).click()
+    await expect(work.getByText(locale.tasksEmpty, { exact: true })).toBeVisible()
+    await expect(work.getByRole("tab", { name: locale.artifacts, exact: true })).toBeInViewport()
+  })
 }
 
 test.describe("location", () => {

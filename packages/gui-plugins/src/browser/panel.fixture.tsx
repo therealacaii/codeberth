@@ -1292,6 +1292,7 @@ type RegionHost = {
     select(key: string): void
     close(key: string): void
     reopen(): void
+    setSideRoot(element: HTMLElement): void
     focus: SideFocus
     newTab(pane: "side"): boolean
     newTabs(pane: "side"): readonly string[]
@@ -1410,7 +1411,7 @@ export function mountBrowserRegion(input: RegionHost) {
       id: "browser-test",
       name: "Browser test",
       url: "http://127.0.0.1:4096",
-      data: { on: () => () => undefined, session: { status: () => "idle" } },
+      data: { on: () => () => undefined, session: { status: () => "idle", message: { list: () => [] }, get: () => undefined } },
       local: true,
       builtin: true,
       compatible: true,
@@ -1789,6 +1790,7 @@ export function mountBrowserRegion(input: RegionHost) {
       return (
         <aside
           id="review-panel"
+          ref={region.setSideRoot}
           tabIndex={-1}
           aria-label="Side region"
           data-focused={region.focus.focused() || undefined}

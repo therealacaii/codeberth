@@ -68,7 +68,7 @@ export type NavigationListProps = NavigationRowActions & {
   requestsOnly?: boolean
   onToggleSection: (id: string) => void
   onShowMore: (id: string) => void
-  onNewSession: () => void
+  onNewSession?: () => void
   /** The Filter button, at the end of the last action row (Settings). */
   options?: JSX.Element
   settingsAction?: JSX.Element
@@ -325,15 +325,19 @@ export function NavigationList(props: NavigationListProps) {
       onFocusIn={onFocusIn}
     >
       <div class="relative flex w-full shrink-0 flex-col gap-[3px]">
-        <div data-slot="navigation-new-session-row" class="relative flex w-full">
-          <ListAction
-            action="navigation-new-session"
-            icon="plus"
-            label={language.t("command.session.new")}
-            keybind={command.keybindParts("tab.new")}
-            onClick={props.onNewSession}
-          />
-        </div>
+        <Show when={props.onNewSession}>
+          {(open) => (
+            <div data-slot="navigation-new-session-row" class="relative flex w-full">
+              <ListAction
+                action="navigation-new-session"
+                icon="plus"
+                label={language.t("command.session.new")}
+                keybind={command.keybindParts("tab.new")}
+                onClick={open()}
+              />
+            </div>
+          )}
+        </Show>
         {props.actions}
         <div class="flex items-center gap-1">
           <div class="min-w-0 flex-1">{props.settingsAction}</div>
@@ -708,7 +712,7 @@ function SectionHeader(props: {
           data-slot="navigation-section-mark"
           class="pointer-events-none absolute inset-y-0 end-2 flex w-4 items-center justify-center"
           classList={{
-            "group-hover/header:opacity-0 group-focus-within/header:opacity-0 group-has-[[data-expanded]]/header:opacity-0":
+            "group-hover/header:opacity-0 group-has-[:focus-visible]/header:opacity-0 group-has-[[data-expanded]]/header:opacity-0":
               !!props.menu,
           }}
         >
@@ -726,7 +730,7 @@ function SectionHeader(props: {
                 data-action="navigation-group-options"
                 aria-label={language.t("navigation.group.options")}
                 icon={<Icon name="outline-dots" />}
-                class="shrink-0 opacity-0 group-hover/header:opacity-100 group-focus-within/header:opacity-100 data-[expanded]:opacity-100"
+                class="shrink-0 opacity-0 group-hover/header:opacity-100 group-has-[:focus-visible]/header:opacity-100 data-[expanded]:opacity-100"
               />
               <Menu.Portal>
                 <Menu.Content class="w-48" onCloseAutoFocus={holdFocus}>

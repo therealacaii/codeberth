@@ -1,4 +1,11 @@
 export default {
+  "tab.activity": "에이전트 활동",
+  "open.app.windowsTerminal": "Windows Terminal",
+  "preview.unavailable": "이 작업 영역 파일을 브라우저 창에서 열 수 없습니다. 브라우저 플러그인을 확인한 후 다시 시도하세요.",
+  "preview.outside": "이 HTML 파일은 현재 세션의 작업 영역 밖에 있어 브라우저 창에서 열 수 없습니다.",
+  "comment.send": "댓글 보내기",
+  "comment.steer": "현재 작업에 댓글 반영",
+  "comment.queue": "댓글을 대기열에 추가",
   "tree.all": "모든 파일",
   "tab.notFound": "파일을 찾을 수 없습니다: {{name}}",
   "mobile.title": "파일",

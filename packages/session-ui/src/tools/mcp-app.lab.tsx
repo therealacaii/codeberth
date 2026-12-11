@@ -116,12 +116,12 @@ const script = labTool(
   },
 )
 
-const Story = (props: { part: typeof call; fail?: boolean }) => (
+const Story = (props: { part: typeof call; fail?: boolean; app?: McpAppSource }) => (
   <section style={{ width: "100%", "max-width": "720px", padding: "24px" }}>
     <CurrentSessionProviders
       document={labDocument([props.part])}
       flags={{ mcp_apps: true }}
-      mcpApp={source(props.fail)}
+      mcpApp={props.app ?? source(props.fail)}
     >
       <ToolDisplay
         id={props.part.id}
@@ -140,3 +140,32 @@ export const Weather = { render: () => <Story part={call} /> }
 export const CodeMode = { render: () => <Story part={script} /> }
 
 export const ServerUnavailable = { render: () => <Story part={call} fail /> }
+
+export const RetryAfterMissingHtml = {
+  render: () => {
+    const app = source()
+    const initial = Promise.withResolvers<Awaited<ReturnType<McpAppSource["read"]>>>()
+    let firstRead = true
+
+    return (
+      <>
+        <button type="button" onClick={() => initial.resolve({ server: "weather", uri: URI, contents: [] })}>
+          Finish without HTML
+        </button>
+        <Story
+          part={call}
+          app={{
+            ...app,
+            read: (input, signal) => {
+              if (!firstRead) return app.read(input, signal)
+
+              firstRead = false
+
+              return initial.promise
+            },
+          }}
+        />
+      </>
+    )
+  },
+}

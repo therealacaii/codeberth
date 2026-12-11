@@ -330,17 +330,41 @@ test("fills a short cold transcript before revealing it", async ({ page }) => {
 })
 
 test("recovers from a failed cold history load when another session is selected", async ({ page }) => {
-  await openTabs(page, { pageMessages: placeholderHistory })
+  await openTabs(page, { pageMessages: placeholderHistory }, { locale: "de" })
   await page.route(`**/api/session/${fixture.targetID}/message?*`, (route) =>
     route.fulfill({ status: 500, json: { message: "History unavailable" } }),
   )
   await page.goto(sessionHref(fixture.sourceID))
   await expect(page.getByText(`History for ${fixture.sourceID}`, { exact: true })).toBeVisible()
   await tab(page, fixture.targetID).click()
-  await expect(page.getByRole("status").filter({ hasText: "Couldn't load messages." })).toBeVisible()
+  await expect(page.getByRole("status").filter({ hasText: "Nachrichten konnten nicht geladen werden." })).toBeVisible()
   await tab(page, fixture.sourceID).click()
   await expect(page.getByText(`History for ${fixture.sourceID}`, { exact: true })).toBeVisible()
-  await expect(page.getByRole("status").filter({ hasText: "Couldn't load messages." })).toHaveCount(0)
+  await expect(page.getByRole("status").filter({ hasText: "Nachrichten konnten nicht geladen werden." })).toHaveCount(0)
+})
+
+test("localizes a child session's history timeout and its empty state after retry", async ({ page }) => {
+  await page.clock.install()
+  await openTabs(page, { pageMessages: () => ({ items: [] }) }, { locale: "de" })
+
+  const history = await holdRoute(page, `**/api/session/${fixture.childID}/message?*`)
+
+  try {
+    await page.goto(sessionHref(fixture.childID))
+    await history.arrived
+    await page.clock.fastForward(31_000)
+    await expect(
+      page.getByRole("status").filter({ hasText: "Der Server braucht zu lange, um die Nachrichten zu laden." }),
+    ).toBeVisible()
+
+    await page.getByRole("button", { name: "Erneut versuchen", exact: true }).click()
+    history.release()
+    await expect(
+      page.getByRole("status").filter({ hasText: "In dieser Sitzung gibt es noch keine Nachrichten." }),
+    ).toBeVisible()
+  } finally {
+    history.release()
+  }
 })
 
 test("focuses Find in the selected cached timeline", async ({ page }) => {

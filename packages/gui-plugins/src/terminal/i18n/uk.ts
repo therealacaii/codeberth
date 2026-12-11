@@ -1,4 +1,6 @@
 export default {
+  "link.confirm": "Відкрити це посилання з термінала?",
+  "link.open": "Відкрити посилання",
   "command.category": "Термінал",
   "command.toggle": "Перемкнути термінал",
   "command.new": "Новий термінал",

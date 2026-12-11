@@ -9,8 +9,8 @@
 <p align="center">Codeberth là một bản fork của <a href="https://github.com/anomalyco/opencode">OpenCode Desktop</a> để xử lý nhiều việc trong cùng một dự án.</p>
 
 <p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.19/Codeberth-2.5.0-19-arm64.dmg">Codeberth 2.5.0 (19) · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.19">Bản phát hành và SHA-256</a>
+  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.20/Codeberth-2.5.0-20-arm64.dmg">Codeberth 2.5.0 (20) · DMG · Apple Silicon</a> ·
+  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.20">Bản phát hành và SHA-256</a>
 </p>
 
 <p align="center">

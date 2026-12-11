@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
-import { holdRoute } from "../utils/app"
+import { holdRoute, project } from "../utils/app"
 import type { MockServerConfig } from "../utils/mock-server"
-import { fileNode, openSettings } from "../utils/workspace"
+import { fileNode, mockWorkspace, openSettings } from "../utils/workspace"
 
 test.use({ viewport: { width: 1440, height: 900 } })
 
@@ -17,6 +17,41 @@ async function openPicker(page: Page, input: Pick<MockServerConfig, "fileList" |
 
   return picker
 }
+
+test("the German project picker exposes the folder path and additional projects", async ({ page }) => {
+  const projects = [
+    project({ id: "proj_picker", directory, name: "Picker" }),
+    ...["Alpha", "Beta", "Gamma"].map((name) =>
+      project({ id: `proj_${name.toLowerCase()}`, directory: `C:/OpenCode/${name}`, name }),
+    ),
+  ]
+
+  await mockWorkspace(page, {
+    name: "Picker",
+    directory,
+    projects,
+    fileList: () => [],
+    seed: { locale: "de", tabs: [] },
+  })
+  await page.goto("/settings?tab=projects")
+  await page.getByTestId("settings-screen").getByRole("button", { name: "Projekt hinzufügen", exact: true }).click()
+
+  const picker = page.getByRole("dialog", { name: "Projekt öffnen", exact: true })
+  const path = picker.getByRole("navigation", { name: "Ordnerpfad", exact: true })
+  const parent = path.getByRole("button", { name: "OpenCode", exact: true })
+
+  await expect(path.getByRole("button", { name: "Picker", exact: true })).toHaveAttribute("aria-current", "location")
+  await parent.click()
+  await expect(parent).toHaveAttribute("aria-current", "location")
+  await picker.getByRole("button", { name: "Weitere Projekte", exact: true }).click()
+
+  const gamma = page.getByRole("menuitem", { name: "Gamma (C:\\OpenCode\\Gamma)", exact: true })
+  await expect(gamma).toBeVisible()
+  await gamma.click()
+  await expect(gamma).toHaveCount(0)
+  await expect(path.getByRole("button", { name: "Gamma", exact: true })).toHaveAttribute("aria-current", "location")
+  await expect(picker.getByRole("button", { name: "Ordner auswählen", exact: true })).toBeEnabled()
+})
 
 test("Tab and Enter while suggestions load act on the typed folder, not the previous suggestions", async ({ page }) => {
   const picker = await openPicker(page, {

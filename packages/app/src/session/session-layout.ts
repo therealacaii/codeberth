@@ -51,6 +51,8 @@ export const useSessionLayout = () => {
     setBottomOpened: (opened: boolean) => tabs.setRegion(currentTab(), "bottom", opened),
     sessionWidth: () => tabs.regionSize(currentTab(), "sessionWidth"),
     setSessionWidth: (width: number) => tabs.setRegionSize(currentTab(), "sessionWidth", width),
+    stackedSideRatio: () => tabs.regionSize(currentTab(), "stackedSideRatio"),
+    setStackedSideRatio: (ratio: number) => tabs.setRegionSize(currentTab(), "stackedSideRatio", ratio),
     bottomHeight: () => tabs.regionSize(currentTab(), "bottomHeight"),
     setBottomHeight: (height: number) => tabs.setRegionSize(currentTab(), "bottomHeight", height),
     splitRatio: () => tabs.regionSize(currentTab(), "splitRatio"),

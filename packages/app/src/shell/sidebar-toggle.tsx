@@ -1,5 +1,5 @@
 import { createEffect, onCleanup, Show } from "solid-js"
-import { createMediaQuery } from "@solid-primitives/media"
+import { useDesktopLayout } from "@/runtime/platform/desktop-layout"
 import { Icon } from "@opencode/ui/icon"
 import { IconButton } from "@opencode/ui/icon-button"
 import { Keybind } from "@opencode/ui/keybind"
@@ -9,6 +9,7 @@ import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
 import { useSettings } from "@/settings/model"
 import { sidebarUnread } from "@/shell/sidebar-peek"
+import { isCodeberth } from "@/runtime/brand"
 
 // The toggle's dot for sidebar sessions with unread activity, shown while the sidebar is closed.
 function UnreadBadge(props: { show: boolean; ring: "base" | "deep" }) {
@@ -147,12 +148,17 @@ export function SidebarToggle(props: { handoff?: "out" | "in" }) {
 function useCollapsedSlot() {
   const platform = usePlatform()
   const settings = useSettings()
-  const desktop = createMediaQuery("(min-width: 768px)")
+  const desktop = useDesktopLayout()
   const windows = () => platform.platform === "desktop" && platform.os === "windows"
   const mac = () => platform.platform === "desktop" && platform.os === "macos" && !platform.windowFullscreen?.()
 
   return {
-    visible: () => !platform.settingsWindow && desktop() && !windows() && settings.appearance.tabLayout() !== "horizontal",
+    visible: () =>
+      !(isCodeberth && platform.platform === "desktop") &&
+      !platform.settingsWindow &&
+      desktop() &&
+      !windows() &&
+      settings.appearance.tabLayout() !== "horizontal",
     open: settings.appearance.sidebarOpen,
     // Lays the toggle out as if the traffic lights were the header's first control.
     width: () =>

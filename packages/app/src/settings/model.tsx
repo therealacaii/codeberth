@@ -178,6 +178,7 @@ const appearanceSchema = Persistence.struct({
   // Prototype: open tabs grouped by their project or server.
   tabGrouping: Persistence.optional(Schema.Literals(["none", "project", "server"])),
   sidebarOpen: Persistence.optional(Schema.Boolean),
+  projectSidebarMode: Persistence.optional(Schema.Literals(["full", "icons", "hidden"])),
   reduceMotion: Schema.Literals(["system", "on", "off"]),
 })
 
@@ -682,6 +683,12 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         sidebarOpen: withFallback(() => store.appearance?.sidebarOpen, true),
         setSidebarOpen(value: boolean) {
           setStore("appearance", "sidebarOpen", value)
+        },
+        projectSidebarMode: createMemo(
+          () => store.appearance?.projectSidebarMode ?? (store.appearance?.sidebarOpen === false ? "hidden" : "full"),
+        ),
+        setProjectSidebarMode(value: "full" | "icons" | "hidden") {
+          setStore("appearance", "projectSidebarMode", value)
         },
         reduceMotion,
         setReduceMotion(value: ReduceMotion) {

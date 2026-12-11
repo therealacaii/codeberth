@@ -2,7 +2,7 @@ import ts from "typescript"
 
 const base = "v2.5.0"
 const catalogPath = /^packages\/(?:app\/src\/runtime\/i18n|ui\/src\/i18n|gui-plugins\/src\/[^/]+\/i18n)\/(?:en|ru)\.ts$/
-const identifiers = /^(?:OpenCode|Git|GitHub|Codex|Claude Code|API|CI|ID|MCP|PR|SSH|URL)$/
+const identifiers = /^(?:OpenCode|Go|Git|GitHub|Codex|Claude Code|API|CI|ID|MCP|PR|SSH|URL|\/btw)$/
 const changed = Bun.spawnSync(["git", "diff", "--name-only", base, "--"])
 const untracked = Bun.spawnSync(["git", "ls-files", "--others", "--exclude-standard"])
 
@@ -18,6 +18,7 @@ const paths = new Set(
 )
 
 const missing: string[] = []
+const mismatched: string[] = []
 
 for (const english of paths) {
   const russian = english.replace(/\/en\.ts$/, "/ru.ts")
@@ -30,8 +31,11 @@ for (const english of paths) {
     const translation = translated.get(key)
 
     if (original.get(key) === value && originalRussian.get(key) === translation) continue
-    if (!translation || missingRussian(translation)) {
+    if (!translation || (missingRussian(translation) && !(translation === value && /^https:\/\/\S+$/.test(value)))) {
       missing.push(`${russian}: ${key}`)
+    }
+    if (translation && parameters(value) !== parameters(translation)) {
+      mismatched.push(`${russian}: ${key}`)
     }
 
     const plural = key.replace(/\.(?:one|other)$/, "")
@@ -43,6 +47,10 @@ for (const english of paths) {
       const text = translated.get(variant)
 
       if (!text || missingRussian(text)) missing.push(`${russian}: ${variant}`)
+
+      const source = current.get(variant) ?? current.get(`${plural}.other`)
+
+      if (text && source && parameters(source) !== parameters(text)) mismatched.push(`${russian}: ${variant}`)
     }
   }
 }
@@ -53,8 +61,19 @@ function missingRussian(value: string) {
   return !value.trim() || (/[a-z]/i.test(text) && !/\p{Script=Cyrillic}/u.test(text) && !identifiers.test(text))
 }
 
+function parameters(text: string) {
+  const names = new Set(Array.from(text.matchAll(/\{\{\s*([\w.-]+)\s*\}\}/g), (match) => match[1]))
+
+  return [...names].sort().join(",")
+}
+
 if (missing.length) {
   console.error(`Нет русского перевода:\n${[...new Set(missing)].join("\n")}`)
+  process.exitCode = 1
+}
+
+if (mismatched.length) {
+  console.error(`Параметры перевода не совпадают с исходным текстом:\n${[...new Set(mismatched)].join("\n")}`)
   process.exitCode = 1
 }
 

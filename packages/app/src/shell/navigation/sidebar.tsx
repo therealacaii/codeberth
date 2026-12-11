@@ -99,7 +99,7 @@ export function NavigationAnnouncer(props: { navigation: NavigationWindow }) {
 export function NavigationSessions(props: {
   navigation: NavigationWindow
   groups: NavigationGroupsStore
-  onNewSession: () => void
+  onNewSession?: () => void
   /** The shell's own sidebar buttons, shown after New session. */
   actions?: JSX.Element
   settingsAction?: JSX.Element

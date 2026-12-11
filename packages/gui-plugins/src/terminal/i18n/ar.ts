@@ -1,4 +1,6 @@
 export default {
+  "link.confirm": "هل تريد فتح هذا الرابط من المحطة الطرفية؟",
+  "link.open": "فتح الرابط",
   "command.category": "محطة طرفية",
   "command.toggle": "تبديل المحطة الطرفية",
   "command.new": "محطة طرفية جديدة",

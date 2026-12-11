@@ -78,7 +78,22 @@ export const layer = Layer.effect(
         const entries = yield* config.entries()
         const operations = yield* scan(fs, location, entries)
         yield* watchConfiguredSources(entries, operations)
-        return operations
+        const bundled = process.env.OPENCODE_CODEBERTH_QUOTA_PLUGIN
+        if (!bundled || !path.isAbsolute(bundled) || !(yield* fs.isDir(bundled))) return operations
+        const external = yield* Effect.forEach(
+          operations.filter((operation) => operation.type === "add"),
+          (operation) =>
+            Effect.gen(function* () {
+              if (!path.isAbsolute(operation.target))
+                return /^opencode-quota-gui(?:@|$)/.test(operation.target)
+              const manifest = yield* Effect.tryPromise(() => Bun.file(path.join(operation.target, "package.json")).json()).pipe(
+                Effect.orElseSucceed(() => undefined),
+              )
+              return manifest?.name === "opencode-quota-gui"
+            }),
+        )
+        if (external.some(Boolean)) return operations
+        return [{ type: "add" as const, target: bundled, options: {} }, ...operations]
       }),
       changes: () =>
         Stream.merge(

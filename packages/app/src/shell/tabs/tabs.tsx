@@ -78,7 +78,7 @@ export type TabInfo = typeof TabStorage.Info.Type
 
 export type TabRegion = "side" | "bottom"
 
-export type TabRegionSize = "sessionWidth" | "bottomHeight" | "splitRatio"
+export type TabRegionSize = "sessionWidth" | "stackedSideRatio" | "bottomHeight" | "splitRatio"
 
 export const draftHref = (draftID: string) => `/new-session?draftId=${encodeURIComponent(draftID)}`
 

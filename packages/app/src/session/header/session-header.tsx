@@ -1,8 +1,8 @@
-import { createMediaQuery } from "@solid-primitives/media"
+import { useDesktopLayout } from "@/runtime/platform/desktop-layout"
 import { Show } from "solid-js"
 
 export function SessionHeaderSpacer(props: { visible: boolean }) {
-  const isDesktop = createMediaQuery("(min-width: 768px)")
+  const isDesktop = useDesktopLayout()
 
   return (
     <Show when={isDesktop() && props.visible}>

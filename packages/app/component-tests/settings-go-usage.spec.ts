@@ -17,12 +17,20 @@ test("shows the Go allowance on the connected OpenCode Go row and opens every wi
   await expect(menu).toContainText("View all usage")
 })
 
-test("shows when Go serves again once a window is limited", async ({ mount }) => {
-  const component = await mount("app-dialog-settings--providers-go-limited")
+test("localizes Go limits and their reset time", async ({ mount, page }) => {
+  const component = await mount("app-dialog-settings--providers-go-limited", { globals: { locale: "de" } })
   const meter = component.locator('[data-slot="go-meter-trigger"]')
 
   await expect(meter).toHaveAttribute("data-state", "limited")
-  await expect(meter).toContainText("Resets")
+  await expect(meter).toHaveAccessibleName(/^OpenCode Go-Nutzung: Wird um .+ zurückgesetzt$/)
+  await meter.click()
+
+  const menu = page.locator('[data-slot="go-meter-popover"]')
+
+  await expect(menu.getByText("5 Stunden", { exact: true })).toBeVisible()
+  await expect(menu.getByText("Wöchentlich", { exact: true })).toBeVisible()
+  await expect(menu.getByText("Monatlich", { exact: true })).toBeVisible()
+  await expect(menu.getByRole("menuitem", { name: "Gesamte Nutzung anzeigen", exact: true })).toBeVisible()
 })
 
 test("leaves the OpenCode Go row unchanged when the workspace reports no Go allowance", async ({ mount }) => {

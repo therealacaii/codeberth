@@ -1,4 +1,6 @@
 export default {
+  "link.confirm": "터미널의 이 링크를 열겠습니까?",
+  "link.open": "링크 열기",
   "command.category": "터미널",
   "command.toggle": "터미널 토글",
   "command.new": "새 터미널",

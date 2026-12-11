@@ -43,14 +43,30 @@ export function createSessionScreenLayout(
     return { width, resize: (next: number) => input.widths.set(key, next) }
   })
 
-  const [rowSize, setRowSize] = createStore<{ width?: number }>({})
+  const [rowSize, setRowSize] = createStore<{ width?: number; height?: number }>({})
   let row: HTMLDivElement | undefined
   createResizeObserver(
     () => row,
-    ({ width }) => setRowSize({ width }),
+    ({ width, height }) => setRowSize({ width, height }),
   )
 
   const stacked = createMemo(() => rowSize.width !== undefined && !fitsSidePane(rowSize.width))
+
+  const stackedHeight = createMemo(() => {
+    if (!stacked() || rowSize.height === undefined) return
+
+    const available = Math.round(rowSize.height) - 8
+
+    if (available < 3) return
+
+    // Keep room for the composer and review toolbar, while still allowing a split in short windows.
+    const compactMinimum = Math.floor(available * 0.4)
+    const min = Math.min(180, compactMinimum)
+    const max = available - Math.min(240, compactMinimum)
+    const height = Math.min(max, Math.max(min, Math.round(available * view().side.stackedRatio())))
+
+    return { available, min, max, height }
+  })
 
   const available = createMemo<number | undefined>(() => {
     const width = rowSize.width
@@ -139,6 +155,12 @@ export function createSessionScreenLayout(
     },
     side: {
       stacked,
+      stackedHeight,
+      resizeStacked(height: number) {
+        const bounds = stackedHeight()
+
+        if (bounds) view().side.resizeStacked(Math.min(bounds.max, Math.max(bounds.min, height)) / bounds.available)
+      },
       contentWidth: sideContentWidth,
       width: sideWidth,
       open: tabsOpen,

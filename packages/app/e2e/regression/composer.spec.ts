@@ -6,9 +6,15 @@ import { mockPluginsActivating, type MockServerConfig } from "../utils/mock-serv
 
 test.use({ permissions: ["clipboard-read", "clipboard-write"] })
 
-for (const action of ["Tab", "click", "Escape", "type"] as const) {
-  test(`next message suggestion: ${action} keeps sending manual`, async ({ page }) => {
-    const ru = action === "Tab"
+for (const [action, locale] of [
+  ["Tab", "ru"],
+  ["Tab", "ar"],
+  ["click", "en"],
+  ["Escape", "en"],
+  ["type", "en"],
+] as const) {
+  test(`next message suggestion: ${action} keeps sending manual (${locale})`, async ({ page }) => {
+    const ru = locale === "ru"
 
     const text = ru
       ? "Какие проверки стоит запустить после изменения навигации и как убедиться, что длинная подсказка видна целиком даже тогда, когда окно приложения узкое?"
@@ -27,8 +33,9 @@ for (const action of ["Tab", "click", "Escape", "type"] as const) {
     const { editor } = await openSession(page, {
       name: "ComposerNextPrompt",
       sessions: [session],
+      commands: [{ name: "goal", description: "Set a goal" }],
       seed: {
-        locale: ru ? "ru" : "en",
+        locale,
         settings: action === "click" ? undefined : { general: { nextPromptSuggestions: true } },
       },
       pageMessages: pageMessagesFrom({
@@ -100,6 +107,12 @@ for (const action of ["Tab", "click", "Escape", "type"] as const) {
     response.resolve({ text })
     await expect(suggestion).toBeVisible()
 
+    if (action === "Tab") {
+      const shortcut = ru ? "Нажмите Tab, чтобы вставить подсказку." : "اضغط على Tab لإدراج الاقتراح."
+
+      await expect(editor).toHaveAccessibleDescription(`${text} ${shortcut}`)
+    }
+
     if (ru) {
       await expect
         .poll(() =>
@@ -133,13 +146,28 @@ for (const action of ["Tab", "click", "Escape", "type"] as const) {
     await expect(editor).toBeFocused()
 
     if (action === "Tab") {
+      const goal = page.getByRole("switch", { name: ru ? "Задать как цель" : "تعيين كهدف", exact: true })
+
       await editor.selectText()
       await editor.press("Backspace")
       await expect(editor).toHaveText("")
       await expect(suggestion).toBeVisible()
+      await goal.press("Space")
+      await expect(goal).toBeChecked()
+      await expect(suggestion).toBeVisible()
+      await expect(editor).toBeEmpty()
+      await goal.press("Space")
+      await expect(goal).not.toBeChecked()
+      await expect(suggestion).toBeVisible()
+      await goal.press("Space")
+      await expect(goal).toBeChecked()
       await editor.press("Tab")
       await expect(editor).toHaveText(text)
       expect(generated).toEqual([session.id])
+
+      const request = page.waitForRequest(/\/api\/session\/ses_next_prompt\/command(?:\?|$)/)
+      await editor.press("Enter")
+      expect((await request).postDataJSON()).toMatchObject({ name: "goal", text: `"${text}"`, delivery: "steer" })
     }
 
     expect(sent).toEqual([])
@@ -1386,6 +1414,8 @@ test("an attachment pasted mid-sentence leaves the text and the caret where they
   const { editor } = await openDraft(page, {
     name: "ComposerDraft",
     provider: NO_PROVIDER,
+    seed: { locale: "de" },
+    findFiles: () => ["notes-existing.txt"],
     onFileWrite: () => undefined,
   })
 
@@ -1407,6 +1437,13 @@ test("an attachment pasted mid-sentence leaves the text and the caret where they
   expect(await editor.evaluate((element, node) => element.firstChild === node, text)).toBe(true)
   await page.keyboard.type(",")
   await expect(editor).toHaveText("Hello, world")
+
+  await editor.press("End")
+  await editor.pressSequentially(" @notes")
+  const suggestions = page.locator('[data-component="composer-suggestions"]')
+
+  await expect(suggestions.getByRole("option", { name: /notes-existing\.txt/ })).toBeVisible()
+  await expect(suggestions.locator('[data-slot="composer-suggestions-section"]')).toHaveText("Anhänge")
 })
 
 test("keeps one dropzone while a file drag crosses the composer, and none for a text drag", async ({ page }) => {

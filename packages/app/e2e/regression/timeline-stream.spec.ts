@@ -50,7 +50,7 @@ const completed = {
 } satisfies SessionMessageAssistant
 
 test.describe("static projection", () => {
-  for (const locale of ["ru", "en"] as const) {
+  for (const locale of ["ru", "de"] as const) {
     test(`resumes a failed provider request without sending a prompt (${locale})`, async ({ page }) => {
       const resumeStarted = Promise.withResolvers<void>()
       const resumeResponse = Promise.withResolvers<void>()
@@ -75,7 +75,7 @@ test.describe("static projection", () => {
       const draft = locale === "ru" ? "" : "Saved draft"
 
       const continueButton = page.getByRole("button", {
-        name: locale === "ru" ? "Продолжить" : "Continue",
+        name: locale === "ru" ? "Продолжить" : "Weiter",
         exact: true,
       })
 
@@ -2363,10 +2363,13 @@ test("a sent quote returns to its exact source and reports a missing source", as
     quoted,
   ]
 
-  await setupTimeline(page, { messages, pageMessages: pageMessagesFrom({ [sessionID]: messages }) })
+  await setupTimeline(page, { locale: "ar", messages, pageMessages: pageMessagesFrom({ [sessionID]: messages }) })
 
   const openSource = (text: string) =>
-    page.locator('[data-slot="user-message-quotes"] > div').filter({ has: page.getByText(text, { exact: true }) }).getByRole("button", { name: "Go to source" })
+    page
+      .locator('[data-slot="user-message-quotes"] > div')
+      .filter({ has: page.getByText(text, { exact: true }) })
+      .getByRole("button", { name: "الانتقال إلى المصدر", exact: true })
 
   const original = page.getByText("The original answer", { exact: true })
   await expect(page.getByText("Legacy quote", { exact: true })).toBeVisible()
@@ -2375,7 +2378,8 @@ test("a sent quote returns to its exact source and reports a missing source", as
   await openSource("Available source").click()
   await expect(original).toBeInViewport()
   await openSource("Unavailable source").click()
-  await expect(page.getByText("Source is unavailable", { exact: true })).toBeVisible()
+  await expect(page.getByText("المصدر غير متاح", { exact: true })).toBeVisible()
+  await expect(page.getByText("ربما تغيّر المصدر أو أُزيل أو كان خارج السجل المحمّل.", { exact: true })).toBeVisible()
 })
 
 test("quote popup sends independently without consuming the draft or other quotes", async ({ page }) => {

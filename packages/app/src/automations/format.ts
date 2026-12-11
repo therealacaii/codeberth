@@ -1,5 +1,6 @@
 import type { AutomationInfo } from "@opencode/client/promise"
 import { Cron, Result } from "effect"
+import { automationInterval } from "@/runtime/i18n/automation-interval"
 import type { useLanguage } from "@/runtime/i18n/language"
 
 type Language = ReturnType<typeof useLanguage>
@@ -13,8 +14,8 @@ export function triggerTimeSpan(row: AutomationInfo, label: string): { before: s
 
   if (row.trigger.type === "at") return { before: "", time: label, after: "" }
 
-  // Match wall-clock time such as "10:00 AM", "9:00 AM", "14:30", or ":05".
-  const match = label.match(/(\d{1,2}:\d{2}(?:\s?[AP]M)?|:\d{2})/i)
+  // Match wall-clock time with either Latin or localized digits.
+  const match = label.match(/(\p{Nd}{1,2}:\p{Nd}{2}(?:\s?[AP]M)?|:\p{Nd}{2})/iu)
 
   if (!match || match.index === undefined) return { before: "", time: label, after: "" }
 
@@ -32,7 +33,7 @@ export function triggerLabel(row: AutomationInfo, language: Language) {
     case "at":
       return language.t("automations.trigger.at", { date: wallClock(trigger.at, row, language) })
     case "every":
-      return language.t("automations.trigger.every", { interval: trigger.every.replace(/^1 /, "") })
+      return language.t("automations.trigger.every", { interval: automationInterval(trigger.every, language.intl()) })
     case "cron":
       return describeCron(trigger.cron, language) ?? trigger.cron
     case "event":
@@ -89,7 +90,7 @@ function describeCron(cron: string, language: Language) {
 
     if (step === 1) return language.t("automations.trigger.hourly", { minute })
 
-    return language.t("automations.trigger.hours", { count: step, minute })
+    return language.plural("automations.trigger.hours", step, { minute })
   }
 
   if (minutes.length === 1)
@@ -99,7 +100,7 @@ function describeCron(cron: string, language: Language) {
 
   // Evenly spaced across the whole hour; `0,15,30 * * * *` skips :45 and keeps its cron text.
   if (minutes.length * step === 60 && minutes.every((minute, index) => minute === index * step))
-    return language.t("automations.trigger.minutes", { count: step })
+    return language.plural("automations.trigger.minutes", step)
 }
 
 function wallClock(at: string, row: AutomationInfo, language: Language) {

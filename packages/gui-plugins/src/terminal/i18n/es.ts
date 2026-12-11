@@ -1,4 +1,6 @@
 export default {
+  "link.confirm": "¿Abrir este enlace de la terminal?",
+  "link.open": "Abrir enlace",
   "command.category": "Terminal",
   "command.toggle": "Mostrar u ocultar terminal",
   "command.new": "Nueva terminal",

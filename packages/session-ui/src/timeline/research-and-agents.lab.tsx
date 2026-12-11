@@ -44,6 +44,21 @@ export const InspectTheCodebase = {
   ),
 }
 
+export const UnknownTools = {
+  render: () => {
+    const document = labDocument([
+      labTool("tool_custom_one", "custom_one", "completed", {}),
+      labTool("tool_custom_two", "custom_two", "completed", {}),
+    ])
+
+    return (
+      <CurrentSessionProviders document={document} flags={{ full_codemode: true }}>
+        <SessionTimeline document={document} />
+      </CurrentSessionProviders>
+    )
+  },
+}
+
 export const ResearchTheWeb = {
   render: () => (
     <CurrentSessionTimelineLab

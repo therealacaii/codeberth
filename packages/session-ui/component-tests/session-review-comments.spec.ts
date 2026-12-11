@@ -27,27 +27,35 @@ test("selected code offers Add comment instead of opening the editor", async ({ 
 
 // Moved from packages/app/e2e/regression/review-line-comment.spec.ts
 test("opens the comment editor when a line number is clicked", async ({ mount }) => {
-  const root = await mount("components-session-review--interactive-comments")
+  const root = await mount("components-session-review--interactive-comments", { globals: { locale: "ja" } })
   const review = root.locator('[data-component="session-review"]')
   await expect(review.getByText("export const first = 1", { exact: true })).toBeVisible()
   const number = review.locator('[data-column-number="1"]')
   await expect(number).toHaveCount(1)
   await number.click()
-  await expect(review.getByRole("textbox")).toBeVisible()
-  await expect(review.locator('[data-slot="line-comment-editor-label"]')).toHaveText("Commenting on line 1")
+  const editor = review.getByRole("textbox")
+
+  await expect(review.locator('[data-slot="line-comment-editor-label"]')).toHaveText("1 行目へのコメントを作成中")
+  await editor.fill("Test comment")
+  await editor.press("Enter")
+  await expect(review.locator('[data-slot="line-comment-label"]')).toHaveText("1 行目へのコメント")
 })
 
 // Moved from packages/app/e2e/regression/review-line-comment.spec.ts
 test("opens the comment editor for a line number range", async ({ mount }) => {
-  const root = await mount("components-session-review--interactive-comments")
+  const root = await mount("components-session-review--interactive-comments", { globals: { locale: "ko" } })
   const review = root.locator('[data-component="session-review"]')
   const first = review.locator('[data-column-number="1"]')
   const last = review.locator('[data-column-number="3"]')
   await expect(first).toHaveCount(1)
   await expect(last).toHaveCount(1)
   await first.dragTo(last)
-  await expect(review.getByRole("textbox")).toBeVisible()
-  await expect(review.locator('[data-slot="line-comment-editor-label"]')).toHaveText("Commenting on lines 1-3")
+  const editor = review.getByRole("textbox")
+
+  await expect(review.locator('[data-slot="line-comment-editor-label"]')).toHaveText("1-3번 줄에 댓글 작성 중")
+  await editor.fill("Test comment")
+  await editor.press("Enter")
+  await expect(review.locator('[data-slot="line-comment-label"]')).toHaveText("1-3번 줄에 댓글 달기")
 })
 
 // Moved from packages/app/e2e/regression/review-line-comment.spec.ts

@@ -1,4 +1,6 @@
 import { access, unlink } from "node:fs/promises"
+import { existsSync } from "node:fs"
+import path from "node:path"
 import http from "node:http"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
 import { app, shell } from "electron"
@@ -63,6 +65,10 @@ export const preferApplicationEnvironment = Effect.gen(function* () {
         XDG_STATE_HOME: `${isolated}/state`,
       }),
     })
+    const quota = path.join(process.resourcesPath, "quota-gui", "node_modules", "opencode-quota-gui")
+
+    if (CODEBERTH_PREVIEW && existsSync(path.join(quota, "package.json"))) process.env.OPENCODE_CODEBERTH_QUOTA_PLUGIN = quota
+    else delete process.env.OPENCODE_CODEBERTH_QUOTA_PLUGIN
   })
 })
 

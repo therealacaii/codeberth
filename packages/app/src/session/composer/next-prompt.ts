@@ -59,7 +59,6 @@ export function createSessionNextPrompt(input: {
       input.composer.mode() === "normal" &&
       !input.composer.view.submit.busy?.() &&
       !input.composer.view.submit.queue?.editing() &&
-      !input.composer.view.goal?.checked() &&
       !isComposerPopoverOpen(input.composer.state) &&
       !input.composer.uploads().length &&
       !draft.context.items().length &&

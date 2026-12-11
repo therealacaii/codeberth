@@ -1,4 +1,11 @@
 export default {
+  "tab.activity": "Activité de l’agent",
+  "open.app.windowsTerminal": "Windows Terminal",
+  "preview.unavailable": "Impossible d’ouvrir ce fichier de l’espace de travail dans le panneau du navigateur. Vérifiez le plugin du navigateur et réessayez.",
+  "preview.outside": "Ce fichier HTML se trouve en dehors de l’espace de travail de cette session et ne peut pas être ouvert dans le panneau du navigateur.",
+  "comment.send": "Envoyer le commentaire",
+  "comment.steer": "Intégrer le commentaire au travail en cours",
+  "comment.queue": "Mettre le commentaire en file d’attente",
   "tree.all": "Tous les fichiers",
   "tab.notFound": "Fichier introuvable : {{name}}",
   "mobile.title": "Fichiers",

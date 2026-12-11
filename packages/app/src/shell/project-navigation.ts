@@ -1,4 +1,4 @@
-import { createMediaQuery } from "@solid-primitives/media"
+import { useDesktopLayout } from "@/runtime/platform/desktop-layout"
 import { usePlatform } from "@/runtime/platform/platform"
 import { useSettings } from "@/settings/model"
 
@@ -9,11 +9,11 @@ export function useProjectNavigation() {
 
   const settings = useSettings()
 
-  const mobile = createMediaQuery("(max-width: 767px)")
+  const desktop = useDesktopLayout()
 
   return () => {
     // The navigation prototype keeps Home in the sidebar.
-    if (mobile() || settings.appearance.tabLayout() !== "vertical" || settings.appearance.navigationPrototype())
+    if (!desktop() || settings.appearance.tabLayout() !== "vertical" || settings.appearance.navigationPrototype())
       return false
 
     return settings.general.sidebarOrganize() === "customize"

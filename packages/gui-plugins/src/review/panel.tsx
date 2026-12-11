@@ -358,7 +358,7 @@ function ReviewPanel(props: ReviewPanelProps) {
       expandMode={props.state.expandMode()}
       onExpandModeChange={props.state.setExpandMode}
       hasDiffs={diffs().length > 0}
-      preview={
+      preview={(diffStyle) => (
         // Key on the file path, not the diff object identity, so refreshed diff data
         // updates the mounted preview instead of remounting the whole viewer.
         <Show when={activeDiff()} keyed>
@@ -369,7 +369,7 @@ function ReviewPanel(props: ReviewPanelProps) {
                   file={file}
                   diff={diff()}
                   placeholder={placeholder()}
-                  diffStyle={props.diffStyle}
+                  diffStyle={diffStyle()}
                   expandMode={props.state.expandMode()}
                   readFile={props.readFile}
                   onLineComment={props.onLineComment}
@@ -385,7 +385,7 @@ function ReviewPanel(props: ReviewPanelProps) {
             </Show>
           )}
         </Show>
-      }
+      )}
     />
   )
 }

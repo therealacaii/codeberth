@@ -1,4 +1,6 @@
 export default {
+  "link.confirm": "ターミナルのこのリンクを開きますか？",
+  "link.open": "リンクを開く",
   "command.category": "ターミナル",
   "command.toggle": "ターミナルの切り替え",
   "command.new": "新しいターミナル",

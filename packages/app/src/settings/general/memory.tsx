@@ -151,7 +151,7 @@ function MemoryEditor(props: { api: OpenCodeClient }) {
                   aria-label={language.t("settings.memory.preview")}
                   options={options()}
                   current={options().find((item) => item.id === project())}
-                  value={(item) => item.id}
+                  value={(item) => item.id || "all-projects"}
                   label={(item) => item.label}
                   onSelect={(item) => setProject(item?.id ?? "")}
                 />

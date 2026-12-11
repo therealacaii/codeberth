@@ -10,6 +10,22 @@ test("a Code Mode script shows the view of the MCP tool it called", async ({ mou
   await expect(view.locator("#temp")).toHaveText("2°")
 })
 
+test("the MCP App card localizes loading and a missing response, then retries", async ({ mount }) => {
+  const root = await mount("mcp-app--retry-after-missing-html", { globals: { locale: "de" } })
+  const loading = root.locator('[data-slot="mcp-app-status"] [data-component="text-shimmer"]')
+
+  await expect(loading).toHaveAttribute("aria-label", "App wird geladen")
+  await root.getByRole("button", { name: "Finish without HTML", exact: true }).click()
+
+  const status = root.locator('[data-slot="mcp-app-status"]')
+
+  await expect(status).toContainText("Die weather-App konnte nicht angezeigt werden")
+  await expect(status).toContainText("Der Server hat kein HTML für diese App gesendet.")
+  await status.getByRole("button", { name: "Erneut versuchen", exact: true }).click()
+  await expect(root.locator('[data-slot="mcp-app-frame"]')).toHaveAttribute("title", "weather-App")
+  await expect(root.frameLocator('[data-slot="mcp-app-frame"]').locator("#city")).toHaveText("Oslo")
+})
+
 // The document a view runs as the browser parses it: whatever the server's HTML starts with, the policy applies before
 // any of its scripts, so a fetch to an origin the server didn't declare is refused.
 test("an MCP App view's CSP applies before any of the server's markup", async ({ mount, page }) => {

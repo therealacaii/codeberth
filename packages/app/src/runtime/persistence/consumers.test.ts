@@ -163,6 +163,8 @@ describe("persisted consumer schemas", () => {
     expect(decode({ locale: undefined })).toEqual({ locale: "fr" })
     expect(decode({ locale: 42 })).toEqual({ locale: "fr" })
     expect(decode({ locale: "unsupported" })).toEqual({ locale: "en" })
+    expect(decode({ locale: "pl" })).toEqual({ locale: "en" })
+    expect(decode({ locale: "he" })).toEqual({ locale: "en" })
     expect(decode({ locale: "ar" })).toEqual({ locale: "ar" })
   })
 })

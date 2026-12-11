@@ -17,8 +17,10 @@ export function SessionFilePanelV2(props: {
   /** Offers "Sidebar position" on right-click of the sidebar and its toggle. */
   onSidebarSideChange?: (side: SessionFilePanelV2SidebarSide) => void
   toolbar: boolean
+  compactToolbar?: boolean
   toolbarStart?: JSX.Element
   toolbarEnd?: JSX.Element
+  previewRef?: (element: HTMLDivElement) => void
   children?: JSX.Element
 }) {
   const side = () => props.sidebarSide ?? "start"
@@ -30,6 +32,7 @@ export function SessionFilePanelV2(props: {
       data-sidebar-toggle-gap={props.sidebarToggleGap}
       data-sidebar-collapsed={props.sidebarCollapsed ? "" : undefined}
       data-sidebar-side={side()}
+      data-compact-toolbar={props.compactToolbar ? "" : undefined}
     >
       <div data-slot="session-review-v2-sidebar-toggle">
         <SessionFilePanelV2SideMenu side={side()} onChange={props.onSidebarSideChange} keyboard>
@@ -40,7 +43,7 @@ export function SessionFilePanelV2(props: {
         <SessionFilePanelV2SideMenu side={side()} onChange={props.onSidebarSideChange}>
           {props.sidebar}
         </SessionFilePanelV2SideMenu>
-        <div data-slot="session-review-v2-preview">
+        <div data-slot="session-review-v2-preview" ref={props.previewRef}>
           <Show when={props.toolbar}>
             <div data-slot="session-review-v2-toolbar">
               <div data-slot="session-review-v2-toolbar-group" class="session-review-v2-toolbar-group--start">

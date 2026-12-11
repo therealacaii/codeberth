@@ -1,4 +1,9 @@
 export default {
+  "action.unavailable": "Обновления недоступны",
+  "installOnQuit.title": "Устанавливать обновления при выходе",
+  "installOnQuit.description": "Устанавливать скачанные обновления автоматически при выходе из OpenCode",
+  "installOnQuit.pendingMac": "Скачанное обновление установится при этом выходе. Следующие обновления автоматически устанавливаться не будут.",
+  "check.unavailable": "Эта сборка обновляется вне OpenCode, например через менеджер пакетов.",
   "codeberth.download": "Скачать обновление",
   "codeberth.downloadFailed": "Не удалось открыть ссылку на обновление.",
   "codeberth.available": "Доступна версия Codeberth {{version}}",
