@@ -44,6 +44,33 @@ La stratégie peut être définie pour l’application, le projet, le dossier ou
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### Quotas et utilisation : exemple
+
+Il reste à Codex 0 % du quota de cinq heures et 58 % du quota hebdomadaire.
+
+<img width="455" src="../images/quota-limits.png" alt="Il reste à Codex 0 % du quota de cinq heures et 58 % du quota hebdomadaire.">
+
+Consommation quotidienne de jetons sur sept jours. La courbe jaune indique le taux de succès du cache.
+
+![Consommation quotidienne de jetons sur sept jours. La courbe jaune indique le taux de succès du cache.](../images/quota-usage.png)
+
+<details>
+<summary>Quotas restants chez OpenAI et Anthropic.</summary>
+
+![Quotas restants chez OpenAI et Anthropic.](../images/quota-overview.png)
+
+Consommation par fournisseur et coût estimé au tarif de l’API en jaune.
+
+![Consommation par fournisseur et coût estimé au tarif de l’API en jaune.](../images/quota-models.png)
+
+</details>
+
+Atlas dispose de deux réinitialisations. Fermez la fenêtre sans confirmer pour les conserver.
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas dispose de deux réinitialisations. Fermez la fenêtre sans confirmer pour les conserver.">
+
 <a name="folders"></a>
 
 ## Dossiers de discussions

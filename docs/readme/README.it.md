@@ -44,6 +44,33 @@ Scegli la strategia per app, progetto, cartella o chat. La cartella non autorizz
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### Quote e utilizzo: esempio
+
+A Codex resta lo 0% della quota di cinque ore e il 58% di quella settimanale.
+
+<img width="455" src="../images/quota-limits.png" alt="A Codex resta lo 0% della quota di cinque ore e il 58% di quella settimanale.">
+
+Consumo giornaliero di token per sette giorni. La linea gialla indica la percentuale di riscontri nella cache.
+
+![Consumo giornaliero di token per sette giorni. La linea gialla indica la percentuale di riscontri nella cache.](../images/quota-usage.png)
+
+<details>
+<summary>Quote residue di OpenAI e Anthropic.</summary>
+
+![Quote residue di OpenAI e Anthropic.](../images/quota-overview.png)
+
+Utilizzo per fornitore e stima dei costi alle tariffe API in giallo.
+
+![Utilizzo per fornitore e stima dei costi alle tariffe API in giallo.](../images/quota-models.png)
+
+</details>
+
+Atlas dispone di due ripristini. Chiudi la finestra senza confermare per conservarli entrambi.
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas dispone di due ripristini. Chiudi la finestra senza confermare per conservarli entrambi.">
+
 <a name="folders"></a>
 
 ## Cartelle delle chat

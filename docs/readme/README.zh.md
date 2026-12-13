@@ -44,6 +44,33 @@ Codeberth 是 OpenCode Desktop 的独立分支。在同一窗口与 AI 并行处
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### 额度与用量示例
+
+Codex 的五小时额度剩余 0%，每周额度剩余 58%。
+
+<img width="455" src="../images/quota-limits.png" alt="Codex 的五小时额度剩余 0%，每周额度剩余 58%。">
+
+七天内的每日令牌用量。黄线表示缓存命中率。
+
+![七天内的每日令牌用量。黄线表示缓存命中率。](../images/quota-usage.png)
+
+<details>
+<summary>OpenAI 和 Anthropic 的剩余额度对比。</summary>
+
+![OpenAI 和 Anthropic 的剩余额度对比。](../images/quota-overview.png)
+
+各服务商的用量，黄线表示按 API 费率估算的费用。
+
+![各服务商的用量，黄线表示按 API 费率估算的费用。](../images/quota-models.png)
+
+</details>
+
+Atlas 有两次重置机会。直接关闭窗口而不确认，不会消耗次数。
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas 有两次重置机会。直接关闭窗口而不确认，不会消耗次数。">
+
 <a name="folders"></a>
 
 ## 聊天文件夹

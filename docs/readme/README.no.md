@@ -44,6 +44,33 @@ Velg strategi for app, prosjekt, mappe eller samtale. Mappen tillater ikke autom
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### Kvoter og forbruk: eksempel
+
+Codex har 0 % igjen av femtimerskvoten og 58 % av ukekvoten.
+
+<img width="455" src="../images/quota-limits.png" alt="Codex har 0 % igjen av femtimerskvoten og 58 % av ukekvoten.">
+
+Daglig tokenbruk over sju dager. Den gule linjen viser treffraten i hurtigbufferen.
+
+![Daglig tokenbruk over sju dager. Den gule linjen viser treffraten i hurtigbufferen.](../images/quota-usage.png)
+
+<details>
+<summary>Gjenværende kvoter hos OpenAI og Anthropic.</summary>
+
+![Gjenværende kvoter hos OpenAI og Anthropic.](../images/quota-overview.png)
+
+Forbruk per leverandør med anslått kostnad etter API-priser i gult.
+
+![Forbruk per leverandør med anslått kostnad etter API-priser i gult.](../images/quota-models.png)
+
+</details>
+
+Atlas har to nullstillinger. Lukk vinduet uten å bekrefte for å beholde begge.
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas har to nullstillinger. Lukk vinduet uten å bekrefte for å beholde begge.">
+
 <a name="folders"></a>
 
 ## Samtalemapper

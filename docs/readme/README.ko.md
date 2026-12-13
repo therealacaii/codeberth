@@ -44,6 +44,33 @@ Codeberth는 OpenCode Desktop의 독립 포크입니다. 두 채팅에 초안을
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### 한도 및 사용량 예시
+
+Codex의 5시간 한도는 0%, 주간 한도는 58% 남았습니다.
+
+<img width="455" src="../images/quota-limits.png" alt="Codex의 5시간 한도는 0%, 주간 한도는 58% 남았습니다.">
+
+7일간의 일별 토큰 사용량입니다. 노란색 선은 캐시 적중률입니다.
+
+![7일간의 일별 토큰 사용량입니다. 노란색 선은 캐시 적중률입니다.](../images/quota-usage.png)
+
+<details>
+<summary>OpenAI와 Anthropic의 남은 한도 비교.</summary>
+
+![OpenAI와 Anthropic의 남은 한도 비교.](../images/quota-overview.png)
+
+제공업체별 사용량과 노란색 선으로 표시한 API 요금 기준 예상 비용입니다.
+
+![제공업체별 사용량과 노란색 선으로 표시한 API 요금 기준 예상 비용입니다.](../images/quota-models.png)
+
+</details>
+
+Atlas는 두 번 초기화할 수 있습니다. 확인하지 않고 닫으면 횟수는 줄지 않습니다.
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas는 두 번 초기화할 수 있습니다. 확인하지 않고 닫으면 횟수는 줄지 않습니다.">
+
 <a name="folders"></a>
 
 ## 채팅 폴더

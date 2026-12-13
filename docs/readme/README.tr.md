@@ -44,6 +44,33 @@ Uygulama, proje, klasör veya sohbet için strateji seçin. Klasör otomatik sı
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### Kota ve kullanım örneği
+
+Codex’in beş saatlik kotasının %0’ı, haftalık kotasının %58’i kaldı.
+
+<img width="455" src="../images/quota-limits.png" alt="Codex’in beş saatlik kotasının %0’ı, haftalık kotasının %58’i kaldı.">
+
+Yedi günlük token kullanımı. Sarı çizgi önbellek isabet oranını gösterir.
+
+![Yedi günlük token kullanımı. Sarı çizgi önbellek isabet oranını gösterir.](../images/quota-usage.png)
+
+<details>
+<summary>OpenAI ve Anthropic için kalan kotalar.</summary>
+
+![OpenAI ve Anthropic için kalan kotalar.](../images/quota-overview.png)
+
+Sağlayıcıya göre kullanım ve sarı çizgiyle gösterilen API tarifesine göre tahmini maliyet.
+
+![Sağlayıcıya göre kullanım ve sarı çizgiyle gösterilen API tarifesine göre tahmini maliyet.](../images/quota-models.png)
+
+</details>
+
+Atlas’ın iki sıfırlama hakkı var. Onaylamadan kapatırsanız iki hak da korunur.
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas’ın iki sıfırlama hakkı var. Onaylamadan kapatırsanız iki hak da korunur.">
+
 <a name="folders"></a>
 
 ## Sohbet klasörleri

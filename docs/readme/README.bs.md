@@ -44,6 +44,33 @@ Odaberite strategiju za aplikaciju, projekat, mapu ili razgovor. Mapa ne odobrav
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### Kvote i potrošnja: primjer
+
+Za Codex je ostalo 0% petosatne i 58% sedmične kvote.
+
+<img width="455" src="../images/quota-limits.png" alt="Za Codex je ostalo 0% petosatne i 58% sedmične kvote.">
+
+Dnevna potrošnja tokena tokom sedam dana. Žuta linija prikazuje stopu pogodaka u kešu.
+
+![Dnevna potrošnja tokena tokom sedam dana. Žuta linija prikazuje stopu pogodaka u kešu.](../images/quota-usage.png)
+
+<details>
+<summary>Preostale kvote za OpenAI i Anthropic.</summary>
+
+![Preostale kvote za OpenAI i Anthropic.](../images/quota-overview.png)
+
+Potrošnja po pružaocu usluge i žuta linija procijenjenog troška po API cijenama.
+
+![Potrošnja po pružaocu usluge i žuta linija procijenjenog troška po API cijenama.](../images/quota-models.png)
+
+</details>
+
+Atlas ima dvije obnove. Prozor možete zatvoriti bez potvrde i sačuvati obje.
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas ima dvije obnove. Prozor možete zatvoriti bez potvrde i sačuvati obje.">
+
 <a name="folders"></a>
 
 ## Mape razgovora

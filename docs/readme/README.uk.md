@@ -44,6 +44,33 @@ Codeberth — незалежна версія OpenCode Desktop. Працюйте
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### Квоти й використання: приклад
+
+У Codex залишилося 0 % ліміту на п’ять годин і 58 % тижневого ліміту.
+
+<img width="455" src="../images/quota-limits.png" alt="У Codex залишилося 0 % ліміту на п’ять годин і 58 % тижневого ліміту.">
+
+Витрати токенів за сім днів. Жовта лінія показує частку влучань у кеш.
+
+![Витрати токенів за сім днів. Жовта лінія показує частку влучань у кеш.](../images/quota-usage.png)
+
+<details>
+<summary>Залишки квот OpenAI та Anthropic.</summary>
+
+![Залишки квот OpenAI та Anthropic.](../images/quota-overview.png)
+
+Витрати за постачальниками й оцінка вартості за тарифами API жовтим кольором.
+
+![Витрати за постачальниками й оцінка вартості за тарифами API жовтим кольором.](../images/quota-models.png)
+
+</details>
+
+В Atlas доступні два скидання. Закрийте вікно без підтвердження, щоб зберегти обидва.
+
+<img width="510" src="../images/quota-reset.png" alt="В Atlas доступні два скидання. Закрийте вікно без підтвердження, щоб зберегти обидва.">
+
 <a name="folders"></a>
 
 ## Папки чатів

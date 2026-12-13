@@ -44,6 +44,33 @@ Codeberth হলো OpenCode Desktop-এর একটি স্বতন্ত�
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### কোটা ও ব্যবহার: উদাহরণ
+
+Codex-এর পাঁচ ঘণ্টার কোটার ০% এবং সাপ্তাহিক কোটার ৫৮% বাকি।
+
+<img width="455" src="../images/quota-limits.png" alt="Codex-এর পাঁচ ঘণ্টার কোটার ০% এবং সাপ্তাহিক কোটার ৫৮% বাকি।">
+
+সাত দিনের দৈনিক টোকেন ব্যবহার। হলুদ রেখায় ক্যাশ হিটের হার দেখা যায়।
+
+![সাত দিনের দৈনিক টোকেন ব্যবহার। হলুদ রেখায় ক্যাশ হিটের হার দেখা যায়।](../images/quota-usage.png)
+
+<details>
+<summary>OpenAI ও Anthropic-এর অবশিষ্ট কোটার তুলনা।</summary>
+
+![OpenAI ও Anthropic-এর অবশিষ্ট কোটার তুলনা।](../images/quota-overview.png)
+
+প্রদানকারী অনুযায়ী ব্যবহার ও হলুদ রেখায় আনুমানিক API খরচ।
+
+![প্রদানকারী অনুযায়ী ব্যবহার ও হলুদ রেখায় আনুমানিক API খরচ।](../images/quota-models.png)
+
+</details>
+
+Atlas-এর দুটি রিসেট আছে। কোনোটি ব্যবহার না করেই নিশ্চিতকরণ উইন্ডো বন্ধ করা যায়।
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas-এর দুটি রিসেট আছে। কোনোটি ব্যবহার না করেই নিশ্চিতকরণ উইন্ডো বন্ধ করা যায়।">
+
 <a name="folders"></a>
 
 ## চ্যাট ফোল্ডার

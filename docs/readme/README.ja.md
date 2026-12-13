@@ -44,6 +44,33 @@ Codeberth は OpenCode Desktop の独立した派生版です。AI と並行し�
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### 利用上限と使用量の例
+
+Codex の残りは5時間枠が0%、週間枠が58%です。
+
+<img width="455" src="../images/quota-limits.png" alt="Codex の残りは5時間枠が0%、週間枠が58%です。">
+
+7日間のトークン使用量。黄色の線はキャッシュのヒット率です。
+
+![7日間のトークン使用量。黄色の線はキャッシュのヒット率です。](../images/quota-usage.png)
+
+<details>
+<summary>OpenAI と Anthropic の残り利用枠の比較。</summary>
+
+![OpenAI と Anthropic の残り利用枠の比較。](../images/quota-overview.png)
+
+プロバイダー別の使用量と、黄色の線で示した API 料金換算の概算額。
+
+![プロバイダー別の使用量と、黄色の線で示した API 料金換算の概算額。](../images/quota-models.png)
+
+</details>
+
+Atlas では2回リセットできます。確定せずに閉じれば回数は減りません。
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas では2回リセットできます。確定せずに閉じれば回数は減りません。">
+
 <a name="folders"></a>
 
 ## チャットフォルダー

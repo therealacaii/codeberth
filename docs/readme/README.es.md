@@ -44,6 +44,33 @@ Elige la estrategia por aplicación, proyecto, carpeta o chat. La carpeta no aut
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### Cuotas y uso: ejemplo
+
+A Codex le queda el 0 % de la cuota de cinco horas y el 58 % de la semanal.
+
+<img width="455" src="../images/quota-limits.png" alt="A Codex le queda el 0 % de la cuota de cinco horas y el 58 % de la semanal.">
+
+Consumo diario de tokens durante siete días. La línea amarilla muestra la tasa de aciertos de caché.
+
+![Consumo diario de tokens durante siete días. La línea amarilla muestra la tasa de aciertos de caché.](../images/quota-usage.png)
+
+<details>
+<summary>Cuotas restantes de OpenAI y Anthropic.</summary>
+
+![Cuotas restantes de OpenAI y Anthropic.](../images/quota-overview.png)
+
+Uso por proveedor y coste estimado según las tarifas de la API en amarillo.
+
+![Uso por proveedor y coste estimado según las tarifas de la API en amarillo.](../images/quota-models.png)
+
+</details>
+
+Atlas tiene dos restablecimientos. Cierra la ventana sin confirmar para conservar ambos.
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas tiene dos restablecimientos. Cierra la ventana sin confirmar para conservar ambos.">
+
 <a name="folders"></a>
 
 ## Carpetas de chats

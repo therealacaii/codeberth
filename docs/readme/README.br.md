@@ -44,6 +44,33 @@ Escolha a estratégia por aplicativo, projeto, pasta ou chat. A pasta não autor
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### Cotas e uso: exemplo
+
+O Codex tem 0% da cota de cinco horas e 58% da semanal disponíveis.
+
+<img width="455" src="../images/quota-limits.png" alt="O Codex tem 0% da cota de cinco horas e 58% da semanal disponíveis.">
+
+Uso diário de tokens em sete dias. A linha amarela mostra a taxa de acertos do cache.
+
+![Uso diário de tokens em sete dias. A linha amarela mostra a taxa de acertos do cache.](../images/quota-usage.png)
+
+<details>
+<summary>Cotas disponíveis da OpenAI e da Anthropic.</summary>
+
+![Cotas disponíveis da OpenAI e da Anthropic.](../images/quota-overview.png)
+
+Uso por provedor e custo estimado pela API em amarelo.
+
+![Uso por provedor e custo estimado pela API em amarelo.](../images/quota-models.png)
+
+</details>
+
+O Atlas tem duas redefinições. Feche a janela sem confirmar para não gastar nenhuma.
+
+<img width="510" src="../images/quota-reset.png" alt="O Atlas tem duas redefinições. Feche a janela sem confirmar para não gastar nenhuma.">
+
 <a name="folders"></a>
 
 ## Pastas de chats

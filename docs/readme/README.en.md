@@ -16,7 +16,7 @@ If the model hits a usage limit mid-task, the agent can continue on a compatible
 
 ![Two chats in Atlas, each with a separate draft for search and routing](../images/split.png)
 
-[Two tasks](#tasks) · [Limits](#limits) · [Chat folders](#folders) · [More tools](#more) · [Install](#start) · [Comparison](#compare) · [FAQ](#faq) · [Contribute](#dev)
+[Two tasks](#tasks) · [Review](#review) · [Strategies](#limits) · [Quota charts](#quota) · [Resets](#resets) · [Recovery](#recovery) · [Chat folders](#folders) · [Migration](#migration) · [More tools](#more) · [Install](#start) · [Comparison](#compare) · [FAQ](#faq) · [Contribute](#dev)
 
 <a name="tasks"></a>
 
@@ -31,6 +31,35 @@ If the model hits a usage limit mid-task, the agent can continue on a compatible
 4. **Verify the fix.** Check the actual test command and result below the reply. View changes shows the branch, comparison base and changes across the working copy, including your own edits. Open the other chat’s GitHub pull request (PR) card from the sidebar. A merged PR does not tell you whether GitHub’s automated checks passed.
 
 [Separate working copies](../guide.en.md#git) · [Attachments and side chat history](../guide.en.md#btw)
+
+<a name="review"></a>
+
+## Check a fix against what a reader sees
+
+Suppose search works until you open a book and go back. The catalog then forgets your query. Ask the agent in the first chat to fix it. Give the second chat a separate task:
+
+> Don’t change any files. Find the search tests and check what happens when I return from a book page. Show me the command, the actual result and any cases the tests miss.
+
+Compare the report with a few examples. Here’s what we expect in Atlas:
+
+1. Search for “ocean”, open a book and go back. The field still says “ocean” and the list contains only matching books.
+2. Open the results link in a new tab. You get the same search without relying on browser history.
+3. Replace the query with spaces. All books appear and the URL no longer contains the old query.
+
+If the tests pass but the second case fails, share the URL and describe which books appear. In the [session browser](../guide.en.md#browser), leave a comment on the search field. That helps distinguish a broken link from a filtering bug.
+
+![Atlas review showing the branch and changes to the search file alongside the chat](../images/review.png)
+
+**Before committing**, check the branch and changed files. If the diff includes your unfinished edits to the help page, ask the agent to exclude them. Use separate Git working copies when two tasks need to edit code concurrently. A chat reviewing the fix needs access to the copy containing it.
+
+<details>
+<summary>Check a pull request from another chat without switching tasks</summary>
+
+Open the PR card next to the session in the list. Check the repository and PR number, then follow the GitHub link for checks and review comments. Local edits you haven’t pushed won’t appear in the PR.
+
+![A pull request card for a different session in the chat list](../images/pull-requests.png)
+
+</details>
 
 <a name="limits"></a>
 
@@ -54,9 +83,54 @@ The table shows the full order after the primary model refuses a request. Codebe
 
 Scheduled renewal happens over time. A saved reset card can restore access sooner on supported plans. **Automatic resets start off for each strategy separately.** Without them, Balanced and Continuous behave alike. Switching models uses no card but the new request may cost money.
 
-In **Quota & analytics**, check remaining allowance and renewal times where reported. A percentage is not a request count. API pricing estimates are not subscription charges.
+<a name="quota"></a>
+
+## Quota & Usage: reading the charts
+
+Hover over a ring in the chat header or focus it with the keyboard. In this example, Codex has exhausted its five-hour allowance but still has 58% of its weekly quota. Claude has separate limits. Each percentage belongs to a specific plan and time window, so they don’t add up to a shared balance.
+
+<img width="455" src="../images/quota-limits.png" alt="Codex has 0% left for five hours and 58% for the week. Claude has 72% and 43% respectively.">
+
+In the side panel, choose **+ → Quota & Usage**, then **Analytics → 7 days**. Each bar shows daily token usage: blue for cache reads, purple for input and green for output. Read the yellow cache hit rate line against the right axis. In this example, December 12 had the highest usage and the lowest cache hit rate.
+
+![Sample week with 772,600 tokens and an API-equivalent estimate of about $2.60](../images/quota-usage.png)
+
+<details>
+<summary>Compare remaining quotas and usage by provider</summary>
+
+**Quota.** Compare rows for the same time window. The OpenAI card also shows two available resets.
+
+![OpenAI and Anthropic quota cards showing five-hour and weekly balances](../images/quota-overview.png)
+
+**Models.** Group usage by provider or model. Colors now identify providers and the yellow line estimates the dollar cost at API rates. This isn’t a subscription bill. Two providers can process the same number of tokens at different prices.
+
+![OpenAI and Anthropic each processed about 386,000 tokens over seven days](../images/quota-models.png)
+
+</details>
+
+<a name="resets"></a>
+
+### Review a reset before confirming
+
+Click the sliders in the chat header and expand **Quota & Usage**. Find the saved resets and select **Codex resets** for your account. Verify the window and expiry date. The fictional Atlas account has two resets available. You can close the dialog without spending one. We stopped before selecting “Use one reset” in this demo.
+
+<img width="510" src="../images/quota-reset.png" alt="Codex confirmation for Atlas showing a five-hour window, two available resets and the expiry date.">
+
+You can use the last card manually. Automatic and agent-triggered resets each require at least two eligible free cards so one stays in reserve. These actions have separate permissions. Across all methods, the service allows one reset per account in any 24-hour period. [Verify the outcome](../subscriptions.en.md#cards)
 
 [How fallback works](../subscriptions.en.md#fallback) · [Providers and cards](../subscriptions.en.md#providers) · [Settings and alerts](../subscriptions.en.md)
+
+<a name="recovery"></a>
+
+## A reply stopped. What should I check first?
+
+**The window disconnected.** Check the last step after reconnecting. The service may have finished the command in the meantime. If the output is already in the chat, ask the agent to interpret it. If the request was interrupted and you see Continue, use it instead of sending the message again.
+
+**A `/btw` question went unanswered.** Choose Continue in the side chat to retry with the attachments. The question appears only once in the history. If the discussion needs its own task, choose Continue as a separate session. Sent messages and files are copied to a new tab. Your draft stays in the side chat, and subsequent replies stay in their respective chats.
+
+**The provider returned HTTP 429.** A temporary rate limit can also cause this response. Normal retries apply unless the provider indicates quota exhaustion. If the provider rejected your key, check the connection and active account. A quota reset won’t fix a sign-in error.
+
+**One indicator says 58% left and another says 0%.** Check both renewal times. You may have weekly quota left but no allowance for the current five-hour window. If your strategy allows a five-minute wait and the provider reports ten minutes until renewal, Codeberth moves to the next permitted action. [Configure waiting and check reset usage](../subscriptions.en.md)
 
 <a name="folders"></a>
 
@@ -70,13 +144,32 @@ Folders only group chats until you opt in. In folder settings, set a goal like �
 
 Keep the project strategy for Interface, choose Economy for Documentation and override it in one chat. Agent and model defaults apply only to new chats created from the folder menu. [Inheritance, moves and deletion](../guide.en.md#folders)
 
+<a name="migration"></a>
+
+## Bring over conversations and choose which rules to keep
+
+Open the folder containing your code and select it as the import destination. The wizard brings over conversations. Obtain the repository itself separately if it isn’t on your Mac yet.
+
+1. Open the import wizard at first launch or find the import command in the command palette later. Choose Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor, Antigravity or portable JSON.
+2. Check the destination project and select the conversations you need. For Atlas, start with the search discussion and the decision about empty queries. Open an imported chat and check its latest messages. The wizard skips conversations it recognizes on a repeat import.
+3. Review rules and notes separately. Remove obsolete commands and references to the old working copy. Saving a note doesn’t automatically enable sending it to the model.
+
+![Import wizard showing the destination folder and two conversations selected for import](../images/chat-import.png)
+
+### Where to put a decision
+
+- **One request:** keep “Just check the tests for now” in the message.
+- **Help writers:** save “An empty query shows all books” in the Documentation folder’s memory.
+- **The whole team:** use the project editor to add the test command to `AGENTS.md`. Review the file before committing it.
+- **Personal preferences:** save “Start with a short summary” in Personalization. Personal and project memory require the experimental `personal_memory` flag. Folder memory works independently.
+
+[More about importing data and managing memory](../guide.en.md#import)
+
 <a name="more"></a>
 
 ## More tools
 
-- [Bring over chats and rules](../guide.en.md#import). Preview conversations, then choose separately which notes to share with a model.
 - [Track a goal](../guide.en.md#agents). Inspect plans, tasks, background jobs and output files. Schedule a recurring check.
-- [Recover after a disconnect](../guide.en.md#btw). Reconnecting the window, retrying a request and switching models are different actions.
 - [Point out a problem on a website](../guide.en.md#browser). Comment on a page or element and return to the source.
 
 <details>

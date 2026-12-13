@@ -44,6 +44,33 @@ Chọn chiến lược cho ứng dụng, dự án, thư mục hoặc cuộc trò
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### Ví dụ về hạn mức và mức sử dụng
+
+Codex còn 0% hạn mức năm giờ và 58% hạn mức tuần.
+
+<img width="455" src="../images/quota-limits.png" alt="Codex còn 0% hạn mức năm giờ và 58% hạn mức tuần.">
+
+Số token dùng mỗi ngày trong bảy ngày. Đường màu vàng thể hiện tỷ lệ trúng bộ nhớ đệm.
+
+![Số token dùng mỗi ngày trong bảy ngày. Đường màu vàng thể hiện tỷ lệ trúng bộ nhớ đệm.](../images/quota-usage.png)
+
+<details>
+<summary>Hạn mức còn lại của OpenAI và Anthropic.</summary>
+
+![Hạn mức còn lại của OpenAI và Anthropic.](../images/quota-overview.png)
+
+Mức sử dụng theo nhà cung cấp và chi phí ước tính theo giá API màu vàng.
+
+![Mức sử dụng theo nhà cung cấp và chi phí ước tính theo giá API màu vàng.](../images/quota-models.png)
+
+</details>
+
+Atlas có hai lượt đặt lại. Đóng cửa sổ mà không xác nhận để giữ cả hai lượt.
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas có hai lượt đặt lại. Đóng cửa sổ mà không xác nhận để giữ cả hai lượt.">
+
 <a name="folders"></a>
 
 ## Thư mục trò chuyện

@@ -44,6 +44,33 @@ Codeberth إصدار مستقل من OpenCode Desktop. اعمل مع مساعد 
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### الحصص والاستخدام: مثال توضيحي
+
+تبقى 0٪ من حصة Codex لخمس ساعات و58٪ من الحصة الأسبوعية.
+
+<img width="455" src="../images/quota-limits.png" alt="تبقى 0٪ من حصة Codex لخمس ساعات و58٪ من الحصة الأسبوعية.">
+
+استهلاك الرموز يوميًا خلال أسبوع. يوضح الخط الأصفر نسبة إصابات ذاكرة التخزين المؤقت.
+
+![استهلاك الرموز يوميًا خلال أسبوع. يوضح الخط الأصفر نسبة إصابات ذاكرة التخزين المؤقت.](../images/quota-usage.png)
+
+<details>
+<summary>مقارنة حصص OpenAI وAnthropic.</summary>
+
+![مقارنة حصص OpenAI وAnthropic.](../images/quota-overview.png)
+
+الاستهلاك حسب المزوّد والخط الأصفر لتكلفة API التقديرية.
+
+![الاستهلاك حسب المزوّد والخط الأصفر لتكلفة API التقديرية.](../images/quota-models.png)
+
+</details>
+
+لدى Atlas عمليتا إعادة ضبط. يمكن إغلاق نافذة التأكيد دون استخدام أي منهما.
+
+<img width="510" src="../images/quota-reset.png" alt="لدى Atlas عمليتا إعادة ضبط. يمكن إغلاق نافذة التأكيد دون استخدام أي منهما.">
+
 <a name="folders"></a>
 
 ## مجلدات المحادثات

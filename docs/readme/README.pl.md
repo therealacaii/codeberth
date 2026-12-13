@@ -44,6 +44,33 @@ Ustaw strategię dla aplikacji, projektu, folderu lub czatu. Folder nie zezwala 
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### Limity i zużycie: przykład
+
+W Codex pozostało 0% limitu na pięć godzin i 58% limitu tygodniowego.
+
+<img width="455" src="../images/quota-limits.png" alt="W Codex pozostało 0% limitu na pięć godzin i 58% limitu tygodniowego.">
+
+Dzienne zużycie tokenów przez siedem dni. Żółta linia pokazuje odsetek trafień w pamięci podręcznej.
+
+![Dzienne zużycie tokenów przez siedem dni. Żółta linia pokazuje odsetek trafień w pamięci podręcznej.](../images/quota-usage.png)
+
+<details>
+<summary>Pozostałe limity OpenAI i Anthropic.</summary>
+
+![Pozostałe limity OpenAI i Anthropic.](../images/quota-overview.png)
+
+Zużycie według dostawcy i szacowany koszt według stawek API zaznaczony na żółto.
+
+![Zużycie według dostawcy i szacowany koszt według stawek API zaznaczony na żółto.](../images/quota-models.png)
+
+</details>
+
+Atlas ma dwa dostępne resety. Zamknij okno bez potwierdzania, aby zachować oba.
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas ma dwa dostępne resety. Zamknij okno bez potwierdzania, aby zachować oba.">
+
 <a name="folders"></a>
 
 ## Foldery czatów

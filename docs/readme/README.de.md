@@ -44,6 +44,33 @@ Die Strategie gilt für die App, das Projekt, den Ordner oder den Chat. Ein Ordn
 
 [Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
+<a name="quota"></a>
+
+### Kontingente und Verbrauch am Beispiel
+
+Codex hat noch 0 % des Fünf-Stunden-Kontingents und 58 % des Wochenkontingents.
+
+<img width="455" src="../images/quota-limits.png" alt="Codex hat noch 0 % des Fünf-Stunden-Kontingents und 58 % des Wochenkontingents.">
+
+Täglicher Tokenverbrauch über sieben Tage. Die gelbe Linie zeigt die Cache-Trefferquote.
+
+![Täglicher Tokenverbrauch über sieben Tage. Die gelbe Linie zeigt die Cache-Trefferquote.](../images/quota-usage.png)
+
+<details>
+<summary>Verbleibende Kontingente bei OpenAI und Anthropic.</summary>
+
+![Verbleibende Kontingente bei OpenAI und Anthropic.](../images/quota-overview.png)
+
+Verbrauch je Anbieter und geschätzte Kosten nach API-Tarifen in Gelb.
+
+![Verbrauch je Anbieter und geschätzte Kosten nach API-Tarifen in Gelb.](../images/quota-models.png)
+
+</details>
+
+Atlas kann das Kontingent zweimal zurücksetzen. Schließe das Fenster ohne Bestätigung, um beide Möglichkeiten zu behalten.
+
+<img width="510" src="../images/quota-reset.png" alt="Atlas kann das Kontingent zweimal zurücksetzen. Schließe das Fenster ohne Bestätigung, um beide Möglichkeiten zu behalten.">
+
 <a name="folders"></a>
 
 ## Chatordner
