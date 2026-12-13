@@ -6,6 +6,7 @@ import type { Server } from "node:http"
 import { App } from "../../app.js"
 import { Credential } from "../../credential.js"
 import { Integration } from "../../integration.js"
+import { Model } from "../../model.js"
 import { OauthLoopback } from "../../oauth/loopback.js"
 import { OauthCallbackPage } from "../../oauth/page.js"
 import { OauthRedirect } from "../../oauth/redirect.js"
@@ -35,7 +36,7 @@ const headlessMethodID = Integration.MethodID.make("chatgpt-headless")
 // for ChatGPT accounts.
 const codexDisallowed = new Set(["gpt-5.6"])
 // The image models the Codex client generates and edits with on the Codex login.
-const codexImageModels = new Set(["gpt-image-2"])
+const codexImage = Model.ID.make("gpt-image-2")
 
 type TokenResponse = {
   id_token: string
@@ -274,6 +275,20 @@ export const OpenAIPlugin = define({
     yield* ctx.provider.transform((providers) => {
       const item = providers.get(Provider.ID.openai)
       if (!item) return
+      // The public API deprecated this model, so models.dev filters it out before
+      // the Codex subscription list is applied. Codex still serves it independently.
+      if (chatgpt && (!plan.current || plan.current.has(codexImage)) && !item.models.has(codexImage)) {
+        providers.models.update(Provider.ID.openai, codexImage, (model) => {
+          model.type = "image"
+          model.name = "GPT Image 2"
+          model.package = "@opencode/ai/providers/openai/images"
+          model.capabilities = {
+            tools: false,
+            input: ["text", "image/png", "image/jpeg", "image/webp"],
+            output: ["image/png"],
+          }
+        })
+      }
       const account = chatgpt?.metadata?.accountID
       providers.update(item.provider.id, (provider) => {
         provider.settings = Provider.mergeOverlay(provider.settings, {
@@ -307,7 +322,7 @@ export const OpenAIPlugin = define({
           }
           const apiID = draft.modelID ?? draft.id
           if (draft.type === "image") {
-            if (codexImageModels.has(apiID)) draft.cost = []
+            if (apiID === codexImage) draft.cost = []
             else draft.enabled = false
             return
           }

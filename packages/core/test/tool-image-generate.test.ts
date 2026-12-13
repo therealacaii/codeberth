@@ -3,7 +3,9 @@ import fs from "fs/promises"
 import path from "path"
 import { Bus } from "@opencode/core/bus"
 import { Config } from "@opencode/core/config"
+import { Credential } from "@opencode/core/credential"
 import { Generate } from "@opencode/core/generate"
+import { Integration } from "@opencode/core/integration"
 import { Job } from "@opencode/core/job"
 import { Location } from "@opencode/core/location"
 import { Machines } from "@opencode/core/machine/machines"
@@ -182,6 +184,32 @@ const text = (result: { readonly content?: ReadonlyArray<Tool.Content> }) =>
 const failure = (result: { readonly error?: { readonly message: string } }) => result.error?.message
 
 describe("generate_image", () => {
+  it.live("uses ChatGPT for images and never silently falls back to OpenCode when Codex is unavailable", () =>
+    Effect.gen(function* () {
+      const credentials = yield* Credential.Service
+      yield* credentials.create({
+        integrationID: Integration.ID.make("openai"),
+        value: Credential.OAuth.make({
+          type: "oauth",
+          methodID: Integration.MethodID.make("chatgpt-browser"),
+          access: "test",
+          refresh: "refresh",
+          expires: Date.now() + 60_000,
+        }),
+      })
+      yield* imageModel("opencode", "gpt-image-2.5-sunburst")
+      const { run, notice } = yield* setup("openai")
+      expect(failure(yield* run({ prompt: "cat" }))).toContain("openai/gpt-image-2 is unavailable")
+      expect(fixture.requests).toHaveLength(0)
+      yield* imageModel("openai", "gpt-image-2")
+      const result = yield* run({ prompt: "cat" })
+      yield* notice(result)
+      expect(fixture.requests.map((request) => request.model)).toEqual([
+        Model.Ref.make({ providerID: Provider.ID.openai, id: Model.ID.make("gpt-image-2") }),
+      ])
+    }),
+  )
+
   it.live("is registered only while an image model is available", () =>
     Effect.gen(function* () {
       yield* setup()

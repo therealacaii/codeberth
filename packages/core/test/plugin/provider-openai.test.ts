@@ -246,9 +246,7 @@ describe("OpenAIPlugin", () => {
         })
         for (const id of ["gpt-5.5", "gpt-6-sol", "gpt-6-sol-fast", "gpt-6-sol-pro", "gpt-7"])
           catalog.models.update(Provider.ID.openai, Model.ID.make(id), () => {})
-        catalog.models.update(Provider.ID.openai, Model.ID.make("gpt-image-2"), (model) => {
-          model.type = "image"
-        })
+        // The public API catalog filters out deprecated gpt-image-2.
       })
       yield* credentials.create({
         integrationID: Integration.ID.make("openai"),
@@ -275,6 +273,8 @@ describe("OpenAIPlugin", () => {
       expect(yield* enabled("gpt-7")).toBe(false)
       const images = (yield* models.available(["image"])).filter((model) => model.providerID === Provider.ID.openai)
       expect(images.map((model) => model.id)).toEqual([Model.ID.make("gpt-image-2")])
+      expect(images[0]).toMatchObject({ package: "@opencode/ai/providers/openai/images", cost: [] })
+      expect(images[0]?.capabilities.input).toContain("image/png")
       expect(required(yield* models.get(Provider.ID.openai, Model.ID.make("gpt-6-sol"))).cost).toEqual([])
 
       lists.current = { "openai-codex": ["gpt-7"] }
@@ -282,6 +282,7 @@ describe("OpenAIPlugin", () => {
       yield* drain
       expect(yield* enabled("gpt-7")).toBe(true)
       expect(yield* enabled("gpt-5.5")).toBe(false)
+      expect((yield* models.available(["image"])).some((model) => model.providerID === Provider.ID.openai)).toBe(false)
     }),
   )
 

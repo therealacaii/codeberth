@@ -11,6 +11,7 @@ import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
 import { toolFailure } from "../runtime.js"
 import { Config } from "../../config.js"
 import { ConfigEntryObserver } from "../../config/plugin/entry-observer.js"
+import { Credential } from "../../credential.js"
 import { Environment } from "../../environment/index.js"
 import { FileAccess } from "../../file-access.js"
 import { Generate } from "../../generate.js"
@@ -18,6 +19,7 @@ import { Job } from "../../job.js"
 import { Mime } from "../../mime.js"
 import { Model } from "../../model.js"
 import { Permission } from "../../permission.js"
+import { storedCredential } from "../../plugin/provider/credential-settings.js"
 import { Session } from "../../session.js"
 import { BackgroundResult } from "../../session/background-result.js"
 import { SessionMessage } from "../../session/message.js"
@@ -43,6 +45,7 @@ const EXTENSIONS: Record<string, string> = {
 
 export const description = [
   "Generates a new image, or edits existing ones.",
+  "For a ChatGPT subscription use openai/gpt-image-2. Never substitute a separately billed provider unless the user asks for it.",
   "Only call this when the user asks you to create or edit an image. If you think an image would help but the user didn't ask for one, ask them first instead of generating it.",
   "Images you pass are used as the source to edit, or as references for style and subject.",
   "Each call makes one image. For several images, call it once per image.",
@@ -82,6 +85,7 @@ export const Plugin = {
     const global = yield* Global.Service
     const http = yield* HttpClient.HttpClient
     const config = yield* Config.Service
+    const credentials = yield* Credential.Service
     const jobs = yield* Job.Service
     const scope = yield* Scope.Scope
     const sessions = yield* Session.Service
@@ -107,7 +111,20 @@ export const Plugin = {
         if (preferred && !variantMissing && (!images || acceptsImages(preferred)))
           return { model: preferred, variant: configured?.variant }
         const providerID = (yield* ctx.session.get({ sessionID })).model?.providerID
-        const model = defaultModel(available, { providerID, images })
+        const selected = defaultModel(available, { providerID, images })
+        const login =
+          providerID === "openai" || selected?.providerID === "opencode"
+            ? yield* storedCredential(ctx, "openai").pipe(Effect.provideService(Credential.Service, credentials))
+            : undefined
+        const subscription = login?.credential?.type === "oauth"
+        const model = subscription
+          ? available.find((m) => m.providerID === "openai" && m.id === "gpt-image-2" && (!images || acceptsImages(m)))
+          : selected
+        if (subscription && !model)
+          return yield* new ToolFailure({
+            message:
+              "openai/gpt-image-2 is unavailable. Check the ChatGPT Codex connection. Do not retry with a paid provider without the user's consent.",
+          })
         if (!model)
           return yield* new ToolFailure({
             message: images
