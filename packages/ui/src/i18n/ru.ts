@@ -267,7 +267,7 @@ export const dict = {
   "ui.common.moreCount.other": "+ещё {{count}}",
   "ui.sessionTimeline.notice.model": "Модель",
   "ui.sessionTimeline.notice.movedTo": "Перемещено в",
-  "ui.sessionTimeline.notice.movedTooltip": "Рабочий каталог сеанса изменён",
+  "ui.sessionTimeline.notice.movedTooltip": "Рабочий каталог сессии изменён",
   "ui.sessionTimeline.notice.failed": "{{actor}} завершился с ошибкой",
   "ui.sessionTimeline.notice.cancelled": "{{actor}} отменён",
   "ui.sessionTimeline.notice.finished": "{{actor}} завершён",
@@ -348,6 +348,13 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Бюджет модели исчерпан · модель приостановлена до сброса",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Использовать бесплатную модель",
   "ui.sessionTurn.budgetLimit.switchModel": "Сменить модель",
+  "ui.sessionTurn.ultra.burst": "Google временно ограничил частоту запросов.",
+  "ui.sessionTurn.ultra.unavailable":
+    "Эта модель или функция недоступна на тарифе Google AI Ultra. Выберите другую модель Gemini или используйте ключ API Gemini.",
+  "ui.sessionTurn.ultra.monthly": "Исчерпан общий месячный лимит Google AI Ultra для сторонних приложений.",
+  "ui.sessionTurn.ultra.reset": "До восстановления: {{time}}.",
+  "ui.sessionTurn.ultra.next":
+    "Дождитесь восстановления лимита или используйте ключ API Gemini ({{key}}). Подробнее: {{guide}}",
   "ui.sessionTurn.goLimit.title": "Вы достигли лимита использования OpenCode Go.",
   "ui.sessionTurn.goLimit.lineReset": "Вы достигли лимита использования OpenCode Go. Он сбросится в {{time}}.",
   "dialog.usageExceeded.freeTier.reset": "Бесплатные сообщения обновятся в {{time}}.",

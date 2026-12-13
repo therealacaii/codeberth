@@ -28,6 +28,7 @@ import { Persist, persisted } from "@/runtime/persistence/storage"
 import { useGlobal } from "@/runtime/server/runtime"
 import { SessionLoading } from "@/session/session-frame"
 import { SessionPaneContext } from "@/session/pane-context"
+import { ProjectIcon } from "@/shell/layout/project-icon"
 import { useCurrentRoute, type LayoutRoute } from "@/shell/state/layout"
 import { CollapsedSidebarToggleSpace } from "@/shell/sidebar-toggle"
 import { tabKey, useTabs, type SessionTab } from "@/shell/tabs/tabs"
@@ -288,32 +289,13 @@ export function SessionSplitView(props: { render: (tab?: SessionTab) => JSX.Elem
     })
   }
 
-  let pending: number[] | undefined
-  let frame: number | undefined
-
-  const drag = (index: number, size: number) => {
-    pending = resizedShares(index, size)
-
-    if (frame !== undefined) return
-    frame = requestAnimationFrame(() => {
-      frame = undefined
-      setPreview(pending)
-    })
-  }
-
   const finishDrag = () => {
-    if (frame !== undefined) cancelAnimationFrame(frame)
-    frame = undefined
+    const pending = preview()
     batch(() => {
       if (pending && pending.length === split.panes().length) split.setShares(pending)
       setPreview(undefined)
     })
-    pending = undefined
   }
-
-  onCleanup(() => {
-    if (frame !== undefined) cancelAnimationFrame(frame)
-  })
 
   return (
     <Show when={split.ready()} fallback={<SessionLoading />}>
@@ -329,28 +311,40 @@ export function SessionSplitView(props: { render: (tab?: SessionTab) => JSX.Elem
             class="flex max-h-24 min-w-0 flex-1 flex-wrap gap-1 overflow-y-auto rounded-[8px] border border-v2-border-border-muted bg-v2-background-bg-base p-1"
           >
             <Key each={split.panes()} by={tabKey}>
-              {(tab) => (
-                <div class="flex max-w-full min-w-0 items-center gap-0.5">
-                  <Button
-                    size="small"
-                    variant={isActive(tab()) ? "neutral" : "ghost-muted"}
-                    aria-pressed={isActive(tab())}
-                    class="max-w-56 min-w-0"
-                    onClick={() => split.select(tab())}
-                  >
-                    <span dir="auto" class="truncate">
-                      {name(tab())}
-                    </span>
-                  </Button>
-                  <IconButton
-                    variant="ghost-muted"
-                    size="small"
-                    icon={<Icon name="close" />}
-                    aria-label={language.t("session.split.remove", { title: name(tab()) })}
-                    onClick={() => split.remove(tab())}
-                  />
-                </div>
-              )}
+              {(tab) => {
+                const project = createMemo(() => {
+                  const ctx = global.serverCtx(tab().server)
+                  const session = ctx?.data.session.get(id(tab())) ?? ctx?.data.session.get(tab().sessionId)
+
+                  return session && ctx?.projects.forSession(session)
+                })
+
+                return (
+                  <div class="flex max-w-full min-w-0 items-center gap-0.5">
+                    <Button
+                      size="small"
+                      variant={isActive(tab()) ? "neutral" : "ghost-muted"}
+                      aria-pressed={isActive(tab())}
+                      class="max-w-56 min-w-0"
+                      onClick={() => split.select(tab())}
+                    >
+                      <Show when={project()}>
+                        {(value) => <ProjectIcon project={value()} class="size-4 shrink-0" aria-hidden="true" />}
+                      </Show>
+                      <span dir="auto" class="truncate">
+                        {name(tab())}
+                      </span>
+                    </Button>
+                    <IconButton
+                      variant="ghost-muted"
+                      size="small"
+                      icon={<Icon name="close" />}
+                      aria-label={language.t("session.split.remove", { title: name(tab()) })}
+                      onClick={() => split.remove(tab())}
+                    />
+                  </div>
+                )
+              }}
             </Key>
           </div>
         </div>
@@ -422,7 +416,7 @@ export function SessionSplitView(props: { render: (tab?: SessionTab) => JSX.Elem
                         size={size()}
                         min={paneSize.minWidth}
                         max={max()}
-                        onResize={(value) => drag(index(), value)}
+                        onResize={(value) => setPreview(resizedShares(index(), value))}
                         onDraggingChange={(dragging) => {
                           if (!dragging) finishDrag()
                         }}

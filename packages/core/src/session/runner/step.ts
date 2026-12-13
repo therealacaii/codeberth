@@ -55,6 +55,7 @@ interface Input {
   readonly assistantMessageID: SessionMessage.ID
   readonly agent: Agent.ID
   readonly model: SessionRunnerModel.Resolved
+  readonly quotaPrimary?: SessionRunnerModel.Resolved["ref"]
   readonly prepared: Omit<SessionModelRequest.Prepared, "event">
   /** Set when this attempt runs because an earlier one in the step scheduled a retry. */
   readonly retryAttempt?: number
@@ -62,6 +63,7 @@ interface Input {
     cause: AIError,
     error: SessionError.Error,
     retry: boolean,
+    clean: boolean,
   ) => Effect.Effect<{ readonly retry: false } | SessionRunnerRetry.Decision>
   readonly recoverContinuation: boolean
   /** A tool whose successful call ends this turn without another model step. */
@@ -106,6 +108,7 @@ export const make = Effect.gen(function* () {
       assistantMessageID: input.assistantMessageID,
       agent: input.agent,
       model: input.model.ref,
+      quotaPrimary: input.quotaPrimary,
       metadataKey,
       pendingSnapshot: Fiber.join(pendingStartSnapshot),
       started,
@@ -339,6 +342,7 @@ export const make = Effect.gen(function* () {
                   llmFailure,
                   llmError,
                   llmFailure.isRetryable || (recorded.outputStarted && isInterruptedStream(llmFailure)),
+                  !recorded.outputStarted && !toolRuns.length && !streamInterrupted && !tools.interrupted,
                 ),
               )
             : undefined

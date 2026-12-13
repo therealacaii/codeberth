@@ -1,4 +1,5 @@
 import type { ServerConnection } from "@/runtime/server/registry"
+import type { FolderSettings } from "@/runtime/folder-store"
 import { TAB_GROUP_COLORS, type TabGroupColor } from "@/shell/titlebar/tab-groups"
 
 export const NAVIGATION_MODES = ["tabs", "sessions"] as const
@@ -204,6 +205,15 @@ export type GroupColor = TabGroupColor
 
 export type NavigationGroup = { id: string; name: string; color: GroupColor }
 
+export type ChatFolder = {
+  settings?: FolderSettings
+  id: string
+  project: string
+  name: string
+  members: string[]
+  archived: { id: string; title: string }[]
+}
+
 export type NavigationGroups = {
   groups: NavigationGroup[]
   /** Session key → group id. Membership lives on the session, so closing a tab keeps it. */
@@ -223,6 +233,7 @@ export type NavigationViewState = {
 }
 
 export type ViewInput = {
+  folders?: ChatFolder[]
   sessions: NavSession[]
   drafts: NavDraft[]
   /** Pinned sessions in display order (flattened from `navigation.pins`). A pin is independent of its group. */
@@ -265,7 +276,7 @@ export type SessionRow = {
   archived: boolean
   /** Running sessions among its descendants, for the "Running subagents" row item; undefined reads as 0. */
   runningChildren?: number
-  /** Inline expansion controls for parents whose displayed children end on this row. */
+  /** Collapse after the parent, or show all after the last visible descendant. */
   more?: { parent: NavigationKey; count: number; depth: number; expanded: boolean }[]
 }
 
@@ -285,10 +296,19 @@ export type StatusSection = (typeof STATUS_SECTIONS)[number]
  * or to the data's own name. Undefined for headerless sections (drafts, the ungrouped main list).
  */
 export type SectionHeading =
+  | { type: "folder"; folder: ChatFolder; server: ServerConnection.Key; projectID: string; status: Status }
   | { type: "pinned" }
   | { type: "status"; status: StatusSection }
   /** `projectID` undefined is "No project". `name` falls back to the project id. */
-  | { type: "project"; server: ServerConnection.Key; projectID: string | undefined; name: string; pinned?: boolean }
+  | {
+      type: "project"
+      server: ServerConnection.Key
+      projectID: string | undefined
+      name: string
+      pinned?: boolean
+      /** Project section that owns pagination when folders precede the loose chats. */
+      continuation?: string
+    }
   | { type: "server"; server: ServerConnection.Key; name: string }
   | { type: "group"; group: NavigationGroup }
   | { type: "running" }

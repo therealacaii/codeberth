@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **أدوات تدقيق الشيفرة وفحص الأنواع والتكامل المستمر (CI).** من المجلد الجذر، شغّل `bun install --frozen-lockfile`، ثم `bun run check` (يشمل Oxlint وast-grep وفحص أنواع الحزم باستخدام Turbo)، واستخدم `bun run lint:changed "$base"` لتدقيق ملفات TypeScript المعدّلة الخاصة بالواجهة الرسومية. تُشغّل اختبارات الوحدات من مجلدات الحزم، مثل `cd packages/core && bun test test/personal-memory.test.ts`. لم يُضبط GitHub Actions في المستودع العام. عند تثبيت Husky، يشغّل [خطّاف ما قبل الدفع](../.husky/pre-push) أداة تدقيق الملفات المعدّلة والفحص العام. يُبنى الإصدار محليًا ويُتحقّق من التشغيل من صورة DMG في ملف تعريف منفصل. لم تُنشر نتائج تشغيل مجموعة اختبارات المشروع الأصلي كاملةً.
 
-[العودة إلى نظرة عامة على Codeberth](../README.ar.md)
+[العودة إلى نظرة عامة على Codeberth](readme/README.ar.md)

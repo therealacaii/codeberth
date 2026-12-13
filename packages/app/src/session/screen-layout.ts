@@ -1,4 +1,4 @@
-import { createMemo, type Accessor } from "solid-js"
+import { batch, createMemo, createSignal, type Accessor } from "solid-js"
 import { createStore } from "solid-js/store"
 import { createResizeObserver } from "@solid-primitives/resize-observer"
 import { createSizing } from "./helpers"
@@ -77,8 +77,12 @@ export function createSessionScreenLayout(
   })
 
   const splitSide = createMemo(() => tabsOpen() && input.wide())
+  const [preview, setPreview] = createSignal<number>()
 
   const resizedWidth = createMemo(() => {
+    const drag = preview()
+
+    if (drag !== undefined) return drag
     const current = sized()
     const width = available()
 
@@ -100,6 +104,9 @@ export function createSessionScreenLayout(
 
   const panelWidth = createMemo(() => {
     if (!tabsOpen() || stacked()) return "100%"
+    const drag = preview()
+
+    if (drag !== undefined) return `${drag}px`
     const current = sized()
 
     if (current) return sidePanelWidthCss(current.width)
@@ -145,12 +152,20 @@ export function createSessionScreenLayout(
       resizedWidth,
       width: panelWidth,
       /** A drag to this chat panel width: the shown panel keeps the side width it leaves, else the conversation does. */
-      resize(width: number) {
+      resize: setPreview,
+      finish() {
+        const width = preview()
+
+        if (width === undefined) return
         const current = sized()
         const space = available()
 
-        if (current && space !== undefined) return current.resize(space - width)
-        view().session.resize(width)
+        batch(() => {
+          setPreview(undefined)
+
+          if (current && space !== undefined) return current.resize(space - width)
+          view().session.resize(width)
+        })
       },
     },
     side: {

@@ -89,7 +89,7 @@ function ProjectInstructionsEditor(props: {
   const [latest, setLatest] = createSignal<string>()
 
   return (
-    <Dialog>
+    <Dialog class="[&_[data-slot=dialog-footer]]:flex-wrap">
       <DialogHeader>
         <DialogTitleGroup
           title={language.t("project.instructions.title")}

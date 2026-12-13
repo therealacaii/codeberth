@@ -149,11 +149,21 @@ function MainShell(props: ParentProps) {
   const desktop = useDesktopLayout()
   const mobile = () => !desktop()
   const projectRail = isCodeberth && platform.platform === "desktop"
-  const projectMode = preferences.appearance.projectSidebarMode
+  const [sidebarPreview, setSidebarPreview] = createSignal<number>()
+  const [animateSidebar, setAnimateSidebar] = createSignal(false)
+
+  const projectMode = createMemo(() => {
+    const width = sidebarPreview()
+
+    if (width === undefined) return preferences.appearance.projectSidebarMode()
+
+    return width < 22 ? "hidden" : width < 90 ? "icons" : "full"
+  })
+
   const windowSize = createWindowSize()
   const projectWidthMax = () => Math.min(640, Math.max(136, windowSize.width - 224))
-  const projectFullWidth = () => Math.min(layout.tabsSidebar.width(), projectWidthMax())
-  const [sidebarDragging, setSidebarDragging] = createSignal(false)
+  const projectFullWidth = () => Math.min(Math.max(136, sidebarPreview() ?? layout.tabsSidebar.width()), projectWidthMax())
+  const projectWidth = () => sidebarPreview() ?? ({ full: projectFullWidth(), icons: 44, hidden: 0 })[projectMode()]
   let projectToggle: HTMLButtonElement | undefined
   let projectSidebar: HTMLElement | undefined
 
@@ -185,6 +195,7 @@ function MainShell(props: ParentProps) {
 
     if (projectSidebar?.contains(document.activeElement)) projectToggle?.focus({ preventScroll: true })
 
+    setAnimateSidebar(true)
     preferences.appearance.setProjectSidebarMode(nextProjectMode[projectMode()])
   }
 
@@ -260,7 +271,8 @@ function MainShell(props: ParentProps) {
 
   const peek = createSidebarPeek({
     enabled: () => !projectRail && verticalTabs(),
-    available: () => !projectRail && verticalTabs() && !preferences.appearance.sidebarOpen() && !sidebarMotion.present(),
+    available: () =>
+      !projectRail && verticalTabs() && !preferences.appearance.sidebarOpen() && !sidebarMotion.present(),
     open: preferences.appearance.sidebarOpen,
     aside: () => state.tabsAside,
     panel: () => state.tabsPanel,
@@ -344,12 +356,14 @@ function MainShell(props: ParentProps) {
     >
       <Titlebar
         verticalTabs={verticalTabs() ? { mount: state.tabsMount } : undefined}
-        projectRail={projectRail
-          ? {
-              actions: state.actionsMount,
-              projects: verticalTabs() && projectMode() === "icons" ? state.projectIconsMount : undefined,
-            }
-          : undefined}
+        projectRail={
+          projectRail
+            ? {
+                actions: state.actionsMount,
+                projects: verticalTabs() && projectMode() === "icons" ? state.projectIconsMount : undefined,
+              }
+            : undefined
+        }
       />
       <div class="relative flex flex-1 min-h-0 min-w-0 flex-row">
         {/* The empty inset above the panels moves the window, as the titlebar does. */}
@@ -395,13 +409,12 @@ function MainShell(props: ParentProps) {
             data-project-mode={projectMode()}
             data-focus-scope
             aria-label={language.t("home.projects")}
-            inert={projectMode() === "hidden"}
             class="relative z-10 h-full min-h-0 shrink-0"
             classList={{
               "transition-[width] duration-200 ease-out [html[data-motion=reduce]_&]:transition-none":
-                !sidebarDragging(),
+                animateSidebar(),
             }}
-            style={{ width: { full: `${projectFullWidth()}px`, icons: "44px", hidden: "0px" }[projectMode()] }}
+            style={{ width: `${projectWidth()}px` }}
           >
             <div class="absolute inset-0 overflow-clip">
               <div
@@ -418,19 +431,28 @@ function MainShell(props: ParentProps) {
                 />
               </Show>
             </div>
-            <Show when={projectMode() === "full"}>
-              <ResizeHandle
-                direction="horizontal"
-                size={projectFullWidth()}
-                min={136}
-                max={projectWidthMax()}
-                onResize={layout.tabsSidebar.resize}
-                onDraggingChange={(dragging) => {
-                  setSidebarDragging(dragging)
-                  setPanelResizing(dragging)
-                }}
-              />
-            </Show>
+            <ResizeHandle
+              direction="horizontal"
+              size={projectWidth()}
+              min={0}
+              max={projectWidthMax()}
+              onResize={setSidebarPreview}
+              onDraggingChange={(dragging) => {
+                setPanelResizing(dragging)
+
+                if (dragging) return setAnimateSidebar(false)
+                const width = sidebarPreview()
+
+                if (width === undefined) return
+                // Snap only on release so the divider stays under the pointer.
+                const mode = projectMode()
+
+                if (mode !== preferences.appearance.projectSidebarMode()) preferences.appearance.setProjectSidebarMode(mode)
+
+                if (mode === "full") layout.tabsSidebar.resize(Math.max(136, width))
+                setSidebarPreview(undefined)
+              }}
+            />
           </aside>
         </Show>
         <Show when={!projectRail && verticalTabs()}>

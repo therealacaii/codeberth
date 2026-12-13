@@ -14,6 +14,7 @@ import {
   InvalidProviderOutputError,
   InvalidRequestError,
   RateLimitError,
+  QuotaExceededError,
   UnknownProviderError,
   type UserMessage,
   TextPart,
@@ -106,6 +107,10 @@ import { and, asc, desc, eq, sql } from "drizzle-orm"
 import { TestDatabase } from "./lib/database"
 import { testEffect } from "./lib/effect"
 import { promptLocationNode } from "./fixture/prompt-location"
+import { Quota } from "@opencode/core/quota"
+import { Rpc } from "@opencode/core/rpc"
+import { QuotaRecovery } from "@opencode/core/quota/recovery"
+import { KV } from "@opencode/core/kv"
 import { LocationServiceMap } from "@opencode/core/location-service-map"
 import { Expected } from "./lib/session-message"
 import { permissionLayer } from "./lib/permission"
@@ -248,6 +253,8 @@ const makeRunnerState = (compaction?: SessionRunnerModel.Resolved["compaction"])
     }).pipe(Effect.andThen(Deferred.succeed(barrier.release, undefined)), Effect.asVoid)
   return {
     currentModel: model,
+    catalog: [] as Model.Info[],
+    codexAccount: undefined as string | undefined,
     compaction,
     modelResolveHook: resolvesModel,
     systemBaseline: "Initial context",
@@ -377,14 +384,25 @@ const layer = Layer.unwrap(
       resolve: (session) =>
         state.modelResolveHook.pipe(
           Effect.map(() => {
+            const fallback = state.catalog.find(
+              (item) => item.providerID === session.model?.providerID && item.id === session.model.id,
+            )
+            if (fallback)
+              return SessionRunnerModel.resolved(
+                LanguageModel.update(model, { provider: fallback.providerID, id: fallback.id }),
+                { capabilities: fallback.capabilities, cost: fallback.cost, limit: fallback.limit },
+              )
             const selected = session.model?.id === "replacement" ? replacementModel : state.currentModel
-            return SessionRunnerModel.resolved(selected, {
-              capabilities: { tools: true, input: ["text", "image"], output: ["text"] },
-              cost: [],
-              limit: modelLimits.get(String(selected.id)) ?? defaultModelLimit,
-              variant: session.model?.variant,
-              compaction: state.compaction,
-            })
+            return {
+              codexAccount: state.codexAccount,
+              ...SessionRunnerModel.resolved(selected, {
+                capabilities: { tools: true, input: ["text", "image"], output: ["text"] },
+                cost: [],
+                limit: modelLimits.get(String(selected.id)) ?? defaultModelLimit,
+                variant: session.model?.variant,
+                compaction: state.compaction,
+              }),
+            }
           }),
         ),
     })
@@ -460,7 +478,7 @@ const layer = Layer.unwrap(
     const promptModels = Layer.mock(Model.Service, {
       get: () => Effect.undefined,
       all: () => Effect.succeed([]),
-      available: () => Effect.succeed([]),
+      available: () => Effect.succeed(state.catalog),
       default: () => Effect.undefined,
       small: () => Effect.undefined,
     })
@@ -539,6 +557,7 @@ const layer = Layer.unwrap(
         Database.node,
         Bus.node,
         Form.node,
+        KV.node,
         SessionProjector.node,
         SessionStore.node,
         SessionInbox.node,
@@ -559,6 +578,8 @@ const layer = Layer.unwrap(
         SessionCompaction.node,
         LayerNodePlatform.aiClient,
         SessionRunnerLLM.node,
+        Quota.node,
+        Rpc.node,
         SessionExecution.node,
         Session.node,
       ]),
@@ -7187,6 +7208,201 @@ describe("SessionRunnerLLM", () => {
     ])
   })
 
+  scenario("quota fallback keeps the primary selection and resumes with the same user message", function* (s) {
+    const zero = Money.USDPerMillionTokens.make(0)
+    const free = Model.Info.default(Provider.ID.make("opencode"), Model.ID.make("test-free"))
+    s.catalog.push({
+      ...free,
+      status: "active",
+      cost: [{ input: zero, output: zero, cache: { read: zero, write: zero } }],
+    })
+    const store = yield* SessionStore.Service
+    const failure = new AIError({ reason: new QuotaExceededError({ message: "Quota" }) })
+    yield* s.llm.push(Stream.fail(failure), TestLLM.text("Recovered", "fallback"))
+    yield* s.runPrompt("Keep context")
+    const messages = yield* s.messages
+    expect(messages.filter((message) => message.type === "user")).toHaveLength(1)
+    expect(messages.find((item) => item.type === "assistant")).toMatchObject({
+      type: "assistant",
+      model: { id: "test-free" },
+      experimental: { quotaPrimary: { id: model.id } },
+    })
+    expect(yield* store.lastModel(sessionID)).toMatchObject({ id: model.id })
+    yield* s.llm.push(TestLLM.text("Primary", "primary"))
+    yield* s.runPrompt("Continue")
+    expect(s.requests.map((item) => String(item.model.id))).toEqual([model.id, "test-free", model.id])
+  })
+
+  scenario("subscription fallback preserves a completed tool result and returns to the primary", function* (s) {
+    const rpc = yield* Rpc.Service
+    const dashboard = Rpc.define({
+      id: "opencode-quota-gui.dashboard",
+      methods: { quota: { input: Schema.Struct({ refresh: Schema.Boolean }), output: Schema.Unknown } },
+      events: {},
+    })
+    yield* rpc.register(dashboard, {
+      quota: ({ refresh }) =>
+        Effect.succeed({
+          stale: false,
+          providers: {
+            cards: [
+              {
+                providerId: "zai",
+                cardId: "plan",
+                errors: [],
+                // The subscription renewed outside the app since the dashboard was cached.
+                rows: [{ rowId: "week", resultType: "quota", percentRemaining: refresh ? 64 : 0 }],
+              },
+            ],
+          },
+        }),
+    })
+    const zero = Money.USDPerMillionTokens.zero
+    const plan = Model.Info.default(Provider.ID.make("zai-coding-plan"), Model.ID.make("plan-model"))
+    s.catalog.push({
+      ...plan,
+      status: "active",
+      cost: [{ input: zero, output: zero, cache: { read: zero, write: zero } }],
+    })
+    yield* s.llm.push(
+      TestLLM.toolCall("once", "echo", { text: "saved-result" }),
+      Stream.fail(new AIError({ reason: new QuotaExceededError({ message: "Quota" }) })),
+      TestLLM.text("Recovered", "plan"),
+      TestLLM.text("Back", "primary"),
+    )
+    yield* s.runPrompt("Read the file")
+    expect(s.executions).toEqual(["saved-result"])
+    expect(JSON.stringify(s.requests[2]?.messages)).toContain("Read the file")
+    expect(s.requests[2]?.messages.at(-1)).toMatchObject({ role: "tool" })
+    expect(JSON.stringify(s.requests[2]?.messages.at(-1))).toContain("saved-result")
+    yield* s.runPrompt("Continue")
+    expect(s.requests.map((item) => String(item.model.id))).toEqual([model.id, model.id, "plan-model", model.id])
+    expect(s.executions).toEqual(["saved-result"])
+  })
+
+  scenario("one account recovery wakes three sessions and a child before their quota timers", function* (s) {
+    const account = "shared-session-runner"
+    s.codexAccount = account
+    const third = Session.ID.make("ses_runner_third")
+    const child = Session.ID.make("ses_runner_child")
+    const ids = [sessionID, otherSessionID, third, child]
+    yield* insertSession(otherSessionID)
+    yield* insertSession(third)
+    yield* insertSession(child, sessionID)
+    const queued = yield* s.bus
+      .subscribe(SessionEvent.RetryScheduled)
+      .pipe(Stream.take(ids.length), Stream.runCollect, Effect.forkScoped({ startImmediately: true }))
+    const failure = new AIError({ reason: new QuotaExceededError({ message: "Quota", retryAfterMs: 600000 }) })
+    for (const id of ids) {
+      yield* s.session.prompt({ sessionID: id, text: "Read once", resume: false })
+      yield* s.llm.push(Stream.fail(failure))
+    }
+    const runs = yield* Effect.forEach(ids, (id) => s.session.resume(id).pipe(Effect.forkChild))
+    expect(new Set((yield* Fiber.join(queued)).map((event) => event.data.sessionID))).toEqual(new Set(ids))
+    yield* TestClock.adjust("1 second")
+    expect(s.requests).toHaveLength(4)
+    for (const id of ids) yield* s.llm.push(TestLLM.text("Done", id))
+    const calls: string[] = []
+    const client = {
+      read: () =>
+        Effect.succeed({
+          accountId: account,
+          ordinaryUsageAllowed: calls.length > 0,
+          rateLimits: { limitId: "codex", spendControlReached: false, rateLimitReachedType: "rate_limit_reached" },
+          rateLimitResetCredits: {
+            availableCount: 2,
+            credits: ["one", "two"].map((id) => ({
+              id,
+              grantedAt: 0,
+              expiresAt: null,
+              status: "available",
+              resetType: "codexRateLimits",
+            })),
+          },
+        }),
+      consume: (input: { creditId: string }) =>
+        Effect.sync(() => {
+          calls.push(input.creditId)
+          return { outcome: "reset" }
+        }),
+    }
+    expect(
+      yield* QuotaRecovery.recover(Effect.succeed(client), account, {
+        requestID: "group",
+        allowFreeResets: true,
+        reserve: 1,
+        maxIn24Hours: 1,
+      }),
+    ).toBe("reset")
+    yield* Effect.forEach(runs, (run) => Fiber.join(run))
+    expect(calls).toEqual(["one"])
+    expect(s.requests).toHaveLength(8)
+    for (const id of ids) {
+      const messages = yield* s.session.messages({ sessionID: id })
+      expect(messages.filter((item) => item.type === "user")).toHaveLength(1)
+      expect(messages.filter((item) => item.type === "assistant")).toHaveLength(1)
+    }
+  })
+
+  scenario("manual quota recovery waits for the selected action before retrying", function* (s) {
+    const quota = yield* Quota.Service
+    const forms = yield* Form.Service
+    yield* quota.strategies({ scope: "global", change: { profile: "manual" } })
+    const created = yield* s.bus
+      .subscribe(Form.Event.Created)
+      .pipe(Stream.take(1), Stream.runCollect, Effect.forkScoped({ startImmediately: true }))
+    const scheduled = yield* subscribeRetries(s)
+    const failure = new AIError({ reason: new QuotaExceededError({ message: "Quota", retryAfterMs: 2000 }) })
+    yield* s.llm.push(Stream.fail(failure), TestLLM.text("Recovered", "after-wait"))
+    const run = yield* s.runPrompt("Ask first").pipe(Effect.forkChild)
+    const form = (yield* Fiber.join(created))[0]!.data.form
+    expect(form.metadata?.quota).toBe(true)
+    expect(form.fields[0]).toMatchObject({ key: "recovery", options: [{ value: "wait" }, { value: "cancel" }] })
+    expect(s.requests).toHaveLength(1)
+    yield* forms.reply({ id: form.id, answer: { recovery: "wait" } })
+    yield* Queue.take(scheduled)
+    yield* TestClock.adjust("2 seconds")
+    yield* Fiber.join(run)
+    expect(s.requests).toHaveLength(2)
+  })
+
+  scenario("waits for the subscription window once when enabled", function* (s) {
+    const quota = yield* Quota.Service
+    yield* quota.strategies({ scope: "global", change: { strategy: "wait", enabled: true } })
+    yield* quota.strategies({ scope: "global", change: { minutes: 30 } })
+    yield* s.admit("Wait for quota")
+    const failure = new AIError({ reason: new QuotaExceededError({ message: "Quota", retryAfterMs: 1_200_000 }) })
+    yield* s.llm.push(Stream.fail(failure))
+    yield* s.llm.push(Stream.fail(failure))
+    const scheduled = yield* subscribeRetries(s)
+    const run = yield* s.resume.pipe(Effect.exit, Effect.forkChild)
+    yield* Queue.take(scheduled)
+    yield* TestClock.adjust("1199999 millis")
+    expect(s.requests).toHaveLength(1)
+    yield* TestClock.adjust("1 millis")
+    expect(Exit.isFailure(yield* Fiber.join(run))).toBe(true)
+    expect(s.requests).toHaveLength(2)
+  })
+
+  for (const phase of ["text", "tool", "over limit"] as const) {
+    scenario(`does not retry a subscription error after ${phase}`, function* (s) {
+      const quota = yield* Quota.Service
+      yield* quota.strategies({ scope: "global", change: { strategy: "wait", enabled: true } })
+      yield* quota.strategies({ scope: "global", change: { minutes: 1 } })
+      const failure = new AIError({
+        reason: new QuotaExceededError({ message: "Quota", retryAfterMs: phase === "over limit" ? 60_001 : 1000 }),
+      })
+      const events =
+        phase === "tool"
+          ? [StreamEvent.toolCall({ id: "before-quota", name: "echo", input: { text: "once" } })]
+          : [StreamEvent.textStart({ id: "partial" }), StreamEvent.textDelta({ id: "partial", text: "Partial" })]
+      yield* s.llm.push(phase === "over limit" ? Stream.fail(failure) : TestLLM.failAfter(failure, ...events))
+      expect(yield* s.runPrompt("Stop at quota").pipe(Effect.flip)).toBe(failure)
+      expect(s.requests).toHaveLength(1)
+      if (phase === "tool") expect(s.executions).toHaveLength(1)
+    })
+  }
+
   scenario("uses a larger provider retry-after delay", function* (s) {
     yield* s.admit("Retry rate limit")
     yield* s.llm.push(Stream.fail(rateLimited(5_000)))
@@ -7762,8 +7978,7 @@ describe("SessionRunnerLLM", () => {
         data: {
           error: {
             type: "provider.go-limit",
-            message:
-              "OpenCode Go 5 hour usage limit reached. Switch to a free model, or turn on Extra Usage on the Go page in OpenCode Console to keep going.",
+            message: "OpenCode Go 5 hour usage limit reached.",
             status: 429,
             response: { body },
             retryAfterMs: 3_600_000,

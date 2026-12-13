@@ -227,8 +227,8 @@ export function AutomationInspector(props: {
   return (
     <article class="flex w-full flex-col gap-7">
       {/* Header: 15px title + 13px status & inline schedule/trigger with divider */}
-      <header class="flex items-start justify-between gap-6 border-b-[0.5px] border-v2-border-border-base pb-6">
-        <div class="min-w-0 flex-1">
+      <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b-[0.5px] border-v2-border-border-base pb-6">
+        <div class="min-w-0 grow basis-48">
           <h2
             dir="auto"
             class="truncate text-[15px] leading-5 font-[560] tracking-[-0.13px] text-v2-text-text-base"
@@ -288,7 +288,7 @@ export function AutomationInspector(props: {
           </p>
         </div>
 
-        <div class="flex shrink-0 items-center gap-2">
+        <div class="flex max-w-full flex-wrap items-center gap-2">
           <Show when={row().status === "active" && !event()}>
             <Show
               when={props.running}
@@ -319,9 +319,9 @@ export function AutomationInspector(props: {
       <Show when={failed()}>
         <div
           role="alert"
-          class="flex items-start justify-between gap-4 rounded-[8px] bg-v2-background-bg-layer-01 px-4 py-3.5 shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]"
+          class="flex flex-wrap items-start justify-between gap-4 rounded-[8px] bg-v2-background-bg-layer-01 px-4 py-3.5 shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]"
         >
-          <div class="min-w-0 flex-1 text-[13px] leading-5 tracking-[-0.04px]">
+          <div class="min-w-0 grow basis-48 text-[13px] leading-5 tracking-[-0.04px]">
               <div class="font-[530] text-v2-state-fg-danger">
                 {row().status === "paused" ? statusLabel(row(), t) : t("automations.lastRunFailed")}
                 <Show when={row().lastRunAt}>
@@ -343,7 +343,7 @@ export function AutomationInspector(props: {
               </Show>
           </div>
 
-          <div class="flex shrink-0 items-center gap-2">
+          <div class="flex max-w-full flex-wrap items-center gap-2">
             <Button type="button" variant="neutral" size="small" onClick={props.onFixInSession}>
               {t("automations.action.fixInSession")}
             </Button>
@@ -429,7 +429,7 @@ export function AutomationInspector(props: {
       </Show>
 
       {/* Quiet footer metadata */}
-      <dl class="grid grid-cols-[88px_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1.5 border-t-[0.5px] border-v2-border-border-base pt-5 text-[12px] leading-5">
+      <dl class="grid grid-cols-[minmax(88px,min-content)_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1.5 border-t-[0.5px] border-v2-border-border-base pt-5 text-[12px] leading-5">
         <Show when={next()}>
           {(at) => (
             <>

@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Linter, controllo dei tipi e CI.** Dalla radice del repository, esegui `bun install --frozen-lockfile`, poi `bun run check` (che include Oxlint, ast-grep e il controllo dei tipi dei pacchetti tramite Turbo) e `bun run lint:changed "$base"` per i file TypeScript della GUI che sono stati modificati. I test unitari si eseguono dalle directory dei pacchetti, ad esempio con `cd packages/core && bun test test/personal-memory.test.ts`. Nel repository pubblico non sono configurate GitHub Actions. Se Husky è installato, l’[hook pre-push](../.husky/pre-push) esegue il lint sui file modificati e la verifica generale. La build della versione da pubblicare e la verifica dell’avvio dal DMG in un profilo separato vengono eseguite in locale. Non è stato pubblicato alcun risultato di un’esecuzione completa di tutti i test upstream.
 
-[Torna alla panoramica di Codeberth](../README.it.md)
+[Torna alla panoramica di Codeberth](readme/README.it.md)

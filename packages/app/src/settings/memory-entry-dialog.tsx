@@ -51,7 +51,7 @@ export function MemoryEntryDialog(props: {
           description={props.suggestion && language.t("settings.memory.proposalDescription")}
         />
       </DialogHeader>
-      <div class="flex flex-col gap-3 px-5">
+      <div class="flex w-full flex-col gap-3 px-5">
         <Show when={props.suggestion}>
           {(source) => (
             <div class="min-w-0 [overflow-wrap:anywhere]">

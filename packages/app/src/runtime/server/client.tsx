@@ -3,6 +3,7 @@ import { createClientConnection, type ClientConnectionStatus } from "@opencode/c
 import { createGlobalEmitter } from "@solid-primitives/event-bus"
 import { type Accessor, createEffect, on, onCleanup } from "solid-js"
 import { createApiForServer, type ServerApi } from "@/runtime/server/api"
+import { withFolders, type FolderStore } from "../folder-store"
 import { createMediaCache, type MediaCache } from "@/runtime/server/media"
 import { createToolFileCache, type ToolFileCache } from "@/runtime/server/tool-file"
 import { setMediaBlobLoader } from "@/runtime/persistence/drafts"
@@ -83,9 +84,20 @@ type ServerSDKBase = {
 // a controller, and so a transport, from the moment it is listed.
 const unready = { url: "http://127.0.0.1:0" }
 
-function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerScope): ServerSDKBase {
+function createServerSdkContextBase(
+  server: ServerConnection.Any,
+  scope: ServerScope,
+  folders?: FolderStore,
+): ServerSDKBase {
   const platform = usePlatform()
-  const transport = createServerTransport({ http: ServerConnection.http(server) ?? unready, fetch: platform.fetch })
+
+  const transport = createServerTransport({
+    http: ServerConnection.http(server) ?? unready,
+    fetch: platform.fetch,
+    folders,
+    serverKey: ServerConnection.key(server),
+  })
+
   const media = createMediaCache(() => transport.api)
   const toolFiles = createToolFileCache(() => transport.api, media)
   const serverKey = ServerConnection.key(server)
@@ -237,6 +249,8 @@ export interface ServerTransport {
 }
 
 export function createServerTransport(input: {
+  folders?: FolderStore
+  serverKey?: string
   http: ServerConnection.HttpBase
   fetch?: typeof globalThis.fetch
 }): ServerTransport {
@@ -247,10 +261,11 @@ export function createServerTransport(input: {
 
   // Keeps the endpoint as plain values: a plugin's endpoint can be a store proxy that already reads the next password,
   // and the client built here keeps the one it started with.
-  const build = (input: ServerConnection.HttpBase) => {
-    const http = { url: input.url, password: input.password }
+  const build = (endpoint: ServerConnection.HttpBase) => {
+    const http = { url: endpoint.url, password: endpoint.password }
+    const api = createApiForServer({ server: http, fetch: queue.fetch })
 
-    return { http, api: createApiForServer({ server: http, fetch: queue.fetch }) }
+    return { http, api: input.folders && input.serverKey ? withFolders(api, input.folders, input.serverKey) : api }
   }
 
   const state = { current: build(input.http) }
@@ -279,8 +294,12 @@ export type ServerSDK = ServerSDKBase & {
   ensureDirSdkContext: (directory: string) => ReturnType<typeof createDirSdkContext>
 }
 
-export function createServerSdkContext(server: ServerConnection.Any, scope: ServerScope): ServerSDK {
-  const sdk = createServerSdkContextBase(server, scope)
+export function createServerSdkContext(
+  server: ServerConnection.Any,
+  scope: ServerScope,
+  folders?: FolderStore,
+): ServerSDK {
+  const sdk = createServerSdkContextBase(server, scope, folders)
 
   return Object.assign(sdk, {
     ensureDirSdkContext: createRefCountMap((dir) => createDirSdkContext(dir, sdk)),

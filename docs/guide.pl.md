@@ -37,4 +37,4 @@ W lokalnej implementacji Codeberth sprawdza własne wydania w GitHub Releases pr
 
 Jeśli opublikowano nowsze wydanie z odpowiednim obrazem, wybierz **„Pobierz aktualizację”**. Po pobraniu zamknij Codeberth i zastąp aplikację w folderze „Aplikacje”. Pierwsze wydanie nie obejmuje automatycznej instalacji z ponownym uruchomieniem. Aktualizacja oryginalnego OpenCode również nie aktualizuje Codeberth.app: aplikacja wymaga osobnego wydania forka.
 
-[Przejdź do opisu Codeberth](../README.pl.md)
+[Przejdź do opisu Codeberth](readme/README.pl.md)

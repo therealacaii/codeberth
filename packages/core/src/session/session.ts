@@ -27,6 +27,7 @@ import { SessionExecution } from "./execution.js"
 import { SessionInbox } from "./inbox.js"
 import { SessionMessage } from "./message.js"
 import { SessionPrompt } from "./prompt.js"
+import { SessionFolder } from "./folder.js"
 import { CodeModeRepl } from "../codemode/repl.js"
 import { SessionRevert } from "./revert.js"
 import { SessionShell } from "./shell.js"
@@ -186,6 +187,11 @@ export const make = Effect.fn("Session.make")(function* () {
             // services, so projections see its config whoever called prompt.
             return yield* Effect.gen(function* () {
               const item = yield* restore(SessionPrompt.prepare({ session, messageID, input }))
+              const folder =
+                input.inheritFolder && session.parentID
+                  ? yield* SessionFolder.read(database.db, session.parentID)
+                  : input.folder
+              if (folder) yield* SessionFolder.stage(database.db, session, messageID, folder)
               // Commit a staged revert only after preparation succeeds, before admitting new work.
               if (session.revert) yield* SessionRevert.commit(bus, session)
               return yield* admission.admit({
@@ -318,7 +324,8 @@ export const make = Effect.fn("Session.make")(function* () {
     if (session.outcome !== "failed" || session.time.archived || session.revert) return
 
     const [failure] = yield* store.messages({ sessionID, type: "idle", limit: 1 }).pipe(Effect.orDie)
-    if (failure?.id !== failureID || failure.type !== "idle" || !SessionError.canResumeAfterFailure(failure.error)) return
+    if (failure?.id !== failureID || failure.type !== "idle" || !SessionError.canResumeAfterFailure(failure.error))
+      return
 
     yield* execution.resume(sessionID, { continued: true, startIfIdle: true }).pipe(Effect.orDie)
   })

@@ -200,6 +200,8 @@ export type Platform = PlatformBase &
         os?: DesktopOS
         /** Stable platform window identity for window-scoped persistence */
         windowID: string
+        /** Final synchronous edits before Desktop flushes storage and disconnects the document. */
+        onBeforePageHide?(callback: () => void): () => void
         openDirectoryPickerDialog(opts?: OpenDirectoryPickerOptions): Promise<PickerPaths>
       }
   )

@@ -350,6 +350,13 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Бюджет моделі вичерпано · цю модель призупинено до скидання",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Використати безкоштовну модель",
   "ui.sessionTurn.budgetLimit.switchModel": "Змінити модель",
+  "ui.sessionTurn.ultra.burst": "Google тимчасово обмежив частоту запитів.",
+  "ui.sessionTurn.ultra.unavailable":
+    "Ця модель або функція недоступна в тарифі Google AI Ultra. Виберіть іншу модель Gemini або скористайтеся ключем API Gemini.",
+  "ui.sessionTurn.ultra.monthly": "Вичерпано спільний місячний ліміт Google AI Ultra для сторонніх застосунків.",
+  "ui.sessionTurn.ultra.reset": "До відновлення: {{time}}.",
+  "ui.sessionTurn.ultra.next":
+    "Дочекайтеся відновлення ліміту або скористайтеся ключем API Gemini ({{key}}). Докладніше: {{guide}}",
   "ui.sessionTurn.goLimit.title": "Ви досягли ліміту використання OpenCode Go.",
   "ui.sessionTurn.goLimit.lineReset": "Ви досягли ліміту використання OpenCode Go. Його буде скинуто о {{time}}.",
   "dialog.usageExceeded.freeTier.reset": "Ваші безкоштовні повідомлення буде скинуто о {{time}}.",

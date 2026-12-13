@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **লিন্টার, টাইপ যাচাই ও CI।** রিপোজিটরির রুট থেকে `bun install --frozen-lockfile` চালান, তারপর `bun run check` (এর মধ্যে Oxlint, ast-grep এবং Turbo দিয়ে প্যাকেজগুলোর টাইপ যাচাই অন্তর্ভুক্ত) এবং পরিবর্তিত GUI TypeScript ফাইলগুলোর জন্য `bun run lint:changed "$base"` চালান। ইউনিট টেস্ট প্যাকেজের ডিরেক্টরি থেকে চালানো হয়, যেমন `cd packages/core && bun test test/personal-memory.test.ts`। প্রকাশ্য রিপোজিটরিতে GitHub Actions কনফিগার করা নেই। Husky ইনস্টল থাকলে [pre-push হুক](../.husky/pre-push) পরিবর্তিত ফাইলগুলোর লিন্টার ও সামগ্রিক যাচাই চালায়। রিলিজ বিল্ড করা এবং আলাদা প্রোফাইলে DMG থেকে অ্যাপ চালু হয় কি না যাচাই করা—দুটিই লোকালি করা হয়। আপস্ট্রিমের সব টেস্ট চালানোর পূর্ণাঙ্গ ফলাফল প্রকাশ করা হয়নি।
 
-[Codeberth-এর পরিচিতিতে ফিরুন](../README.bn.md)
+[Codeberth-এর পরিচিতিতে ফিরুন](readme/README.bn.md)

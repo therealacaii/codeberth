@@ -38,6 +38,7 @@ import { ExternalLink } from "@/runtime/platform/external-link"
 import { useData } from "@/runtime/server/current"
 import { useWorkspaceLocation } from "@/workspaces/location"
 import { createModelUsage, ModelUsageTag } from "@/usage/model"
+import { showFreeModels } from "@/usage/limits"
 import { DialogUsage } from "@/usage/dialog"
 import {
   createDialogFlyoutState,
@@ -112,6 +113,10 @@ const ModelList: Component<{
 }> = (props) => {
   const language = useLanguage()
   const usage = createModelUsage({ refresh: true })
+  const data = useData()
+  const location = useWorkspaceLocation()
+  const limits = () => data.location.usage.limits(location().ref)
+  const groupTogether = () => !showFreeModels(limits())
 
   const controller = createModelSelectorController({
     model: props.model,
@@ -135,7 +140,7 @@ const ModelList: Component<{
 
   // Rows in display order: ProviderModelSections lists the free models last.
   const visibleModels = () => {
-    const split = splitFreeModels(modelGroups())
+    const split = splitFreeModels(modelGroups(), groupTogether())
 
     return [
       ...split.groups.flatMap((group) => (expanded(group.category) ? group.items : [])),
@@ -205,11 +210,13 @@ const ModelList: Component<{
                     placement="right-start"
                     gutter={12}
                     openDelay={0}
-                    value={<ModelTooltip model={item} latest={item.latest} free={isFreeModel(item)} v2 />}
+                    value={
+                      <ModelTooltip model={item} latest={item.latest} free={!groupTogether() && isFreeModel(item)} v2 />
+                    }
                   >
                     <span class="min-w-0 truncate">{item.name}</span>
                   </Tooltip>
-                  <Show when={isFreeModel(item)}>
+                  <Show when={!groupTogether() && isFreeModel(item)}>
                     <Badge class="shrink-0">{language.t("model.tag.free")}</Badge>
                   </Show>
                   <Show when={item.latest}>
@@ -286,6 +293,7 @@ const ModelList: Component<{
           >
             <ProviderModelSections
               groups={modelGroups()}
+              go={groupTogether()}
               expanded={expanded}
               disabled={store.search.length > 0}
               onExpandedChange={(key, value) => setStore("collapsed", key, !value)}
@@ -602,7 +610,8 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
   const go = () => controller.all().some((item) => item.provider.id === "opencode-go")
 
   // Loaded with the budgets above. Only a workspace the member subscribes to Go in has an allowance.
-  const goUsage = () => data.location.usage.limits(location().ref)?.go
+  const limits = () => data.location.usage.limits(location().ref)
+  const groupTogether = () => !showFreeModels(limits())
 
   // `navigated`: the arrows have moved through the results since the query last changed.
   const [query, setQuery] = createStore({ search: "", navigated: false })
@@ -620,6 +629,7 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
 
   const sections = createMemo(() =>
     pickerSections({
+      go: groupTogether(),
       groups: controller.groups(controller.models(query.search)),
       favorites: controller.favorites(),
       recent: controller.recent(),
@@ -1135,7 +1145,7 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
             <span class="min-w-0 shrink-[999] truncate text-v2-text-text-faint">{item().provider.name}</span>
           </Show>
           {/* The Free group's header already says so. */}
-          <Show when={isFreeModel(item()) && row.model.list !== "free"}>
+          <Show when={!groupTogether() && isFreeModel(item()) && row.model.list !== "free"}>
             <Badge class="shrink-0">{language.t("model.tag.free")}</Badge>
           </Show>
           <Show when={item().latest}>
@@ -1238,7 +1248,7 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
                     provider={row.item.provider.name}
                     accounts={accounts()}
                     go={go()}
-                    usage={goUsage()}
+                    usage={limits()?.go}
                     onActivate={(account) =>
                       void accountActions.activate({
                         integrationID: CONSOLE_INTEGRATION,

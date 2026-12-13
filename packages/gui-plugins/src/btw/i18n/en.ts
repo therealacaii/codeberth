@@ -1,4 +1,8 @@
 export default {
+  separate: "Continue as a separate session",
+  "separate.detail":
+    "A new tab will contain a copy of the conversation and sent files. Your draft and unsent files stay in the side chat.",
+  "files.limit": "Attachments must total 20 MB or less.",
   "command.description": "Ask in a separate chat without adding to the main conversation.",
   "command.quoteDescription": "About this excerpt: {{quote}}",
   "tab.title": "/btw",

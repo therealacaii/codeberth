@@ -60,6 +60,7 @@ export const PersistentPtyHandler = HttpApiBuilder.group(Api, "server.experiment
     return handlers
       .handle("projectInstructions.get", (ctx) => projectInstructions(ctx.params.projectID).pipe(Effect.provideService(LocationServiceMap.Service, locations), Effect.catchTag("ConflictError", Effect.die)))
       .handle("projectInstructions.save", (ctx) => projectInstructions(ctx.params.projectID, ctx.payload).pipe(Effect.provideService(LocationServiceMap.Service, locations)))
+      .handle("memory.status", () => Effect.succeed({ available: memory.available }))
       .handle("memory.get", () => memory.get())
       .handle("memory.save", (ctx) => memory.save(ctx.payload))
       .handle("memory.preview", (ctx) => memory.preview(ctx.query.projectID))

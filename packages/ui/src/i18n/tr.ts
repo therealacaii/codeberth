@@ -322,6 +322,13 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Model bütçesine ulaşıldı · bu model sıfırlanana kadar duraklatıldı",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Ücretsiz bir model kullan",
   "ui.sessionTurn.budgetLimit.switchModel": "Model değiştir",
+  "ui.sessionTurn.ultra.burst": "Google istek sıklığını geçici olarak sınırlıyor.",
+  "ui.sessionTurn.ultra.unavailable":
+    "Bu model veya özellik Google AI Ultra kapsamında değil. Başka bir Gemini modeli seçin veya Gemini API anahtarı kullanın.",
+  "ui.sessionTurn.ultra.monthly": "Üçüncü taraf uygulamaların paylaştığı aylık Google AI Ultra sınırına ulaştınız.",
+  "ui.sessionTurn.ultra.reset": "{{time}} sonra sıfırlanacak.",
+  "ui.sessionTurn.ultra.next":
+    "Sıfırlanmasını bekleyin veya Gemini API anahtarı kullanın ({{key}}). Ayrıntılar: {{guide}}",
   "ui.sessionTurn.goLimit.title": "OpenCode Go kullanım sınırınıza ulaştınız.",
   "ui.sessionTurn.goLimit.lineReset": "OpenCode Go kullanım sınırınıza ulaştınız. {{time}} itibarıyla sıfırlanır.",
   "dialog.usageExceeded.freeTier.reset": "Ücretsiz mesajlarınız {{time}} itibarıyla sıfırlanır.",

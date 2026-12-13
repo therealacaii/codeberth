@@ -112,7 +112,7 @@
     }
   }
 
-  [data-slot="session-activity-stop"] {
+  [data-slot="session-activity-actions"] {
     visibility: hidden;
   }
 
@@ -122,7 +122,7 @@
     [data-highlighted],
     :has([data-slot="session-activity-stop"][aria-disabled="true"])
   ) {
-    [data-slot="session-activity-stop"] {
+    [data-slot="session-activity-actions"] {
       visibility: visible;
     }
 
@@ -137,7 +137,7 @@
       min-height: 44px;
     }
 
-    [data-slot="session-activity-stop"] {
+    [data-slot="session-activity-actions"] > button {
       min-width: 44px;
       min-height: 44px;
     }
@@ -147,7 +147,7 @@
       gap: 2px;
     }
 
-    [data-slot="session-activity-stop"],
+    [data-slot="session-activity-actions"],
     [data-component="menu-v2-item"]:is(:hover, [data-highlighted]) [data-slot="session-activity-elapsed"] {
       visibility: visible;
     }

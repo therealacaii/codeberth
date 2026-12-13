@@ -1,7 +1,49 @@
 import { createMemo, Show } from "solid-js"
 import { Card } from "@opencode/ui/card"
 import { Icon } from "@opencode/ui/icon"
+import { useI18n, type UiI18n } from "@opencode/ui/context/i18n"
 import { LinkedText } from "./linked-text"
+
+// Match only the normalized messages from the Google plan provider, not raw API errors.
+export function googlePlanMessage(message: string, i18n: UiI18n) {
+  if (message === "Google is limiting requests right now. Retrying shortly.")
+    return i18n.t("ui.sessionTurn.ultra.burst")
+
+  if (
+    message ===
+    "This model or feature isn't available on the Google AI Ultra plan. Switch to another Gemini model or use a Gemini API key."
+  )
+    return i18n.t("ui.sessionTurn.ultra.unavailable")
+
+  const monthly =
+    /^You've reached your monthly Google AI Ultra allowance in third-party apps\.(?: It resets in ([\d dhm]+)\.)? Switch to a Gemini API key \(https:\/\/aistudio\.google\.com\/apikey\) or wait for it to reset\. Learn more: https:\/\/ai\.dev\/connect$/.exec(
+      message,
+    )
+
+  if (!monthly) return message
+
+  const units = { d: "day", h: "hour", m: "minute" }
+
+  const time = monthly[1]
+    ?.split(" ")
+    .flatMap((part) => {
+      const count = Number(part.slice(0, -1))
+      const suffix = part.slice(-1)
+
+      if (!count || (suffix !== "d" && suffix !== "h" && suffix !== "m")) return []
+
+      return [new Intl.NumberFormat(i18n.locale(), { style: "unit", unit: units[suffix] }).format(count)]
+    })
+    .join(" ")
+
+  return [
+    i18n.t("ui.sessionTurn.ultra.monthly"),
+    time && i18n.t("ui.sessionTurn.ultra.reset", { time }),
+    i18n.t("ui.sessionTurn.ultra.next", { key: "https://aistudio.google.com/apikey", guide: "https://ai.dev/connect" }),
+  ]
+    .filter(Boolean)
+    .join(" ")
+}
 
 export function SessionErrorMessage(props: { message: string; links?: boolean }) {
   const content = createMemo(() => {
@@ -28,12 +70,14 @@ export function SessionErrorMessage(props: { message: string; links?: boolean })
 }
 
 export function SessionError(props: { message: string }) {
+  const i18n = useI18n()
+
   return (
     <Card variant="error" class="error-card" data-kind="session-error-card">
       <div class="flex w-full min-w-0 items-start gap-2">
         <Icon name="outline-hexagonal-warning" class="shrink-0 text-v2-state-fg-danger" />
         <div class="min-w-0">
-          <SessionErrorMessage message={props.message} links />
+          <SessionErrorMessage message={googlePlanMessage(props.message, i18n)} links />
         </div>
       </div>
     </Card>

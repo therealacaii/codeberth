@@ -36,5 +36,8 @@ export function path(raw: string, sessionID: string) {
       new TypeError(`Invalid opencode URI "${raw}": use opencode:///api/..., for example "opencode:///api/session".`),
     )
   const pathname = parsed.pathname.replace(/^\/api\/session\/current(?=\/|$)/, `/api/session/${sessionID}`)
+  // The internal fetch carries the server's own authority. Only the quota tools apply session policy.
+  if (/^\/api\/experimental\/usage\/(reset|strategies|subscriptions|glmInventory)(\/|$)/.test(pathname))
+    return Effect.fail(new TypeError("Use the session's quota tools for subscription requests."))
   return Effect.succeed(`${pathname}${parsed.search}`)
 }

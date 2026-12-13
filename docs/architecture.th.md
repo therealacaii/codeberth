@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **ลินเตอร์ การตรวจสอบชนิดข้อมูล และ CI.** จากไดเรกทอรีราก ให้รัน `bun install --frozen-lockfile` แล้วรัน `bun run check` (รวม Oxlint, ast-grep และการตรวจสอบชนิดข้อมูลของแพ็กเกจผ่าน Turbo) และ `bun run lint:changed "$base"` สำหรับไฟล์ TypeScript ของ GUI ที่มีการเปลี่ยนแปลง ให้รันการทดสอบหน่วยจากไดเรกทอรีของแต่ละแพ็กเกจ เช่น `cd packages/core && bun test test/personal-memory.test.ts` รีโพซิทอรีสาธารณะไม่ได้ตั้งค่า GitHub Actions ไว้ หากติดตั้ง Husky ไว้ [ฮุก pre-push](../.husky/pre-push) จะรันลินเตอร์กับไฟล์ที่เปลี่ยนแปลงและรันการตรวจสอบโดยรวม การบิลด์รุ่นเผยแพร่และการทดสอบเปิดแอปจาก DMG โดยใช้โปรไฟล์แยกจะทำในเครื่อง ไม่มีการเผยแพร่ผลการรันชุดทดสอบต้นทางทั้งหมด
 
-[ไปยังภาพรวมของ Codeberth](../README.th.md)
+[ไปยังภาพรวมของ Codeberth](readme/README.th.md)

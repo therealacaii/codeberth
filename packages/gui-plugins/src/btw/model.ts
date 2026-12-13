@@ -2,9 +2,18 @@ import { batch, createSignal, onCleanup, untrack } from "solid-js"
 import { createStore } from "solid-js/store"
 import { showToast } from "@opencode/ui/toast"
 import { uuid } from "@opencode/util/uuid"
+import { isServiceUnavailableError, type JsonValue } from "@opencode/client/promise"
 import type { MountedSession, SessionRef, SetupContext } from "@opencode/plugin/gui"
 import type Btw from "./index"
-import { btwChatView, btwTabView, createBtwState, transitionBtw, type BtwEffect, type BtwEvent } from "./machine"
+import {
+  btwChatView,
+  btwTabView,
+  createBtwState,
+  transitionBtw,
+  type BtwEffect,
+  type BtwEvent,
+  type BtwFile,
+} from "./machine"
 
 const instructions = [
   "The user is asking a side question about the main conversation. They may follow up in the same side chat.",
@@ -19,13 +28,18 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
   const inFlight = new Map<number, AbortController>()
   // Tabs whose answer or failure arrived while they were open but not shown, by `${session key}\n${tab id}`.
   const [unread, setUnread] = createStore<Record<string, boolean | undefined>>({})
-  const [drafts, setDrafts] = createStore<Record<string, string | undefined>>({})
+  const [opening, setOpening] = createStore<Record<string, boolean | undefined>>({})
+  const stored = (session: SessionRef, id: string) => saved(session)?.find((item) => item.id === id)
 
   const saved = (session: SessionRef) => {
     const store = ctx.stores.chats(session)
 
     return store.ready() ? (store.value?.chats ?? []) : undefined
   }
+
+  // A plain open switches to the mobile view. Desktop selects without replacing a preview tab.
+  const open = (session: SessionRef, id: string) =>
+    ctx.layout.open(`${ctx.id}:${id}`, session, ctx.layout.narrow() ? undefined : { tab: "select" })
 
   // Effects act on `session`, the session of the action or request that caused the event.
   const dispatch = (event: BtwEvent, session?: MountedSession) => {
@@ -70,7 +84,7 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
     }
 
     if (effect.type === "open-tab") {
-      ctx.layout.open(`${ctx.id}:${effect.id}`, session, { tab: "select" })
+      open(session, effect.id)
 
       return
     }
@@ -96,7 +110,13 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
       store.update((draft) => {
         const chat = draft.chats.find((item) => item.id === effect.id)
 
-        if (chat) (chat.followUps ??= []).push({ ...effect.turn })
+        if (!chat) return
+        chat.draft = undefined
+        chat.attachments = undefined
+
+        const { files, ...turn } = effect.turn
+
+        ;(chat.followUps ??= []).push({ ...turn, files: files?.map((file) => ({ ...file })) })
       })
 
       return
@@ -157,25 +177,31 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
       )
     }
 
-    session.server.client.session
-      .generate(
-        {
-          sessionID: session.id,
-          prompt: [...prompt, effect.question].join("\n\n"),
-        },
-        { signal: AbortSignal.any([ctx.signal, controller.signal]) },
-      )
-      .then(
-        (reply) => {
-          if (ctx.signal.aborted) return
-          settle({ type: "generate.succeeded", ...result, text: reply.text, now: Date.now() })
-        },
-        (cause) => {
-          if (ctx.signal.aborted) return
-          const message = cause instanceof Error ? cause.message : String(cause)
-          settle({ type: "generate.failed", ...result, message })
-        },
-      )
+    const files = [...(effect.history ?? []), effect].flatMap((turn) =>
+      (turn.files ?? []).map((file) => ({ ...file, source: { type: "inline" as const } })),
+    )
+
+    const input = { sessionID: session.id, prompt: [...prompt, effect.question].join("\n\n") }
+    const options = { signal: AbortSignal.any([ctx.signal, controller.signal]) }
+    const client = session.server.client
+
+    const request = files.length
+      ? client.experimental.session.question({ ...input, files }, options)
+      : client.session.generate(input, options)
+
+    request.then(
+      (reply) => {
+        if (ctx.signal.aborted) return
+        settle({ type: "generate.succeeded", ...result, text: reply.text, now: Date.now() })
+      },
+      (cause) => {
+        if (ctx.signal.aborted) return
+        const failure = isServiceUnavailableError(cause) ? cause : undefined
+        const recoverable = failure?.service === "generation.network" || failure?.service === "generation.timeout"
+        const message = failure?.message ?? (cause instanceof Error ? cause.message : undefined)
+        settle({ type: "generate.failed", ...result, message, recoverable })
+      },
+    )
   }
 
   onCleanup(() => dispatch({ type: "disposed" }))
@@ -231,20 +257,114 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
 
   return {
     ask,
+    open,
     tab: (session: SessionRef, id: string) => btwTabView(state(), saved(session), session.key, id),
     view: (session: MountedSession, id: string) => btwChatView(state(), saved(session), session.key, id),
-    draft: (session: MountedSession, id: string) => drafts[`${session.key}\n${id}`] ?? "",
-    setDraft: (session: MountedSession, id: string, value: string) => setDrafts(`${session.key}\n${id}`, value),
-    send: (session: MountedSession, id: string) => {
+    stored,
+    draft: (session: MountedSession, id: string) => stored(session, id)?.draft ?? "",
+    setDraft: (session: MountedSession, id: string, value: string) =>
+      ctx.stores.chats(session).update((draft) => {
+        const chat = draft.chats.find((item) => item.id === id)
+
+        if (chat) chat.draft = value
+      }),
+    attach: (session: MountedSession, id: string, files: BtwFile[]) =>
+      ctx.stores.chats(session).update((draft) => {
+        const chat = draft.chats.find((item) => item.id === id)
+
+        if (chat) (chat.attachments ??= []).push(...files)
+      }),
+    detach: (session: MountedSession, id: string, index: number) =>
+      ctx.stores.chats(session).update((draft) => {
+        draft.chats.find((item) => item.id === id)?.attachments?.splice(index, 1)
+      }),
+    opening: (session: MountedSession, id: string) => opening[`${session.key}\n${id}`],
+    separate: async (session: MountedSession, id: string) => {
       const key = `${session.key}\n${id}`
-      const question = drafts[key]?.trim()
+      const chat = stored(session, id)
+      const parent = session.server.data.session.get(session.id)
+
+      if (!chat || !parent || opening[key]) return
+      const show = (target: string) => ctx.tabs.open({ server: session.server.id, id: target }, { focus: true })
+
+      if (chat.sessionID) return show(chat.sessionID)
+      const now = Date.now()
+      const messages: JsonValue[] = []
+
+      for (const turn of [chat, ...(chat.followUps ?? [])]) {
+        const created = turn.created ?? now
+        const files = turn.files?.map((file) => ({ ...file, source: { type: "inline" } }))
+        const text = turn.quote ? `> ${turn.quote.replaceAll("\n", "\n> ")}\n\n${turn.question}` : turn.question
+
+        messages.push({ type: "user", id: `msg_${uuid()}`, text, time: { created }, ...(files && { files }) })
+
+        if (!turn.answer) continue
+        messages.push({
+          type: "assistant",
+          id: `msg_${uuid()}`,
+          agent: turn.agent ?? parent.agent ?? "build",
+          model: turn.model ?? parent.model ?? { providerID: "imported", id: "btw" },
+          content: [{ type: "text", text: turn.answer }],
+          finish: "stop",
+          time: { created, completed: created + (turn.duration ?? 0) },
+        })
+      }
+
+      setOpening(key, true)
+
+      try {
+        const confirmed = await ctx.dialogs.confirm({
+          title: ctx.t("separate"),
+          description: ctx.t("separate.detail"),
+          confirm: ctx.t("common.open"),
+        })
+
+        if (!confirmed || ctx.signal.aborted || !stored(session, id)) return
+
+        const child = await session.server.client.experimental.session.import(
+          {
+            info: {
+              id: `ses_${uuid()}`,
+              parentID: parent.id,
+              title: chat.question.slice(0, 100),
+              projectID: parent.projectID,
+              location: parent.location,
+              agent: parent.agent,
+              model: parent.model,
+              cost: 0,
+              tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
+              time: { created: now, updated: now },
+            },
+            location: parent.location,
+            messages,
+          },
+          { signal: ctx.signal },
+        )
+
+        if (ctx.signal.aborted) return
+        ctx.stores.chats(session).update((draft) => {
+          const entry = draft.chats.find((item) => item.id === id)
+
+          if (entry) entry.sessionID = child.id
+        })
+
+        if (ctx.layout.state(`${ctx.id}:${id}`, session) === "visible") show(child.id)
+      } catch {
+        if (!ctx.signal.aborted) showToast({ title: ctx.t("prompt.toast.sessionCreateFailed.title") })
+      } finally {
+        if (!ctx.signal.aborted) setOpening(key, undefined)
+      }
+    },
+    send: (session: MountedSession, id: string) => {
+      const chat = stored(session, id)
+      const question = chat?.draft?.trim()
 
       if (!question) return
-      const previous = untrack(state)
 
       dispatch(
         {
           type: "chat.continued",
+          files: chat?.attachments,
           sessionKey: session.key,
           id,
           question,
@@ -254,8 +374,6 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
         },
         session,
       )
-
-      if (untrack(state) !== previous) setDrafts(key, undefined)
     },
     retry: (session: MountedSession, id: string) => {
       dispatch(
@@ -276,7 +394,6 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
     /** Closing a tab forgets its question and answer. */
     remove: (session: MountedSession, id: string) => {
       setUnread(`${session.key}\n${id}`, undefined)
-      setDrafts(`${session.key}\n${id}`, undefined)
       dispatch({ type: "chat.removed", sessionKey: session.key, id }, session)
     },
     /** Ends the requests of sessions whose shell tab closed and forgets their chats. */
@@ -284,9 +401,6 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
       Object.keys(unread)
         .filter((key) => !keep.has(key.slice(0, key.lastIndexOf("\n"))))
         .forEach((key) => setUnread(key, undefined))
-      Object.keys(drafts)
-        .filter((key) => !keep.has(key.slice(0, key.lastIndexOf("\n"))))
-        .forEach((key) => setDrafts(key, undefined))
       dispatch({ type: "sessions.pruned", keep })
     },
   }

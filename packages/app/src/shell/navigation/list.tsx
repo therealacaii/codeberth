@@ -80,6 +80,8 @@ export type NavigationListProps = NavigationRowActions & {
 
 /** The group header menu; each item shows only when its handler is given. */
 export type NavigationGroupActions = {
+  folderMenu?: (heading: Extract<SectionHeading, { type: "folder" | "project" }>) => JSX.Element
+  folderDrop?: (project: string, folder?: string) => void
   onRenameGroup?: (id: string, name: string) => void
   onRecolorGroup?: (id: string, color: GroupColor) => void
   onUngroup?: (id: string) => void
@@ -339,10 +341,12 @@ export function NavigationList(props: NavigationListProps) {
           )}
         </Show>
         {props.actions}
-        <div class="flex items-center gap-1">
-          <div class="min-w-0 flex-1">{props.settingsAction}</div>
-          <div class="flex shrink-0 items-center pe-0.5">{props.options}</div>
-        </div>
+        <Show when={props.settingsAction || props.options}>
+          <div class="flex items-center gap-1">
+            <div class="min-w-0 flex-1">{props.settingsAction}</div>
+            <div class="flex shrink-0 items-center pe-0.5">{props.options}</div>
+          </div>
+        </Show>
       </div>
       <Show when={props.search} fallback={<div class="h-2 w-full shrink-0" aria-hidden="true" />}>
         <div class="flex w-full shrink-0 flex-col py-2">{props.search}</div>
@@ -429,6 +433,7 @@ function SectionView(props: {
   }
 
   const hasMenu = () =>
+    (props.section.heading?.type === "folder" && !!actions().folderMenu) ||
     (!!group() && !!(actions().onRenameGroup || actions().onRecolorGroup || actions().onUngroup)) ||
     (!!project() &&
       !!(
@@ -445,6 +450,7 @@ function SectionView(props: {
 
   const groupMenu = () => (
     <>
+      <Show when={destination()}>{(target) => actions().folderMenu?.(target())}</Show>
       <Show when={group()}>
         {(item) => <GroupMenuItems group={item()} actions={actions()} onRename={() => setRenaming(true)} />}
       </Show>
@@ -452,7 +458,26 @@ function SectionView(props: {
     </>
   )
 
-  const label = () => headingLabel(props.section.heading, (key) => language.t(key))
+  const label = () => {
+    const heading = props.section.heading
+
+    if (heading?.type === "project" && heading.continuation) return
+
+    if (heading?.type !== "folder") return headingLabel(heading, (key) => language.t(key))
+
+    const status = {
+      approval: "navigation.section.attention",
+      question: "navigation.section.attention",
+      working: "navigation.section.running",
+      unread: "sidebar.recent.group.status.unread",
+      failed: "notification.session.error.title",
+      idle: "navigation.section.archived",
+    } as const
+
+    if (heading.status === "idle" && !heading.folder.archived.length) return heading.folder.name
+
+    return `${language.t(status[heading.status])} · ${heading.folder.name}`
+  }
 
   const projectLeading = (heading: Extract<SectionHeading, { type: "project" }>) => {
     const ctx = global.serverCtx(heading.server)
@@ -466,8 +491,16 @@ function SectionView(props: {
     return <SessionTabAvatarView project={project} directory={directory} unread={false} />
   }
 
+  const destination = () => {
+    const heading = props.section.heading
+
+    return (heading?.type === "folder" || heading?.type === "project") && heading.projectID ? heading : undefined
+  }
+
   const leading = () => {
     const heading = props.section.heading
+
+    if (heading?.type === "folder") return <Icon name="folder" class="shrink-0 text-v2-icon-icon-muted" />
 
     if (heading?.type === "group")
       return (
@@ -485,6 +518,19 @@ function SectionView(props: {
     <div
       role="group"
       data-section={props.section.id}
+      onDragOver={(event) => {
+        if (destination() && event.dataTransfer?.types.includes("application/x-codeberth-chat")) event.preventDefault()
+      }}
+      onDrop={(event) => {
+        const target = destination()
+
+        if (!target?.projectID || !event.dataTransfer?.types.includes("application/x-codeberth-chat")) return
+        event.preventDefault()
+        actions().folderDrop?.(
+          `${target.server}\0${target.projectID}`,
+          target.type === "folder" ? target.folder.id : undefined,
+        )
+      }}
       data-kind={props.section.kind}
       data-project-section={props.section.heading?.type === "project" ? "" : undefined}
       data-working-section={
@@ -497,6 +543,7 @@ function SectionView(props: {
       aria-label={label() === undefined ? language.t("sidebar.sessions") : undefined}
       aria-labelledby={label() === undefined ? undefined : headerId}
       class="flex shrink-0 flex-col"
+      classList={{ "pl-4": props.section.heading?.type === "folder" }}
     >
       <Show when={label()}>
         {(text) => (
@@ -608,6 +655,8 @@ function headingLabel(heading: SectionHeading | undefined, t: (key: HeadingKey) 
   if (heading.type === "server") return heading.name
 
   if (heading.type === "group") return heading.group.name
+
+  if (heading.type === "folder") return heading.folder.name
 
   if (heading.type === "running" || heading.type === "status") return t("sidebar.inbox.section.working")
 

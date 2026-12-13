@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
 import {
+  connectMethods,
   selectProviderConnectView,
   startProviderConnect,
   transitionProviderConnect,
@@ -16,6 +17,19 @@ const key: ProviderConnectMethod = { type: "key", label: "API key" }
 const oauth: ProviderConnectMethod = { id: "oauth", type: "oauth", label: "Sign in" }
 
 const command: ProviderConnectMethod = { id: "cli", type: "command", label: "CLI", command: ["login"] }
+
+test("OpenAI offers both Codex sign-ins and the API key when a shared server also advertises token sharing", () => {
+  const browser = { ...oauth, id: "chatgpt-browser" }
+  const device = { ...oauth, id: "chatgpt-headless" }
+  expect(
+    connectMethods({
+      id: "openai",
+      name: "OpenAI",
+      connections: [],
+      methods: [key, { ...oauth, id: "chatgpt-token-sharing" }, browser, device],
+    }),
+  ).toEqual([browser, device, key])
+})
 
 const authorization = (mode: "auto" | "code", attemptID = "att_1"): ProviderAuthorization => ({
   attemptID,

@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Εργαλεία lint, έλεγχος τύπων και CI.** Από τη ρίζα του αποθετηρίου: `bun install --frozen-lockfile`, στη συνέχεια `bun run check` (περιλαμβάνει Oxlint, ast-grep και έλεγχο τύπων των πακέτων μέσω Turbo) και `bun run lint:changed "$base"` για τα τροποποιημένα αρχεία TypeScript της γραφικής διεπαφής. Οι δοκιμές μονάδας εκτελούνται από τους καταλόγους των πακέτων, για παράδειγμα `cd packages/core && bun test test/personal-memory.test.ts`. Στο δημόσιο αποθετήριο δεν έχουν ρυθμιστεί GitHub Actions. Όταν είναι εγκατεστημένο το Husky, το [hook pre-push](../.husky/pre-push) εκτελεί έλεγχο lint στα τροποποιημένα αρχεία και τον γενικό έλεγχο. Η δόμηση της έκδοσης και η δοκιμή εκκίνησης από το DMG σε ξεχωριστό προφίλ γίνονται τοπικά. Δεν έχουν δημοσιευτεί αποτελέσματα πλήρους εκτέλεσης όλων των δοκιμών του αρχικού αποθετηρίου.
 
-[Στην επισκόπηση του Codeberth](../README.gr.md)
+[Στην επισκόπηση του Codeberth](readme/README.gr.md)

@@ -188,6 +188,8 @@ export type ProviderConnectTransition = {
 export function connectMethods(integration: IntegrationInfo) {
   return integration.methods
     .filter((method): method is ProviderConnectMethod => method.type !== "env")
+    // An older shared server may still offer token sharing alongside the Codex sign-ins.
+    .filter((method) => integration.id !== "openai" || method.type !== "oauth" || method.id !== "chatgpt-token-sharing")
     .toSorted((a, b) => Number(a.type === "key") - Number(b.type === "key"))
 }
 

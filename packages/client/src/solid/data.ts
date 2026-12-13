@@ -1189,6 +1189,7 @@ export function createData(config: CreateDataInput) {
           if (existing?.type === "assistant") {
             existing.agent = event.data.agent
             existing.model = event.data.model
+            existing.experimental = event.data.experimental
             existing.retry = undefined
             existing.error = undefined
             existing.finish = undefined
@@ -1211,6 +1212,7 @@ export function createData(config: CreateDataInput) {
             type: "assistant",
             agent: event.data.agent,
             model: event.data.model,
+            ...(event.data.experimental ? { experimental: event.data.experimental } : {}),
             metadata: event.metadata,
             content: [],
             snapshot: event.data.snapshot ? { start: event.data.snapshot } : undefined,

@@ -19,6 +19,7 @@ interface Input {
   readonly model: Model.Ref
   readonly hook: (event: PluginHooks.Domains["session"]["retry"]) => Effect.Effect<void>
   readonly retry: boolean
+  readonly subscription?: Effect.Effect<number | undefined>
 }
 
 export interface Decision {
@@ -34,13 +35,19 @@ export const policy = (sessionID: SessionSchema.ID) =>
       Effect.gen(function* () {
         const next = yield* decide(input)
         if (!next) return { retry: false as const }
+        const delay = input.subscription && (yield* input.subscription)
         const event: PluginHooks.Domains["session"]["retry"] = {
           sessionID,
           agent: input.agent,
           model: input.model,
           error: input.error,
           attempt: next.attempt,
-          decision: next.retry ? { retry: true, delay: next.delay } : { retry: false },
+          decision:
+            delay !== undefined
+              ? { retry: true, delay }
+              : next.retry
+                ? { retry: true, delay: next.delay }
+                : { retry: false },
         }
         yield* input.hook(event)
         if (!event.decision.retry) return event.decision
@@ -48,7 +55,7 @@ export const policy = (sessionID: SessionSchema.ID) =>
           Number.isFinite(event.decision.delay) && event.decision.delay >= 0
             ? Math.ceil(event.decision.delay)
             : next.delay
-        return { retry: true as const, attempt: next.attempt, delay: normalized }
+        return { retry: true as const, attempt: next.attempt, delay: Math.max(normalized, delay ?? 0) }
       })
   })
 
@@ -59,6 +66,7 @@ export const make = (bus: Bus.Interface, sessionID: SessionSchema.ID) =>
       readonly decision: Decision
       readonly assistantMessageID: SessionMessage.ID
       readonly error: SessionError.Error
+      readonly restored?: Effect.Effect<void>
     }) =>
       Effect.gen(function* () {
         const scheduled = yield* Clock.currentTimeMillis
@@ -70,7 +78,8 @@ export const make = (bus: Bus.Interface, sessionID: SessionSchema.ID) =>
           error: input.error,
         })
         const remaining = Math.max(0, scheduled + input.decision.delay - (yield* Clock.currentTimeMillis))
-        yield* Effect.sleep(Duration.millis(remaining))
+        const sleep = Effect.sleep(Duration.millis(remaining))
+        yield* remaining && input.restored ? Effect.race(sleep, input.restored) : sleep
       })
     return { decide, wait }
   })

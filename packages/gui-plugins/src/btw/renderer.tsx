@@ -31,7 +31,7 @@ const setup: Plugin.Setup<typeof Btw> = (ctx) => {
     },
     (input) => {
       setSidebarChat(undefined)
-      ctx.layout.open(`${ctx.id}:${input.id}`, input.session, { tab: "select" })
+      btw.open(input.session, input.id)
     },
   )
 
@@ -234,14 +234,35 @@ const setup: Plugin.Setup<typeof Btw> = (ctx) => {
     },
     render: (props) => {
       const panel = usePanel()
+
+      // Mobile mounts the panel's "main" tab, not the individual question's tab.
+      const chat = createMemo(() => {
+        if (panel.placement() !== "mobile") return props.tab.id
+        const ids = panel.open()
+
+        const selected = ids.find((id) => {
+          const state = ctx.layout.state(`${ctx.id}:${id}`, props.session)
+
+          return state === "visible" || state === "active"
+        })
+
+        return selected ?? ids.at(-1)
+      })
+
       createKeyed(
-        () => panel.visible() && props.tab.id,
+        () => {
+          const id = chat()
+
+          return panel.visible() && id && btw.unread(props.session, id) && id
+        },
         (id) => btw.seen(props.session, id),
       )
 
       return (
         <Suspense>
-          <SessionBtwPanel btw={btw} session={props.session} id={props.tab.id} composer={props.screen.composer} />
+          <Show when={chat()} keyed>
+            {(id) => <SessionBtwPanel btw={btw} session={props.session} id={id} composer={props.screen.composer} />}
+          </Show>
         </Suspense>
       )
     },

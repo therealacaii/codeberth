@@ -740,6 +740,23 @@ export function createPluginAttachment(apis: HostApis) {
   const shellTab = (session: SessionRef) =>
     findSessionTab(tabs.store, ServerConnection.Key.make(session.server.id), session.id)
 
+  // Browser tabs belong to their session, even when review and file panes share an open state.
+  createComputed(() => {
+    const local = new Set<string>()
+
+    for (const session of sessions()) {
+      const key = stateKeys().get(session.key)
+
+      if (!key) continue
+      const panel = layout.panel.state(key)
+
+      if (sessionPaneTab(panel, "side")?.startsWith("browser:") || sessionPaneTab(panel, "split")?.startsWith("browser:"))
+        local.add(session.tab)
+    }
+
+    tabs.setLocalSides(local)
+  })
+
   const sideOpened = (session: SessionRef) => !!tabs.region(shellTab(session), "side")
 
   // The side and split panes show with the side region; the bottom pane until the user hides it.

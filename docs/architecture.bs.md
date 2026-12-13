@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Linteri, provjera tipova i CI.** Iz korijenskog direktorija pokrenite `bun install --frozen-lockfile`, zatim `bun run check` (uključuje Oxlint, ast-grep i provjeru tipova paketa putem Turboa) i `bun run lint:changed "$base"` za izmijenjene TypeScript datoteke grafičkog interfejsa. Jedinični testovi pokreću se iz direktorija paketa, na primjer `cd packages/core && bun test test/personal-memory.test.ts`. U javnom repozitoriju nisu konfigurirani GitHub Actions. Ako je Husky instaliran, [pre-push kuka](../.husky/pre-push) pokreće provjeru izmijenjenih datoteka linterom i opću provjeru. Izgradnja izdanja i provjera pokretanja iz DMG-a u zasebnom profilu obavljaju se lokalno. Rezultati potpunog pokretanja svih testova iz izvornog repozitorija nisu objavljeni.
 
-[Na pregled Codebertha](../README.bs.md)
+[Na pregled Codebertha](readme/README.bs.md)

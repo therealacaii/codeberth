@@ -1,4 +1,7 @@
-import { createMemo, For, Match, onCleanup, Show, Switch } from "solid-js"
+import { createMemo, createSignal, For, Match, onCleanup, Show, Switch } from "solid-js"
+import { Base64 } from "effect/encoding"
+import { useDialog } from "@opencode/ui/context/dialog"
+import { ImagePreview } from "@opencode/ui/image-preview"
 import { Button } from "@opencode/ui/button"
 import { useI18n } from "@opencode/ui/context/i18n"
 import { Icon } from "@opencode/ui/icon"
@@ -9,9 +12,10 @@ import { showToast } from "@opencode/ui/toast"
 import { createCopyFeedback } from "@opencode/session-ui/copy"
 import { Markdown } from "@opencode/session-ui/markdown"
 import { createKeyed, usePlugin, type Composer, type MountedSession } from "@opencode/plugin/gui"
+import { BuiltinCommand } from "@opencode/plugin/gui/builtin"
 import { uuid } from "@opencode/util/uuid"
 import type Btw from "./index"
-import type { BtwChatView, BtwFailure } from "./machine"
+import type { BtwChatView, BtwFailure, BtwFile } from "./machine"
 import type { BtwModel } from "./model"
 
 export default function SessionBtwPanel(props: {
@@ -23,7 +27,63 @@ export default function SessionBtwPanel(props: {
   const ctx = usePlugin<typeof Btw>()
   const view = createMemo(() => props.btw.view(props.session, props.id))
   const draft = () => props.btw.draft(props.session, props.id)
-  const canSend = () => view().phase === "answered" && draft().trim().length > 0
+  const [reading, setReading] = createSignal(false)
+  const stored = () => props.btw.stored(props.session, props.id)
+  const canSend = () => !reading() && view().phase === "answered" && draft().trim().length > 0
+  let picker!: HTMLInputElement
+  let editor!: HTMLTextAreaElement
+
+  const pick = () => {
+    if (!reading()) picker.click()
+  }
+
+  ctx.add(BuiltinCommand, (): BuiltinCommand => ({
+    id: `attach-${props.id}`,
+    title: ctx.t("prompt.action.attachFile"),
+    follows: "file.attach",
+    bind: "mod+u",
+    scope: `[data-btw-editor="${CSS.escape(props.id)}"]`,
+    hidden: true,
+    editable: true,
+    run: pick,
+  }))
+
+  const attach = async (files: File[]) => {
+    const session = props.session
+    const id = props.id
+    const bytes = (stored()?.attachments ?? []).reduce((n, file) => n + file.data.length * 0.75, 0)
+
+    if (files.reduce((n, file) => n + file.size, bytes) > 20 * 1024 * 1024) {
+      showToast({ title: ctx.t("files.limit") })
+
+      return
+    }
+
+    setReading(true)
+
+    try {
+      const selected = await Promise.all(
+        files.map(async (file) => {
+          const data = new Uint8Array(await file.arrayBuffer())
+          const mime = /^(image\/(png|jpeg|gif|webp)|application\/pdf)$/.test(file.type) ? file.type : "text/plain"
+
+          if (mime === "text/plain") new TextDecoder("utf-8", { fatal: true }).decode(data)
+
+          return { name: file.name, data: Base64.encode(data), mime }
+        }),
+      )
+
+      if (!ctx.signal.aborted) props.btw.attach(session, id, selected)
+    } catch {
+      if (!ctx.signal.aborted) showToast({ title: ctx.t("prompt.toast.uploadFailed.title") })
+    } finally {
+      if (!ctx.signal.aborted) setReading(false)
+
+      if (editor.isConnected && props.id === id && props.session.key === session.key)
+        editor.focus({ preventScroll: true })
+    }
+  }
+
   let transcript!: HTMLDivElement
   let nearEnd = true
 
@@ -81,21 +141,66 @@ export default function SessionBtwPanel(props: {
         </div>
       </div>
       <Show when={turn()}>
-        <div class="mx-auto w-full max-w-session px-4 pt-1 pb-4 md:px-6">
+        <div class="mx-auto flex w-full max-w-session flex-col gap-3 px-4 pt-2 pb-4 md:px-6">
+          <Show when={stored() && view().phase === "answered"}>
+            <Button
+              variant="neutral"
+              icon={stored()?.sessionID ? "arrow-up-right" : "fork"}
+              class="h-auto min-h-8 max-w-full self-start px-3 py-1.5 whitespace-normal"
+              disabled={props.btw.opening(props.session, props.id)}
+              onClick={() => void props.btw.separate(props.session, props.id)}
+            >
+              <span class="min-w-0 text-start [overflow-wrap:anywhere]">
+                {stored()?.sessionID ? ctx.t("common.open") : ctx.t("separate")}
+              </span>
+            </Button>
+            <Show when={!stored()?.sessionID}>
+              <p class="text-12-regular text-v2-text-text-muted [overflow-wrap:anywhere]">{ctx.t("separate.detail")}</p>
+            </Show>
+          </Show>
+          <Attachments
+            files={stored()?.attachments}
+            remove={(index) => props.btw.detach(props.session, props.id, index)}
+          />
+          <input
+            hidden
+            ref={picker}
+            type="file"
+            multiple
+            onChange={(event) => {
+              const files = Array.from(event.currentTarget.files ?? [])
+              event.currentTarget.value = ""
+
+              if (files.length) void attach(files)
+            }}
+          />
           <form
-            class="flex items-end gap-2 rounded-xl border border-v2-border-border-muted bg-v2-background-bg-raised p-2 focus-within:border-v2-border-border-focus"
+            class="flex items-center gap-2 rounded-xl border border-v2-border-border-muted bg-v2-background-bg-raised p-2 focus-within:border-v2-border-border-focus"
             onSubmit={(event) => {
               event.preventDefault()
               send()
             }}
           >
+            <IconButton
+              type="button"
+              size="large"
+              variant="ghost"
+              class="shrink-0"
+              icon={<Icon name="plus" />}
+              aria-label={ctx.t("prompt.action.attachFile")}
+              title={ctx.t("prompt.action.attachFile")}
+              disabled={reading()}
+              onClick={pick}
+            />
             <textarea
+              ref={editor}
+              data-btw-editor={props.id}
               aria-label={ctx.t("session.sideQuestion.placeholder")}
               placeholder={ctx.t("session.sideQuestion.placeholder")}
               rows={1}
               dir="auto"
               data-scrollable
-              class="field-sizing-content min-h-8 max-h-32 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-2 py-1.5 text-14-regular text-v2-text-text-base outline-none placeholder:text-v2-text-text-muted"
+              class="field-sizing-content min-h-7 max-h-32 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1 text-14-regular leading-5 text-v2-text-text-base outline-none placeholder:text-v2-text-text-muted"
               value={draft()}
               onInput={(event) => props.btw.setDraft(props.session, props.id, event.currentTarget.value)}
               onKeyDown={(event) => {
@@ -106,6 +211,8 @@ export default function SessionBtwPanel(props: {
             />
             <IconButton
               type="submit"
+              size="large"
+              class="shrink-0"
               variant="submit"
               aria-label={ctx.t("session.queue.send")}
               icon={<Icon name="arrow-up" />}
@@ -114,6 +221,54 @@ export default function SessionBtwPanel(props: {
           </form>
         </div>
       </Show>
+    </div>
+  )
+}
+
+function Attachments(props: { files?: readonly BtwFile[]; remove?: (index: number) => void }) {
+  const i18n = useI18n()
+  const dialog = useDialog()
+
+  return (
+    <div class="flex max-h-32 flex-wrap gap-1 overflow-y-auto empty:hidden">
+      <For each={props.files}>
+        {(file, index) => {
+          const src = () => `data:${file.mime};base64,${file.data}`
+
+          return (
+            <div class="flex min-w-0 max-w-full items-center gap-1 rounded-md bg-v2-background-bg-raised px-2">
+              <Show
+                when={file.mime.startsWith("image/")}
+                fallback={
+                  <span class="truncate" title={file.name}>
+                    {file.name}
+                  </span>
+                }
+              >
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    const origin = event.currentTarget
+
+                    void dialog.show(() => <ImagePreview src={src()} alt={file.name} origin={origin} />)
+                  }}
+                >
+                  <img class="size-12 object-contain" src={src()} alt={file.name} />
+                </button>
+              </Show>
+              <Show when={props.remove}>
+                <IconButton
+                  type="button"
+                  variant="ghost-muted"
+                  icon={<Icon name="close" />}
+                  aria-label={`${i18n.t("ui.promptInput.removeAttachment")}: ${file.name}`}
+                  onClick={() => props.remove?.(index())}
+                />
+              </Show>
+            </div>
+          )
+        }}
+      </For>
     </div>
   )
 }
@@ -227,6 +382,7 @@ function SideChatTurn(props: {
     <div class="min-w-0">
       <div data-component="user-message">
         <div data-slot="user-message-body">
+          <Attachments files={chat().files} />
           <Show when={chat()?.quote}>
             {(quote) => (
               <blockquote
@@ -289,7 +445,7 @@ function SideChatTurn(props: {
                 </Show>
               </div>
               <Button size="small" variant="outline" onClick={props.onRetry}>
-                {ctx.t("session.websearch.retry")}
+                {resumable(current()) ? ctx.t("common.continue") : ctx.t("session.websearch.retry")}
               </Button>
             </div>
           )}
@@ -300,7 +456,7 @@ function SideChatTurn(props: {
               <div data-slot="text-part-body" ref={answerBody}>
                 <Markdown text={reply().answer} class="text-14-regular" />
               </div>
-              <div data-slot="text-part-copy-wrapper" data-keep-copy-visible>
+              <div data-slot="text-part-copy-wrapper" data-keep-copy-visible class="min-h-5 h-auto!">
                 <CopyButton
                   text={reply().answer}
                   label={i18n.t("ui.message.copyResponse")}
@@ -317,7 +473,10 @@ function SideChatTurn(props: {
                   />
                 </Tooltip>
                 <Show when={answerMeta()}>
-                  <span data-slot="text-part-meta" class="text-12-regular text-text-weak cursor-default">
+                  <span
+                    data-slot="text-part-meta"
+                    class="text-12-regular text-text-weak cursor-default whitespace-normal!"
+                  >
                     {answerMeta()}
                   </span>
                 </Show>
@@ -328,6 +487,10 @@ function SideChatTurn(props: {
       </Switch>
     </div>
   )
+}
+
+function resumable(failure: BtwFailure) {
+  return failure.reason === "error" && failure.recoverable
 }
 
 function CopyButton(props: { text?: string; label: string; copiedLabel: string }) {

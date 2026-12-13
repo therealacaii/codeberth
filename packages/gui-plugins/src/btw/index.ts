@@ -9,7 +9,10 @@ const ChatModel = Schema.Struct({
   variant: Schema.optional(Schema.String),
 })
 
+const Files = Schema.Array(Schema.Struct({ name: Schema.String, mime: Schema.String, data: Schema.String }))
+
 const Turn = Schema.Struct({
+  files: Schema.optional(Files),
   question: Schema.String,
   quote: Schema.optional(Schema.String),
   answer: Schema.optional(Schema.String),
@@ -24,6 +27,9 @@ const Chats = Schema.Struct({
   chats: Schema.Array(
     Schema.Struct({
       id: Schema.String,
+      draft: Schema.optional(Schema.String),
+      attachments: Schema.optional(Files),
+      sessionID: Schema.optional(Schema.String),
       ...Turn.fields,
       followUps: Schema.optional(Schema.Array(Turn)),
     }),

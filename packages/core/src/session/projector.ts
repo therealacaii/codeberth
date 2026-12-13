@@ -15,6 +15,7 @@ import { SessionEvent } from "./event.js"
 import { SessionMessage } from "./message.js"
 import { SessionMessageUpdater } from "./message-updater.js"
 import { SessionInbox } from "./inbox.js"
+import { SessionFolder } from "./folder.js"
 import { InstructionState } from "./instruction-state.js"
 import { SessionBlob } from "./blob.js"
 import { SessionInboxTable, SessionMessageTable, SessionPartTable, SessionTable, type SessionPartData } from "./sql.js"
@@ -892,6 +893,7 @@ function projectIdle(
   return Effect.gen(function* () {
     yield* run(db, event)
     if (event.type === SessionEvent.Execution.Interrupted.type && event.data.reason === "shutdown") return
+    yield* SessionFolder.clear(db, event.data.sessionID)
     const terminal = yield* latestTerminal(db, event.data.sessionID)
     yield* setSession(db, event.data.sessionID, {
       ...terminalSummary(terminal, true),
@@ -1026,6 +1028,7 @@ function projectSession(
     case SessionEvent.Deleted.type:
       return Effect.gen(function* () {
         yield* SessionBlob.releaseSession(db, event.data.sessionID)
+        yield* SessionFolder.purge(db, event.data.sessionID)
         yield* repl.releaseSession(db, event.data.sessionID)
         yield* db.delete(SessionTable).where(eq(SessionTable.id, event.data.sessionID)).run().pipe(Effect.orDie)
       })
@@ -1075,7 +1078,8 @@ function projectSession(
           sessionID: event.data.sessionID,
         })
         const time = { created: DateTime.makeUnsafe(event.created) }
-        if (input.type === "user")
+        if (input.type === "user") {
+          yield* SessionFolder.deliver(db, event.data.sessionID, input.id)
           yield* insertMessage(db, event, {
             id: input.id,
             type: "user",
@@ -1086,6 +1090,7 @@ function projectSession(
             skills: input.payload.skills,
             time,
           })
+        }
         if (input.type === "synthetic")
           yield* insertMessage(db, event, {
             id: input.id,
@@ -1111,7 +1116,7 @@ function projectSession(
       return SessionInbox.projectCancelled(db, {
         id: event.data.inboxID,
         sessionID: event.data.sessionID,
-      })
+      }).pipe(Effect.tap(() => SessionFolder.clear(db, event.data.sessionID, event.data.inboxID)))
     case SessionEvent.InboxDeliveryChanged.type:
       return SessionInbox.projectDeliveryChanged(db, {
         id: event.data.inboxID,

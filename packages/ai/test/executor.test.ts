@@ -48,6 +48,35 @@ const expectAIError = (error: unknown) => {
 const largeProviderMessage = `Upstream request failed: ${"validation failed; ".repeat(1_000)}`
 
 describe("RequestExecutor", () => {
+  it.effect("keeps Codex subscription delays distinct from technical throttling", () =>
+    Effect.sync(() => {
+      const failure = (type: string, seconds: unknown, header?: string) =>
+        RequestExecutor.httpFailure({
+          message: "Too many requests",
+          status: 429,
+          responseBody: JSON.stringify({ error: { type, resets_in_seconds: seconds } }),
+          responseHeaders: header ? { "Retry-After": header } : undefined,
+        })
+      expect(failure("usage_limit_reached", 1200).reason).toMatchObject({
+        _tag: "QuotaExceeded",
+        retryAfterMs: 1_200_000,
+      })
+      expect(failure("usage_limit_reached", 60, "120").retryAfterMs).toBe(120_000)
+      expect(failure("usage_limit_reached", -1).retryAfterMs).toBeUndefined()
+      expect(failure("usage_limit_reached", "unknown").retryAfterMs).toBeUndefined()
+      const absolute = RequestExecutor.httpFailure({
+        message: "Too many requests",
+        url: request.url,
+        status: 429,
+        responseHeaders: { Date: "Thu, 01 Jan 1970 00:01:00 GMT" },
+        data: { error: { type: "usage_limit_reached", resets_at: 240, resets_in_seconds: null } },
+      })
+      expect(absolute.retryAfterMs).toBe(180_000)
+      expect(failure("rate_limit_exceeded", 1200).reason._tag).toBe("RateLimit")
+      expect(failure("rate_limit_exceeded", 1200).retryAfterMs).toBeUndefined()
+    }),
+  )
+
   it.effect("preserves externally captured HTTP errors without inventing response context", () =>
     Effect.sync(() => {
       const cause = new Error("upstream request failed")

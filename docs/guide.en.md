@@ -15,6 +15,12 @@ For Gemini, use an API key: signing in with a Google AI Plan is not supported in
 
 ## Workspace
 
+Choose **Projects** in the sidebar and create a chat folder from the project menu. To move a chat using the keyboard, open its context menu, select **Move to folder** and press the right arrow. **Project root** removes the chat from its folder. Folders belong to your Codeberth profile. Moving a chat does not move project files or change the chat’s working directory.
+
+To compare answers, open one chat and use the other chat’s menu to open it beside the first. Review the chat list before archiving a folder. You can restore those chats from the same folder menu.
+
+Type `/btw` followed by a question. Attach images, PDFs or text files to a follow-up with `+` or `⌘U` in the side editor. New attachments can total up to 20 MB. After a network failure, **Continue** requests a fresh answer without duplicating the question in history. A separate session copies sent messages and files. Later messages do not sync between the two chats.
+
 Select a project in the navigation pane and describe the task. If you have a question about a specific part of a response, select it and ask a side question. To work on another task in parallel, choose “Open Side by Side” for its session. This opens a separate conversation, but both tasks can work on the same files: check the branch and directory before making edits.
 
 When the agent finishes, open the checks summary and “View Changes.” The local diff reflects your working copy, while the PR list comes from links in the selected session. These are separate sources: seeing a PR does not mean all local changes have already been pushed to GitHub.
@@ -28,7 +34,7 @@ In the first-launch wizard or via the migration command in the command palette, 
 Importing chats, memory notes, and project rules are separate operations. In the context preview, select the entries you want. You can edit a note before saving it. Importing notes does not, by itself, enable sharing them with the model.
 
 - **Repository rules:** Settings → Projects → select the project → General. Changes are saved to the project’s rules file and can be committed to Git.
-- **Personal and project memory:** Use the Personalization section in Settings. Check each note’s scope and enable memory use only for notes you want to share with the model.
+- **Personal and project memory:** If your service supports experimental memory, open Personalization in Settings. Check each note’s scope and enable memory use only for notes you want to share with the model.
 - **Shared OpenCode history:** If you connect to the same local service, you don’t need to import its sessions manually. The service owns the history, while Codeberth has its own UI profile.
 
 ## Updating the app
@@ -37,4 +43,4 @@ In the local implementation, Codeberth checks its own GitHub Releases at startup
 
 When a newer release with a compatible disk image is published, select **“Download Update.”** Once the download finishes, quit Codeberth and replace the app in Applications. Automatic installation and restart are not included in the first release. Updating the original OpenCode does not update Codeberth.app either: the app requires a separate release of the fork.
 
-[Back to the Codeberth overview](../README.md)
+[Back to the Codeberth overview](readme/README.en.md)

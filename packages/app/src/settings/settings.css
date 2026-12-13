@@ -284,6 +284,8 @@
 .settings-about-publication,
 .settings-about-details {
   display: flex;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   flex-direction: column;
 }
 

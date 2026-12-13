@@ -13,6 +13,7 @@ import { type Component, createMemo, createUniqueId, For, type JSX, Match, onMou
 import { createStore } from "solid-js/store"
 import { useParams } from "@solidjs/router"
 import { useLanguage } from "@/runtime/i18n/language"
+import { ExternalLink } from "@/runtime/platform/external-link"
 import { usePlatform } from "@/runtime/platform/platform"
 import { useServerSDK } from "@/runtime/server/client"
 import { useIntegrations } from "@/providers/catalog/integrations"
@@ -270,8 +271,16 @@ const CONSOLE_URL = "https://opencode.ai/console"
 const STEP_CLASS =
   "flex flex-col items-start gap-5 px-2 text-[13px] font-[440] leading-5 tracking-[-0.04px] text-v2-text-text-muted"
 
-const methodLabel = (language: ReturnType<typeof useLanguage>, value: ProviderConnectMethod) =>
-  value.type === "key" ? (value.label ?? language.t("provider.connect.method.apiKey")) : value.label
+function methodLabel(language: ReturnType<typeof useLanguage>, value: ProviderConnectMethod) {
+  if (value.type === "oauth" && value.id === "google" && value.label === "Sign in with Google (AI Ultra)")
+    return language.t("provider.connect.google.signIn")
+
+  if (value.type !== "key") return value.label
+
+  if (value.label === "Gemini API key") return language.t("provider.connect.apiKey.label", { provider: "Gemini" })
+
+  return value.label ?? language.t("provider.connect.method.apiKey")
+}
 
 const METHOD_ICON = {
   oauth: "select-element",
@@ -279,6 +288,8 @@ const METHOD_ICON = {
   command: "terminal",
   external: "server",
 } as const satisfies Record<ProviderConnectMethod["type"], string>
+
+const glmPlan = (id: string) => id === "zai-coding-plan" || id === "zhipuai-coding-plan"
 
 const providerNote = (id: string) => {
   if (id === "opencode-go") return "dialog.provider.opencodeGo.tagline" as const
@@ -306,7 +317,11 @@ function ProviderPicker(props: { directory?: string; onSelect: (provider: string
       .list()
       .filter((row) => row.metadata?.source !== "mcp")
       .filter((row) => row.id !== "opencode-go" || row.connections.some((item) => item.type === "credential"))
-      .filter((row) => !query || `${row.id} ${row.name}`.toLowerCase().includes(query))
+      .filter((row) => {
+        if (!query || `${row.id} ${row.name}`.toLowerCase().includes(query)) return true
+
+        return glmPlan(row.id) && "glm coding plan".includes(query)
+      })
   })
 
   const connected = createMemo(() =>
@@ -435,6 +450,9 @@ function ProviderPicker(props: { directory?: string; onSelect: (provider: string
                           >
                             {provider.name}
                           </span>
+                          <Show when={glmPlan(provider.id)}>
+                            <Badge>GLM</Badge>
+                          </Show>
                           <Show when={disabled(provider)}>
                             <span class="min-w-0 truncate font-[440] text-v2-text-text-faint">
                               {language.t("dialog.provider.environmentOnly")}
@@ -482,6 +500,39 @@ function ProviderPicker(props: { directory?: string; onSelect: (provider: string
         />
       </div>
     </div>
+  )
+}
+
+/** A provider's sign-in notice as one muted paragraph, with the URL it ends on opening through the platform. */
+function SignInNotice(props: { text: string }) {
+  const language = useLanguage()
+
+  const parts = createMemo<{ text: string; href?: string }>(() => {
+    const link = /https?:\/\/\S+$/.exec(props.text)
+
+    if (link?.[0] === "https://ai.google.dev/gemini-api/terms#unpaid-services")
+      return { text: language.t("provider.connect.google.terms"), href: link[0] }
+
+    return link ? { text: props.text.slice(0, link.index).trimEnd(), href: link[0] } : { text: props.text }
+  })
+
+  return (
+    <p>
+      {parts().text}
+      <Show when={parts().href}>
+        {(href) => (
+          <>
+            {" "}
+            <ExternalLink
+              href={href()}
+              class="rounded-sm text-[13px] leading-5 text-v2-text-text-muted underline-offset-2 hover:text-v2-text-text-base focus-visible:outline focus-visible:outline-2"
+            >
+              {language.t("common.learnMore")}
+            </ExternalLink>
+          </>
+        )}
+      </Show>
+    </p>
   )
 }
 
@@ -1089,6 +1140,7 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
     return (
       <form onSubmit={(event) => submitEntry(event, "code")} class={STEP_CLASS}>
         <p>{language.t("provider.connect.oauth.code.description", { provider: name() })}</p>
+        <Show when={connect().authorization?.notice}>{(notice) => <SignInNotice text={notice()} />}</Show>
         <EntryField
           name="code"
           label={language.t("provider.connect.oauth.code.label", { method: connect().method?.label ?? "" })}
@@ -1115,6 +1167,7 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
     return (
       <div class={STEP_CLASS}>
         <p>{language.t("provider.connect.oauth.auto.description", { provider: name() })}</p>
+        <Show when={connect().authorization?.notice}>{(notice) => <SignInNotice text={notice()} />}</Show>
         <Show when={code()}>
           {(value) => (
             <label class="flex w-full flex-col gap-2 font-[530] leading-4 text-v2-text-text-base">

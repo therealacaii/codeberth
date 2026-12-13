@@ -42,6 +42,7 @@ export function ProviderModelIcon(props: { provider: ModelProvider; class?: stri
 /** Provider sections for a model list, one per provider, with free models in a section of their own, last. */
 export function ProviderModelSections<T extends ModelItem>(props: {
   groups: ModelGroup<T>[]
+  go?: boolean
   expanded: (key: string) => boolean
   disabled: boolean
   onExpandedChange: (key: string, expanded: boolean) => void
@@ -59,7 +60,7 @@ export function ProviderModelSections<T extends ModelItem>(props: {
   const language = useLanguage()
 
   const sections = createMemo<Section[]>(() => {
-    const split = splitFreeModels(props.groups)
+    const split = splitFreeModels(props.groups, props.go)
 
     return [...split.groups.map((group) => ({ group })), ...(split.free ? [{ group: split.free, free: true }] : [])]
   })

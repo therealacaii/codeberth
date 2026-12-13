@@ -1,5 +1,6 @@
 import { For, Show, createEffect, createMemo, createUniqueId, onCleanup, onMount, type Component } from "solid-js"
 import { createStore } from "solid-js/store"
+import { Schema } from "effect"
 import { Button } from "@opencode/ui/button"
 import { IconButton } from "@opencode/ui/icon-button"
 import { Tooltip } from "@opencode/ui/tooltip"
@@ -157,7 +158,47 @@ export const SessionQuestionDockClassic: Component<{
   const form = createQuestionDock({
     ...(props.respond ? { respond: props.respond } : { sdk: useServerSDK() }),
     language,
-    request: () => props.request,
+    request: () => {
+      const request = props.request
+      const field = request.fields[0]
+
+      if (request.metadata?.quota !== true || field?.type !== "string" || request.fields.length !== 1) return request
+
+      const count = request.metadata.count
+      const delay = request.metadata.retryAfterMs
+
+      const duration = Schema.is(Schema.Finite)(delay)
+        ? new Intl.NumberFormat(language.intl(), {
+            style: "unit",
+            unit: delay < 60000 ? "second" : "minute",
+            unitDisplay: "short",
+          }).format(Math.ceil(delay / (delay < 60000 ? 1000 : 60000)))
+        : language.t("common.unknown")
+
+      const details = [
+        field.title,
+        language.t("usage.go.resetsIn", { duration }),
+        `${language.t("model.details.resets")} · ${language.t("quota.reset.available", { count: Schema.is(Schema.Int)(count) ? count : language.t("common.unknown") })}`,
+      ]
+
+      const labels = new Map([
+        ["cancel", language.t("common.cancel")],
+        ["reset", language.t("quota.reset.confirm")],
+        ["wait", language.t("quota.strategy.action.wait")],
+      ])
+
+      return {
+        ...request,
+        fields: [
+          {
+            ...field,
+            title: language.t("quota.strategy.manual"),
+            description: `${details.join(" · ")}\n${language.t("quota.strategy.description.manual")}`,
+            options: field.options?.map((option) => ({ ...option, label: labels.get(option.value) ?? option.label })),
+          },
+        ],
+      }
+    },
     onSubmit: () => props.onSubmit?.(),
   })
 

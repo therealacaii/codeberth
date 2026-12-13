@@ -213,7 +213,11 @@ const layer = Layer.effect(
       context: Effect.fn("SessionStore.context")((sessionID) => SessionHistory.load(db, sessionID, "latest")),
       lastModel: Effect.fn("SessionStore.lastModel")(function* (sessionID) {
         const row = yield* db
-          .select({ model: sql<string | null>`json_extract(${SessionMessageTable.data}, '$.model')` })
+          .select({
+            model: sql<
+              string | null
+            >`coalesce(json_extract(${SessionMessageTable.data}, '$.experimental.quotaPrimary'), json_extract(${SessionMessageTable.data}, '$.model'))`,
+          })
           .from(SessionMessageTable)
           .where(and(eq(SessionMessageTable.session_id, sessionID), eq(SessionMessageTable.type, "assistant")))
           .orderBy(desc(SessionMessageTable.seq))

@@ -227,6 +227,7 @@ export const Assistant = Schema.Struct({
   type: Schema.tag("assistant"),
   agent: Agent.ID,
   model: Model.Ref,
+  experimental: Schema.Struct({ quotaPrimary: Model.Ref.pipe(optional) }).pipe(optional),
   /** Read by the session search index's SQL (`packages/core/src/session/search-index.ts`); a rename needs its `Version` bumped. */
   content: AssistantContent.pipe(Schema.Array),
   snapshot: Schema.Struct({

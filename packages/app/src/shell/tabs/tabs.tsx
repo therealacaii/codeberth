@@ -132,7 +132,21 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
     const [sharedSide, setSharedSide] = persisted(Persist.window("tabs.panes.shared"), TabStorage.SharedSide, {})
 
     const [splitSide, setSplitSide] = createSignal(false)
-    const shared = (region: TabRegion) => region === "side" && !splitSide() && settings.general.sharedSidePanel()
+
+    const [localSides, setLocalSides] = createSignal<ReadonlySet<string>>(new Set(), {
+      equals: (a, b) => a.size === b.size && Array.from(a).every((key) => b.has(key)),
+    })
+
+    const shared = (region: TabRegion, key: string) =>
+      region === "side" && !splitSide() && settings.general.sharedSidePanel() && !localSides().has(key)
+
+    // The launcher can open a shared region before the user chooses Browser. Stop
+    // sharing that open even after the browser's shell tab is closed.
+    createEffect(() => {
+      if (!sharedSide.owner || !localSides().has(sharedSide.owner)) return
+
+      setSharedSide({ opened: undefined, owner: undefined })
+    })
 
     const [closed, setClosed, , closedReady] = persisted(Persist.window("tabs.closed"), TabStorage.Closed, [])
     const [promotion, setPromotion] = createSignal(INITIAL_TAB_PROMOTION_STATE)
@@ -993,17 +1007,19 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
       region(tab: Tab | undefined, region: TabRegion, fallback = false) {
         if (!tab) return fallback
 
-        if (shared(region)) return sharedSide.opened ?? fallback
+        if (shared(region, tabKey(tab)) && sharedSide.opened !== undefined) return sharedSide.opened
 
         return regions[tabKey(tab)]?.[region] ?? fallback
       },
       setSplitSide(split: boolean) {
         setSplitSide(split)
       },
+      setLocalSides,
       rememberSide(tab: SessionTab) {
         const key = tabKey(tab)
 
-        if (shared("side")) setRegions(key, { ...regions[key], side: sharedSide.opened ?? false })
+        if (shared("side", key) && sharedSide.opened !== undefined)
+          setRegions(key, { ...regions[key], side: sharedSide.opened })
       },
       setRegion(tab: Tab | undefined, region: TabRegion, opened: boolean) {
         if (!tab) return
@@ -1011,7 +1027,7 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
         const key = tabKey(tab)
 
         batch(() => {
-          if (shared(region) && sharedSide.opened !== opened) setSharedSide("opened", opened)
+          if (shared(region, key)) setSharedSide({ opened, owner: key })
 
           if (regions[key]?.[region] !== opened) setRegions(key, { ...regions[key], [region]: opened })
         })

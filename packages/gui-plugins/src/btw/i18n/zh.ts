@@ -1,4 +1,7 @@
 export default {
+  separate: "在独立会话中继续",
+  "separate.detail": "新标签页会显示对话和已发送文件的副本。草稿和未发送的文件会保留在侧边对话中。",
+  "files.limit": "附件总大小不能超过 20 MB。",
   "command.description": "在单独的聊天中提问，不会添加到主对话。",
   "command.quoteDescription": "关于这段内容：{{quote}}",
   "tab.title": "/btw",

@@ -12,6 +12,9 @@ const annotation = (operation: string, description: string) =>
   })
 
 export const MemoryEndpoints = [
+  HttpApiEndpoint.get("memory.status", `${root}/status`, {
+    success: Schema.Struct({ available: Schema.Boolean }),
+  }).annotateMerge(annotation("status", "Check whether this server supports personal memory without reading entries.")),
   HttpApiEndpoint.get("memory.get", root, {
     success: PersonalMemory.Snapshot,
     error: ServiceUnavailableError,

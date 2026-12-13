@@ -37,4 +37,4 @@ In der lokalen Implementierung prüft Codeberth beim Start und danach alle 10 Mi
 
 Wenn eine neuere Version mit einem passenden Abbild veröffentlicht wurde, wählen Sie **„Update herunterladen“**. Beenden Sie nach dem Download Codeberth und ersetzen Sie die App im Ordner „Programme“. Die erste Version bietet keine automatische Installation mit Neustart. Auch ein Update des ursprünglichen OpenCode aktualisiert Codeberth.app nicht: Für die App ist eine eigene Veröffentlichung des Forks erforderlich.
 
-[Zur Codeberth-Übersicht](../README.de.md)
+[Zur Codeberth-Übersicht](readme/README.de.md)

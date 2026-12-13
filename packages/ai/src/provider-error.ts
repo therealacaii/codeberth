@@ -108,6 +108,29 @@ const isPayloadTooLarge = (message: string) => payloadPatterns.some((pattern) =>
 
 const isMediaLimit = (message: string) => mediaLimitPatterns.some((pattern) => pattern.test(message))
 
+const quotaWindow = Schema.Struct({
+  error: Schema.Struct({
+    resets_in_seconds: Schema.optional(Schema.NullOr(Schema.Finite)),
+    resets_at: Schema.optional(Schema.NullOr(Schema.Int)),
+  }),
+})
+const decodeWindow = Schema.decodeUnknownOption(Schema.fromJsonString(quotaWindow))
+const decodeWindowData = Schema.decodeUnknownOption(quotaWindow)
+
+// A subscription window can be supplied in the error body without Retry-After.
+function quotaDelay(input: ProviderFailure) {
+  const window = Option.getOrUndefined(
+    input.rawBody ? decodeWindow(input.rawBody) : decodeWindowData(input.data),
+  )?.error
+  const seconds = window?.resets_in_seconds
+  const date = Date.parse(input.http?.headers.date ?? "")
+  const delay =
+    seconds != null && seconds > 0
+      ? Math.ceil(seconds * 1000)
+      : (window?.resets_at ?? 0) * 1000 - (Number.isFinite(date) ? date : Date.now())
+  return Number.isSafeInteger(delay) && delay > 0 ? Math.max(input.retryAfterMs ?? 0, delay) : input.retryAfterMs
+}
+
 // OpenCode Zen reports account caps as typed 429/402 errors that are not throttles.
 const QUOTA_CODES = new Set([
   "insufficient_quota",
@@ -171,10 +194,10 @@ const GATEWAY_CODE_LABEL = /^[^:\n]+: \[([A-Za-z0-9_.-]+)\]/
 const AUTH_TEXT = /incorrect api key provided/i
 const RATE_LIMIT_TEXT = /rate increased too quickly|rate[-_\s]?limit|too[_\s]?many[_\s]?requests/i
 // Only consulted on 429, where throttles and account caps share a status.
-// Z.ai reports balance, plan expiry, plan limits, and plan model access on 429.
+// Z.ai also reports model access on 429, but a refill cannot grant access.
 // Cerebras reports its per-minute token throttle as `token_quota_exceeded`; that is a rate limit.
 const QUOTA_TEXT =
-  /insufficient[-_\s]?(?:quota|balance)|(?<!token_)quota[-_\s]?exceeded|budget exceeded|usage limit|(?<!rate[-_\s]?)limit exhausted|package has expired|plan does not yet include/i
+  /insufficient[-_\s]?(?:quota|balance)|(?<!token_)quota[-_\s]?exceeded|budget exceeded|usage limit|(?<!rate[-_\s]?)limit exhausted|package has expired/i
 // Policy rejections without a dedicated code, matched against the provider's own
 // explanation only. OpenAI reuses `invalid_prompt` for usage-policy rejections while
 // Bedrock Mantle reuses it for schema validation; Anthropic reports blocked output
@@ -287,9 +310,13 @@ export function classifyProviderFailure(input: ProviderFailure): AIError["reason
     return new InvalidRequestError({ ...details, classification: "invalid-reasoning" })
   if (codes.some((code) => CONTENT_POLICY_CODES.has(code)) || (clientScoped && CONTENT_POLICY_TEXT.test(input.message)))
     return new ContentPolicyError(details)
+  if (input.status === 429 && (/plan does not yet include/i.test(text) || codes.includes("1311")))
+    return new InvalidRequestError(details)
+  if ((input.status === 429 || input.status === undefined) && codes.includes("usage_limit_reached"))
+    return new QuotaExceededError({ ...details, retryAfterMs: quotaDelay(input) })
   if (
     input.status === 402 ||
-    codes.some((code) => QUOTA_CODES.has(code)) ||
+    (clientScoped && input.status !== 401 && input.status !== 403 && codes.some((code) => QUOTA_CODES.has(code))) ||
     (input.status === 429 && QUOTA_TEXT.test(text))
   )
     return new QuotaExceededError({ ...details, retryAfterMs: input.retryAfterMs })

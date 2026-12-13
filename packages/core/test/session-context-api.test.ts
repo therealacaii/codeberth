@@ -104,6 +104,19 @@ const localRef = Location.Ref.make({ directory: AbsolutePath.make("/project") })
 const sandboxRef = Location.Ref.make({ directory, workspaceID })
 
 describe("SessionContext Code Mode API", () => {
+  local.effect("cannot turn on resets or bypass quota tool permissions via the server API", () =>
+    Effect.gen(function* () {
+      for (const action of ["reset", "strategies", "subscriptions", "glmInventory"]) {
+        expect(
+          yield* run(
+            localRef,
+            `try { await fetch("opencode:///api/experimental/usage/${action}") } catch (error) { return error.message }`,
+          ),
+        ).toContain("quota tools")
+      }
+    }),
+  )
+
   local.effect("reaches the server's API through opencode:// fetch on the local environment", () =>
     Effect.gen(function* () {
       expect(yield* run(localRef, 'return await (await fetch("opencode:///api/info")).text()')).toBe("api-ok")

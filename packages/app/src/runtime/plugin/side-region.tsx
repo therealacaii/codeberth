@@ -123,7 +123,11 @@ export function SideRegion(props: {
         aria-hidden={!tabsOpen()}
         data-focused={props.region.focus.focused() || undefined}
         class="relative h-full shrink-0 min-w-0 flex overflow-hidden bg-v2-background-bg-base rounded-[10px] shadow-[var(--v2-elevation-raised)] outline-none"
-        classList={{ "flex-1": tabsVisible() }}
+        classList={{
+          "flex-1": tabsVisible(),
+          // Reveal the fixed-width launcher from the window edge instead of sliding every row across the pane.
+          "justify-end": !props.region.pane("side").keys().length && !props.region.pane("split").keys().length,
+        }}
         style={{ width: panelWidth() }}
       >
         {/* Takes the pointer while the panel closes. Inherited pointer-events or inert would restyle every element in

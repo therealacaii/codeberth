@@ -842,7 +842,11 @@ export function Titlebar(props: {
                                       aria-pressed={
                                         "route" in action ? layout.route().type === action.route : undefined
                                       }
-                                      state={"route" in action && layout.route().type === action.route ? "pressed" : undefined}
+                                      state={
+                                        "route" in action && layout.route().type === action.route
+                                          ? "pressed"
+                                          : undefined
+                                      }
                                       icon={<Icon name={action.icon} />}
                                       onClick={action.run}
                                     />
@@ -866,7 +870,7 @@ export function Titlebar(props: {
                                   const server = ServerConnection.key(connection)
 
                                   return (
-                                    <For each={global.serverCtx(server)?.projects.list()}>
+                                    <For each={global.serverCtx(server)?.projects.used()}>
                                       {(project) => (
                                         <Tooltip value={displayName(project)} placement="bottom">
                                           <IconButton

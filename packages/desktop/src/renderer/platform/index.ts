@@ -1,5 +1,6 @@
 import type { Platform } from "@opencode/app/desktop"
 import type { ElectronAPI } from "../api-types"
+import { onBeforePageHide } from "../ipc-client"
 import { setPinchZoomEnabled, setZoomLevel, webviewZoom, zoomLevel } from "../window/zoom"
 import { windowFullscreen } from "../window/fullscreen"
 import { DragCancelEvent } from "../../shared/ipc-transport"
@@ -24,6 +25,7 @@ export function createDesktopPlatform(api: ElectronAPI, windowState: DesktopWind
     os,
     version: windowState.version,
     windowID: windowState.id,
+    onBeforePageHide,
     settingsWindow: windowState.settingsWindow,
     openSettingsWindow: (url) => api.openSettingsWindow(url),
     ...createDesktopFiles(api, os),

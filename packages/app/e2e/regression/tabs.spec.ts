@@ -1584,6 +1584,35 @@ test("inactive tabs stay busy while work waits in their inbox, and pulse on a ne
   await expect(tab(a.id).locator('[data-slot="tab-prompt-pulse"]')).toHaveCount(0)
 })
 
+test("opening a running agent beside its parent keeps both chats available", async ({ page }) => {
+  const child = { id: "ses_running_child", title: "Map the orchard", parentID: a.id }
+  await page.setViewportSize({ width: 1700, height: 900 })
+  await mockWorkspace(page, {
+    name: "AgentSplit",
+    sessions: [a, child],
+    sessionStatus: { [child.id]: { type: "running" } },
+    seed: { tabs: [a.id] },
+  })
+  await page.goto(sessionHref(a.id))
+  await page.locator('[data-slot="session-activity-chip"]').click()
+  const row = page.getByRole("menuitem").filter({ hasText: child.title })
+  await row.hover()
+  await row.getByRole("button", { name: "Open beside" }).click()
+  const strip = page.getByRole("group", { name: "Sessions in split view" })
+  await expect(strip.getByRole("button", { name: a.title, pressed: true })).toBeVisible()
+  await expect(strip.locator('[data-component="project-avatar-v2"]')).toHaveCount(2)
+  await expect(page.getByRole("region", { name: child.title, exact: true })).toBeVisible()
+  await strip.getByRole("button", { name: child.title, exact: true }).click()
+  await expect(page.getByRole("region", { name: a.title, exact: true })).toBeVisible()
+  await strip.getByRole("button", { name: `Remove ${child.title} from split view` }).click()
+  await expect(strip).toBeHidden()
+  await page.locator('[data-slot="session-activity-chip"]').click()
+  await row.press("Shift+Enter")
+  await expect(page.locator('[data-slot="session-activity-panel"]')).toBeHidden()
+  await expect(strip.getByRole("button", { name: a.title, pressed: true })).toBeVisible()
+  await expect(page.locator("[data-session-split-pane]")).toHaveCount(2)
+})
+
 test("switching between busy sessions keeps the busy indicators and the activity capsule at rest", async ({ page }) => {
   const children = [
     { id: "ses_tab_a_child", title: "Map the orchard", parentID: a.id },

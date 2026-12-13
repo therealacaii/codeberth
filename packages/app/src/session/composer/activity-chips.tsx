@@ -136,6 +136,7 @@ export function SessionActivityChips(props: {
     ended: Parameters<typeof createShellPanel>[0]["ended"]
   }
   onOpen: (item: Extract<SessionActivityItem, { type: "subagent" }>) => void
+  onBeside?: (sessionID: string) => void
   onStop: (item: SessionActivityItem) => Promise<boolean>
   // The menu closed with nothing left running, so the capsule and its trigger are gone; focus goes to the composer.
   onEmpty: () => void
@@ -188,6 +189,12 @@ export function SessionActivityChips(props: {
   const active = () => view().active
 
   const alignment = useComposerLaneAlignment()
+
+  const beside = (item: SessionActivityItem) => {
+    if (item.type !== "subagent" || !props.onBeside) return
+    panel.toggle(false)
+    props.onBeside(item.sessionID)
+  }
 
   const row = (item: () => SessionActivityItem, closeOnSelect: boolean) => ({
     // A shell opens its own panel in place; a subagent opens where it runs; a script has nowhere to open.
@@ -257,27 +264,51 @@ export function SessionActivityChips(props: {
         >
           {formatElapsed(now() - item().started, language.t)}
         </span>
-        {/* The row selects on press, so the stop button keeps its pointer events to itself. */}
-        <IconButton
-          type="button"
-          size="small"
-          variant="ghost-muted"
-          tabIndex={-1}
-          data-slot="session-activity-stop"
-          icon={rowStopping(key) ? <Loader /> : <Icon name="close" />}
-          aria-label={stopLabel}
-          aria-disabled={rowStopping(key) || undefined}
-          aria-busy={rowStopping(key) || undefined}
-          onPointerDown={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-          }}
-          onPointerUp={(event) => event.stopPropagation()}
-          onClick={(event) => {
-            event.stopPropagation()
-            panel.stop(item())
-          }}
-        />
+        {/* The row selects on press, so its actions keep their pointer events to themselves. */}
+        <span data-slot="session-activity-actions" class="flex items-center gap-1">
+          <Show when={item().type === "subagent" && props.onBeside}>
+            <IconButton
+              type="button"
+              size="small"
+              variant="ghost-muted"
+              tabIndex={-1}
+              data-slot="session-activity-beside"
+              icon={<Icon name="layout-right" />}
+              aria-label={language.t("session.split.openBeside")}
+              title={language.t("session.split.openBeside")}
+              aria-keyshortcuts="Shift+Enter"
+              onPointerDown={(event) => {
+                event.preventDefault()
+                event.stopPropagation()
+              }}
+              onPointerUp={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation()
+                beside(item())
+              }}
+            />
+          </Show>
+          <IconButton
+            type="button"
+            size="small"
+            variant="ghost-muted"
+            tabIndex={-1}
+            data-slot="session-activity-stop"
+            icon={rowStopping(key) ? <Loader /> : <Icon name="close" />}
+            aria-label={stopLabel}
+            aria-disabled={rowStopping(key) || undefined}
+            aria-busy={rowStopping(key) || undefined}
+            onPointerDown={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+            }}
+            onPointerUp={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation()
+              panel.stop(item())
+            }}
+          />
+        </span>
       </span>
     )
   }
@@ -365,7 +396,26 @@ export function SessionActivityChips(props: {
                             }
                             class="session-activity-row-tooltip"
                           >
-                            <Menu.Item {...handlers} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
+                            <Menu.Item
+                              {...handlers}
+                              ref={(element: HTMLElement) => {
+                                // Intercept before the menu turns Enter into a normal row selection.
+                                makeEventListener(
+                                  element,
+                                  "keydown",
+                                  (event) => {
+                                    if (event.key !== "Enter" || !event.shiftKey || !props.onBeside) return
+
+                                    event.preventDefault()
+                                    event.stopImmediatePropagation()
+                                    beside(item())
+                                  },
+                                  { capture: true },
+                                )
+                              }}
+                              onFocus={() => setFocused(true)}
+                              onBlur={() => setFocused(false)}
+                            >
                               <Show
                                 when={model()}
                                 fallback={<SessionProgressIndicatorV2 class="shrink-0 text-v2-icon-icon-muted" />}

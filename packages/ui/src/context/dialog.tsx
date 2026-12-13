@@ -249,8 +249,12 @@ function init(container: () => HTMLElement | undefined) {
   return {
     dispatch,
     active: () => selectTopDialog(machine()),
-    /** Stacked dialogs render under the owner of the dialog below, so they see the same context. */
-    base: () => layers().at(-1)?.owner,
+    /** A layer kept for its exit animation must not supply context to a new opener. */
+    base: () => {
+      const active = selectTopDialog(machine())
+
+      return active && layers().find((layer) => layer.attempt === active.attempt)?.owner
+    },
     open: (mode: "show" | "push", request: DialogRequest, id: string | undefined, aborted: boolean) => {
       const focus = captureFocus()
 

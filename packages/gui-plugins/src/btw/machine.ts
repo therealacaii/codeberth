@@ -1,3 +1,5 @@
+export type BtwFile = { readonly name: string; readonly mime: string; readonly data: string }
+
 export type BtwChatModel = {
   readonly providerID: string
   readonly id: string
@@ -6,6 +8,7 @@ export type BtwChatModel = {
 
 /** One chat as the session store keeps it. */
 export type BtwSavedTurn = {
+  readonly files?: readonly BtwFile[]
   readonly question: string
   readonly quote?: string
   readonly answer?: string
@@ -23,6 +26,7 @@ export type BtwSavedChat = BtwSavedTurn & {
 type AnsweredTurn = ChatInfo & { readonly answer: string; readonly duration?: number }
 
 type ChatInfo = {
+  readonly files?: readonly BtwFile[]
   readonly question: string
   readonly quote?: string
   readonly created?: number
@@ -39,7 +43,7 @@ type ActiveTurn = ChatInfo & { readonly history?: readonly AnsweredTurn[] }
 export type BtwFailure =
   | { readonly reason: "interrupted" }
   | { readonly reason: "empty" }
-  | { readonly reason: "error"; readonly message?: string }
+  | { readonly reason: "error"; readonly message?: string; readonly recoverable?: boolean }
 
 /**
  * A chat this plugin instance asked or retried. Chats it never touched are read from the session store, so a chat
@@ -74,6 +78,7 @@ export type BtwEvent =
     }
   | {
       readonly type: "chat.continued"
+      readonly files?: readonly BtwFile[]
       readonly sessionKey: string
       readonly id: string
       readonly question: string
@@ -102,6 +107,7 @@ export type BtwEvent =
     }
   | {
       readonly type: "generate.failed"
+      readonly recoverable?: boolean
       readonly sessionKey: string
       readonly id: string
       readonly attempt: number
@@ -126,6 +132,7 @@ export type BtwEffect =
   | { readonly type: "persist-follow-up"; readonly id: string; readonly turn: BtwSavedTurn }
   | {
       readonly type: "generate"
+      readonly files?: readonly BtwFile[]
       readonly id: string
       readonly attempt: number
       readonly question: string
@@ -176,6 +183,7 @@ export function transitionBtw(state: BtwState, event: BtwEvent): BtwTransition {
   if (chat?.status !== "running" || chat.attempt !== event.attempt) return next(state)
 
   const info = {
+    ...(chat.files && { files: chat.files }),
     question: chat.question,
     quote: chat.quote,
     created: chat.created,
@@ -187,7 +195,11 @@ export function transitionBtw(state: BtwState, event: BtwEvent): BtwTransition {
   const abort: BtwEffect = { type: "abort", attempt: chat.attempt }
 
   if (event.type === "generate.failed") {
-    const failure: BtwFailure = { reason: "error", message: event.message?.trim() || undefined }
+    const failure: BtwFailure = {
+      reason: "error",
+      message: event.message?.trim() || undefined,
+      ...(event.recoverable && { recoverable: true }),
+    }
 
     return next(put(state, event.sessionKey, event.id, { ...info, status: "failed", failure }), [abort])
   }
@@ -255,6 +267,7 @@ export function btwChatView(
 
   if (live) {
     const info = {
+      ...(live.files && { files: live.files }),
       question: live.question,
       quote: live.quote,
       created: live.created,
@@ -287,6 +300,7 @@ export function btwChatView(
 
 function turnInfo(turn: ChatInfo) {
   return {
+    ...(turn.files && { files: turn.files }),
     question: turn.question,
     quote: turn.quote,
     created: turn.created,
@@ -344,6 +358,7 @@ function continued(state: ActiveState, event: Extract<BtwEvent, { type: "chat.co
   ]
 
   const turn = {
+    ...(event.files?.length && { files: event.files }),
     question,
     created: event.created,
     agent: event.agent ?? current.agent,
@@ -362,7 +377,7 @@ function continued(state: ActiveState, event: Extract<BtwEvent, { type: "chat.co
     }),
     [
       { type: "persist-follow-up", id: event.id, turn },
-      { type: "generate", id: event.id, attempt, question, history },
+      { type: "generate", id: event.id, attempt, question, history, ...(turn.files && { files: turn.files }) },
     ],
   )
 }
@@ -382,6 +397,7 @@ function retried(state: ActiveState, event: Extract<BtwEvent, { type: "chat.retr
       status: "running",
       attempt,
       started: event.now,
+      ...(chat.files && { files: chat.files }),
       question: chat.question,
       quote: chat.quote,
       created: chat.created,
@@ -394,6 +410,7 @@ function retried(state: ActiveState, event: Extract<BtwEvent, { type: "chat.retr
         type: "generate",
         id: event.id,
         attempt,
+        ...(chat.files && { files: chat.files }),
         question: chat.question,
         quote: chat.quote,
         ...(history && { history }),

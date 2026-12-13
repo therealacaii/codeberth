@@ -1,5 +1,6 @@
 export * as Credential from "./credential.js"
 
+import { randomUUID } from "node:crypto"
 import { asc, desc, eq, type SQL } from "drizzle-orm"
 import { Cause, Clock, Context, Duration, Effect, Fiber, Layer, Schema } from "effect"
 import { Credential } from "@opencode/schema/credential"
@@ -10,6 +11,7 @@ import { Bus } from "./bus.js"
 import { makeGlobalNode } from "@opencode/util/effect/app-node"
 import { EffectFlock } from "@opencode/util/effect-flock"
 import { CredentialTable } from "./credential/sql.js"
+import { KVTable } from "./kv/sql.js"
 import { ErrorSummary } from "./util/error-summary.js"
 
 export const ID = Credential.ID
@@ -28,6 +30,8 @@ export const Value = Credential.Value
 export type Value = Credential.Value
 
 export const Event = Credential.Event
+
+export const selectionKey = (integrationID: Integration.ID) => `credential:selection:${integrationID}`
 
 /** Whether an access token is due for a refresh. `expires` 0 means the issuer gave no lifetime. */
 export const expiring = (value: OAuth, now: number, margin: Duration.Input = Duration.minutes(5)) =>
@@ -122,8 +126,21 @@ const layer = Layer.effect(
         .where(eq(CredentialTable.integration_id, integrationID))
         .orderBy(desc(CredentialTable.active), desc(CredentialTable.time_created), desc(CredentialTable.id))
         .get()
+    // A → B → A must invalidate approvals for the first selection, even across server processes.
     const deactivateAll = (tx: Transaction, integrationID: Integration.ID) =>
-      tx.update(CredentialTable).set({ active: false }).where(eq(CredentialTable.integration_id, integrationID)).run()
+      Effect.gen(function* () {
+        yield* tx
+          .update(CredentialTable)
+          .set({ active: false })
+          .where(eq(CredentialTable.integration_id, integrationID))
+          .run()
+        const value = randomUUID()
+        yield* tx
+          .insert(KVTable)
+          .values({ key: selectionKey(integrationID), value })
+          .onConflictDoUpdate({ target: KVTable.key, set: { value } })
+          .run()
+      })
     const switchActive = (tx: Transaction, integrationID: Integration.ID, id: ID) =>
       Effect.gen(function* () {
         yield* deactivateAll(tx, integrationID)

@@ -30,5 +30,23 @@ establish peer compatibility: this package declares `@opencode/plugin <2.5.0`.
 Each installed dependency needs a license/notice file, or a specifically verified license text, before staging can
 complete. npm verifies the package tarballs against the lockfile during installation. The peer SDK is supplied by the
 OpenCode host runtime rather than installed into the stage; it is not a second copy of `@opencode/plugin`.
-The actual packaged application, account behavior, localization, and adoption of an existing shared server still need verification.
+Staging localizes the desktop GUI entry using `i18n/*.json`. The adapter checks the original bundle hash before
+changing compiled labels and Solid templates. On a plugin upgrade, review those display sites and the locale
+switch lifecycle before updating the hash. The standalone web dashboard stays intact. The server stage adds
+OpenAI plan metadata, treats a null Console Go status as missing access, and clears stale cards on failure.
+
+The desktop adapter keeps step details below the session plot. Check that the selected step survives pointer
+exit, that Home/End and arrow keys update the same row, and that translated durations fit. For the other plots,
+keep hover content below the summary. The model chart uses the actual bucket unit (hour or day) for its cost
+label, including the accessible label, independently of the selected reporting period.
+
+Codeberth Desktop uses the staged GUI for `opencode-quota-gui`, including when the service uses a configured
+checkout. `packages/desktop/src/main/plugin/quota.ts` keeps the service options and includes both revisions in
+the identity. The external GUI is never evaluated as a fallback. The service still selects its own data source
+and respects explicit plugin and policy disables. The staged entry retains its RPC contract checks.
+
+`QuotaIndicator` in `packages/app/src/session/header` renders the measured strip using the dashboard's visible
+cards, slot numbers, percent mode and overflow count. The dashboard owns the observer, preview, history,
+analytics, notifications and cache subscriptions. The local settings page is embedded in Subscriptions and
+limits without changing its route or duplicating the settings editor. Other clients can use the original strip.
 Do not point the staging variable at a user installation or a directory containing user data.

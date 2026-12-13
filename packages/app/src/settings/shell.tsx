@@ -3,6 +3,7 @@ import { createEffect, createMemo, For, on, onCleanup, onMount, Show, Switch, Ma
 import { createStore } from "solid-js/store"
 import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
+import { isCodeberth } from "@/runtime/brand"
 import { useTabs } from "@/shell/tabs/tabs"
 import { useGlobal, useServerCtx } from "@/runtime/server/runtime"
 import { ServerConnection } from "@/runtime/server/registry"
@@ -15,6 +16,7 @@ import { experimentalSettingsAvailable, SettingsExperimental } from "./experimen
 import { SettingsKeybinds } from "./keybinds/keybinds"
 import { SettingsNotifications } from "./notifications/notifications"
 import { SettingsProviders } from "./providers/providers"
+import { SettingsSubscriptions } from "./providers/strategies"
 import { SettingsModels } from "./models/models"
 import { SettingsServerGeneral, SettingsServerList } from "./servers/servers"
 import { SettingsServerSwitcher } from "./servers/switcher"
@@ -45,6 +47,7 @@ const rootClientTabs = [
 
 const serverTabs = [
   { value: "providers", icon: pageIcons.providers, label: "settings.providers.title" },
+  { value: "subscriptions", icon: pageIcons.subscriptions, label: "quota.strategy.section" },
   { value: "models", icon: pageIcons.models, label: "settings.models.title" },
   { value: "extensions", icon: pageIcons.extensions, label: "settings.tab.extensions" },
   { value: "projects", icon: pageIcons.projects, label: "settings.tab.projects" },
@@ -54,6 +57,7 @@ const serverTabs = [
 // The heading of each per-server page, which its unreachable state keeps.
 const serverPages = {
   providers: { title: "settings.providers.title", description: "settings.providers.description" },
+  subscriptions: { title: "quota.strategy.section", description: "quota.strategy.title" },
   models: { title: "settings.models.title", description: "settings.models.description" },
   extensions: { title: "settings.tab.extensions", description: "settings.extensions.description" },
   projects: { title: "settings.projects.title", description: "settings.projects.description" },
@@ -187,6 +191,17 @@ function RootSettings() {
   })
 
   const prefetchWorkspaces = useWorkspacesPrefetch(reachable)
+
+  // The dashboard RPC always targets the built-in server. Never present its
+  // controls as settings for a selected remote server.
+  const quota = createMemo(() => {
+    const server = reachable()
+
+    if (!isCodeberth || !server || !ServerConnection.builtin(server)) return
+
+    return surface.plugins.pages().find((item) => item.plugin === "opencode-quota-gui" && item.value.id === item.plugin)
+  })
+
   const activeDirectory = useSettingsDirectory(reachable)
   createEffect(() => {
     const view = surface.view()
@@ -225,7 +240,7 @@ function RootSettings() {
           ...pluginTabs((page) => page.id === "pairing"),
         ],
       },
-      { items: pluginTabs((page) => !page.group && page.id !== "pairing") },
+      { items: pluginTabs((page) => !page.group && page.id !== "pairing" && page.id !== quota()?.value.id) },
       {
         items: [
           ...pluginTabs((page) => page.group === "about"),
@@ -245,7 +260,7 @@ function RootSettings() {
 
   return (
     <SettingsNavigation
-      value={surface.view().tab}
+      value={surface.view().tab === quota()?.value.id ? "subscriptions" : surface.view().tab}
       groups={groups()}
       backLabel={language.t("settings.backToApp")}
       hideBack={platform.settingsWindow}
@@ -264,7 +279,7 @@ function RootSettings() {
       <SettingsPanel value="shortcuts">
         <SettingsKeybinds active={surface.view().tab === "shortcuts"} />
       </SettingsPanel>
-      <PluginSettingsPages />
+      <PluginSettingsPages embedded={quota()?.value.id} />
       <SettingsPanel value="experimental">
         <SettingsExperimental />
       </SettingsPanel>
@@ -306,6 +321,9 @@ function RootSettings() {
                   surface.select("models")
                 }}
               />
+            </SettingsPanel>
+            <SettingsPanel value="subscriptions">
+              <SettingsSubscriptions quota={quota()} headerAction={<SettingsServerSwitcher />} />
             </SettingsPanel>
             <SettingsPanel value="models">
               <SettingsModels

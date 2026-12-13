@@ -1,4 +1,7 @@
 import { Icon } from "@opencode/ui/icon"
+import { Button } from "@opencode/ui/button"
+import { useDialog } from "@opencode/ui/context/dialog"
+import { DialogStrategies } from "@/settings/providers/strategies"
 import {
   displayName,
   getProjectAvatarVariant,
@@ -30,6 +33,7 @@ export const SettingsProjectGeneral: Component<{
   onOpenServer: () => void
 }> = (props) => {
   const language = useLanguage()
+  const dialog = useDialog()
   const model = createEditProjectModel(props)
   const servers = useSettingsServers()
   const registry = useServers()
@@ -87,6 +91,21 @@ export const SettingsProjectGeneral: Component<{
             </div>
           </SettingsRow>
 
+          <SettingsRow title={language.t("quota.strategy.section")} description={language.t("quota.strategy.profile")}>
+            <Button
+              variant="neutral"
+              onClick={() => {
+                const directory = props.project.worktree
+                const projectName = model.view().name || displayName(props.project)
+
+                void dialog.push(() => (
+                  <DialogStrategies directory={directory} projectName={projectName} initial="project" />
+                ))
+              }}
+            >
+              {language.t("quota.strategy.title")}
+            </Button>
+          </SettingsRow>
           <Show when={props.project.id} keyed>
             {(projectID) => <ProjectInstructionsSetting projectID={projectID} server={props.server} />}
           </Show>

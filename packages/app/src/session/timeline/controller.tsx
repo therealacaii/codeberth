@@ -496,6 +496,7 @@ export function createTimelineController(input: {
       regeneratingTitle: (id: string) => titleRegenerator.regenerating({ server: server.key, sessionID: id }),
       export: (id: string) => exporter.export({ server: server.key, sessionID: id }),
       exporting: (id: string) => exporter.exporting({ server: server.key, sessionID: id }),
+      memoryAvailable: () => server.ctx.memoryAvailable,
       suggestMemory: server.isLocal
         ? (id: string) => {
             const info = input.session.data.info()

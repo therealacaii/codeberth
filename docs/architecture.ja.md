@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **リンター、型チェック、CI。** リポジトリのルートで `bun install --frozen-lockfile` を実行し、続いて `bun run check`（Oxlint、ast-grep、および Turbo 経由のパッケージの型チェックを含む）と、変更された GUI の TypeScript ファイルを対象とする `bun run lint:changed "$base"` を実行します。ユニットテストは各パッケージのディレクトリから実行します。例：`cd packages/core && bun test test/personal-memory.test.ts`。公開リポジトリには GitHub Actions の設定はありません。Husky がインストールされている場合、[pre-push フック](../.husky/pre-push)が変更ファイルに対するリンターと全体チェックを実行します。リリースのビルドと、DMG からインストールしたアプリが別プロファイルで起動することの確認は、ローカルで行います。アップストリームの全テストを実行した結果は公開されていません。
 
-[Codeberth の概要へ](../README.ja.md)
+[Codeberth の概要へ](readme/README.ja.md)

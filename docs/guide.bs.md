@@ -37,4 +37,4 @@ U lokalnoj implementaciji Codeberth pri pokretanju provjerava vlastita izdanja n
 
 Kada bude objavljeno novije izdanje s odgovarajućom slikom diska, odaberite **„Preuzmi ažuriranje“**. Nakon preuzimanja zatvorite Codeberth i zamijenite aplikaciju u mapi „Aplikacije“. Prvo izdanje ne uključuje automatsku instalaciju s ponovnim pokretanjem. Ažuriranjem izvornog OpenCodea ne ažurira se ni Codeberth.app: za aplikaciju je potrebno zasebno izdanje forka.
 
-[Na pregled Codebertha](../README.bs.md)
+[Na pregled Codebertha](readme/README.bs.md)

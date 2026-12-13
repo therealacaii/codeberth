@@ -100,6 +100,12 @@ const source = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Model budget reached · this model is paused until it resets",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Use a free model",
   "ui.sessionTurn.budgetLimit.switchModel": "Switch model",
+  "ui.sessionTurn.ultra.burst": "Google is limiting requests right now. Retrying shortly.",
+  "ui.sessionTurn.ultra.unavailable":
+    "This model or feature isn’t included in Google AI Ultra. Choose another Gemini model or use a Gemini API key.",
+  "ui.sessionTurn.ultra.monthly": "You’ve reached the monthly Google AI Ultra limit shared by third-party apps.",
+  "ui.sessionTurn.ultra.reset": "It resets in {{time}}.",
+  "ui.sessionTurn.ultra.next": "Wait for the reset or use a Gemini API key ({{key}}). Learn more: {{guide}}",
   "ui.sessionTurn.goLimit.title": "You've reached your OpenCode Go usage limit.",
   "ui.sessionTurn.goLimit.lineReset": "You've reached your OpenCode Go usage limit. It resets at {{time}}.",
   "ui.sessionTurn.error.freeUsageExceeded": "Free usage exceeded",

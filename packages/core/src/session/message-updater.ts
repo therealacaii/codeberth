@@ -225,6 +225,7 @@ export function update(adapter: Adapter, event: SessionEvent.DurableEvent): Effe
             produce(existing, (draft) => {
               draft.agent = event.data.agent
               draft.model = castDraft(event.data.model)
+              draft.experimental = castDraft(event.data.experimental)
               draft.retry = undefined
               draft.error = undefined
               draft.finish = undefined
@@ -258,6 +259,7 @@ export function update(adapter: Adapter, event: SessionEvent.DurableEvent): Effe
             type: "assistant",
             agent: event.data.agent,
             model: event.data.model,
+            ...(event.data.experimental ? { experimental: event.data.experimental } : {}),
             metadata: event.metadata,
             time: { created: DateTime.makeUnsafe(event.data.started) },
             content: [],

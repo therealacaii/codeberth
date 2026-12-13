@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Linting, typekontrol og CI.** Kør fra roden: `bun install --frozen-lockfile`, derefter `bun run check` (omfatter Oxlint, ast-grep og typekontrol af pakkerne via Turbo) og `bun run lint:changed "$base"` for ændrede TypeScript-filer i brugerfladen. Enhedstest køres fra pakkernes mapper, f.eks. `cd packages/core && bun test test/personal-memory.test.ts`. Der er ikke konfigureret nogen GitHub Actions i det offentlige repositorium. Hvis Husky er installeret, kører [pre-push-hooken](../.husky/pre-push) linting på ændrede filer og den samlede kontrol. Udgivelsen bygges lokalt, og det testes lokalt, om appen fra DMG-diskbilledet kan startes i en separat profil. Der er ikke offentliggjort en samlet kørsel af alle upstream-tests.
 
-[Tilbage til oversigten over Codeberth](../README.da.md)
+[Tilbage til oversigten over Codeberth](readme/README.da.md)

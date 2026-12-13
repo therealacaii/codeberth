@@ -52,6 +52,7 @@ export function createTimelineQuote(input: {
   enabled: () => boolean
   add: (text: string, source: QuoteSource, anchor?: ComposerQuoteAnchor) => void
   sideQuestion?: () => ((text: string) => Promise<void>) | undefined
+  folderNote?: () => ((text: string) => void) | undefined
 }) {
   let current = createQuoteState()
   const [quoteState, setQuoteState] = createSignal(current)
@@ -342,6 +343,16 @@ export function createTimelineQuote(input: {
   return {
     toolbar: createMemo(() => quoteToolbarView(quoteState())),
     canAskSideQuestion: () => !!input.sideQuestion?.(),
+    canSaveFolderNote: () => !!input.folderNote?.(),
+    saveFolderNote: () => {
+      const quote = activeQuote(current)
+      const save = input.folderNote?.()
+
+      if (!quote?.text || quote.truncated || !save) return
+      window.getSelection()?.removeAllRanges()
+      dispatch(RESET_QUOTE_EVENT)
+      save(quote.text)
+    },
     askSideQuestion: () => {
       const quote = activeQuote(current)
       const prompt = input.sideQuestion?.()
@@ -415,7 +426,9 @@ export type TimelineQuoteController = ReturnType<typeof createTimelineQuote>
 
 export function TimelineQuote(props: {
   controller: Pick<TimelineQuoteController, "toolbar" | "setElement" | "add"> &
-    Partial<Pick<TimelineQuoteController, "canAskSideQuestion" | "askSideQuestion">>
+    Partial<
+      Pick<TimelineQuoteController, "canAskSideQuestion" | "askSideQuestion" | "canSaveFolderNote" | "saveFolderNote">
+    >
 }) {
   const language = useLanguage()
   const quote = props.controller
@@ -482,6 +495,11 @@ export function TimelineQuote(props: {
             <Show when={quote.canAskSideQuestion?.() && !quote.toolbar()?.truncated}>
               <Button size="small" variant="ghost" onClick={quote.askSideQuestion}>
                 {language.t("session.quote.ask")}
+              </Button>
+            </Show>
+            <Show when={quote.canSaveFolderNote?.() && !quote.toolbar()?.truncated}>
+              <Button size="small" variant="ghost" onClick={quote.saveFolderNote}>
+                {language.t("folders.memory")}
               </Button>
             </Show>
           </div>

@@ -363,6 +363,7 @@ export const serverSettings: Entry<SettingsServerTab | "servers">[] = [
   { tab: "projects", label: "settings.tab.projects" },
   { tab: "workspaces", label: "settings.tab.workspaces", keywords: "workspaces disk usage cleanup delete" },
   { tab: "providers", label: "settings.providers.title", keywords: "connect api key credentials" },
+  { tab: "subscriptions", label: "quota.strategy.section", description: "quota.strategy.title", keywords: "quota usage" },
   { tab: "models", label: "settings.models.title", keywords: "model picker visibility" },
   {
     tab: "models",

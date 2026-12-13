@@ -56,13 +56,36 @@ describe("IPC client machine", () => {
     ])
 
     const timedOut = transitionIpcClient(waiting.state, { type: "handshake.timed-out" })
-    expect(timedOut.state.status).toBe("timed-out")
+    expect(timedOut.state.status).toBe("startup-timed-out")
     expect(timedOut.commands).toEqual([{ type: "reject", entries: [init, theme], error: ipcClosedError("timeout") }])
 
     const late = entry()
     expect(transitionIpcClient(timedOut.state, started(3, "AppThemeReady", late)).commands).toEqual([
       { type: "reject", entries: [late], error: new Error("Desktop IPC port handshake timed out") },
     ])
+  })
+
+  test.each(["before", "after"])("recovers once when initialization starts %s the handshake timeout", (order) => {
+    const init = started(1, "AppAwaitInitialization")
+    const timeout: Event = { type: "handshake.timed-out" }
+
+    const waiting = replay([
+      started(0, "DesktopEvents", { ...entry(), chunk: () => undefined }),
+      started(2, "FilesOpenFilePicker"),
+      ...(order === "before" ? [init, timeout] : [timeout, init]),
+    ])
+
+    const late = replay(
+      [
+        { type: "port.received", port: "late" },
+        { type: "port.received", port: "duplicate" },
+      ],
+      waiting.state,
+    )
+
+    expect(late.commands.filter((command) => command.type === "reload-startup")).toHaveLength(1)
+    expect(late.commands.some((command) => command.type === "post-request")).toBe(false)
+    expect(late.state.status).toBe("closed")
   })
 
   test("connects a port that arrives after the handshake timed out", () => {

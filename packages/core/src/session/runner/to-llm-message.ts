@@ -98,7 +98,7 @@ const attachmentContent = (file: FileAttachment, labelAllInline = false): Array<
   return []
 }
 
-const userAttachmentContent = (files: readonly FileAttachment[]) => {
+export const userAttachmentContent = (files: readonly FileAttachment[]) => {
   const labelAllInline = files.some(
     (file) => isMediaAttachment(file) && file.source.type === "inline" && file.mention?.text.startsWith("@"),
   )

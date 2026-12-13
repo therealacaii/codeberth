@@ -28,6 +28,8 @@ describe("dictionaries", () => {
           key.startsWith("session.copy") ||
           key.startsWith("session.work.") ||
           key.startsWith("session.checks.") ||
+          key.startsWith("quota.reset.") ||
+          key.startsWith("quota.strategy.") ||
           key.startsWith("usage.")),
     )
 

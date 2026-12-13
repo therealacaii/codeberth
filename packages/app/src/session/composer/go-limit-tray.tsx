@@ -7,7 +7,7 @@ import { IconButton } from "@opencode/ui/icon-button"
 import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
 import { useWorkspaceLocation } from "@/workspaces/location"
-import { isFreeModel } from "@/providers/models/models"
+import { useCommand } from "@/shell/commands/command"
 import type { ModelSelection } from "@/providers/models/selection"
 import { formatLimitReset } from "../usage-exceeded-dialogs"
 import { Grow } from "./spring-height"
@@ -70,20 +70,15 @@ export function SessionGoLimitTray(props: {
   )
 
   const title = () => {
-    const name = limit()?.name
+    const name = limit()?.name?.trim().toLowerCase()
+    const period = name === "5 hour" || name === "5-hour" || name === "rolling" ? "rolling" : name
 
-    return name ? language.t("session.goLimit.titleNamed", { name }) : language.t("session.goLimit.title")
+    if (period !== "rolling" && period !== "weekly" && period !== "monthly") return language.t("session.goLimit.title")
+
+    return language.t("session.goLimit.titleNamed", { name: language.t(`usage.go.window.${period}`) })
   }
 
-  const freeModel = () => props.selection()?.list().find(isFreeModel)
-
-  const switchToFree = () => {
-    const model = freeModel()
-
-    if (!model) return
-    props.selection()?.set({ providerID: model.provider.id, modelID: model.id }, { recent: true })
-    setLimit(undefined)
-  }
+  const command = useCommand()
 
   return (
     <Grow when={limit()} fade class="relative z-0">
@@ -91,35 +86,26 @@ export function SessionGoLimitTray(props: {
         <div
           data-component="session-go-limit-tray"
           role="status"
-          class="relative z-0 -mb-3 flex items-center gap-2.5 rounded-xl bg-v2-background-bg-base ps-3 pe-1.5 pt-1.5 pb-[18px] shadow-[inset_0_0_0_0.5px_var(--v2-border-border-base)]"
+          class="relative z-0 -mb-3 flex flex-wrap items-center gap-2.5 rounded-xl bg-v2-background-bg-base ps-3 pe-1.5 pt-1.5 pb-[18px] shadow-[inset_0_0_0_0.5px_var(--v2-border-border-base)]"
         >
-          <div class="min-w-0 flex-1 truncate text-[13px] font-[440] leading-[var(--line-height-compact)] text-v2-text-text-muted [font-variant-numeric:tabular-nums]">
+          <div class="min-w-0 flex-[1_1_16rem] text-[13px] font-[440] leading-[var(--line-height-compact)] text-v2-text-text-muted [font-variant-numeric:tabular-nums]">
             <span class="font-[530] text-v2-text-text-base">{title()}</span>
             <Show when={current.reset}>{(time) => <> {language.t("session.goLimit.reset", { time: time() })}</>}</Show>
           </div>
-          <div class="flex shrink-0 items-center gap-1">
+          <div class="ms-auto flex min-w-0 flex-wrap items-center gap-1">
             <Button
               data-action="session-go-limit-extra-usage"
               type="button"
               size="small"
-              variant={freeModel() ? "ghost-faint" : "contrast"}
+              variant="ghost-faint"
               class="![font-weight:530]"
               onClick={() => platform.openExternal(current.link)}
             >
-              {language.t("session.goLimit.extraUsage")}
+              {language.t("common.open")} · OpenCode Go
             </Button>
-            <Show when={freeModel()}>
-              <Button
-                data-action="session-go-limit-free"
-                type="button"
-                size="small"
-                variant="contrast"
-                class="![font-weight:530]"
-                onClick={switchToFree}
-              >
-                {language.t("session.goLimit.switchFree")}
-              </Button>
-            </Show>
+            <Button type="button" size="small" variant="contrast" onClick={() => command.trigger("model.choose")}>
+              {language.t("command.model.choose")}
+            </Button>
             <IconButton
               data-action="session-go-limit-dismiss"
               type="button"

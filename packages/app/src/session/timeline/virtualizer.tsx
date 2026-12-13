@@ -316,7 +316,13 @@ export function createTimelineVirtualizer(input: Input) {
       }
 
       return observeElementRect(instance, (rect) => {
-        if (active()) reportRect?.(rect)
+        if (!active()) return
+        reportRect?.(rect)
+
+        // Shrinking the window can hide the last reply without resizing a row or the composer.
+        const root = listRoot()
+
+        if (root?.isConnected && input.follow.following() && !atReachableEnd(root)) virtualizer.scrollToEnd()
       })
     },
     // Route navigation detaches and reattaches the scroll element, which drops its offset.

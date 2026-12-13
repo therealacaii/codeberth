@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Lintery, sprawdzanie typów i CI.** Z katalogu głównego uruchom `bun install --frozen-lockfile`, następnie `bun run check` (obejmuje Oxlint, ast-grep i sprawdzanie typów pakietów za pośrednictwem Turbo) oraz `bun run lint:changed "$base"` dla zmienionych plików TypeScript interfejsu graficznego. Testy jednostkowe uruchamia się z katalogów pakietów, na przykład `cd packages/core && bun test test/personal-memory.test.ts`. W publicznym repozytorium nie skonfigurowano GitHub Actions. Jeśli zainstalowano Husky, [hook pre-push](../.husky/pre-push) uruchamia lintowanie zmienionych plików oraz ogólną kontrolę. Kompilację wydania i sprawdzenie uruchamiania z obrazu DMG na osobnym profilu przeprowadza się lokalnie. Nie opublikowano wyników pełnego przebiegu wszystkich testów z repozytorium źródłowego.
 
-[Przejdź do opisu Codeberth](../README.pl.md)
+[Przejdź do opisu Codeberth](readme/README.pl.md)

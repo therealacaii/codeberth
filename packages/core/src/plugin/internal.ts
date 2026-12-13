@@ -102,6 +102,8 @@ import { Tool } from "../tool.js"
 import { ToolOutput } from "../tool-output.js"
 import { WebFetchTool } from "../tool/plugin/webfetch.js"
 import { WebSearchTool } from "../tool/plugin/websearch.js"
+import { QuotaTool } from "../tool/plugin/quota.js"
+import { Quota } from "../quota.js"
 import { WellKnown } from "../wellknown.js"
 import { WriteTool } from "../tool/plugin/write.js"
 import { AgentPlugin } from "./agent.js"
@@ -174,6 +176,7 @@ const nodes = [
   Form.node,
   Reference.node,
   WebSearch.node,
+  Quota.node,
   Ripgrep.node,
   RipgrepBinary.node,
   Automation.node,
@@ -252,6 +255,7 @@ const pre = [
   TodoTool.Plugin,
   WebFetchTool.Plugin,
   WebSearchTool.Plugin,
+  QuotaTool.Plugin,
   WriteTool.Plugin,
   WarmingPlugin.Plugin,
 ] as const satisfies readonly InternalPlugin[]

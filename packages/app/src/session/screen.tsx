@@ -17,6 +17,9 @@ import {
 import { createStore } from "solid-js/store"
 import { ResizeHandle } from "@opencode/ui/resize-handle"
 import { Button } from "@opencode/ui/button"
+import { useDialog } from "@opencode/ui/context/dialog"
+import { useGlobal } from "@/runtime/server/runtime"
+import { FolderDialog } from "@/shell/navigation/folder-dialog"
 import type { BackgroundTask, MountedSession, SessionScreen } from "@opencode/plugin/gui"
 import { BuiltinSideQuestion } from "@opencode/plugin/gui/builtin"
 import { MessageTimeline } from "@/session/timeline/message-timeline"
@@ -272,7 +275,27 @@ function SessionScreenContent(props: {
     onDone: () => composer.active()?.composer.restoreFocus(),
   })
 
+  const folders = useGlobal().folders
+  const folderDialog = useDialog()
+
   const quote = createTimelineQuote({
+    folderNote: () => {
+      const info = session.data.info()
+      const folder = info && folders.find(server.key, info.id)
+
+      if (!info || !folder) return
+
+      return (text: string) => {
+        void folderDialog.show(() => (
+          <FolderDialog
+            folder={folder}
+            api={server.ctx.sdk.api}
+            directory={info.location.directory}
+            selection={{ sessionID: info.id, title: info.title ?? folder.name, text }}
+          />
+        ))
+      }
+    },
     root: timeline.scroller,
     sessionKey: session.identity.sessionKey,
     enabled: () => conversationVisible() && composer.quote.available(),
@@ -322,15 +345,19 @@ function SessionScreenContent(props: {
 
           const view = own()
 
-          const unavailable = () => showToast({
-            title: language.t("session.source.unavailable"),
-            description: language.t("session.source.unavailableDetail"),
-          })
+          const unavailable = () =>
+            showToast({
+              title: language.t("session.source.unavailable"),
+              description: language.t("session.source.unavailableDetail"),
+            })
 
           if (comment.type === "quote") {
             const origin = comment.messageSource
 
-            if (origin?.sessionID === view.id && await timeline.actions.revealQuote(origin.promptID, origin.partID, active))
+            if (
+              origin?.sessionID === view.id &&
+              (await timeline.actions.revealQuote(origin.promptID, origin.partID, active))
+            )
               return
 
             if (active() && own() === view) unavailable()
@@ -339,7 +366,8 @@ function SessionScreenContent(props: {
           }
 
           if (comment.type === "note") {
-            if (comment.href && plugins.links.open({ href: comment.href, origin: comment.origin, session: view })) return
+            if (comment.href && plugins.links.open({ href: comment.href, origin: comment.origin, session: view }))
+              return
 
             return unavailable()
           }
@@ -352,7 +380,11 @@ function SessionScreenContent(props: {
 
           const path = props.screen.file.resolve(comment.path)
           const selection = comment.selection
-          const loaded = await props.screen.file.sync(path, { force: true, silent: true }).then(() => true, () => false)
+
+          const loaded = await props.screen.file.sync(path, { force: true, silent: true }).then(
+            () => true,
+            () => false,
+          )
 
           if (!active() || own() !== view) return
 
@@ -361,9 +393,10 @@ function SessionScreenContent(props: {
           if (!loaded || !file?.content || file.error || file.notFound) return unavailable()
 
           if (selection) {
-            const preview = file.content.type === "text"
-              ? previewSelectedLines(file.content.content, { start: selection.startLine, end: selection.endLine })
-              : undefined
+            const preview =
+              file.content.type === "text"
+                ? previewSelectedLines(file.content.content, { start: selection.startLine, end: selection.endLine })
+                : undefined
 
             if (preview === undefined || (comment.preview !== undefined && comment.preview !== preview))
               return unavailable()
@@ -636,7 +669,11 @@ function SessionScreenContent(props: {
                   screen.size.touch()
                   screen.panel.resize(width)
                 }}
-                onDraggingChange={setPanelResizing}
+                onDraggingChange={(dragging) => {
+                  setPanelResizing(dragging)
+
+                  if (!dragging) screen.panel.finish()
+                }}
               />
             </div>
           </div>

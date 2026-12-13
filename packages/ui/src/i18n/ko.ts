@@ -318,6 +318,12 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "모델 예산 소진 · 초기화될 때까지 이 모델 일시 중지",
   "ui.sessionTurn.budgetLimit.useFreeModel": "무료 모델 사용",
   "ui.sessionTurn.budgetLimit.switchModel": "모델 전환",
+  "ui.sessionTurn.ultra.burst": "Google이 일시적으로 요청 빈도를 제한하고 있습니다.",
+  "ui.sessionTurn.ultra.unavailable":
+    "Google AI Ultra에서 이 모델이나 기능을 사용할 수 없습니다. 다른 Gemini 모델을 선택하거나 Gemini API 키를 사용하세요.",
+  "ui.sessionTurn.ultra.monthly": "외부 앱이 공유하는 Google AI Ultra 월간 한도에 도달했습니다.",
+  "ui.sessionTurn.ultra.reset": "{{time}} 후 초기화됩니다.",
+  "ui.sessionTurn.ultra.next": "초기화를 기다리거나 Gemini API 키({{key}})를 사용하세요. 자세히 보기: {{guide}}",
   "ui.sessionTurn.goLimit.title": "OpenCode Go 사용 한도에 도달했습니다.",
   "ui.sessionTurn.goLimit.lineReset": "OpenCode Go 사용 한도에 도달했습니다. {{time}}에 초기화됩니다.",
   "dialog.usageExceeded.freeTier.reset": "무료 메시지는 {{time}}에 초기화됩니다.",

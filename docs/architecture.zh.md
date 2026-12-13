@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **代码检查、类型检查与 CI。** 在仓库根目录运行 `bun install --frozen-lockfile`，然后运行 `bun run check`（包含 Oxlint、ast-grep 和通过 Turbo 执行的包类型检查），并用 `bun run lint:changed "$base"` 检查有改动的 GUI TypeScript 文件。单元测试在各包的目录下运行，例如 `cd packages/core && bun test test/personal-memory.test.ts`。公开仓库未配置 GitHub Actions。安装 Husky 后，[pre-push 钩子](../.husky/pre-push)会对有改动的文件运行代码检查，并执行整体检查。发布构建以及在独立配置文件下验证 DMG 中的应用能否启动，均在本地进行。未公布完整运行所有上游测试的结果。
 
-[返回 Codeberth 概览](../README.zh.md)
+[返回 Codeberth 概览](readme/README.zh.md)

@@ -625,7 +625,22 @@ export default Plugin.define({
     address: Store.global(Schema.Struct({ url: Schema.NullOr(Schema.String) }), { url: null }),
   },
   icons: { pair },
-  i18n: builtinCatalog({ en, de: () => import("./i18n/de"), ru: () => import("./i18n/ru") }),
+  i18n: builtinCatalog({
+    en,
+    ru: () => import("./i18n/ru"),
+    es: () => import("./i18n/es"),
+    fr: () => import("./i18n/fr"),
+    de: () => import("./i18n/de"),
+    it: () => import("./i18n/it"),
+    zh: () => import("./i18n/zh"),
+    zht: () => import("./i18n/zht"),
+    ja: () => import("./i18n/ja"),
+    ko: () => import("./i18n/ko"),
+    ar: () => import("./i18n/ar"),
+    hi: () => import("./i18n/hi"),
+    tr: () => import("./i18n/tr"),
+    uk: () => import("./i18n/uk"),
+  }),
 })
 ```
 
@@ -905,7 +920,7 @@ export const builtins = compose({
 Your own plugin takes the same steps:
 
 1. **Pick the id.** It is your folder name and your key in both built-in lists, and it prefixes your commands, panel keys, stored keys and Ipc ids. A later rename needs the migrations under [Stored state](#stored-state).
-2. **Define it.** Create `src/<id>/index.ts` with `Plugin.define({ i18n: { en } })`, and `src/<id>/i18n/en.ts` with your copy. Declare artwork the app's icon catalog does not have as `icons`, from SVG files in `src/<id>/icons/`. Once other locales arrive, load them lazily with `builtinCatalog({ en, de: () => import("./i18n/de") })`.
+2. **Define it.** Create `src/<id>/index.ts` and `src/<id>/i18n/en.ts`. Add all supported translations in the same change, using `builtinCatalog` with lazy loaders as in Pairing above. Declare artwork the app's icon catalog does not have as `icons`, from SVG files in `src/<id>/icons/`.
 3. **Declare the tokens.** Put any token another plugin or your main entry needs in `contract.ts`: a `Contract`, a `Registry` or an `Ipc`, each with an id under your plugin's id.
 4. **Write the window entry.** In `renderer.tsx`, a `Plugin.Setup<typeof definition>` contributes with `ctx.add`, branches each action on `ctx.use(token)()`, runs side work in `createKeyed`, and keeps heavy UI behind `lazy()` with an `onIdle` preload.
 5. **Write the main entry, if you need Node or Electron.** In `main.ts`, a `Plugin.MainSetup` provides your Ipc with `ctx.provide` and tears down with `ctx.onCleanup`.

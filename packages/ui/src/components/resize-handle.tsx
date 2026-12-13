@@ -1,4 +1,5 @@
-import { createSignal, onCleanup, splitProps, untrack, type JSX } from "solid-js"
+import { batch, createSignal, onCleanup, splitProps, untrack, type JSX } from "solid-js"
+import { prefersReducedMotion } from "../motion/reduced"
 import {
   INITIAL_RESIZE_HANDLE_STATE,
   RESIZE_DRAG_CANCELLED,
@@ -82,6 +83,23 @@ export function ResizeHandle(props: ResizeHandleProps) {
   const moved = { type: "pointer.moved" as const, pointerId: 0, pos: 0 }
   let handle: HTMLDivElement | undefined
   let unlockBody: (() => void) | undefined
+  let frame: number | undefined
+  let target = 0
+  let shown = 0
+  let last = 0
+  let smooth = false
+
+  // Pointer events can arrive in bursts between paints. Follow the newest
+  // coordinate with a short, time-based filter, never a queue of old moves.
+  const paint = (now: number) => {
+    frame = undefined
+    const remaining = smooth ? (target - shown) * Math.exp(-Math.max(1, now - last) / 10) : 0
+    last = now
+    shown = Math.abs(remaining) < 0.25 ? target : target - remaining
+
+    if (shown !== target) frame = requestAnimationFrame(paint)
+    local.onResize(shown)
+  }
 
   const dispatch = (event: ResizeHandleEvent) => {
     const prev = untrack(dragState)
@@ -100,6 +118,14 @@ export function ResizeHandle(props: ResizeHandleProps) {
           window.addEventListener("blur", onBlur)
           break
         case "unlock-body":
+          if (frame !== undefined) {
+            cancelAnimationFrame(frame)
+            frame = undefined
+
+            // Commit the exact last coordinate before consumers save their preview.
+            if (event.type === "pointer.up") local.onResize(target)
+          }
+
           window.removeEventListener("pointermove", onPointerMove)
           window.removeEventListener("pointerup", onPointerUp)
           window.removeEventListener("pointercancel", onPointerCancel)
@@ -113,8 +139,13 @@ export function ResizeHandle(props: ResizeHandleProps) {
           unlockBody = undefined
           break
         case "dragging-true":
+          if (next.state.status !== "dragging") break
+          shown = next.state.session.startSize
+          smooth = !prefersReducedMotion()
+          local.onDraggingChange?.(true)
+          break
         case "dragging-false":
-          local.onDraggingChange?.(effect === "dragging-true")
+          local.onDraggingChange?.(false)
           break
         case "collapse-true":
         case "collapse-false":
@@ -124,7 +155,14 @@ export function ResizeHandle(props: ResizeHandleProps) {
           local.onCollapse?.()
           break
         case "resize":
-          if (next.state.status === "dragging") local.onResize(resizeSize(next.state.session, moved.pos))
+          if (next.state.status !== "dragging") break
+          target = resizeSize(next.state.session, moved.pos)
+
+          if (frame === undefined && target !== shown) {
+            last = performance.now() - 8
+            frame = requestAnimationFrame(paint)
+          }
+
           break
       }
     }
@@ -139,7 +177,7 @@ export function ResizeHandle(props: ResizeHandleProps) {
     dispatch(moved)
   }
 
-  const onPointerUp = (e: PointerEvent) => dispatch({ type: "pointer.up", pointerId: e.pointerId })
+  const onPointerUp = (e: PointerEvent) => batch(() => dispatch({ type: "pointer.up", pointerId: e.pointerId }))
   const onPointerCancel = (e: PointerEvent) => dispatch({ type: "drag.cancelled", pointerId: e.pointerId })
   const onBlur = () => dispatch(RESIZE_DRAG_CANCELLED)
 

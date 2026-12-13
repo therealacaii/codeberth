@@ -150,8 +150,72 @@ export interface BuiltinPanel extends Panel {
  */
 export const BuiltinPanel = Registry.define<BuiltinPanel>("panel")
 
+/** A measured header strip. The quota runtime owns refresh, visibility and the preview lifetime. */
+export interface QuotaStrip {
+  /** Visible cards in the user's saved order. */
+  readonly cards: readonly {
+    /** Stable account identity, independent of order and active login. */
+    readonly cardId: string
+    /** Provider owning this card. */
+    readonly providerId: string
+    /** Accessible summary of the visible quota windows. */
+    readonly ariaLabel: string
+    /** Windows with explicit provider-assigned ring positions. */
+    readonly rings: readonly {
+      /** Provider window identity. */
+      readonly rowId: string
+      /** Track index from the outer edge. */
+      readonly slot: number
+      /** Percentage in the user's used or remaining mode. */
+      readonly percent: number
+      /** Alert level of this window. */
+      readonly severity: string
+    }[]
+    /** Time-of-day pricing state. */
+    readonly peak?: string
+  }[]
+  /** Localized price timing label. */
+  readonly peakLabel: (peak: string) => string
+  /** Provider artwork from the pinned dashboard. */
+  readonly logo: (provider: string) => JSX.Element
+  /** Number of cards behind the overflow control, or zero when it cannot fit. */
+  readonly overflow: number
+  /** Space available to the strip, before measurement this is undefined. */
+  readonly maxWidth?: number
+  /** Keep a measurement anchor even when the strip has no content. */
+  readonly hidden?: boolean
+  /** Accessible description while the combined preview is open. */
+  readonly description?: string
+  /** Attach the runtime's width observer. */
+  readonly rootRef: (element: HTMLDivElement) => void
+  /** Highlight the hovered or focused account, or clear on overflow. */
+  readonly setRing: (id?: string) => void
+  /** Open the dashboard in the owning session. */
+  readonly onOpenPanel: () => void
+  /** Start the hover preview. */
+  readonly onPointerEnter: () => void
+  /** Leave the strip for the preview or another control. */
+  readonly onPointerLeave: () => void
+  /** Preview on keyboard focus. */
+  readonly onFocusIn: () => void
+  /** Release keyboard focus. */
+  readonly onFocusOut: () => void
+  /** Dismiss the preview without moving focus. */
+  readonly onEscape: () => void
+}
+
 /** The slots of `SlotMap`, and those only built-ins fill. */
 export interface BuiltinSlotMap extends SlotMap {
+  /** Timeline header with the host's session-scoped subscription controls. */
+  readonly "session.header": SlotMap["session.header"] & {
+    /** Renders the settings action inside the quota preview.
+     * @param close Dismisses the preview before the dialog opens.
+     * @param dashboard Opens the metrics for the same session.
+     */
+    readonly subscriptionAction?: (close: () => void, dashboard?: () => void) => JSX.Element
+    /** Render the session's subscription indicators using the desktop controls. */
+    readonly quotaIndicator?: (strip: QuotaStrip) => JSX.Element
+  }
   /** One session row in the main sidebar. The row can refer to an unopened session and has no mounted screen. */
   readonly "navigation.session": {
     /** The server that owns the row, as listed by `ctx.servers`. */

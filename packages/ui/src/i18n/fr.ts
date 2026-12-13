@@ -336,6 +336,14 @@ export const dict = {
     "Budget du modèle atteint · ce modèle est en pause jusqu’à la réinitialisation",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Utiliser un modèle gratuit",
   "ui.sessionTurn.budgetLimit.switchModel": "Changer de modèle",
+  "ui.sessionTurn.ultra.burst": "Google limite temporairement la fréquence des requêtes.",
+  "ui.sessionTurn.ultra.unavailable":
+    "Ce modèle ou cette fonctionnalité n’est pas disponible avec Google AI Ultra. Choisissez un autre modèle Gemini ou utilisez une clé API Gemini.",
+  "ui.sessionTurn.ultra.monthly":
+    "La limite mensuelle de Google AI Ultra partagée entre les applications tierces est atteinte.",
+  "ui.sessionTurn.ultra.reset": "Réinitialisation dans {{time}}.",
+  "ui.sessionTurn.ultra.next":
+    "Attendez la réinitialisation ou utilisez une clé API Gemini ({{key}}). En savoir plus : {{guide}}",
   "ui.sessionTurn.goLimit.title": "Vous avez atteint votre limite d’utilisation d’OpenCode Go.",
   "ui.sessionTurn.goLimit.lineReset":
     "Vous avez atteint votre limite d’utilisation d’OpenCode Go. Elle sera réinitialisée à {{time}}.",

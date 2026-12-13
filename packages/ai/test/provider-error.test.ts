@@ -534,7 +534,6 @@ describe("provider error classification", () => {
         "Your GLM Coding Plan package has expired and is temporarily unavailable. You can resume using it after renewing the subscription on the official website.",
       ),
       zai("1310", "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-10-01 00:00:00"),
-      zai("1311", "Your current subscription plan does not yet include access to glm-5"),
       zai("1314", "Your enterprise package has expired. Please contact your enterprise administrator."),
       // Z.ai's Anthropic-compatible endpoint wraps the code and request ID into the message.
       {
@@ -696,6 +695,22 @@ describe("provider error classification", () => {
     expect(
       classifyProviderFailure({ message: openai.error.message, status: 200, rawBody: JSON.stringify(openai) })._tag,
     ).toBe("ProviderInternal")
+  })
+
+  test("only a quota failure can enter subscription recovery", () => {
+    for (const [status, code, message, tag] of [
+      [429, "1311", "Your current subscription plan does not yet include access to glm-5", "InvalidRequest"],
+      [429, "1311", "当前套餐不支持该模型", "InvalidRequest"],
+      [429, "1308", "Usage limit reached for 5 hours", "QuotaExceeded"],
+      [429, "", "Too many requests", "RateLimit"],
+      [401, "insufficient_quota", "Invalid credentials", "Authentication"],
+      [403, "billing_error", "Access denied", "Authentication"],
+      [503, "insufficient_quota", "Service unavailable", "ProviderInternal"],
+    ] as const) {
+      expect(
+        classifyProviderFailure({ status, message, rawBody: JSON.stringify({ error: { code, message } }) })._tag,
+      ).toBe(tag)
+    }
   })
 
   test("classifies nested provider codes when a top-level code is also present", () => {

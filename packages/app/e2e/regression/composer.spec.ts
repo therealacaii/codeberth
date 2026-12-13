@@ -631,7 +631,7 @@ for (const action of ["tray", "picker"] as const) {
     ])
 
     const tray = page.locator('[data-component="session-go-limit-tray"]')
-    await expect(tray).toContainText(/Go 5 hour usage limit reached\. It resets at .+?\./)
+    await expect(tray).toContainText(/Go 5-hour usage limit reached\. It resets at .+?\./)
     await expect(
       page.getByRole("status").filter({ hasText: /^You've reached your OpenCode Go usage limit\. It resets at / }),
     ).toBeVisible()
@@ -641,17 +641,18 @@ for (const action of ["tray", "picker"] as const) {
 
     // Extra Usage is turned on from the workspace's Go page in OpenCode Console.
     const popup = page.waitForEvent("popup")
-    await tray.getByRole("button", { name: "Turn on Extra Usage", exact: true }).click()
+    await tray.getByRole("button", { name: "Open · OpenCode Go", exact: true }).click()
     await expect(await popup).toHaveURL("https://opencode.ai/console/wrk_go_limit/go")
 
-    if (action === "tray") await tray.getByRole("button", { name: "Switch to a free model", exact: true }).click()
+    await expect(tray).not.toContainText("free model")
 
-    if (action === "picker") {
-      await modelButton.click()
-      const picker = page.getByRole("dialog", { name: "Select model", exact: true })
-      await picker.getByRole("combobox", { name: "Search models", exact: true }).fill("Big Pickle")
-      await picker.getByRole("option", { name: /Big Pickle/ }).click()
-    }
+    const choose = action === "tray" ? tray.getByRole("button", { name: "Choose model", exact: true }) : modelButton
+
+    await choose.click()
+
+    const picker = page.getByRole("dialog", { name: "Select model", exact: true })
+    await picker.getByRole("combobox", { name: "Search models", exact: true }).fill("Big Pickle")
+    await picker.getByRole("option", { name: /Big Pickle/ }).click()
 
     await expect(modelButton).toContainText("Big Pickle")
     await expect(tray).toHaveCount(0)

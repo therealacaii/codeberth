@@ -20,7 +20,7 @@ export type IpcQueuedRequest = { readonly id: number; readonly message: RpcMessa
 // slow subresource can hold back. Calls fail fast there; streams queue and start when the port arrives.
 export type IpcClientState<Port> =
   | {
-      readonly status: "awaiting-port" | "timed-out"
+      readonly status: "awaiting-port" | "timed-out" | "startup-timed-out"
       /** Requests to post, in order, once the port arrives. */
       readonly queued: readonly IpcQueuedRequest[]
       readonly pending: ReadonlyMap<number, IpcPending>
@@ -45,6 +45,7 @@ export type IpcClientEvent<Port> =
   | { readonly type: "disposed" }
 
 export type IpcClientCommand<Port> =
+  | { readonly type: "reload-startup" }
   | { readonly type: "cancel-handshake-timer" }
   | { readonly type: "unlisten-window" }
   | { readonly type: "attach-port"; readonly port: Port }
@@ -79,8 +80,11 @@ export function transitionIpcClient<Port>(
 
   switch (event.type) {
     case "request.started": {
-      if (state.status === "timed-out" && !event.entry.chunk)
-        return { state, commands: [{ type: "reject", entries: [event.entry], error: ipcClosedError("timeout") }] }
+      if ((state.status === "timed-out" || state.status === "startup-timed-out") && !event.entry.chunk)
+        return {
+          state: event.message.tag === "AppAwaitInitialization" ? { ...state, status: "startup-timed-out" } : state,
+          commands: [{ type: "reject", entries: [event.entry], error: ipcClosedError("timeout") }],
+        }
 
       const pending = new Map(state.pending).set(event.id, event.entry)
 
@@ -121,6 +125,17 @@ export function transitionIpcClient<Port>(
     case "port.received": {
       if (state.status === "connected") return { state, commands: [{ type: "close-port", port: event.port }] }
 
+      // Startup already entered its terminal failure screen. Recreate that document once
+      // main is responsive, without replaying rejected requests or restarting the service.
+      if (state.status === "startup-timed-out") {
+        const closed = transitionIpcClient<Port>(state, { type: "disposed" })
+
+        return {
+          state: closed.state,
+          commands: [...closed.commands, { type: "close-port", port: event.port }, { type: "reload-startup" }],
+        }
+      }
+
       return {
         state: { status: "connected", port: event.port, pending: state.pending },
         commands: [
@@ -144,7 +159,13 @@ export function transitionIpcClient<Port>(
       const pending = new Map([...state.pending].filter(([, entry]) => entry.chunk))
 
       return {
-        state: { status: "timed-out", queued: state.queued.filter((request) => pending.has(request.id)), pending },
+        state: {
+          status: state.queued.some((request) => request.message.tag === "AppAwaitInitialization")
+            ? "startup-timed-out"
+            : "timed-out",
+          queued: state.queued.filter((request) => pending.has(request.id)),
+          pending,
+        },
         commands:
           calls.length > 0
             ? [{ type: "reject", entries: calls.map(([, entry]) => entry), error: ipcClosedError("timeout") }]

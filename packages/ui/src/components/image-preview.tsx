@@ -96,6 +96,7 @@ export function ImagePreview(props: ImagePreviewProps) {
   const i18n = useI18n()
   const dialog = useDialogContext()
   const layer = useDialogLayer()
+  const trigger = document.activeElement === props.origin ? props.origin : undefined
   let root!: HTMLDivElement
   let scrim!: HTMLDivElement
   let content!: HTMLDivElement
@@ -531,6 +532,13 @@ export function ImagePreview(props: ImagePreviewProps) {
   onCleanup(() => {
     dispatchFlight({ type: "disposed" })
     dispatchZoom({ type: "disposed" })
+
+    // The dialog stack tries to return focus while the flight still hides its trigger.
+    // Wait until the focus trap unmounts and leave any new focus alone.
+    if (trigger)
+      queueMicrotask(() => {
+        if (document.activeElement === document.body && trigger.isConnected) trigger.focus({ preventScroll: true })
+      })
   })
 
   const closing = () => (layer ? layer.closing() : !dialog.isOpen())

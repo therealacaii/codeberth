@@ -37,4 +37,4 @@ Dans son implémentation locale, Codeberth vérifie ses propres versions publié
 
 Lorsqu’une version plus récente est publiée avec une image disque compatible, choisissez **« Télécharger la mise à jour »**. Une fois le téléchargement terminé, quittez Codeberth et remplacez l’application dans « Applications ». La première version ne prévoit pas d’installation automatique suivie d’un redémarrage. Mettre à jour la version d’origine d’OpenCode ne met pas non plus à jour Codeberth.app : l’application nécessite une version publiée séparément par le fork.
 
-[Retour à la présentation de Codeberth](../README.fr.md)
+[Retour à la présentation de Codeberth](readme/README.fr.md)

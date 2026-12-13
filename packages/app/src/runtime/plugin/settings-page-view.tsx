@@ -4,11 +4,11 @@ import { useSettingsSurface } from "@/settings/surface"
 import { Contribution } from "./render"
 
 /** One settings panel per plugin page; the tab value is the SettingsPage id. */
-export function PluginSettingsPages() {
+export function PluginSettingsPages(props: { embedded?: string }) {
   const surface = useSettingsSurface()
 
   return (
-    <For each={surface.plugins.pages()}>
+    <For each={surface.plugins.pages().filter((item) => item.value.id !== props.embedded)}>
       {(item) => (
         <SettingsPanel value={item.value.id}>
           <Contribution plugin={item.plugin}>

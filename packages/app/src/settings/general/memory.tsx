@@ -17,19 +17,19 @@ export function MemorySettings() {
   const language = useLanguage()
   const servers = useServers()
   const server = useServerCtx(() => servers.list.find((item) => servers.local(item)))
-  const sdk = () => server()?.sdk.api
+  const sdk = () => server()?.memoryAvailable && server()?.sdk.api
 
   return (
-    <section class="settings-section" aria-label={language.t("settings.memory.section")}>
-      <h3 class="settings-section-title">{language.t("settings.memory.section")}</h3>
-      <Show when={sdk()} fallback={<p>{language.t("settings.memory.unavailable")}</p>} keyed>
-        {(api) => (
+    <Show when={sdk()} keyed>
+      {(api) => (
+        <section class="settings-section" aria-label={language.t("settings.memory.section")}>
+          <h3 class="settings-section-title">{language.t("settings.memory.section")}</h3>
           <Suspense fallback={<p role="status">{language.t("common.loading")}</p>}>
             <MemoryEditor api={api} />
           </Suspense>
-        )}
-      </Show>
-    </section>
+        </section>
+      )}
+    </Show>
   )
 }
 
@@ -135,6 +135,7 @@ function MemoryEditor(props: { api: OpenCodeClient }) {
             <Show when={error()}>{(failure) => <p role="alert">{language.t(`settings.memory.${failure()}`)}</p>}</Show>
             <div class="flex flex-wrap items-center gap-2">
               <TextInput
+                class="max-w-full"
                 aria-label={language.t("settings.memory.search")}
                 placeholder={language.t("settings.memory.search")}
                 value={search()}
@@ -183,7 +184,9 @@ function MemoryEditor(props: { api: OpenCodeClient }) {
                   }
                   description={
                     <>
-                      <bdi dir="auto">{scopeName(entry.projectID)}</bdi>
+                      <bdi dir="auto" class="[overflow-wrap:anywhere]">
+                        {scopeName(entry.projectID)}
+                      </bdi>
                       <Show when={current().enabled && !preview.loading && preview()?.selected.includes(entry.id)}>
                         <div>{language.t("settings.memory.included")}</div>
                       </Show>

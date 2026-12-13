@@ -318,6 +318,12 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "已达模型预算上限 · 此模型暂停至预算重置",
   "ui.sessionTurn.budgetLimit.useFreeModel": "使用免费模型",
   "ui.sessionTurn.budgetLimit.switchModel": "切换模型",
+  "ui.sessionTurn.ultra.burst": "Google 暂时限制了请求频率。",
+  "ui.sessionTurn.ultra.unavailable":
+    "Google AI Ultra 不支持此模型或功能。请选择其他 Gemini 模型或使用 Gemini API 密钥。",
+  "ui.sessionTurn.ultra.monthly": "第三方应用共享的 Google AI Ultra 月度额度已用完。",
+  "ui.sessionTurn.ultra.reset": "将在 {{time}} 后重置。",
+  "ui.sessionTurn.ultra.next": "请等待额度重置或使用 Gemini API 密钥 ({{key}})。了解详情：{{guide}}",
   "ui.sessionTurn.goLimit.title": "你已达到 OpenCode Go 用量上限。",
   "ui.sessionTurn.goLimit.lineReset": "你已达到 OpenCode Go 用量上限，将于 {{time}} 重置。",
   "dialog.usageExceeded.freeTier.reset": "你的免费消息将于 {{time}} 重置。",

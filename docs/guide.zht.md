@@ -37,4 +37,4 @@ Codeberth 的第一個版本適用於 **搭載 Apple 晶片的 Mac**。安裝程
 
 如果有較新的發行版本，且提供相容的磁碟映像檔，請選擇 **「下載更新」**。下載完成後，請關閉 Codeberth，並替換「應用程式」資料夾中的 App。第一個版本不支援自動安裝後重新啟動。更新原版 OpenCode 也不會更新 Codeberth.app：這個 App 必須透過分支專案另行發行的版本更新。
 
-[返回 Codeberth 概覽](../README.zht.md)
+[返回 Codeberth 概覽](readme/README.zht.md)

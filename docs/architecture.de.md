@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Linter, Typprüfung und CI.** Aus dem Stammverzeichnis: `bun install --frozen-lockfile`, anschließend `bun run check` (umfasst Oxlint, ast-grep und die Typprüfung der Pakete über Turbo) und `bun run lint:changed "$base"` für geänderte TypeScript-Dateien der GUI. Unit-Tests werden aus den Paketverzeichnissen gestartet, zum Beispiel mit `cd packages/core && bun test test/personal-memory.test.ts`. Im öffentlichen Repository sind keine GitHub Actions eingerichtet. Wenn Husky installiert ist, führt der [Pre-Push-Hook](../.husky/pre-push) den Linter für geänderte Dateien und die allgemeine Prüfung aus. Der Release-Build und die Prüfung, ob sich die App aus dem DMG in einem separaten Profil starten lässt, erfolgen lokal. Ein vollständiger Lauf aller Upstream-Tests wurde nicht veröffentlicht.
 
-[Zur Codeberth-Übersicht](../README.de.md)
+[Zur Codeberth-Übersicht](readme/README.de.md)

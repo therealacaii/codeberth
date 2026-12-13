@@ -64,7 +64,10 @@ export const Regions = Schema.Record(
   ),
 )
 
-export const SharedSide = Persistence.struct({ opened: Schema.optional(Schema.Boolean) })
+export const SharedSide = Persistence.struct({
+  opened: Schema.optional(Schema.Boolean),
+  owner: Schema.optional(Schema.String),
+})
 
 export const ClosedTab = Persistence.struct({
   tab: SessionCodec,

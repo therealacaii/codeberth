@@ -41,3 +41,5 @@ if (!process.env.OPENCODE_TEST_HOME) {
 }
 
 process.env.NPM_CONFIG_AUDIT = "false"
+process.env.CODEBERTH_GOOGLE_CLIENT_ID = "test-google-plan-client"
+process.env.CODEBERTH_GOOGLE_CLIENT_SECRET = "test-google-plan-secret"

@@ -1,4 +1,8 @@
 export default {
+  separate: "別のセッションで続ける",
+  "separate.detail":
+    "新しいタブに会話と送信済みファイルのコピーが開きます。下書きと未送信のファイルはサイドチャットに残ります。",
+  "files.limit": "添付ファイルの合計は 20 MB までです。",
   "command.description": "メインの会話に追加せず、別のチャットで質問します。",
   "command.quoteDescription": "この抜粋について: {{quote}}",
   "tab.title": "/btw",

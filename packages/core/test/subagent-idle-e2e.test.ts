@@ -1,10 +1,14 @@
 import { describe, expect } from "bun:test"
+import { $ } from "bun"
 import path from "path"
 import { sql } from "drizzle-orm"
-import { AI, LanguageModel } from "@opencode/ai/effect"
+import { AI, AIError, LanguageModel, QuotaExceededError } from "@opencode/ai/effect"
 import { ChatCompletions } from "@opencode/ai/apis"
 import { TestLLM } from "@opencode/ai/testing"
 import { Agent } from "@opencode/core/agent"
+import { Quota } from "@opencode/core/quota"
+import { QuotaRecovery } from "@opencode/core/quota/recovery"
+import { Rpc } from "@opencode/core/rpc"
 import { Bus } from "@opencode/core/bus"
 import { Database } from "@opencode/core/database/database"
 import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
@@ -47,6 +51,7 @@ import { Global } from "@opencode/util/global"
 import { Context, Deferred, Effect, Exit, Fiber, Layer, Logger, Ref, Schedule, Schema, Scope, Stream } from "effect"
 import { TestClock } from "effect/testing"
 import { tempGlobalLayer } from "./fixture/global"
+import { initGit } from "./fixture/git"
 import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
@@ -65,6 +70,7 @@ const pluginSupervisor = makeLocationNode({
   ),
   deps: [
     Agent.node,
+    Quota.node,
     Config.node,
     Environment.node,
     FileAccess.node,
@@ -96,27 +102,29 @@ const nodes = LayerNode.group([
   KV.node,
 ])
 
-const modelLayer = Layer.succeed(
-  SessionRunnerModel.Service,
-  SessionRunnerModel.Service.of({
-    select: (session) => Effect.fail(new SessionRunnerModel.ModelNotSelectedError({ sessionID: session.id })),
-    resolve: (_session, _available, request) =>
-      Effect.succeed(
-        SessionRunnerModel.resolved(
-          LanguageModel.make({
-            id: request.agent,
-            provider: "test",
-            api: ChatCompletions.with({ baseURL: "https://api.openai.com/v1", metadataKey: "openai" }),
-          }),
-          {
-            capabilities: { tools: true, input: ["text"], output: ["text"] },
-            cost: [],
-            limit: { context: 200_000, output: 32_000 },
-          },
-        ),
-      ),
-  }),
-)
+const modelLayer = (codexAccount?: string) =>
+  Layer.succeed(
+    SessionRunnerModel.Service,
+    SessionRunnerModel.Service.of({
+      select: (session) => Effect.fail(new SessionRunnerModel.ModelNotSelectedError({ sessionID: session.id })),
+      resolve: (_session, _available, request) =>
+        Effect.succeed({
+          codexAccount,
+          ...SessionRunnerModel.resolved(
+            LanguageModel.make({
+              id: request.agent,
+              provider: "test",
+              api: ChatCompletions.with({ baseURL: "https://api.openai.com/v1", metadataKey: "openai" }),
+            }),
+            {
+              capabilities: { tools: true, input: ["text"], output: ["text"] },
+              cost: [],
+              limit: { context: 200_000, output: 32_000 },
+            },
+          ),
+        }),
+    }),
+  )
 
 const llmLayer = TestLLM.testLayer({ fallback: TestLLM.text("parent ack", "parent-ack") })
 
@@ -221,6 +229,7 @@ const boot = (
     readonly database: string
     readonly global: Context.Context<Global.Service>
     readonly llm: Context.Context<AI.Service>
+    readonly codexAccount?: string
     readonly inbox?: InboxNode
     readonly snapshotOnAck?: string
   },
@@ -233,7 +242,7 @@ const boot = (
         offlineModels,
         PluginSupervisor.node.replace(pluginSupervisor),
         LayerNodePlatform.aiClient.replace(Layer.succeedContext(input.llm)),
-        SessionRunnerModel.node.replace(modelLayer),
+        SessionRunnerModel.node.replace(modelLayer(input.codexAccount)),
         ...(input.inbox ? [SessionInbox.node.replace(input.inbox)] : []),
         ...(input.snapshotOnAck ? [Job.node.replace(snapshotOnAck(input.snapshotOnAck))] : []),
       ]),
@@ -369,6 +378,136 @@ const waitForReports = Effect.fnUntraced(function* (
   ).toBeGreaterThanOrEqual(count)
   yield* app.sessions.wait(sessionID)
 })
+
+e2e.effect(
+  "one confirmed recovery resumes three sessions and a child in two projects and refreshes both dashboards",
+  () =>
+    Effect.gen(function* () {
+      const base = yield* setup()
+      const other = yield* tmpdirScoped()
+      const locations = [base.location, Location.Ref.make({ directory: AbsolutePath.make(other.path) })]
+      const account = "two-projects"
+      const app = yield* boot(yield* Effect.scope, {
+        database: base.database,
+        global: base.global,
+        llm: base.llmContext,
+        codexAccount: account,
+      })
+      const dashboard = Rpc.define({
+        id: "opencode-quota-gui.dashboard",
+        methods: { quota: { input: Schema.Struct({ refresh: Schema.Boolean }), output: Schema.Unknown } },
+        events: {},
+      })
+      const refreshed: string[] = []
+      const done = yield* Deferred.make<void>()
+      const calls: string[] = []
+      for (const location of locations) {
+        yield* Effect.promise(async () => {
+          await initGit(location.directory)
+          await $`git commit --allow-empty -m ${path.basename(location.directory)}`.cwd(location.directory).quiet()
+        })
+        yield* prepareLocation(app, location)
+        const rpc = yield* Rpc.Service.pipe(Effect.provide(app.locations.get(location)))
+        yield* rpc.register(dashboard, {
+          quota: (input) =>
+            Effect.gen(function* () {
+              if (input.refresh) {
+                refreshed.push(location.directory)
+                if (refreshed.length === 2) yield* Deferred.succeed(done, undefined)
+              }
+              return {
+                stale: false,
+                providers: {
+                  cards: [
+                    {
+                      providerId: "openai",
+                      cardId: "codex",
+                      rows: [
+                        {
+                          rowId: "5h",
+                          resultType: "quota",
+                          percentRemaining: refreshed.includes(location.directory) ? 100 : 0,
+                        },
+                      ],
+                      errors: [],
+                    },
+                  ],
+                },
+              }
+            }),
+        })
+      }
+      const first = yield* app.sessions.create({ location: base.location, title: "First" })
+      const second = yield* app.sessions.create({ location: base.location, title: "Second" })
+      const third = yield* app.sessions.create({ location: locations[1]!, title: "Third" })
+      const child = yield* app.sessions.create({ parentID: first.id, title: "Child" })
+      expect(first.projectID).not.toBe(third.projectID)
+      const sessions = [first, second, third, child]
+      const bus = Context.get(app.context, Bus.Service)
+      const queued = yield* bus
+        .subscribe(SessionEvent.RetryScheduled)
+        .pipe(Stream.take(4), Stream.runCollect, Effect.forkScoped({ startImmediately: true }))
+      const failure = new AIError({ reason: new QuotaExceededError({ message: "Quota", retryAfterMs: 600000 }) })
+      for (const session of sessions) {
+        yield* base.llm.push(Stream.fail(failure))
+        yield* app.sessions.prompt({ sessionID: session.id, text: "Read once", resume: false })
+      }
+      const runs = yield* Effect.forEach(sessions, (session) => app.sessions.resume(session.id).pipe(Effect.forkChild))
+      expect(new Set((yield* Fiber.join(queued)).map((event) => event.data.sessionID))).toEqual(
+        new Set(sessions.map((s) => s.id)),
+      )
+      yield* TestClock.adjust("1 second")
+      expect(refreshed).toEqual([])
+      for (const session of sessions) yield* base.llm.push(TestLLM.text("Recovered", session.id))
+      const client = {
+        read: () =>
+          Effect.succeed({
+            accountId: account,
+            ordinaryUsageAllowed: calls.length > 0,
+            rateLimits: { limitId: "codex", spendControlReached: false, rateLimitReachedType: "rate_limit_reached" },
+            rateLimitResetCredits: {
+              availableCount: 2,
+              credits: ["one", "two"].map((id) => ({
+                id,
+                grantedAt: 0,
+                expiresAt: null,
+                status: "available",
+                resetType: "codexRateLimits",
+              })),
+            },
+          }),
+        consume: (input: { creditId: string }) =>
+          Effect.sync(() => {
+            calls.push(input.creditId)
+            return { outcome: "reset" }
+          }),
+      }
+      const result = yield* QuotaRecovery.recover(Effect.succeed(client), account, {
+        requestID: "group",
+        allowFreeResets: true,
+        reserve: 1,
+        maxIn24Hours: 1,
+      }).pipe(Effect.provideContext(app.context))
+      expect(result).toBe("reset")
+      yield* Effect.forEach(runs, (run) => Fiber.join(run))
+      yield* Deferred.await(done)
+      yield* app.sessions.wait(first.id)
+      expect(yield* deliveredReports(app, first.id)).toHaveLength(1)
+      expect(refreshed.toSorted()).toEqual(locations.map((item) => item.directory).sort())
+      expect(calls).toEqual(["one"])
+      const requests = yield* base.llm.requests()
+      // The child also wakes its parent once with a report, separate from the four retries.
+      expect(requests).toHaveLength(9)
+      expect(JSON.stringify(requests.at(-1)?.messages.at(-1))).toContain('<background-result kind=\\"subagent')
+      for (const session of sessions) {
+        const messages = yield* app.sessions.context(session.id)
+        expect(messages.filter((m) => m.type === "user")).toHaveLength(1)
+        expect(messages.filter((m) => m.type === "assistant")).toHaveLength(session.id === first.id ? 2 : 1)
+        const quota = yield* Quota.Service.pipe(Effect.provide(app.locations.get(session.location)))
+        expect((yield* quota.snapshot())?.[0]?.windows[0]?.remainingPercent).toBe(100)
+      }
+    }),
+)
 
 describe("Code Mode session jobs", () => {
   const launch = Effect.fnUntraced(function* (enabled: boolean) {

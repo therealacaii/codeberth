@@ -34,6 +34,7 @@ import { DEFAULT_ROW_LAYOUT } from "./model"
 
 /** What a row can do. The list passes its own props; every write goes back to the caller. */
 export type NavigationRowActions = {
+  folderDrag?: (row?: SessionRow) => void
   onOpen: (key: RowKey) => void
   onToggleSubagents?: (key: NavigationKey) => void
   onPin: (key: NavigationKey, pinned: boolean) => void
@@ -259,6 +260,13 @@ export function NavigationSessionRow(props: { ctx: NavigationRowContext; row: Se
       data-active={props.row.selected}
       data-slot="navigation-row"
       data-row={key()}
+      draggable={!!props.ctx.actions.folderDrag && !!session().projectID && !session().parentID && !props.row.archived}
+      onDragStart={(event) => {
+        if (!props.ctx.actions.folderDrag || !event.dataTransfer) return
+        event.dataTransfer.setData("application/x-codeberth-chat", "move")
+        props.ctx.actions.folderDrag(props.row)
+      }}
+      onDragEnd={() => props.ctx.actions.folderDrag?.()}
       data-status={props.row.status}
       data-selected={props.row.selected ? "" : undefined}
       data-surfaced={props.row.surfaced ? "" : undefined}
@@ -400,7 +408,8 @@ export function NavigationSubagentMore(props: {
       <span
         aria-hidden="true"
         data-slot="navigation-subagent-guide"
-        class="pointer-events-none absolute top-0 bottom-1.5 z-[1] w-px bg-v2-border-border-strong"
+        class="pointer-events-none absolute top-0 z-[1] w-px bg-v2-border-border-strong"
+        classList={{ "bottom-0": props.more.expanded, "bottom-1.5": !props.more.expanded }}
         style={{ "inset-inline-start": `${guideFor(nesting(), props.more.depth)}px` }}
       />
       <button

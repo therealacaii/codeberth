@@ -36,6 +36,8 @@ const listeners = new Map<EventTag, Set<(value: DesktopEvent) => void>>()
 // oxlint-disable-next-line anti-slop/no-unknown-returns -- see SAFETY above
 const beforeDispose = new Set<() => Promise<unknown> | void>()
 
+const beforePageHide = new Set<() => void>()
+
 let state = createIpcClientState<MessagePort>()
 
 let nextId = 0
@@ -58,11 +60,11 @@ const flushBeforeDispose = async () => {
 window.electron?.onBeforeQuit?.(flushBeforeDispose)
 
 // For reloads, let queued work hand its messages to the RPC port before it closes.
-window.addEventListener(
-  "pagehide",
-  () => void flushBeforeDispose().then(() => dispatch({ type: "disposed" })),
-  { once: true },
-)
+window.addEventListener("pagehide", (event) => {
+  if (event.persisted) return
+  beforePageHide.forEach((callback) => callback())
+  void flushBeforeDispose().then(() => dispatch({ type: "disposed" }))
+})
 
 // The event stream outlives a handshake timeout; only pagehide rejects it, and nobody is left to tell.
 request("DesktopEvents", null, (values) => {
@@ -76,6 +78,12 @@ export function onBeforeDispose(callback: () => Promise<unknown> | void) {
   beforeDispose.add(callback)
 
   return () => beforeDispose.delete(callback)
+}
+
+export function onBeforePageHide(callback: () => void) {
+  beforePageHide.add(callback)
+
+  return () => beforePageHide.delete(callback)
 }
 
 export function invoke<Tag extends InvokeTag>(tag: Tag, ...payload: InvokeArgs<Tag>): Promise<InvokeResult<Tag>> {
@@ -153,6 +161,9 @@ function dispatch(event: IpcClientEvent<MessagePort>) {
 
 function perform(command: IpcClientCommand<MessagePort>) {
   switch (command.type) {
+    case "reload-startup":
+      return window.location.reload()
+
     case "cancel-handshake-timer":
       return clearTimeout(handshakeTimer)
 

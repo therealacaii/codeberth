@@ -11,6 +11,7 @@ import { useIntegrations } from "@/providers/catalog/integrations"
 import { createEffect, createMemo, createSignal, on, untrack, type Component, For, type JSX, Show } from "solid-js"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useServerSDK } from "@/runtime/server/client"
+import { usePlatform } from "@/runtime/platform/platform"
 import { formatServerError } from "@/runtime/server/errors"
 import { CONSOLE_INTEGRATION } from "@/providers/connect/dialog-machine"
 import { DialogConnectProvider, useProviderConnectController } from "@/providers/connect/dialog"
@@ -19,6 +20,7 @@ import { SettingsList } from "@/settings/list"
 import { activeProviderAccount, providerAccounts, type ProviderAccount } from "./accounts"
 import { AccountNameInput } from "./account-name"
 import { SettingsGoUsage } from "./go-usage"
+import { DialogCodexReset } from "./reset"
 import { useProviderAccountActions } from "./account-actions"
 import {
   availableProviders,
@@ -54,6 +56,7 @@ export const SettingsProviders: Component<{
   const dialog = useDialog()
   const language = useLanguage()
   const serverSdk = useServerSDK()
+  const platform = usePlatform()
   const providers = useProviders(() => props.directory)
   const integrations = useIntegrations(() => props.directory)
   const providerConnect = useProviderConnectController()
@@ -448,6 +451,18 @@ export const SettingsProviders: Component<{
           />
           <Menu.Portal>
             <Menu.Content onCloseAutoFocus={(event) => accountView().renaming && event.preventDefault()}>
+              <Show when={menuProps.provider.id === "openai" && active()?.method === "oauth"}>
+                <Menu.Item
+                  onSelect={() => {
+                    const account = active()
+
+                    if (account)
+                      void dialog.push(() => <DialogCodexReset account={account} directory={props.directory} />)
+                  }}
+                >
+                  {language.t("quota.reset.title")}
+                </Menu.Item>
+              </Show>
               <Menu.Item
                 onSelect={() => {
                   const account = active()
@@ -506,6 +521,15 @@ export const SettingsProviders: Component<{
                     </div>
                     <Show when={item.id === "opencode-go"}>
                       <SettingsGoUsage directory={props.directory} />
+                    </Show>
+                    <Show when={item.id === "claude-agent"}>
+                      <Button
+                        variant="ghost-muted"
+                        onClick={() => platform.openExternal("https://claude.ai/settings/usage")}
+                      >
+                        {language.t("usage.title")}
+                        <Icon name="arrow-up-right" />
+                      </Button>
                     </Show>
                     <Show
                       when={!workspaceOwned(item)}

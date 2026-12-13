@@ -143,7 +143,7 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
     )
 
     return (
-      <div class="flex size-full min-h-0 flex-col gap-2 p-2" data-simulator-panel>
+      <div class="flex size-full min-h-0 flex-col gap-2 overflow-y-auto p-2" data-scrollable data-simulator-panel>
         <div class="flex shrink-0 flex-wrap items-center gap-2">
           <Select
             aria-label={ctx.t("runtime")}
@@ -466,7 +466,7 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
             <span role="status">{ctx.t("controlling")}</span>
           </Show>
         </div>
-        <div class="simulator-stage flex min-h-0 flex-1 items-center justify-center">
+        <div class="simulator-stage flex min-h-12 flex-1 items-center justify-center">
           <Show when={image()} fallback={<p role="status">{ctx.t("waiting")}</p>}>
             <div class="simulator-chassis" data-phone={props.phone}>
               <img

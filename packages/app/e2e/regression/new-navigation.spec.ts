@@ -1452,6 +1452,38 @@ test("a cold split pane keeps its title and shows history when the slow request 
   }
 })
 
+test("collapses nested subagents without closing their parent list", async ({ page }) => {
+  await mockWorkspace(page, {
+    name: "Nested Navigation Agents",
+    sessions: [
+      a,
+      { ...b, parentID: a.id, created: Date.UTC(2026, 0, 2) },
+      { ...c, parentID: b.id },
+      { id: "ses_nav_d", title: "Nav D session", parentID: a.id, created: Date.UTC(2026, 0, 1) },
+    ],
+    seed: { ...sessionsMode({ subagents: true }), locale: "en" },
+  })
+  await page.goto(sessionHref(a.id))
+  await expectSessionTitle(page, a.title)
+
+  const list = page.locator('[data-component="navigation-list"]')
+  const expand = list.getByRole("button", { name: "View all 1", exact: true })
+  const collapse = "Show fewer agents"
+  const order = list.getByText(/^Nav [ABCD] session$/).or(list.getByRole("button", { name: collapse, exact: true }))
+  await list.getByRole("button", { name: "View all 2", exact: true }).click()
+  await list.getByText(b.title, { exact: true }).click()
+  await expectSessionTitle(page, b.title)
+  await expect(expand).toBeVisible()
+  await expand.click()
+  await expect(order).toHaveText([a.title, collapse, b.title, collapse, c.title, "Nav D session"])
+  await list
+    .locator('[data-subagent] + [data-slot="navigation-subagent-more"]')
+    .getByRole("button", { name: collapse, exact: true })
+    .click()
+  await expect(order).toHaveText([a.title, collapse, b.title, "Nav D session"])
+  await expect(expand).toBeVisible()
+})
+
 for (const labels of [
   { locale: "ru", expand: "Показать все (6)", collapse: "Свернуть список агентов" },
   { locale: "en", expand: "View all 6", collapse: "Show fewer agents" },
@@ -1461,6 +1493,7 @@ for (const labels of [
     const children = Array.from({ length: 6 }, (_, index) => ({
       id: `ses_nav_finished_${index}`,
       title: `Agent ${index + 1}`,
+      created: Date.UTC(2026, 0, 6 - index),
       parentID: a.id,
     }))
 
@@ -1475,12 +1508,18 @@ for (const labels of [
     const list = page.locator('[data-component="navigation-list"]')
     const rows = list.getByText(/^Agent [1-6]$/)
     const expand = list.getByRole("button", { name: labels.expand, exact: true })
+    const collapse = list.getByRole("button", { name: labels.collapse, exact: true, expanded: true })
+    const order = list.getByText(a.title, { exact: true }).or(rows).or(collapse)
 
+    await expect(page.getByRole("textbox")).toBeEditable()
+    await expect(expand).toHaveAttribute("aria-expanded", "false")
     await expect(rows).toHaveCount(0)
     await expand.press("Enter")
-    await expect(rows).toHaveCount(6)
-    await list.getByRole("button", { name: labels.collapse, exact: true }).click()
+    await expect(order).toHaveText([a.title, labels.collapse, ...children.map((child) => child.title)])
+    await expect(expand).toHaveCount(0)
+    await collapse.click()
     await expect(rows).toHaveCount(0)
+    await expect(collapse).toHaveCount(0)
     await expect(expand).toHaveAttribute("aria-expanded", "false")
     await expectSessionTitle(page, a.title)
   })

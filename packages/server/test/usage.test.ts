@@ -2,6 +2,7 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
 import { UsageLimits } from "@opencode/core/usage-limits"
+import { Credential } from "@opencode/schema/credential"
 import { Money } from "@opencode/schema/money"
 import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { Effect, Layer } from "effect"
@@ -10,7 +11,7 @@ import { it } from "../../core/test/lib/effect"
 import { ServerFetch } from "../src/fetch"
 
 /** Requests a location's usage limits from a server whose UsageLimits answers with `get`. */
-const request = (get: UsageLimits.Interface["get"]) =>
+const request = (get: UsageLimits.Interface["get"], endpoint: "limits" | "subscriptions" | "reset" = "limits") =>
   Effect.gen(function* () {
     const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-usage-endpoint-")))
     const global = path.join(tmp.path, "global")
@@ -34,11 +35,67 @@ const request = (get: UsageLimits.Interface["get"]) =>
         ],
       },
     )
-    const url = new URL("/api/experimental/usage/limits", "http://opencode.local")
+    const url = new URL(`/api/experimental/usage/${endpoint}`, "http://opencode.local")
     url.searchParams.set("location[directory]", tmp.path)
-    const response = yield* Effect.promise(() => handler(new Request(url)))
+    const init =
+      endpoint === "reset"
+        ? {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ credentialID: Credential.ID.create(), action: "confirm", confirmation: "invalid" }),
+          }
+        : undefined
+    const response = yield* Effect.promise(() => handler(new Request(url, init)))
     return { status: response.status, body: yield* Effect.promise(() => response.json()) }
   })
+
+it.live("a project inherits the server wait limit independently of its wait switch", () =>
+  Effect.gen(function* () {
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-strategies-")))
+    const handler = yield* ServerFetch.make({
+      database: { path: ":memory:" },
+      config: { directory: tmp.path },
+      fs: { filewatcher: false },
+      models: { fetch: false },
+    })
+    const url = new URL("/api/experimental/usage/strategies", "http://opencode.local")
+    url.searchParams.set("location[directory]", tmp.path)
+    const send = (scope: string, change: object) =>
+      Effect.promise(() =>
+        handler(
+          new Request(url, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ scope, change }),
+          }),
+        ),
+      )
+    expect((yield* send("global", { minutes: 0 })).status).toBe(400)
+    expect((yield* send("global", { minutes: 30 })).status).toBe(200)
+    const project = yield* send("project", { strategy: "wait", enabled: true })
+    expect(yield* Effect.promise(() => project.json())).toMatchObject({
+      data: expect.arrayContaining([
+        { strategy: "wait", enabled: true, inherited: false, wait: { minutes: 30, inherited: true } },
+      ]),
+    })
+  }),
+)
+
+it.live("a manual reset cannot select an unrelated credential through HTTP", () =>
+  Effect.gen(function* () {
+    const result = yield* request(() => Effect.die("unexpected Console request"), "reset")
+    expect(result.status).toBe(200)
+    expect(result.body).toMatchObject({ data: { status: "unavailable", history: [] } })
+  }),
+)
+
+it.live("a cold location without the dashboard returns unknown subscriptions independently of Console", () =>
+  Effect.gen(function* () {
+    const result = yield* request(() => Effect.die("unexpected Console request"), "subscriptions")
+    expect(result.status).toBe(200)
+    expect(result.body).toMatchObject({ data: null })
+  }),
+)
 
 it.live("returns the usage limits of the OpenCode Console workspace a location is signed in to", () =>
   Effect.gen(function* () {

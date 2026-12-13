@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Lint, kiểm tra kiểu và CI.** Từ thư mục gốc, chạy `bun install --frozen-lockfile`, sau đó chạy `bun run check` (bao gồm Oxlint, ast-grep và kiểm tra kiểu của các gói thông qua Turbo) và `bun run lint:changed "$base"` để kiểm tra các tệp TypeScript của GUI đã thay đổi. Các bài kiểm thử đơn vị được chạy từ thư mục của từng gói, ví dụ `cd packages/core && bun test test/personal-memory.test.ts`. Kho mã công khai chưa cấu hình GitHub Actions. Khi đã cài Husky, [hook pre-push](../.husky/pre-push) sẽ chạy lint trên các tệp đã thay đổi và chạy kiểm tra tổng thể. Việc tạo bản phát hành và kiểm tra khả năng khởi chạy từ DMG trong một hồ sơ riêng được thực hiện cục bộ. Chưa có kết quả công khai cho lần chạy toàn bộ bộ kiểm thử của dự án gốc.
 
-[Về trang tổng quan Codeberth](../README.vi.md)
+[Về trang tổng quan Codeberth](readme/README.vi.md)

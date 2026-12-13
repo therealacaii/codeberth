@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Linter, comprobación de tipos y CI.** Desde la raíz, ejecuta `bun install --frozen-lockfile`, seguido de `bun run check` (incluye Oxlint, ast-grep y la comprobación de tipos de los paquetes mediante Turbo) y `bun run lint:changed "$base"` para los archivos TypeScript modificados de la interfaz gráfica. Las pruebas unitarias se ejecutan desde los directorios de los paquetes, por ejemplo, con `cd packages/core && bun test test/personal-memory.test.ts`. El repositorio público no tiene GitHub Actions configuradas. Si Husky está instalado, el [hook de pre-push](../.husky/pre-push) ejecuta el linter sobre los archivos modificados y ejecuta la comprobación general. La compilación de la versión y la comprobación de que la aplicación se inicia desde el DMG en un perfil separado se realizan localmente. No se ha publicado una ejecución completa de todas las pruebas del repositorio original.
 
-[Volver a la descripción general de Codeberth](../README.es.md)
+[Volver a la descripción general de Codeberth](readme/README.es.md)

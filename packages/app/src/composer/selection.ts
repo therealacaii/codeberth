@@ -7,7 +7,7 @@ import { useProviders } from "@/providers/catalog/providers"
 import { useData } from "@/runtime/server/current"
 import { normalizeAgentList, normalizeProviderList } from "@/runtime/server/global-sync/utils"
 import { isFreeModel, useModels } from "@/providers/models/models"
-import { modelBadge } from "@/usage/limits"
+import { modelBadge, showFreeModels } from "@/usage/limits"
 import { createUsageLimits } from "@/usage/model"
 import {
   cycleModelVariant,
@@ -90,10 +90,10 @@ export function createComposerControls(input: { model?: ModelSelection; sessionI
       label: composerModelLabels(match.all, match.connected).get(
         composerModelLabelKey(expected.model.providerID, expected.model.modelID),
       ),
-      // Usage limits aren't known yet, but a free model reads as free from the first frame.
-      badge: isFreeModel({ provider: { id: expected.model.providerID }, cost: match.model.cost })
-        ? ({ kind: "free" } as const)
-        : undefined,
+      badge:
+        showFreeModels(usage()) && isFreeModel({ provider: { id: expected.model.providerID }, cost: match.model.cost })
+          ? ({ kind: "free" } as const)
+          : undefined,
       variants,
       variant:
         resolveModelVariant({
@@ -129,7 +129,10 @@ export function createComposerControls(input: { model?: ModelSelection; sessionI
           ),
         label: key && modelLabels().get(composerModelLabelKey(key.providerID, key.modelID)),
         paid: providers.paid().length > 0,
-        badge: modelBadge(current, { free: !!current && isFreeModel(current), info: usage() }),
+        badge: modelBadge(current, {
+          free: showFreeModels(usage()) && !!current && isFreeModel(current),
+          info: usage(),
+        }),
         // The session's model applies only to its agent, so resolve agents before showing a model.
         loading: loading(),
         preview: preview(),

@@ -8,6 +8,8 @@ import { Agent } from "../../agent.js"
 import { Config } from "../../config.js"
 import { Job } from "../../job.js"
 import { Model } from "../../model.js"
+import { Quota } from "../../quota.js"
+import { Strategies } from "../../quota/strategies.js"
 import { Permission } from "../../permission.js"
 import { Session } from "../../session.js"
 import { SessionSchema } from "../../session/schema.js"
@@ -34,6 +36,12 @@ export const Input = Schema.Struct({
   }),
   description: Schema.String.annotate({ description: "A short 3-5 word label for the task, displayed to the user" }),
   prompt: Schema.String.annotate({ description: "The task for the subagent to perform" }),
+  task: Schema.optionalKey(
+    Schema.Literals(["search", "structure", "documentation", "transform", "architecture", "debugging", "critical"]),
+  ).annotate({
+    description:
+      "Classify the delegated task for server-side subscription routing. Use transform only for mechanical edits. Architecture, difficult debugging and critical changes stay on the primary model.",
+  }),
   model: Schema.optionalKey(Schema.String).annotate({
     description:
       'NEVER set this unless the user explicitly asks for a particular model or variant. It must be a chat model; image and decision models can\'t run subagents. The value is written as "providerID/modelID", or "providerID/modelID#variant" to include a variant. Do not guess the ID: look the model up with the models tool, filtering to your own provider first.',
@@ -65,6 +73,7 @@ export const Plugin = {
     const config = yield* Config.Service
     const permission = yield* Permission.Service
     const models = yield* Model.Service
+    const quota = yield* Quota.Service
     const subagents = yield* SubagentJob.Service
 
     const resolveModel = (input: string) => resolveModelRef(models, input)
@@ -139,7 +148,39 @@ export const Plugin = {
                 )
               }
 
-              const model = override ?? agent.model ?? parent.model
+              const model =
+                override ??
+                agent.model ??
+                (yield* Effect.gen(function* () {
+                  if (existing || (input.agent !== "explore" && input.agent !== "general")) return parent.model
+                  const task = input.task ?? (input.agent === "explore" ? "search" : undefined)
+                  if (!task || task === "architecture" || task === "debugging" || task === "critical")
+                    return parent.model
+                  const policy = Strategies.policy(yield* quota.strategies({ scope: "session", sessionID: parent.id }))
+                  if (policy?.profile !== "economy" && policy?.profile !== "balanced") return parent.model
+                  if (policy.profile === "balanced" && task === "transform") return parent.model
+                  const message = parent.model
+                    ? undefined
+                    : yield* sessions.message({ sessionID: parent.id, messageID: context.messageID })
+                  const primary =
+                    parent.model ??
+                    (message?.type === "assistant" ? (message.experimental?.quotaPrimary ?? message.model) : undefined)
+                  if (!primary) return
+                  const candidates = Strategies.candidates(
+                    yield* models.available(),
+                    primary,
+                    (yield* quota.snapshot(
+                      policy.profile === "economy" ? { alternativesFor: primary.providerID } : undefined,
+                    )) ?? [],
+                    Buffer.byteLength(input.prompt) + 8192,
+                    "delegation",
+                  )
+                  return (
+                    candidates.find((item) => item.action === "free")?.ref ??
+                    (policy.profile === "economy" ? candidates[0]?.ref : undefined) ??
+                    primary
+                  )
+                }))
               const child =
                 existing ??
                 (yield* sessions
@@ -165,6 +206,7 @@ export const Plugin = {
               yield* sessions
                 .prompt({
                   sessionID: child.id,
+                  inheritFolder: true,
                   text:
                     existing === undefined
                       ? ["You are a subagent spawned by another session.", input.prompt].join("\n")

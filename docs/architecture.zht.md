@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Linter、型別檢查與 CI。** 請從根目錄執行 `bun install --frozen-lockfile`，接著執行 `bun run check`（包含 Oxlint、ast-grep，以及透過 Turbo 執行的套件型別檢查），並對有變更的 GUI TypeScript 檔案執行 `bun run lint:changed "$base"`。單元測試要從各套件的目錄執行，例如 `cd packages/core && bun test test/personal-memory.test.ts`。公開儲存庫未設定 GitHub Actions。安裝 Husky 後，[pre-push 掛鉤](../.husky/pre-push)會對有變更的檔案執行 lint，並執行整體檢查。發行版本的建置，以及在獨立設定檔中確認 DMG 版應用程式能否啟動，都是在本機進行。完整執行所有上游測試的結果並未公布。
 
-[返回 Codeberth 概覽](../README.zht.md)
+[返回 Codeberth 概覽](readme/README.zht.md)

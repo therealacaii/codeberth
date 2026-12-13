@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Lintere, typesjekking og CI.** Fra rotmappen: Kjør `bun install --frozen-lockfile`, deretter `bun run check` (omfatter Oxlint, ast-grep og typesjekking av pakker via Turbo) og `bun run lint:changed "$base"` for endrede TypeScript-filer i GUI-et. Enhetstester kjøres fra pakkemappene, for eksempel `cd packages/core && bun test test/personal-memory.test.ts`. Det offentlige repositoriet har ikke konfigurert GitHub Actions. Når Husky er installert, kjører [pre-push-kroken](../.husky/pre-push) linteren på endrede filer og kjører den samlede kontrollen. Utgivelsen bygges lokalt, og oppstart fra DMG-bildet testes lokalt i en egen profil. Det er ikke publisert noen fullstendig kjøring av alle testene fra oppstrømsprosjektet.
 
-[Til oversikten over Codeberth](../README.no.md)
+[Til oversikten over Codeberth](readme/README.no.md)

@@ -1,5 +1,7 @@
 export * as ModelResolver from "./model-resolver.js"
 
+import { GlmQuota } from "./quota/glm.js"
+
 import { makeLocationNode } from "@opencode/util/effect/app-node"
 import {
   ai,
@@ -115,6 +117,9 @@ export type Error =
   | Integration.AuthorizationError
 
 export interface Resolved {
+  /** Account used to resolve this request. Never infer it from a later active connection. */
+  readonly codexAccount?: string
+  readonly glmAccount?: string
   /** Route-level model for provider requests; its id is the provider API model id, which may differ from the catalog id. */
   readonly model: LanguageModel
   /** Selected catalog identity. Durable records and displays must use this, never the API model id. */
@@ -550,8 +555,18 @@ export const layer = Layer.effect(
         credential,
         dependencies,
       )
+      const region = GlmQuota.region(selected.providerID)
       return {
         model,
+        ...(region && credential?.type === "key" && !hasConfiguredAuth(runtimeInfo)
+          ? { glmAccount: GlmQuota.account(region, credential.key) }
+          : {}),
+        ...(selected.providerID === "openai" &&
+        credential?.type === "oauth" &&
+        (credential.methodID === "chatgpt-browser" || credential.methodID === "chatgpt-headless") &&
+        typeof credential.metadata?.accountID === "string"
+          ? { codexAccount: credential.metadata.accountID }
+          : {}),
         ref: Ref.make({
           id: selected.id,
           providerID: selected.providerID,

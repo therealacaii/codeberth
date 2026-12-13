@@ -1,4 +1,5 @@
 import { createSimpleContext } from "@opencode/ui/context"
+import { createFolderStore, type FolderStore } from "../folder-store"
 import {
   Accessor,
   batch,
@@ -54,6 +55,7 @@ export const { use: useGlobal, provider: GlobalProvider } = createSimpleContext(
     const server = useServers()
     const models = createGlobalModels()
     const sessionPreferences = createSessionPreferences()
+    const folders = createFolderStore()
     const notificationCoordinator = createNotificationCoordinator()
     const owner = getOwner()
 
@@ -82,6 +84,7 @@ export const { use: useGlobal, provider: GlobalProvider } = createSimpleContext(
                 server.projects.forServer(effect.key),
                 notificationCoordinator,
                 sessionPreferences,
+                folders,
               ),
               dispose,
             }),
@@ -128,6 +131,7 @@ export const { use: useGlobal, provider: GlobalProvider } = createSimpleContext(
       },
       models,
       sessionPreferences,
+      folders,
       /** Runs each keyed sound and system notification once across windows; notifications only while none has focus. */
       notifications: notificationCoordinator,
       /** The live controller of a server, or undefined while it is unlisted or rejects our credentials. Reactive. */
@@ -203,6 +207,7 @@ function createServerController(
   projects: ReturnType<typeof createServerProjects>,
   notificationCoordinator: ReturnType<typeof createNotificationCoordinator>,
   sessionPreferences: ReturnType<typeof createSessionPreferences>,
+  folders: FolderStore,
 ) {
   const language = useLanguage()
   const settings = useSettings()
@@ -210,7 +215,12 @@ function createServerController(
   const servers = useServers()
   const currentRoute = useCurrentRoute()
   const connKey = ServerConnection.key(conn)
-  const sdk = createServerSdkContext(conn, scope)
+  const sdk = createServerSdkContext(conn, scope, folders)
+
+  const [memory] = createResource(
+    () => isLocal() && sdk.connection.status() === "connected" && sdk.api,
+    (api) => api.experimental.memory.status().catch(() => undefined),
+  )
 
   const source = createData({
     api: () => sdk.api,
@@ -355,6 +365,9 @@ function createServerController(
     data,
     sdk,
     sync,
+    get memoryAvailable() {
+      return memory.state === "ready" && memory.latest?.available === true
+    },
     get isLocal() {
       return isLocal()
     },

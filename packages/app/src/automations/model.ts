@@ -1,3 +1,4 @@
+import { ClientError } from "@opencode/client"
 import { getFilename } from "@opencode/util/path"
 import { displayName } from "@opencode/ui/project-avatar"
 import { useMutation, useQueryClient } from "@tanstack/solid-query"
@@ -6,6 +7,7 @@ import { createStore } from "solid-js/store"
 import { useLanguage } from "@/runtime/i18n/language"
 import { formatServerError } from "@/runtime/server/errors"
 import { sessionLabel } from "@/session/title"
+import { errorStatus } from "@/shell/errors/description"
 import { showToast } from "@/shell/notifications/toast"
 import { useLayout } from "@/shell/state/layout"
 import { useTabs } from "@/shell/tabs/tabs"
@@ -125,10 +127,13 @@ export function createAutomationsController() {
     onSuccess: (_, { entry }) =>
       cache.invalidateQueries({ queryKey: [entry.ctx.sdk.scope, "automations"], exact: true }),
     onError: (error) => {
+      const status = error instanceof ClientError && error.reason === "UnexpectedStatus" && errorStatus(error)
       showToast({
         variant: "error",
         title: language.t("common.requestFailed"),
-        description: formatServerError(error, language.t),
+        description: status
+          ? language.t("error.page.description.status", { status })
+          : formatServerError(error, language.t),
       })
     },
   }))

@@ -23,6 +23,8 @@ import { SessionStored } from "./stored.js"
 const RESIZABLE_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"])
 
 export type Input = {
+  folder?: PromptInput.Folder
+  inheritFolder?: boolean
   text: string
   files?: PromptInput.Prompt["files"]
   agents?: PromptInput.Prompt["agents"]

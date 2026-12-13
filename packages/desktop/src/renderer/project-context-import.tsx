@@ -44,7 +44,7 @@ export function ProjectContextImport(props: {
   const [noteStatus, setNoteStatus] = createSignal<Status>()
   const [ruleStatus, setRuleStatus] = createSignal<Status>()
   const busy = () => loading() || picking() || !!saving()
-  const date = createMemo(() => new Intl.DateTimeFormat(language.locale(), { dateStyle: "medium" }))
+  const date = createMemo(() => new Intl.DateTimeFormat(language.intl(), { dateStyle: "medium" }))
 
   const documents = createMemo(() => [...(source()?.documents ?? []), ...files()])
   const forKind = (kind: ContextDocument["kind"]) => documents().filter((document) => document.kind === kind)
@@ -362,13 +362,14 @@ export function ProjectContextImport(props: {
                           >
                             <bdi class="[overflow-wrap:anywhere]">{document.path}</bdi>
                           </Checkbox>
-                          <details class="ps-5">
+                          <details class="min-w-0 ps-5">
                             <summary class="cursor-pointer rounded-sm">{language.t("contextImport.preview")}</summary>
                             <Show
                               when={kind === "memory"}
                               fallback={<pre class="whitespace-pre-wrap [overflow-wrap:anywhere]">{document.text}</pre>}
                             >
                               <Textarea
+                                class="max-w-full"
                                 aria-label={language.t("contextImport.editNote", { path: document.path })}
                                 readOnly={busy()}
                                 rows={5}

@@ -1,5 +1,10 @@
 import type { UsageLimitsBudget, UsageLimitsGo, UsageLimitsInfo } from "@opencode/client/promise"
 
+// Undefined means the workspace is still loading. Null means signed out.
+export function showFreeModels(info: UsageLimitsInfo | null | undefined) {
+  return info !== undefined && !info?.go
+}
+
 /** The model the member is using, so a per-model budget shows this model's own counter. */
 export type CurrentModel = { readonly providerID: string; readonly modelID: string; readonly name: string }
 

@@ -1,4 +1,8 @@
 export default {
+  separate: "Continuar en una sesión aparte",
+  "separate.detail":
+    "Una pestaña nueva mostrará una copia del chat y los archivos enviados. El borrador y los archivos sin enviar se quedarán en el chat lateral.",
+  "files.limit": "Los adjuntos no pueden superar los 20 MB en total.",
   "command.description": "Haz una pregunta en un chat aparte sin añadirla a la conversación principal.",
   "command.quoteDescription": "Sobre este fragmento: {{quote}}",
   "tab.title": "/btw",

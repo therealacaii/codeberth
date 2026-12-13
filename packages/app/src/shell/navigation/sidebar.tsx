@@ -31,6 +31,7 @@ import { NavigationRowActionButtons, toggleRowAction } from "./row-actions"
 import { layoutLines, shownLayout } from "./row-layout"
 import { createNavigationSource } from "./source"
 import { moreStep, navigationView } from "./view"
+import { createChatFolders } from "./folders"
 
 const SessionsViewSchema = Persistence.struct({
   collapsed: Persistence.record(Schema.Boolean),
@@ -146,11 +147,13 @@ export function NavigationSessions(props: {
   )
 
   const projectPins = createMemo(() => new Set(projectPinState.keys))
+  const folders = createChatFolders(source, (id) => setState("collapsed", `folder:${id}`, false))
 
   const view = createMemo(() =>
     navigationView(
       {
         sessions: source.sessions(),
+        folders: folders.list(),
         drafts: source.drafts(),
         pins: source.pins(),
         groups: props.groups.state(),
@@ -281,6 +284,9 @@ export function NavigationSessions(props: {
   return (
     <NavigationList
       view={view()}
+      folderMenu={folders.menu}
+      folderDrag={settings.navigation.get().groupBy === "project" ? folders.drag : undefined}
+      folderDrop={folders.drop}
       settings={settings.navigation.get()}
       now={source.now()}
       servers={source.servers()}
@@ -289,7 +295,7 @@ export function NavigationSessions(props: {
       requestsOnly={requestsOnly()}
       actions={props.actions}
       settingsAction={props.settingsAction}
-      options={<NavigationViewMenu />}
+      options={props.settingsAction && <NavigationViewMenu />}
       search={
         <div class="flex flex-col gap-1">
           <div role="group" aria-label={language.t("sidebar.view.grouping")} class="flex gap-1">
@@ -312,15 +318,20 @@ export function NavigationSessions(props: {
               <span class="truncate">{language.t("sidebar.inbox.section.recent")}</span>
             </Button>
           </div>
-          <Button
-            size="small"
-            class="self-start"
-            variant={requestsOnly() ? "neutral" : "ghost-muted"}
-            aria-pressed={requestsOnly()}
-            onClick={() => setRequestsOnly((value) => !value)}
-          >
-            {language.t("navigation.requests.filter")}
-          </Button>
+          <div class="flex items-center justify-between gap-1">
+            <Button
+              size="small"
+              class="min-w-0"
+              variant={requestsOnly() ? "neutral" : "ghost-muted"}
+              aria-pressed={requestsOnly()}
+              onClick={() => setRequestsOnly((value) => !value)}
+            >
+              <span class="truncate">{language.t("navigation.requests.filter")}</span>
+            </Button>
+            <Show when={!props.settingsAction}>
+              <NavigationViewMenu />
+            </Show>
+          </div>
         </div>
       }
       onOpen={open}
@@ -338,7 +349,10 @@ export function NavigationSessions(props: {
           setState("collapsed", id, !section.collapsed)
 
           if (!section.collapsed && section.heading?.type === "project" && state.expanded[id]) {
-            setState("expanded", produce((expanded) => delete expanded[id]))
+            setState(
+              "expanded",
+              produce((expanded) => delete expanded[id]),
+            )
           }
         })
       }}
@@ -346,7 +360,9 @@ export function NavigationSessions(props: {
         const section = view().sections.find((item) => item.id === id)
 
         if (!section) return
-        setState("expanded", id, (state.expanded[id] ?? 0) + moreStep(settings.navigation.get().show))
+        const key = section.heading?.type === "project" ? section.heading.continuation ?? id : id
+
+        setState("expanded", key, (state.expanded[key] ?? 0) + moreStep(settings.navigation.get().show))
       }}
       onNewSession={props.onNewSession}
       onPin={pin}
@@ -366,7 +382,13 @@ export function NavigationSessions(props: {
       )}
       rowIndicator={(row) => rowPlugin(row, "action")}
       rowMenu={(row, item) => {
-        if (item === "plugin") return rowPlugin(row, "menu")
+        if (item === "plugin")
+          return (
+            <>
+              <Show when={settings.navigation.get().groupBy === "project"}>{folders.moveMenu(row)}</Show>
+              {rowPlugin(row, "menu")}
+            </>
+          )
 
         if (item === "beside")
           return (
@@ -376,7 +398,8 @@ export function NavigationSessions(props: {
                   onSelect={() => {
                     const entry = entryOf(row.key)
 
-                    if (entry && !entry.ctx.data.session.get(entry.session.id)) entry.ctx.data.session.remember(entry.session)
+                    if (entry && !entry.ctx.data.session.get(entry.session.id))
+                      entry.ctx.data.session.remember(entry.session)
 
                     workspace().add({ type: "session", server: row.session.server, sessionId: row.session.id })
                   }}

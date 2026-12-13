@@ -2,9 +2,10 @@ export * as SessionRunnerLLM from "./llm.js"
 
 import { PersonalMemory } from "../../personal-memory.js"
 import { Token } from "../../util/token.js"
+import { folderTokens } from "@opencode/util/folder-context"
 import { Message, SystemPart } from "@opencode/ai/effect"
 import { and, desc, eq, inArray, sql } from "drizzle-orm"
-import { Cause, Effect, Exit, FiberMap, Layer } from "effect"
+import { Cause, Clock, Effect, Exit, FiberMap, Layer } from "effect"
 import { Global } from "@opencode/util/global"
 import { App } from "../../app.js"
 import { Database } from "../../database/database.js"
@@ -13,6 +14,10 @@ import { CodeModeAgents } from "../../codemode/agents.js"
 import { ServerHandoff } from "../../codemode/handoff-signal.js"
 import { Environment } from "../../environment/index.js"
 import { Flag } from "../../flag.js"
+import { Quota } from "../../quota.js"
+import { Model } from "../../model.js"
+import { Form } from "../../form.js"
+import { Strategies } from "../../quota/strategies.js"
 import { LocationLifecycle } from "../../location-lifecycle.js"
 import { Environments } from "../../environments.js"
 import { SessionCwd } from "../cwd.js"
@@ -25,6 +30,7 @@ import { SessionInbox } from "../inbox.js"
 import { SessionBackground } from "../background.js"
 import { Job } from "../../job.js"
 import { SessionHistory } from "../history.js"
+import { SessionFolder } from "../folder.js"
 import { SessionModelRequest } from "../model-request.js"
 import { SessionModelTransport } from "../model-transport.js"
 import { SessionMessage } from "../message.js"
@@ -60,6 +66,9 @@ const layer = Layer.effect(
   Effect.gen(function* () {
     const bus = yield* Bus.Service
     const flags = yield* Flag.Service
+    const quota = yield* Quota.Service
+    const catalog = yield* Model.Service
+    const forms = yield* Form.Service
     const environment = yield* Environment.Service
     const memoryAvailable = environment.local && (yield* PersonalMemory.available)
     const global = yield* Global.Service
@@ -293,25 +302,44 @@ const layer = Layer.effect(
       let mediaRecoveries = MAX_MEDIA_RECOVERIES
       let recoverSignature = true
       let recoverContinuation = true
+      let recoverQuota = true
+      let fallback: { ref: Model.Ref; failure: StepFailedError } | undefined
       let retryAttempt: number | undefined
       while (true) {
         // Reuse boundary preparation once; retries refresh context without delivering more input.
         const loaded =
           initial ??
           (yield* prepareContext(sessionID).pipe(
+            Effect.map((selection) =>
+              fallback ? { ...selection, session: { ...selection.session, model: fallback.ref } } : selection,
+            ),
             Effect.flatMap(retryAttempt === undefined ? loadContext : context.load),
           ))
         initial = undefined
-        const memory =
-          memoryAvailable
-            ? yield* PersonalMemory.load().pipe(
-                Effect.provideService(Global.Service, global),
-                Effect.map((current) => PersonalMemory.select(current, loaded.session.projectID).text),
-                Effect.orElseSucceed(() => ""),
-              )
-            : ""
+        // A provider hook can substitute a different model during context resolution.
+        if (
+          fallback &&
+          (loaded.model.ref.providerID !== fallback.ref.providerID ||
+            loaded.model.ref.id !== fallback.ref.id ||
+            (fallback.ref.providerID === "google-ai-plan"
+              ? loaded.model.cost.length !== 0
+              : !Strategies.free(loaded.model.cost)))
+        )
+          return yield* fallback.failure
+        const personal = memoryAvailable
+          ? yield* PersonalMemory.load().pipe(
+              Effect.provideService(Global.Service, global),
+              Effect.map((current) => PersonalMemory.select(current, loaded.session.projectID).text),
+              Effect.orElseSucceed(() => ""),
+            )
+          : ""
+        const folder = SessionFolder.context(yield* SessionFolder.read(db, sessionID), loaded.session)
+        const memory = [personal, folder].filter(Boolean).join("\n\n")
         const baseEstimate = SessionCompaction.estimatePrompt(loaded)
-        const estimate = { ...baseEstimate, estimated: baseEstimate.estimated + Token.estimate(memory) }
+        const estimate = {
+          ...baseEstimate,
+          estimated: baseEstimate.estimated + Token.estimate(personal) + folderTokens(folder),
+        }
         const compacted = yield* compaction.compact({ reason: "auto", context: loaded, estimate })
         if (compacted.status === "failed") return yield* new StepFailedError({ error: compacted.error })
         if (compacted.status === "completed") {
@@ -360,6 +388,7 @@ const layer = Layer.effect(
           CodeModeAgents.sessionMarker(loaded.session.id, loaded.session.metadata)?.structured === true
             ? CodeModeAgents.OUTPUT_TOOL
             : undefined
+        const dispatched = yield* Clock.currentTimeMillis
         const outcome = yield* steps
           .attempt({
             isLocationClosed: lifecycle.isClosed,
@@ -371,6 +400,7 @@ const layer = Layer.effect(
             assistantMessageID,
             agent: loaded.agent.id,
             model: loaded.model,
+            quotaPrimary: fallback ? first.model.ref : undefined,
             prepared: {
               ...prepared,
               // A tool call can arrive during a reload; its permission check reads the session's agent.
@@ -378,7 +408,7 @@ const layer = Layer.effect(
             },
             ...(endsTurnTool === undefined ? {} : { endsTurnTool }),
             retryAttempt,
-            retry: (cause, error, proposed) =>
+            retry: (cause, error, proposed, clean) =>
               retry.decide({
                 cause,
                 error,
@@ -386,6 +416,101 @@ const layer = Layer.effect(
                 model: loaded.model.ref,
                 hook: prepared.retry,
                 retry: proposed,
+                subscription:
+                  clean && recoverQuota && (error.type === "provider.quota" || error.type === "provider.go-limit")
+                    ? Effect.gen(function* () {
+                        recoverQuota = false
+                        const rejectedAt = yield* Clock.currentTimeMillis
+                        const read = quota.strategies({ scope: "session", sessionID })
+                        const settings = yield* read
+                        const policy = Strategies.policy(settings)
+                        if (!policy) return
+                        const manual = policy.profile === "manual"
+                        const cards = yield* quota.snapshot({ alternativesFor: loaded.model.ref.providerID })
+                        const options = Strategies.candidates(
+                          yield* catalog.available(),
+                          loaded.model.ref,
+                          cards ?? [],
+                          estimate.measured + estimate.estimated,
+                          SessionModelRequest.hasMedia(prepared.request.messages) ? "continuation" : "text",
+                        ).filter((option) => error.type !== "provider.go-limit" || option.action !== "free")
+                        const account =
+                          error.type === "provider.go-limit"
+                            ? undefined
+                            : (loaded.model.codexAccount ?? loaded.model.glmAccount)
+                        const delay = Strategies.wait(settings, error.retryAfterMs)
+                        let choice: string | undefined
+                        let selected = options.at(0)
+                        if (manual) {
+                          const provider = loaded.model.ref.providerID
+                          const preview =
+                            account && Strategies.enabled(settings, "autoReset")
+                              ? yield* quota.preview(account)
+                              : undefined
+                          const matching = cards?.filter((card) => card.providerID === provider)
+                          const count =
+                            preview?.available ??
+                            (matching?.length === 1 && !matching[0]?.stale ? matching[0]?.banked?.count : undefined)
+                          const actions = [
+                            ...options.map(({ ref }) => ({
+                              value: `${ref.providerID}/${ref.id}`,
+                              label: `${ref.providerID}/${ref.id}`,
+                            })),
+                            ...(preview?.ready
+                              ? [{ value: "reset", label: loaded.model.glmAccount ? "GLM ↻" : "Codex ↻" }]
+                              : []),
+                            ...(delay ? [{ value: "wait", label: `⏱ ${Math.ceil(delay / 1000)} s` }] : []),
+                            { value: "cancel", label: "×" },
+                          ]
+                          const response = yield* forms
+                            .ask({
+                              sessionID,
+                              title: provider,
+                              metadata: { kind: "question", quota: true, count, retryAfterMs: error.retryAfterMs },
+                              fields: [
+                                {
+                                  type: "string",
+                                  key: "recovery",
+                                  title: provider,
+                                  required: true,
+                                  description: `${provider} · ↻ ${count ?? "?"} · ⏱ ${error.retryAfterMs === undefined ? "?" : Math.ceil(error.retryAfterMs / 1000) + " s"}`,
+                                  options: actions,
+                                },
+                              ],
+                            })
+                            .pipe(Effect.orDie)
+                          if (response.status === "cancelled") return
+                          const answer = response.answer.recovery
+                          if (
+                            answer === "cancel" ||
+                            typeof answer !== "string" ||
+                            !actions.some((action) => action.value === answer)
+                          )
+                            return
+                          selected = options.find(({ ref }) => `${ref.providerID}/${ref.id}` === answer)
+                          choice = selected?.action ?? answer
+                          if (Strategies.policy(yield* read)?.profile !== policy.profile) return
+                        }
+                        const retryDelay = yield* Strategies.retry(
+                          read,
+                          error.retryAfterMs,
+                          account
+                            ? quota.recover(sessionID, "autoReset", account, assistantMessageID, policy.profile)
+                            : undefined,
+                          (action) => {
+                            const target = manual ? selected : options.find((option) => option.action === action)
+                            if (!target || target.action !== action) return false
+                            fallback = { ref: target.ref, failure: new StepFailedError({ error }) }
+                            return true
+                          },
+                          choice,
+                        )
+                        // Retry-After runs during quota refresh and any manual choice.
+                        // Apply the configured wait limit to the original delay above.
+                        if (!retryDelay) return retryDelay
+                        return Math.max(0, rejectedAt + retryDelay - (yield* Clock.currentTimeMillis))
+                      })
+                    : undefined,
               }),
             recoverContinuation,
             recoverOverflow: Effect.suspend(() =>
@@ -426,11 +551,16 @@ const layer = Layer.effect(
           }),
           Retry: Effect.fnUntraced(function* (outcome) {
             retryAttempt = outcome.decision.attempt
+            const account = loaded.model.codexAccount ?? loaded.model.glmAccount
             yield* retry
               .wait({
                 decision: outcome.decision,
                 error: outcome.error,
                 assistantMessageID,
+                restored:
+                  outcome.error.type === "provider.quota" && account
+                    ? quota.restoredAfter(account, dispatched)
+                    : undefined,
               })
               .pipe(
                 Effect.onInterrupt(() =>
@@ -562,6 +692,9 @@ export const node = makeLocationNode({
     Global.node,
     Environment.node,
     Flag.node,
+    Quota.node,
+    Model.node,
+    Form.node,
     LocationLifecycle.node,
     Environments.node,
     aiClient,

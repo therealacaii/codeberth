@@ -486,6 +486,46 @@ export type WebSearchID = string
 
 export type WebSearchResult = { url: string; title?: string; content?: string; time: { published?: number } }
 
+export type UsageLimitsGlmCard = { token?: string; free?: boolean; window: "five_hour" | "week"; expiresAt?: number }
+
+export type UsageLimitsProfile = "economy" | "balanced" | "continuous" | "manual" | "custom"
+
+export type UsageLimitsRecoveryAction = "subscription" | "free" | "reset" | "wait"
+
+export type UsageLimitsStrategy = "status" | "alternatives" | "wait" | "autoReset" | "resume" | "toolReset"
+
+export type UsageLimitsResetOutcome =
+  | "pending"
+  | "cancelled"
+  | "uncertain"
+  | "reset"
+  | "restored"
+  | "nothingToReset"
+  | "noCredit"
+  | "alreadyRedeemed"
+
+export type UsageLimitsSubscription = {
+  providerID: string
+  providerLabel?: string
+  planLabel?: string
+  cardID?: string
+  billing?: "subscription" | "metered"
+  usageURL?: string
+  stale: boolean
+  observedAt?: number
+  retryAt?: number
+  windows: Array<{
+    rowID: string
+    kind: "quota" | "rate_limit" | "usage" | "spend" | "budget" | "balance"
+    window?: string
+    remainingPercent?: number
+    resetsAt?: number
+    quantity?: string
+    unit?: string
+  }>
+  banked?: { count: number; credits: Array<{ expiresAt?: number | null }> }
+}
+
 export type UsageLimitsMeter = { percent: number; limited: boolean; resetsAt: number }
 
 export type ConfigModelShort = string
@@ -1009,6 +1049,7 @@ export type IntegrationAttempt = {
   instructions: string
   mode: "auto" | "code"
   paste?: true
+  notice?: string
   time: { created: number; expires: number }
 }
 
@@ -1267,6 +1308,30 @@ export type PushBell = { level: PushLevel; until?: number }
 export type VcsInfo = { provider?: string; branch: VcsBranch }
 
 export type WebSearchProvider = { id: WebSearchID; name: string }
+
+export type UsageLimitsStrategySetting = {
+  policy?: {
+    profile: UsageLimitsProfile
+    source: "global" | "project" | "folder" | "parent" | "session"
+    resetSource: "global" | "project" | "folder" | "parent" | "session"
+    order: Array<UsageLimitsRecoveryAction>
+    orderInherited: boolean
+  }
+  strategy: UsageLimitsStrategy
+  enabled: boolean
+  inherited: boolean
+  wait?: { minutes: number; inherited: boolean }
+}
+
+export type UsageLimitsResetStatus = {
+  status: UsageLimitsResetOutcome | "ready" | "unavailable" | "ineligible" | "limit" | "duplicate" | "busy" | "denied"
+  confirmation?: string
+  free?: boolean
+  available?: number
+  window?: "five_hour" | "week"
+  expiresAt?: number
+  history: Array<{ at: number; outcome: UsageLimitsResetOutcome }>
+}
 
 export type UsageLimitsGo = { rolling: UsageLimitsMeter; weekly: UsageLimitsMeter; monthly: UsageLimitsMeter }
 
@@ -1737,6 +1802,7 @@ export type SessionStepStarted = {
     assistantMessageID: SessionMessageID
     agent: AgentID
     model: ModelRef
+    experimental?: { quotaPrimary?: ModelRef }
     snapshot?: SnapshotID
     started: number
   }
@@ -3216,6 +3282,7 @@ export type SessionMessageAssistant = {
   type: "assistant"
   agent: AgentID
   model: ModelRef
+  experimental?: { quotaPrimary?: ModelRef }
   content: Array<SessionMessageAssistantText | SessionMessageAssistantReasoning | SessionMessageAssistantTool>
   snapshot?: { start?: SnapshotID; end?: SnapshotID; files?: Array<RelativePath> }
   finish?: "stop" | "length" | "tool-calls" | "content-filter" | "error" | "unknown"
@@ -3998,6 +4065,18 @@ export type SessionPromptInput = {
         readonly mention?: { readonly start: number; readonly end: number; readonly text: string }
       }>
     | undefined
+  readonly experimental?:
+    | {
+        readonly folder: {
+          readonly projectID: string
+          readonly instructions?: string
+          readonly goal?: string
+          readonly memory?: string
+          readonly materials?: string
+          readonly profile?: "economy" | "balanced" | "continuous" | "manual" | "custom"
+        }
+      }
+    | undefined
   readonly metadata?: { readonly [x: string]: JsonValue } | undefined
   readonly delivery?: ("steer" | "queue") | null | undefined
   readonly resume?: boolean | null | undefined
@@ -4108,7 +4187,22 @@ export type SessionInboxUpdateInput = {
 
 export type SessionInboxUpdateOutput = void
 
-export type SessionGenerateInput = { readonly sessionID: string; readonly prompt: string }
+export type SessionGenerateInput = {
+  readonly sessionID: string
+  readonly prompt: string
+  readonly experimental?:
+    | {
+        readonly folder: {
+          readonly projectID: string
+          readonly instructions?: string
+          readonly goal?: string
+          readonly memory?: string
+          readonly materials?: string
+          readonly profile?: "economy" | "balanced" | "continuous" | "manual" | "custom"
+        }
+      }
+    | undefined
+}
 
 export type SessionGenerateOutput = SessionGenerateResponse["data"]
 
@@ -4492,6 +4586,32 @@ export type ExperimentalSessionInstructionsEntryPutOutput = void
 export type ExperimentalSessionInstructionsEntryRemoveInput = { readonly sessionID: string; readonly key: string }
 
 export type ExperimentalSessionInstructionsEntryRemoveOutput = void
+
+export type ExperimentalSessionQuestionInput = {
+  readonly sessionID: string
+  readonly prompt: string
+  readonly files: ReadonlyArray<{
+    readonly data: string
+    readonly mime: string
+    readonly source: { readonly type: "inline" } | { readonly type: "uri"; readonly uri: string }
+    readonly name?: string
+    readonly description?: string
+    readonly mention?: { readonly start: number; readonly end: number; readonly text: string }
+  }>
+  readonly history?: boolean | undefined
+  readonly folder?:
+    | {
+        readonly projectID: string
+        readonly instructions?: string
+        readonly goal?: string
+        readonly memory?: string
+        readonly materials?: string
+        readonly profile?: "economy" | "balanced" | "continuous" | "manual" | "custom"
+      }
+    | undefined
+}
+
+export type ExperimentalSessionQuestionOutput = { data: { text: string } }["data"]
 
 export type ExperimentalSessionLogInput = {
   readonly sessionID: string
@@ -5488,6 +5608,8 @@ export type ExperimentalProjectInstructionsSaveOutput = {
   revision: string
 }
 
+export type ExperimentalMemoryStatusOutput = { available: boolean }
+
 export type ExperimentalMemoryGetOutput = {
   enabled: boolean
   entries: Array<{ id: string; text: string; projectID: ProjectID | null }>
@@ -5672,6 +5794,61 @@ export type WebsearchQueryInput = {
 export type WebsearchQueryOutput = {
   location: LocationPublicRef
   data: { providerID: WebSearchID; results: Array<WebSearchResult> }
+}
+
+export type ExperimentalUsageGlmInventoryInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly region: "zai" | "zhipu"
+  readonly credentialID: string
+}
+
+export type ExperimentalUsageGlmInventoryOutput = {
+  location: LocationPublicRef
+  data: Array<UsageLimitsGlmCard> | null
+}
+
+export type ExperimentalUsageStrategiesInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly folderProfile?: ("economy" | "balanced" | "continuous" | "manual" | "custom") | null | undefined
+  readonly scope: "global" | "project" | "session"
+  readonly sessionID?: string | undefined
+  readonly change?:
+    | { readonly profile: ("economy" | "balanced" | "continuous" | "manual" | "custom") | null }
+    | { readonly order: ReadonlyArray<"subscription" | "free" | "reset" | "wait"> | null }
+    | {
+        readonly strategy: "status" | "alternatives" | "wait" | "autoReset" | "resume" | "toolReset"
+        readonly enabled: boolean | null
+        readonly forProfile?: "economy" | "balanced" | "continuous" | "manual" | "custom"
+      }
+    | { readonly minutes: number | null }
+    | undefined
+}
+
+export type ExperimentalUsageStrategiesOutput = {
+  location: LocationPublicRef
+  data: Array<UsageLimitsStrategySetting> | null
+}
+
+export type ExperimentalUsageResetInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly credentialID: string
+  readonly action: "review" | "confirm" | "reconcile"
+  readonly choice?:
+    | { readonly token: string }
+    | { readonly expiresAt: number | null; readonly ordinal: number }
+    | undefined
+  readonly confirmation?: string | undefined
+}
+
+export type ExperimentalUsageResetOutput = { location: LocationPublicRef; data: UsageLimitsResetStatus }
+
+export type ExperimentalUsageSubscriptionsInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+
+export type ExperimentalUsageSubscriptionsOutput = {
+  location: LocationPublicRef
+  data: Array<UsageLimitsSubscription> | null
 }
 
 export type ExperimentalUsageLimitsInput = {

@@ -342,6 +342,14 @@ const forEachMedia = (messages: LLMRequest["messages"], visit: (mime: string, si
   }
 }
 
+export function hasMedia(messages: LLMRequest["messages"]) {
+  let found = false
+  forEachMedia(messages, () => {
+    found = true
+  })
+  return found
+}
+
 /** Counts sendable media parts per kind and sums their inline byte size in `boundMedia` units. */
 export const measureMedia = (messages: LLMRequest["messages"]) => {
   const counts = { image: 0, pdf: 0, video: 0, audio: 0 }

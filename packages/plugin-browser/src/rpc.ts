@@ -281,7 +281,7 @@ const workspaceFile = optional(
 const focus = optional(
   Schema.Boolean.annotate({
     description:
-      "For a web address. Default true: opens the browser if it is closed and selects the new tab, as the person's settings allow. Pass false only when the person asked for the tab to stay in the background; it then waits until they select it. A workspace file is always shown to the person.",
+      "For a web address. Default true: opens the browser if it is closed and selects the new tab, as the person's settings allow. Pass false for screenshot checks or background work. Workspace images appear in chat.",
   }),
 )
 const FileTab = Schema.Struct({
@@ -298,9 +298,9 @@ export const Operations = [
   ),
   operation(
     "tabs.open",
-    'Open a tab on a web address (url), or show a workspace file to the user (path). Pass one of them, or neither for about:blank. A web address loads over the connected server\'s network; localhost reaches that server. A web page opens in the browser, which opens if it is closed, and becomes the selected tab: pass focus: false only when the user asked for it to stay in the background. Use path to present an artifact, result or output for the user to view. An HTML page opens in a tab, even off screen, and opening the same file again reloads that tab; keep its assets in its own folder or subfolders, because hidden and secret files cannot load. Any other file opens in the file panel instead, for display only while the session is on screen, and returns { path, shown: "file" } without a tab: images and screenshots (PNG, JPEG, GIF, WebP, charts, plots, photos), SVG, audio, video (MP4, WebM), PDF documents, Markdown, Mermaid diagrams, CSV and TSV tables, and fonts render as media previews; text and code show source. A missing file, a folder or a path outside the workspace fails.',
+    'Open a tab on a web address (url), or show a workspace file to the user (path). Pass one of them, or neither for about:blank. A web address loads over the connected server\'s network; localhost reaches that server. Pass focus: false for screenshot checks. Use path to present an artifact, result or output for the user to view. Images and screenshots (PNG, JPEG, GIF, WebP up to 5 MiB, including charts, plots and photos) display in chat and return { path, shown: "chat" } without opening a panel. An HTML page opens in a tab, even off screen, and opening the same file again reloads that tab; keep its assets in its own folder or subfolders, because hidden and secret files cannot load. Other files open in the file panel while the session is on screen and return { path, shown: "file" }: SVG, audio, video (MP4, WebM), PDF documents, Markdown, Mermaid diagrams, CSV and TSV tables, and fonts render as media previews; text and code show source. A missing file, a folder or a path outside the workspace fails.',
     { url: webAddress, focus },
-    Schema.Union([FileTab, Schema.Struct({ path: short, shown: Schema.Literal("file") })]),
+    Schema.Union([FileTab, Schema.Struct({ path: short, shown: Schema.Literals(["file", "chat"]) })]),
     { url: webAddress, path: workspaceFile, focus },
   ),
   operation(

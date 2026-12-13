@@ -1,7 +1,11 @@
 export * as SessionGenerate from "./generate.js"
 
 import type { FileSystem } from "../filesystem.js"
-import { AI, AIError, Message, SystemPart } from "@opencode/ai/effect"
+import { AI, AIError, Message, SystemPart, TextPart } from "@opencode/ai/effect"
+import type { FileAttachment } from "@opencode/schema/prompt"
+import type { PromptInput } from "@opencode/schema/prompt-input"
+import { SessionFolder } from "./folder.js"
+import { userAttachmentContent } from "./runner/to-llm-message.js"
 import { Effect, type JsonSchema } from "effect"
 import { Agent } from "../agent.js"
 import { Bus } from "../bus.js"
@@ -40,7 +44,9 @@ export const OUTPUT_TOOL = "respond"
 
 export interface Input {
   readonly session: SessionSchema.Info
+  readonly folder?: PromptInput.Folder
   readonly prompt: string
+  readonly files?: readonly FileAttachment[]
   /** Without history, the request carries only `system` and `prompt`, not the Session's instructions or messages. */
   readonly history?: boolean
   readonly system?: string
@@ -63,6 +69,10 @@ export const generate = Effect.fn("SessionGenerate.generate")(function* (input: 
   return yield* Effect.gen(function* () {
     yield* Plugin.awaitActivation
     const context = yield* SessionContext.Service
+    const folder = SessionFolder.context(input.folder, input.session)
+    const question = input.files?.length
+      ? Message.user([TextPart.make(input.prompt), ...userAttachmentContent(input.files)])
+      : Message.user(input.prompt)
     // Without history, skip context.select() (MCP flush, tool snapshot, and instruction loading) so parallel llm() calls
     // don't pay full session-preflight overhead only to discard the result.
     const prepared = yield* input.history === false
@@ -78,13 +88,16 @@ export const generate = Effect.fn("SessionGenerate.generate")(function* (input: 
             model,
             tools: input.output === undefined ? undefined : outputTools(input.output),
             system: input.system === undefined ? [] : [SystemPart.make(input.system)],
-            messages: [Message.user(input.prompt)],
+            messages: [question],
             ...(input.output === undefined ? {} : { toolChoice: { type: "tool", name: OUTPUT_TOOL } }),
           })
           return { session: input.session, model, prepared: req }
         })
       : Effect.gen(function* () {
-          const selection = yield* context.select(input.session.id)
+          const selection = yield* context.select(
+            input.session.id,
+            input.folder?.projectID === input.session.projectID ? (input.folder.profile ?? null) : null,
+          )
           const model = yield* context.resolveModel(
             input.model === undefined ? selection.session : { ...selection.session, model: input.model },
             { kind: "generate", agent: selection.agent.id },
@@ -107,11 +120,15 @@ export const generate = Effect.fn("SessionGenerate.generate")(function* (input: 
             agent: selection.agent.id,
             model,
             tools: input.output === undefined ? selection.tools : outputTools(input.output),
-            system: [...transcript.system, ...(input.system === undefined ? [] : [SystemPart.make(input.system)])],
+            system: [
+              ...transcript.system,
+              ...(folder ? [SystemPart.make(folder)] : []),
+              ...(input.system === undefined ? [] : [SystemPart.make(input.system)]),
+            ],
             messages: [
               ...transcript.messages,
               ...(history.instructionUpdate ? [Message.system(history.instructionUpdate)] : []),
-              Message.user(input.prompt),
+              question,
             ],
             ...(input.output === undefined ? {} : { toolChoice: { type: "tool", name: OUTPUT_TOOL } }),
           })

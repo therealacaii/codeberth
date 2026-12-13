@@ -333,6 +333,7 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
                 agents: ctx.payload.agents,
                 skills: ctx.payload.skills,
                 metadata: ctx.payload.metadata,
+                folder: ctx.payload.experimental?.folder,
                 delivery: ctx.payload.delivery,
                 resume: ctx.payload.resume,
               })
@@ -654,15 +655,41 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
         }),
       )
       .handle(
+        "session.question",
+        Effect.fnUntraced(function* (ctx) {
+          const result = yield* session.generate({ sessionID: ctx.params.sessionID, ...ctx.payload }).pipe(
+            Effect.mapError((error) => {
+              if (error._tag === "Session.NotFoundError") return missingSession(error)
+              const kind = error._tag === "AI.Error" ? error.details.kind : undefined
+              return new ServiceUnavailableError({
+                message: error.message,
+                service: kind === "network" || kind === "timeout" ? `generation.${kind}` : "session generation",
+              })
+            }),
+          )
+          return { data: { text: result.text } }
+        }),
+      )
+      .handle(
         "session.generate",
         Effect.fnUntraced(function* (ctx) {
           const result = yield* session
-            .generate({ sessionID: ctx.params.sessionID, prompt: ctx.payload.prompt })
+            .generate({
+              sessionID: ctx.params.sessionID,
+              prompt: ctx.payload.prompt,
+              folder: ctx.payload.experimental?.folder,
+            })
             .pipe(
               Effect.mapError((error) =>
                 error._tag === "Session.NotFoundError"
                   ? missingSession(error)
-                  : new ServiceUnavailableError({ message: error.message, service: "session generation" }),
+                  : new ServiceUnavailableError({
+                      message: error.message,
+                      service:
+                        error._tag === "AI.Error" && ["network", "timeout"].includes(error.details.kind)
+                          ? `generation.${error.details.kind}`
+                          : "session generation",
+                    }),
               ),
             )
           return { data: result }

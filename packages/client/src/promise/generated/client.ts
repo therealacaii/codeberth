@@ -107,6 +107,8 @@ import type {
   ExperimentalSessionInstructionsEntryPutOutput,
   ExperimentalSessionInstructionsEntryRemoveInput,
   ExperimentalSessionInstructionsEntryRemoveOutput,
+  ExperimentalSessionQuestionInput,
+  ExperimentalSessionQuestionOutput,
   ExperimentalSessionLogInput,
   ExperimentalSessionLogOutput,
   MessageListInput,
@@ -338,6 +340,7 @@ import type {
   ExperimentalProjectInstructionsGetOutput,
   ExperimentalProjectInstructionsSaveInput,
   ExperimentalProjectInstructionsSaveOutput,
+  ExperimentalMemoryStatusOutput,
   ExperimentalMemoryGetOutput,
   ExperimentalMemorySaveInput,
   ExperimentalMemorySaveOutput,
@@ -394,6 +397,14 @@ import type {
   WebsearchProvidersOutput,
   WebsearchQueryInput,
   WebsearchQueryOutput,
+  ExperimentalUsageGlmInventoryInput,
+  ExperimentalUsageGlmInventoryOutput,
+  ExperimentalUsageStrategiesInput,
+  ExperimentalUsageStrategiesOutput,
+  ExperimentalUsageResetInput,
+  ExperimentalUsageResetOutput,
+  ExperimentalUsageSubscriptionsInput,
+  ExperimentalUsageSubscriptionsOutput,
   ExperimentalUsageLimitsInput,
   ExperimentalUsageLimitsOutput,
   ExperimentalFlagGetInput,
@@ -835,6 +846,7 @@ export function make(options: ClientOptions) {
               files: input["files"],
               agents: input["agents"],
               skills: input["skills"],
+              experimental: input["experimental"],
               metadata: input["metadata"],
               delivery: input["delivery"],
               resume: input["resume"],
@@ -1007,7 +1019,7 @@ export function make(options: ClientOptions) {
           {
             method: "POST",
             path: `/api/session/${encodeURIComponent(input.sessionID)}/generate`,
-            body: { prompt: input["prompt"] },
+            body: { prompt: input["prompt"], experimental: input["experimental"] },
             successStatus: 200,
             declaredStatuses: [400, 401, 404, 503],
             empty: false,
@@ -1276,6 +1288,23 @@ export function make(options: ClientOptions) {
               ),
           },
         },
+        question: (input: ExperimentalSessionQuestionInput, requestOptions?: RequestOptions) =>
+          request<{ readonly data: ExperimentalSessionQuestionOutput }>(
+            {
+              method: "POST",
+              path: `/api/experimental/session/${encodeURIComponent(input.sessionID)}/question`,
+              body: {
+                prompt: input["prompt"],
+                files: input["files"],
+                history: input["history"],
+                folder: input["folder"],
+              },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404, 503],
+              empty: false,
+            },
+            requestOptions,
+          ).then((value) => value.data),
         log: (
           input: ExperimentalSessionLogInput,
           requestOptions?: RequestOptions,
@@ -2247,6 +2276,17 @@ export function make(options: ClientOptions) {
           ),
       },
       memory: {
+        status: (requestOptions?: RequestOptions) =>
+          request<ExperimentalMemoryStatusOutput>(
+            {
+              method: "GET",
+              path: `/api/experimental/memory/status`,
+              successStatus: 200,
+              declaredStatuses: [400, 401],
+              empty: false,
+            },
+            requestOptions,
+          ),
         get: (requestOptions?: RequestOptions) =>
           request<ExperimentalMemoryGetOutput>(
             {
@@ -2360,6 +2400,67 @@ export function make(options: ClientOptions) {
         },
       },
       usage: {
+        glmInventory: (input: ExperimentalUsageGlmInventoryInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsageGlmInventoryOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/usage/glmInventory`,
+              query: { location: input["location"] },
+              body: { region: input["region"], credentialID: input["credentialID"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        strategies: (input: ExperimentalUsageStrategiesInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsageStrategiesOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/usage/strategies`,
+              query: { location: input["location"] },
+              body: {
+                folderProfile: input["folderProfile"],
+                scope: input["scope"],
+                sessionID: input["sessionID"],
+                change: input["change"],
+              },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        reset: (input: ExperimentalUsageResetInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsageResetOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/usage/reset`,
+              query: { location: input["location"] },
+              body: {
+                credentialID: input["credentialID"],
+                action: input["action"],
+                choice: input["choice"],
+                confirmation: input["confirmation"],
+              },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        subscriptions: (input?: ExperimentalUsageSubscriptionsInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsageSubscriptionsOutput>(
+            {
+              method: "GET",
+              path: `/api/experimental/usage/subscriptions`,
+              query: { location: input?.["location"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
         limits: (input?: ExperimentalUsageLimitsInput, requestOptions?: RequestOptions) =>
           request<ExperimentalUsageLimitsOutput>(
             {

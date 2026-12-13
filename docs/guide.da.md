@@ -37,4 +37,4 @@ I den lokale implementering tjekker Codeberth sine egne GitHub Releases ved opst
 
 Når der udkommer en nyere version med et passende diskbillede, skal du vælge **»Download opdatering«**. Luk Codeberth efter download, og erstat appen i »Programmer«. Automatisk installation med genstart er ikke med i den første udgivelse. En opdatering af det oprindelige OpenCode opdaterer heller ikke Codeberth.app: Appen kræver en separat udgivelse af forken.
 
-[Tilbage til oversigten over Codeberth](../README.da.md)
+[Tilbage til oversigten over Codeberth](readme/README.da.md)

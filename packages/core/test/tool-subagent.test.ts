@@ -18,6 +18,7 @@ import { Model } from "@opencode/core/model"
 import { Provider } from "@opencode/core/provider"
 import { AbsolutePath } from "@opencode/core/schema"
 import { Agent } from "@opencode/core/agent"
+import { Quota } from "@opencode/core/quota"
 import { Job } from "@opencode/core/job"
 import { JobTable } from "@opencode/core/job/sql"
 import { KV } from "@opencode/core/kv"
@@ -125,6 +126,7 @@ const subagentPluginSupervisor = makeLocationNode({
   ),
   deps: [
     Agent.node,
+    Quota.node,
     Config.node,
     Model.node,
     Permission.node,
@@ -739,6 +741,64 @@ describe("SubagentTool", () => {
             agent: "fallback",
             model: childModel,
           })
+        }),
+      ),
+    ),
+  )
+
+  it.live("routes simple new children by profile and preserves critical, explicit and existing choices", () =>
+    tmpdirScoped().pipe(
+      Effect.flatMap((dir) =>
+        Effect.gen(function* () {
+          const sessions = yield* Session.Service
+          const location = Location.Ref.make({ directory: AbsolutePath.make(dir.path) })
+          const parent = yield* sessions.create({ location, model: parentModel })
+          yield* withSubagent(parent.location)
+          const locations = yield* LocationServiceMap.Service
+          const local = locations.get(parent.location)
+          const registry = yield* Tool.Service.pipe(Effect.provide(local))
+          const quota = yield* Quota.Service.pipe(Effect.provide(local))
+          const providers = yield* Provider.Service.pipe(Effect.provide(local))
+          const agents = yield* Agent.Service.pipe(Effect.provide(local))
+          yield* agents.transform((editor) =>
+            editor.update(Agent.ID.make("general"), (agent) => {
+              agent.mode = "subagent"
+            }),
+          )
+          const zero = Money.USDPerMillionTokens.zero
+          yield* providers.transform((editor) => {
+            editor.update(Provider.ID.opencode, () => {})
+            editor.models.update(Provider.ID.opencode, Model.ID.make("search-free"), (model) => {
+              model.cost = [{ input: zero, output: zero, cache: { read: zero, write: zero } }]
+            })
+          })
+          const spawn = Effect.fn(function* (id: string, task: string, extra: Record<string, string> = {}) {
+            const result = yield* executeTool(registry, {
+              sessionID: parent.id,
+              ...toolIdentity,
+              call: {
+                type: "tool-call",
+                id,
+                name: SubagentTool.name,
+                input: { agent: "general", task, prompt: "review files", description: "review", ...extra },
+              },
+            })
+            expect(result).toMatchObject({ status: "completed" })
+            return yield* sessions.get(outputSessionID(result.metadata))
+          })
+          const simple = yield* spawn("find", "search")
+          const free = { id: Model.ID.make("search-free"), providerID: Provider.ID.opencode }
+          expect(simple.model).toMatchObject(free)
+          expect((yield* spawn("complex", "critical")).model).toMatchObject(parentModel)
+          expect((yield* spawn("override", "documentation", { model: "test/override" })).model?.id).toBe(
+            overrideModel.id,
+          )
+          expect((yield* spawn("balanced", "transform")).model).toMatchObject(parentModel)
+          yield* quota.strategies({ scope: "session", sessionID: parent.id, change: { profile: "economy" } })
+          expect((yield* spawn("edit", "transform")).model).toMatchObject(free)
+          yield* quota.strategies({ scope: "session", sessionID: parent.id, change: { profile: "manual" } })
+          expect((yield* spawn("manual", "search")).model).toMatchObject(parentModel)
+          expect((yield* spawn("resume", "search", { sessionID: simple.id })).model).toMatchObject(free)
         }),
       ),
     ),

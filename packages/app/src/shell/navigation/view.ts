@@ -121,13 +121,14 @@ export function navigationView(input: ViewInput, settings: NavigationSettings): 
 
     if (!expandable) return rows
 
-    const last = below.at(-1) ?? own
+    const target = expanded ? own.row : (below.at(-1)?.row ?? own.row)
 
-    if (last.row.kind !== "session") return rows
+    if (target.kind === "session") {
+      const more = { parent: session.key, count: all.length, depth: depth + 1, expanded }
+      target.more = [...(target.more ?? []), more]
+    }
 
-    const more = { parent: session.key, count: all.length, depth: depth + 1, expanded }
-
-    return [...rows.slice(0, -1), { ...last, row: { ...last.row, more: [...(last.row.more ?? []), more] } }]
+    return rows
   }
 
   const entries = (list: NavSession[], order = compare) =>
@@ -218,7 +219,12 @@ export function navigationView(input: ViewInput, settings: NavigationSettings): 
   ]
 
   const sections = specs.flatMap((item) =>
-    item.entries.length > 0 || (!input.requestsOnly && (item.heading?.type === "group" || pinnedProject(item.heading)))
+    item.entries.length > 0 ||
+    (!input.requestsOnly &&
+      (item.heading?.type === "group" ||
+        item.heading?.type === "folder" ||
+        pinnedProject(item.heading) ||
+        (item.heading?.type === "project" && input.folders?.some((folder) => `project:${folder.project}` === item.id))))
       ? [finish(item, input, settings)]
       : [],
   )
@@ -230,7 +236,9 @@ export function navigationView(input: ViewInput, settings: NavigationSettings): 
     order: [...new Set(sections.flatMap((section) => section.rows.map((item) => item.key)))],
     empty: input.requestsOnly
       ? sections.every((section) => section.kind === "working")
-      : base.length === 0 && input.drafts.length === 0 && !sections.some((section) => pinnedProject(section.heading)),
+      : base.length === 0 &&
+        input.drafts.length === 0 &&
+        !sections.some((section) => pinnedProject(section.heading) || section.heading?.type === "folder"),
   }
 }
 
@@ -319,7 +327,7 @@ type Zone = "pinned" | "archived" | "active"
 
 type Entry = { row: Row; parent: NavigationKey | undefined }
 
-type Spec = { id: string; kind: SectionKind; heading: SectionHeading | undefined; entries: Entry[] }
+type Spec = { id: string; kind: SectionKind; heading: SectionHeading | undefined; entries: Entry[]; total?: number }
 
 type Bucket = { id: string; heading: SectionHeading; rank: number; name: string }
 
@@ -403,6 +411,8 @@ function groupedSpecs(
   const bucketOf = bucketer(input, groupBy)
 
   const tagged = sessions.map((session) => ({ session, bucket: bucketOf(session) }))
+  const grouped = Map.groupBy(tagged, (item) => item.bucket.id)
+  const foldersByProject = Map.groupBy(input.folders ?? [], (folder) => folder.project)
 
   const projectPins = input.projectPins
 
@@ -417,18 +427,61 @@ function groupedSpecs(
 
   const byID = new Map(pinned.map((bucket) => [bucket.id, bucket]))
 
+  if (groupBy === "project" && input.folders?.length && !input.requestsOnly) {
+    for (const project of input.projects) {
+      const key = navigationKey(project.server, project.id)
+
+      if (project.closed || !foldersByProject.has(key)) continue
+      const bucket = projectBucket(project.server, project.id, project.name, !!projectPins?.has(key))
+
+      byID.set(bucket.id, bucket)
+    }
+  }
+
   tagged.forEach(({ bucket }) => byID.set(bucket.id, bucket))
 
   const buckets = [...byID.values()].toSorted((a, b) => a.rank - b.rank || compareNames(a.name, b.name))
 
-  return buckets.map((bucket) =>
-    spec(
-      bucket.id,
-      "group",
-      bucket.heading,
-      entries(tagged.flatMap((item) => (item.bucket.id === bucket.id ? [item.session] : []))),
-    ),
-  )
+  return buckets.flatMap((bucket) => {
+    const list = grouped.get(bucket.id)?.map((item) => item.session) ?? []
+    const heading = bucket.heading
+
+    if (heading.type !== "project" || !heading.projectID || input.requestsOnly || !input.folders?.length)
+      return [spec(bucket.id, "group", heading, entries(list))]
+
+    const projectID = heading.projectID
+    const folders = foldersByProject.get(navigationKey(heading.server, projectID)) ?? []
+
+    if (!folders.length || input.view.collapsed[bucket.id]) return [spec(bucket.id, "group", heading, entries(list))]
+
+    const members = new Map(folders.flatMap((folder) => folder.members.map((id) => [id, folder.id] as const)))
+    const byFolder = Map.groupBy(list, (session) => members.get(session.id))
+    const root = entries(byFolder.get(undefined) ?? [])
+
+    // Keep keyboard traversal and pagination in the same order as the visible rows.
+    return [
+      { ...spec(bucket.id, "group", heading, []), total: list.length },
+      ...folders.map((folder) => {
+        const rows = entries(
+          (byFolder.get(folder.id) ?? []).filter((s) => !s.archived || s.status === "approval" || s.status === "question"),
+        )
+
+        const states = new Set(rows.map(({ row }) => (row.kind === "session" ? row.status : "idle")))
+
+        const status =
+          (["approval", "question", "working", "unread", "failed"] as const).find((state) => states.has(state)) ??
+          "idle"
+
+        return spec(
+          `folder:${folder.id}`,
+          "group",
+          { type: "folder", folder, server: heading.server, projectID, status },
+          rows,
+        )
+      }),
+      ...(root.length ? [spec(`chats:${bucket.id}`, "group", { ...heading, continuation: bucket.id }, root)] : []),
+    ]
+  })
 }
 
 function bucketer(input: ViewInput, groupBy: "project" | "server"): (session: NavSession) => Bucket {
@@ -478,7 +531,7 @@ function projectBucket(server: NavSession["server"], projectID: string, name: st
 }
 
 function finish(item: Spec, input: ViewInput, settings: NavigationSettings): Section {
-  const collapsible = item.heading !== undefined
+  const collapsible = item.heading !== undefined && !(item.heading.type === "project" && item.heading.continuation)
 
   const collapsed = collapsible && input.view.collapsed[item.id] === true
 
@@ -488,7 +541,12 @@ function finish(item: Spec, input: ViewInput, settings: NavigationSettings): Sec
     (item.heading?.type === "status" && item.heading.status === "running")
 
   const rows = collapsed
-    ? item.entries.flatMap((entry) => (entry.row.selected && !hideSelected ? [entry.row] : []))
+    ? item.entries.flatMap((entry) =>
+        (entry.row.selected && !hideSelected) ||
+        (item.heading?.type === "folder" && entry.row.kind === "session" && entry.row.request)
+          ? [entry.row]
+          : [],
+      )
     : limited(item, input, settings)
 
   const rendered = new Set<string>(rows.map((row) => row.key))
@@ -502,7 +560,7 @@ function finish(item: Spec, input: ViewInput, settings: NavigationSettings): Sec
     collapsible,
     collapsed,
     rows,
-    total: item.entries.length,
+    total: item.total ?? item.entries.length,
     more: collapsed ? 0 : hidden.length,
     hiddenMark: collapsed ? hiddenMark(hidden) : undefined,
   }
@@ -549,7 +607,8 @@ function limited(item: Spec, input: ViewInput, settings: NavigationSettings) {
 }
 
 function sectionLimit(item: Spec, input: ViewInput, settings: NavigationSettings) {
-  const extra = input.view.expanded[item.id] ?? 0
+  const key = item.heading?.type === "project" ? item.heading.continuation ?? item.id : item.id
+  const extra = input.view.expanded[key] ?? 0
 
   if (item.heading?.type === "status" && item.heading.status === "running") return undefined
 

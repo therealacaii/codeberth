@@ -12,7 +12,9 @@ export const FREE_GROUP_KEY = "free:opencode"
  * Takes the free models out of their provider into a group of their own, which lists last. When OpenCode has no paid
  * models listed, the group keeps OpenCode's own key, so its collapsed state and a reveal of OpenCode still find it.
  */
-export function splitFreeModels<M extends Parameters<typeof isFreeModel>[0]>(groups: readonly Group<M>[]) {
+export function splitFreeModels<M extends Parameters<typeof isFreeModel>[0]>(groups: readonly Group<M>[], go = false) {
+  if (go) return { groups: groups.filter((group) => group.items.length > 0), free: undefined }
+
   const paid = groups.flatMap((group) => {
     const items = group.items.filter((item) => !isFreeModel(item))
 
@@ -50,6 +52,7 @@ export function pickerSections<M extends Model>(input: {
   favorites: readonly M[]
   recent: readonly M[]
   searching: boolean
+  go?: boolean
 }): PickerSection<M>[] {
   const available = input.searching ? undefined : new Set(input.groups.flatMap((group) => group.items.map(modelKey)))
 
@@ -64,6 +67,7 @@ export function pickerSections<M extends Model>(input: {
 
   const split = splitFreeModels(
     input.groups.map((group) => ({ ...group, items: group.items.filter((item) => !listed.has(modelKey(item))) })),
+    input.go,
   )
 
   return [

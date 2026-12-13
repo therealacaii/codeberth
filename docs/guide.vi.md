@@ -37,4 +37,4 @@ Nếu bật kiểm tra tự động, bản Codeberth chạy cục bộ sẽ ki�
 
 Khi có bản phát hành mới hơn kèm ảnh đĩa phù hợp, hãy chọn **«Tải bản cập nhật»**. Sau khi tải xong, hãy thoát Codeberth rồi thay thế ứng dụng trong thư mục «Ứng dụng». Bản phát hành đầu tiên chưa hỗ trợ tự động cài đặt và khởi động lại. Cập nhật OpenCode gốc cũng không cập nhật Codeberth.app: ứng dụng cần bản phát hành riêng của bản fork.
 
-[Về trang tổng quan Codeberth](../README.vi.md)
+[Về trang tổng quan Codeberth](readme/README.vi.md)

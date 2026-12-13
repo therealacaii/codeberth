@@ -30,6 +30,9 @@ import { ReferenceInstructions } from "../reference/instructions.js"
 import { SkillInstructions } from "../skill/instructions.js"
 import { Tool } from "../tool.js"
 import { modelTools } from "../tool/model-policy.js"
+import { Quota } from "../quota.js"
+import type { UsageLimits } from "@opencode/schema/usage-limits"
+import { Strategies } from "../quota/strategies.js"
 import { WebSearch } from "../websearch.js"
 import { SessionCwd } from "./cwd.js"
 import { SessionCwdInstructions } from "./cwd-instructions.js"
@@ -68,7 +71,10 @@ export interface Loaded {
  */
 export interface Interface {
   /** Selects the Session, agent, instructions, and tools used by subsequent work. */
-  readonly select: (sessionID: SessionSchema.ID) => Effect.Effect<Selection, AgentNotFoundError>
+  readonly select: (
+    sessionID: SessionSchema.ID,
+    folderProfile?: UsageLimits.Profile | null,
+  ) => Effect.Effect<Selection, AgentNotFoundError>
   /** Resolves the model and active history for that selection. */
   readonly load: (selection: Selection) => Effect.Effect<Loaded, SessionRunnerModel.Error>
   readonly resolveModel: (
@@ -117,6 +123,7 @@ const layer = Layer.effect(
     const api = yield* CodeModeApi.Service
     const agentRunner = yield* CodeModeAgents.Service
     const websearch = yield* WebSearch.Service
+    const quota = yield* Quota.Service
     const signatures = yield* ThinkingSignature.Service
 
     const resolveModel = (
@@ -161,7 +168,10 @@ const layer = Layer.effect(
       return { agent, primary, selected }
     })
 
-    const select = Effect.fn("SessionContext.select")(function* (sessionID: SessionSchema.ID) {
+    const select = Effect.fn("SessionContext.select")(function* (
+      sessionID: SessionSchema.ID,
+      folderProfile?: UsageLimits.Profile | null,
+    ) {
       const session = yield* store.get(sessionID)
       if (!session) return yield* Effect.die(new Error(`Session not found: ${sessionID}`))
       if (session.location.directory !== location.directory || session.location.workspaceID !== location.workspaceID)
@@ -195,6 +205,11 @@ const layer = Layer.effect(
         agents: codeModeAgents,
         ...(full && replFlag ? { repl: true, ...(session.parentID !== undefined ? { subagent: true } : {}) } : {}),
       }
+      const available = modelTools({ model: policyModel, websearch: hasWebSearch, fullCodeMode: mode.full })
+      const switches = yield* quota.strategies({ scope: "session", sessionID, folderProfile })
+      if (!Strategies.enabled(switches, "status")) available.hidden.add("quota_status")
+      if (!Strategies.enabled(switches, "alternatives")) available.hidden.add("quota_alternatives")
+      if (!Strategies.enabled(switches, "toolReset")) available.hidden.add("quota_reset")
       const tools = yield* registry.snapshot(policy, {
         mode,
         services,
@@ -205,7 +220,7 @@ const layer = Layer.effect(
         ).pipe(Context.add(Location.Service, location)),
         agents: agentRunner,
         // An agent that can't run `execute` (such as explore) keeps every tool direct, so give it the flag-off policy.
-        tools: modelTools({ model: policyModel, websearch: hasWebSearch, fullCodeMode: mode.full }),
+        tools: available,
       })
       const cwd = yield* sessionCwd.current(session.id)
       const loaded = yield* Effect.all(
@@ -294,6 +309,7 @@ export const node = makeLocationNode({
     CodeModeAgents.node,
     CodeModeApi.node,
     Model.node,
+    Quota.node,
     Database.node,
     Environment.node,
     FileAccess.node,

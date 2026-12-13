@@ -4,6 +4,17 @@ import { Schema } from "effect"
 import { AgentAttachment, FileSource, PromptMention } from "./prompt.js"
 import { optional } from "./schema.js"
 import { Skill } from "./skill.js"
+import { UsageLimits } from "./usage-limits.js"
+
+export const Folder = Schema.Struct({
+  projectID: Schema.String,
+  instructions: Schema.String.check(Schema.isMaxLength(2000)).pipe(optional),
+  goal: Schema.String.check(Schema.isMaxLength(600)).pipe(optional),
+  memory: Schema.String.check(Schema.isMaxLength(3000)).pipe(optional),
+  materials: Schema.String.check(Schema.isMaxLength(2000)).pipe(optional),
+  profile: UsageLimits.Profile.pipe(optional),
+})
+export type Folder = typeof Folder.Type
 
 export interface FileAttachment extends Schema.Schema.Type<typeof FileAttachment> {}
 export const FileAttachment = Schema.Struct({

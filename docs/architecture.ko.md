@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **린터, 타입 검사 및 CI.** 저장소 루트에서 `bun install --frozen-lockfile`을 실행한 뒤 `bun run check`(Oxlint, ast-grep 및 Turbo를 통한 패키지 타입 검사 포함)와 변경된 GUI TypeScript 파일을 검사하는 `bun run lint:changed "$base"`를 실행합니다. 단위 테스트는 패키지 디렉터리에서 실행합니다. 예를 들어 `cd packages/core && bun test test/personal-memory.test.ts`를 사용합니다. 공개 저장소에는 GitHub Actions가 설정되어 있지 않습니다. Husky가 설치되어 있으면 [pre-push 훅](../.husky/pre-push)이 변경된 파일을 대상으로 린터를 실행하고 전체 검사도 수행합니다. 릴리스 빌드와 별도 프로필에서의 DMG 실행 검증은 로컬에서 수행합니다. 업스트림 테스트 전체의 실행 결과는 공개되지 않았습니다.
 
-[Codeberth 개요로 돌아가기](../README.ko.md)
+[Codeberth 개요로 돌아가기](readme/README.ko.md)

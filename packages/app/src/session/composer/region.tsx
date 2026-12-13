@@ -29,6 +29,7 @@ import type { QuoteSource } from "@/composer/quote-source"
 import type { ComposerDelivery, ComposerQuoteAnchor } from "@opencode/plugin/gui"
 import { useWorkspaceLocation } from "@/workspaces/location"
 import { requireServerKey, sessionHref } from "@/shell/routes/session"
+import { useSessionSplit } from "@/shell/routes/session-split"
 import { useComposerCommands } from "@/composer/commands"
 import { useSessionCommands } from "../commands/use-session-commands"
 import type { SessionModel } from "../model"
@@ -456,6 +457,7 @@ export function ActiveSessionComposerRegion(props: {
   const server = useServerSDK()
   const language = useLanguage()
   const openRoute = useOpenSessionRoute()
+  const split = useSessionSplit()
   const pane = useSessionPane()
 
   const recipient = () => {
@@ -729,6 +731,16 @@ export function ActiveSessionComposerRegion(props: {
 
                 if (current) openRoute(current, item.sessionID)
               }}
+              onBeside={
+                split?.ready() && split.active()
+                  ? (sessionId) =>
+                      split.add({
+                        type: "session",
+                        server: requireServerKey(props.session.identity.params.serverKey),
+                        sessionId,
+                      })
+                  : undefined
+              }
               onStop={stop}
               onEmpty={props.model.region.focusPrompt}
             />

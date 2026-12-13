@@ -1,6 +1,7 @@
 import { SessionMessage } from "@opencode/schema/session-message"
 import { SessionInbox } from "@opencode/schema/session-inbox"
 import { PromptInput } from "@opencode/schema/prompt-input"
+import { FileAttachment } from "@opencode/schema/prompt"
 import { Session } from "@opencode/schema/session"
 import { SessionContextUsage } from "@opencode/schema/session-context-usage"
 import { SessionStats } from "@opencode/schema/session-stats"
@@ -388,6 +389,7 @@ export const makeSessionGroup = <I extends HttpApiMiddleware.AnyId, S, FormI ext
               "Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409.",
           }),
           ...PromptInput.Prompt.fields,
+          experimental: Schema.Struct({ folder: PromptInput.Folder }).pipe(optional),
           metadata: Schema.Record(Schema.String, Schema.Unknown)
             .annotate({
               description: "Stored on the message. The model doesn't see it.",
@@ -770,9 +772,34 @@ export const makeSessionGroup = <I extends HttpApiMiddleware.AnyId, S, FormI ext
       ),
     )
     .add(
+      HttpApiEndpoint.post("session.question", "/api/experimental/session/:sessionID/question", {
+        params: { sessionID: Session.ID },
+        payload: Schema.Struct({
+          prompt: Schema.String,
+          files: Schema.Array(FileAttachment),
+          history: Schema.Boolean.pipe(optional),
+          folder: PromptInput.Folder.pipe(optional),
+        }),
+        success: Schema.Struct({ data: Schema.Struct({ text: Schema.String }) }),
+        error: [SessionNotFoundError, ServiceUnavailableError],
+      })
+        .middleware(sessionLocationMiddleware)
+        .annotateMerge(
+          OpenApi.annotations({
+            identifier: "experimental.session.question",
+            summary: "Ask a transient question with attachments",
+            description:
+              "Experimental: may change without compatibility guarantees. Does not enqueue a session prompt.",
+          }),
+        ),
+    )
+    .add(
       HttpApiEndpoint.post("session.generate", "/api/session/:sessionID/generate", {
         params: { sessionID: Session.ID },
-        payload: Schema.Struct({ prompt: Schema.String }),
+        payload: Schema.Struct({
+          prompt: Schema.String,
+          experimental: Schema.Struct({ folder: PromptInput.Folder }).pipe(optional),
+        }),
         success: Schema.Struct({
           // Same `tokens` and `cost` an assistant message reports for a step.
           data: Schema.Struct({ text: Schema.String, tokens: TokenUsage.Info, cost: Money.USD }),

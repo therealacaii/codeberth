@@ -59,4 +59,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 **Linter’lar, tür denetimi ve CI.** Kök dizinden önce `bun install --frozen-lockfile`, ardından `bun run check` (Oxlint, ast-grep ve Turbo üzerinden paketlerin tür denetimini içerir) ve değişen GUI TypeScript dosyaları için `bun run lint:changed "$base"` komutlarını çalıştırın. Birim testleri paket dizinlerinden çalıştırılır; örneğin `cd packages/core && bun test test/personal-memory.test.ts`. Herkese açık depoda yapılandırılmış GitHub Actions iş akışı yoktur. Husky kuruluysa [pre-push kancası](../.husky/pre-push), değişen dosyalar için linter’ı ve genel denetimi çalıştırır. Sürüm yerel olarak derlenir ve DMG’den kurulan uygulamanın ayrı bir profilde açıldığı yine yerel olarak doğrulanır. Üst kaynaktaki tüm testlerin eksiksiz çalıştırılmasına ilişkin sonuçlar yayımlanmamıştır.
 
-[Codeberth’e genel bakış](../README.tr.md)
+[Codeberth’e genel bakış](readme/README.tr.md)

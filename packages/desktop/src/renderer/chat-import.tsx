@@ -143,7 +143,7 @@ function ChatImport(props: { api: ElectronAPI; server: ServerConnection.Sidecar;
   })
 
   const chosen = createMemo(() => groups().flatMap((group) => group.chats.filter((chat) => selected().has(chat.id))))
-  const date = createMemo(() => new Intl.DateTimeFormat(language.locale(), { dateStyle: "medium" }))
+  const date = createMemo(() => new Intl.DateTimeFormat(language.intl(), { dateStyle: "medium" }))
   const count = (status: Result["status"]) => [...results().values()].filter((item) => item.status === status).length
 
   const hasPending = () =>
@@ -311,7 +311,12 @@ function ChatImport(props: { api: ElectronAPI; server: ServerConnection.Sidecar;
               <Show when={directory()}>
                 {(path) => <bdi class="min-w-0 break-all text-v2-text-text-secondary">{path()}</bdi>}
               </Show>
-              <Button variant="ghost" disabled={busy() || picker()} onClick={() => void pickFiles()}>
+              <Button
+                class="h-auto min-h-7"
+                variant="ghost"
+                disabled={busy() || picker()}
+                onClick={() => void pickFiles()}
+              >
                 {language.t("chatImport.files")}
               </Button>
               <Button
@@ -338,7 +343,7 @@ function ChatImport(props: { api: ElectronAPI; server: ServerConnection.Sidecar;
             <Show when={search() === "failed"}>
               <div class="flex items-center gap-2" role="status">
                 {language.t("chatImport.searchFailed")}
-                <Button variant="ghost" onClick={discover}>
+                <Button class="shrink-0" variant="ghost" onClick={discover}>
                   {language.t("common.retry")}
                 </Button>
               </div>
@@ -394,7 +399,7 @@ function ChatImport(props: { api: ElectronAPI; server: ServerConnection.Sidecar;
                               </span>
                             }
                           >
-                            <bdi class="break-words">
+                            <bdi class="[overflow-wrap:anywhere]">
                               {chat.store === "external" && chat.kind === "other"
                                 ? `${chat.source} · ${chat.title}`
                                 : chat.title}

@@ -285,6 +285,26 @@ async function workspace() {
 // The path forms of tabs.open and navigate, and uploads: each checked against its own operation and `preview`, and a
 // path that is not a file inside the workspace refused before the desktop hears of it.
 describe("the file route", () => {
+  test("returns workspace screenshots as chat attachments without sending a desktop open command", async () => {
+    await using dir = await workspace()
+    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    await writeFile(join(dir.root, "shot.PNG"), Buffer.from(png, "base64"))
+    const fake = plugin({ directory: dir.root, sessions: [session("ses_a", dir.root)] })
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        yield* BrowserConnection.make(fake.context).pipe(Effect.flatMap((connection) => BrowserTools.register(fake.context, connection)))
+        yield* fake.attach("ses_a")
+        const shown = yield* fake.run("tabs.open", { path: "shot.PNG" }, "ses_a")
+        expect(shown).toMatchObject({
+          output: { path: "shot.PNG", shown: "chat" },
+          content: expect.arrayContaining([{ type: "file", name: "shot.PNG", mime: "image/png", uri: `data:image/png;base64,${png}` }]),
+        })
+      }).pipe(Effect.scoped),
+    )
+    expect(fake.commands()).toBe(0)
+    expect(fake.asserts.some((call) => call.action === "read")).toBe(true)
+  })
+
   const forms = (path: string): [string, object][] => [["tabs.open", { path }], ["navigate", { tabID, path }]]
 
   test("names its own operation and preview to the permission check, and shows a file inside the workspace", async () => {

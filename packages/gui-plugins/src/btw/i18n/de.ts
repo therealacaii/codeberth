@@ -1,4 +1,8 @@
 export default {
+  separate: "Als eigene Sitzung fortsetzen",
+  "separate.detail":
+    "Ein neuer Tab enthält eine Kopie des Chats mit gesendeten Dateien. Entwurf und nicht gesendete Dateien bleiben im Nebenchat.",
+  "files.limit": "Anhänge dürfen zusammen höchstens 20 MB groß sein.",
   "command.description": "Stelle eine Frage in einem separaten Chat, ohne sie zur Hauptunterhaltung hinzuzufügen.",
   "command.quoteDescription": "Zu diesem Ausschnitt: {{quote}}",
   "tab.title": "/btw",

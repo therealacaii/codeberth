@@ -13,6 +13,7 @@ import type { SessionMessage } from "@opencode/schema/session-message"
 import type { SessionInbox } from "@opencode/schema/session-inbox"
 import type { PromptInput } from "@opencode/schema/prompt-input"
 import type { AgentAttachment } from "@opencode/schema/prompt"
+import type { UsageLimits } from "@opencode/schema/usage-limits"
 import type { FileDiff } from "@opencode/schema/file-diff"
 import type { Money } from "@opencode/schema/money"
 import type { Form } from "@opencode/schema/form"
@@ -21,6 +22,7 @@ import type { Skill } from "@opencode/schema/skill"
 import type { SessionContextUsage } from "@opencode/schema/session-context-usage"
 import type { InstructionEntry } from "@opencode/schema/instruction-entry"
 import type { Schema } from "effect"
+import type { FileAttachment } from "@opencode/schema/prompt"
 import type { Event } from "@opencode/schema/event"
 import type { EventLog } from "@opencode/schema/event-log"
 import type { Workspace } from "@opencode/schema/workspace"
@@ -47,7 +49,6 @@ import type { Reference } from "@opencode/schema/reference"
 import type { Worktree } from "@opencode/schema/worktree"
 import type { Vcs } from "@opencode/schema/vcs"
 import type { WebSearch } from "@opencode/schema/websearch"
-import type { UsageLimits } from "@opencode/schema/usage-limits"
 import type { Config } from "@opencode/schema/config"
 
 export type ServerInfoOutput = {
@@ -218,6 +219,18 @@ export type SessionPromptInput = {
   readonly files?: ReadonlyArray<PromptInput.FileAttachment> | undefined
   readonly agents?: ReadonlyArray<AgentAttachment> | undefined
   readonly skills?: ReadonlyArray<PromptInput.SkillAttachment> | undefined
+  readonly experimental?:
+    | {
+        readonly folder: {
+          readonly projectID: string
+          readonly instructions?: string | undefined
+          readonly goal?: string | undefined
+          readonly memory?: string | undefined
+          readonly materials?: string | undefined
+          readonly profile?: UsageLimits.Profile | undefined
+        }
+      }
+    | undefined
   readonly metadata?: { readonly [x: string]: unknown } | undefined
   readonly delivery?: SessionInbox.Delivery | undefined
   readonly resume?: boolean | undefined
@@ -324,7 +337,22 @@ export type SessionInboxUpdateOperation<E = never> = (
   input: SessionInboxUpdateInput,
 ) => Effect.Effect<SessionInboxUpdateOutput, E>
 
-export type SessionGenerateInput = { readonly sessionID: Session.ID; readonly prompt: string }
+export type SessionGenerateInput = {
+  readonly sessionID: Session.ID
+  readonly prompt: string
+  readonly experimental?:
+    | {
+        readonly folder: {
+          readonly projectID: string
+          readonly instructions?: string | undefined
+          readonly goal?: string | undefined
+          readonly memory?: string | undefined
+          readonly materials?: string | undefined
+          readonly profile?: UsageLimits.Profile | undefined
+        }
+      }
+    | undefined
+}
 export type SessionGenerateOutput = {
   readonly text: string
   readonly tokens: {
@@ -639,6 +667,27 @@ export type ExperimentalSessionInstructionsEntryRemoveOutput = void
 export type ExperimentalSessionInstructionsEntryRemoveOperation<E = never> = (
   input: ExperimentalSessionInstructionsEntryRemoveInput,
 ) => Effect.Effect<ExperimentalSessionInstructionsEntryRemoveOutput, E>
+
+export type ExperimentalSessionQuestionInput = {
+  readonly sessionID: Session.ID
+  readonly prompt: string
+  readonly files: ReadonlyArray<FileAttachment>
+  readonly history?: boolean | undefined
+  readonly folder?:
+    | {
+        readonly projectID: string
+        readonly instructions?: string | undefined
+        readonly goal?: string | undefined
+        readonly memory?: string | undefined
+        readonly materials?: string | undefined
+        readonly profile?: UsageLimits.Profile | undefined
+      }
+    | undefined
+}
+export type ExperimentalSessionQuestionOutput = { readonly text: string }
+export type ExperimentalSessionQuestionOperation<E = never> = (
+  input: ExperimentalSessionQuestionInput,
+) => Effect.Effect<ExperimentalSessionQuestionOutput, E>
 
 export type ExperimentalSessionLogInput = {
   readonly sessionID: Session.ID
@@ -1011,6 +1060,7 @@ export type ExperimentalSessionLogOutput =
             readonly assistantMessageID: SessionMessage.ID
             readonly agent: Agent.ID
             readonly model: Model.Ref
+            readonly experimental?: { readonly quotaPrimary?: Model.Ref | undefined } | undefined
             readonly snapshot?: Snapshot.ID | undefined
             readonly started: number
           }
@@ -1500,6 +1550,7 @@ export interface ExperimentalSessionApi<E = never> {
       readonly remove: ExperimentalSessionInstructionsEntryRemoveOperation<E>
     }
   }
+  readonly question: ExperimentalSessionQuestionOperation<E>
   readonly log: ExperimentalSessionLogOperation<E>
 }
 
@@ -2893,6 +2944,9 @@ export type ExperimentalProjectInstructionsSaveOperation<E = never> = (
   input: ExperimentalProjectInstructionsSaveInput,
 ) => Effect.Effect<ExperimentalProjectInstructionsSaveOutput, E>
 
+export type ExperimentalMemoryStatusOutput = { readonly available: boolean }
+export type ExperimentalMemoryStatusOperation<E = never> = () => Effect.Effect<ExperimentalMemoryStatusOutput, E>
+
 export type ExperimentalMemoryGetOutput = {
   readonly enabled: boolean
   readonly entries: ReadonlyArray<{ readonly id: string; readonly text: string; readonly projectID: Project.ID | null }>
@@ -3054,6 +3108,7 @@ export interface ExperimentalApi<E = never> {
     readonly save: ExperimentalProjectInstructionsSaveOperation<E>
   }
   readonly memory: {
+    readonly status: ExperimentalMemoryStatusOperation<E>
     readonly get: ExperimentalMemoryGetOperation<E>
     readonly save: ExperimentalMemorySaveOperation<E>
     readonly preview: ExperimentalMemoryPreviewOperation<E>
@@ -3282,6 +3337,72 @@ export interface WebsearchApi<E = never> {
   readonly query: WebsearchQueryOperation<E>
 }
 
+export type ExperimentalUsageGlmInventoryInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly region: "zai" | "zhipu"
+  readonly credentialID: Credential.ID
+}
+export type ExperimentalUsageGlmInventoryOutput = {
+  readonly location: Location.PublicRef
+  readonly data: ReadonlyArray<UsageLimits.GlmCard> | null
+}
+export type ExperimentalUsageGlmInventoryOperation<E = never> = (
+  input: ExperimentalUsageGlmInventoryInput,
+) => Effect.Effect<ExperimentalUsageGlmInventoryOutput, E>
+
+export type ExperimentalUsageStrategiesInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly folderProfile?: UsageLimits.Profile | null | undefined
+  readonly scope: "global" | "project" | "session"
+  readonly sessionID?: Session.ID | undefined
+  readonly change?:
+    | { readonly profile: UsageLimits.Profile | null }
+    | { readonly order: ReadonlyArray<UsageLimits.RecoveryAction> | null }
+    | {
+        readonly strategy: UsageLimits.Strategy
+        readonly enabled: boolean | null
+        readonly forProfile?: UsageLimits.Profile | undefined
+      }
+    | { readonly minutes: number | null }
+    | undefined
+}
+export type ExperimentalUsageStrategiesOutput = {
+  readonly location: Location.PublicRef
+  readonly data: ReadonlyArray<UsageLimits.StrategySetting> | null
+}
+export type ExperimentalUsageStrategiesOperation<E = never> = (
+  input: ExperimentalUsageStrategiesInput,
+) => Effect.Effect<ExperimentalUsageStrategiesOutput, E>
+
+export type ExperimentalUsageResetInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly credentialID: Credential.ID
+  readonly action: "review" | "confirm" | "reconcile"
+  readonly choice?:
+    | { readonly token: string }
+    | { readonly expiresAt: number | null; readonly ordinal: number }
+    | undefined
+  readonly confirmation?: string | undefined
+}
+export type ExperimentalUsageResetOutput = {
+  readonly location: Location.PublicRef
+  readonly data: UsageLimits.ResetStatus
+}
+export type ExperimentalUsageResetOperation<E = never> = (
+  input: ExperimentalUsageResetInput,
+) => Effect.Effect<ExperimentalUsageResetOutput, E>
+
+export type ExperimentalUsageSubscriptionsInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+export type ExperimentalUsageSubscriptionsOutput = {
+  readonly location: Location.PublicRef
+  readonly data: ReadonlyArray<UsageLimits.Subscription> | null
+}
+export type ExperimentalUsageSubscriptionsOperation<E = never> = (
+  input?: ExperimentalUsageSubscriptionsInput,
+) => Effect.Effect<ExperimentalUsageSubscriptionsOutput, E>
+
 export type ExperimentalUsageLimitsInput = {
   readonly location?: { readonly directory?: string | undefined } | undefined
 }
@@ -3294,6 +3415,10 @@ export type ExperimentalUsageLimitsOperation<E = never> = (
 ) => Effect.Effect<ExperimentalUsageLimitsOutput, E>
 
 export interface ExperimentalUsageApi<E = never> {
+  readonly glmInventory: ExperimentalUsageGlmInventoryOperation<E>
+  readonly strategies: ExperimentalUsageStrategiesOperation<E>
+  readonly reset: ExperimentalUsageResetOperation<E>
+  readonly subscriptions: ExperimentalUsageSubscriptionsOperation<E>
   readonly limits: ExperimentalUsageLimitsOperation<E>
 }
 

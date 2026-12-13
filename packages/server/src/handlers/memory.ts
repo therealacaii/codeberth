@@ -19,6 +19,7 @@ export const makeMemory = Effect.gen(function* () {
       Effect.mapError(unavailable),
     )
   return {
+    available,
     get,
     save: Effect.fnUntraced(function* (input: Parameters<typeof PersonalMemory.save>[0]) {
       yield* enabled()

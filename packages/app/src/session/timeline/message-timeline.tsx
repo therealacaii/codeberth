@@ -6,6 +6,9 @@ import type { SessionMessageUser } from "@opencode/client/promise"
 import type { SessionUserActions } from "@opencode/session-ui/actions"
 import { useData } from "@opencode/session-ui/context"
 import { Button } from "@opencode/ui/button"
+import { useDialog } from "@opencode/ui/context/dialog"
+import { DialogStrategies } from "@/settings/providers/strategies"
+import { displayName } from "@opencode/ui/project-avatar"
 import { Icon } from "@opencode/ui/icon"
 import { IconButton } from "@opencode/ui/icon-button"
 import { Menu } from "@opencode/ui/menu"
@@ -45,6 +48,7 @@ import { SessionHeaderSpacer } from "@/session/header/session-header"
 import { SessionHeaderGap } from "@/session/header/drag-area"
 import { SessionWorkingIndicator } from "@/session/header/session-working-indicator"
 import { SessionWorkButton } from "@/session/header/session-work"
+import { QuotaIndicator } from "@/session/header/quota-indicator"
 import type { BlockingTask } from "@/session/requests/background"
 
 type SessionBackground = {
@@ -178,6 +182,23 @@ function MessageTimelineView(
   const childTitle = props.data.childTitle
   const projection = props.data.projection
   const sessionDirectory = createMemo(() => props.session.data.info()?.location.directory ?? sdk().directory)
+  const dialogs = useDialog()
+
+  const openStrategies = (id: string) => {
+    const directory = sessionDirectory()
+    const project = headerProject()
+    const sessionTitle = props.session.data.info()?.title
+
+    void dialogs.show(() => (
+      <DialogStrategies
+        initial="session"
+        directory={directory}
+        projectName={project && displayName(project)}
+        sessionID={id}
+        sessionTitle={sessionTitle}
+      />
+    ))
+  }
 
   const project = createMemo(() => {
     const session = props.session.data.info()
@@ -725,9 +746,45 @@ function MessageTimelineView(
                     <>
                       {props.search}
                       <SessionWorkButton session={props.view} />
+                      <IconButton
+                        icon={<Icon name="sliders" />}
+                        class="mx-1 shrink-0"
+                        variant="ghost"
+                        aria-label={language.t("quota.strategy.title")}
+                        title={language.t("quota.strategy.title")}
+                        onClick={() => openStrategies(_id)}
+                      />
                       <PluginSlot
                         at="session.header"
                         input={{
+                          quotaIndicator: QuotaIndicator,
+                          subscriptionAction: (close, dashboard) => (
+                            <div class="mt-2 flex flex-wrap gap-2">
+                              <Show when={dashboard}>
+                                {(open) => (
+                                  <Button
+                                    variant="outline"
+                                    class="h-auto min-h-7 flex-auto whitespace-normal"
+                                    icon="speed-test"
+                                    onClick={open()}
+                                  >
+                                    {language.t("usage.quotaAndUsage")}
+                                  </Button>
+                                )}
+                              </Show>
+                              <Button
+                                icon="sliders"
+                                variant="outline"
+                                class="h-auto min-h-7 flex-auto whitespace-normal"
+                                onClick={() => {
+                                  close()
+                                  openStrategies(_id)
+                                }}
+                              >
+                                {language.t("quota.strategy.title")}
+                              </Button>
+                            </div>
+                          ),
                           get session() {
                             return props.view
                           },
@@ -859,7 +916,7 @@ function MessageTimelineView(
                         <Menu.Item disabled={props.action.exporting(id)} onSelect={() => props.action.export(id)}>
                           {language.t("common.export")}…
                         </Menu.Item>
-                        <Show when={props.action.suggestMemory}>
+                        <Show when={props.action.memoryAvailable() && props.action.suggestMemory}>
                           {(suggest) => (
                             <Menu.Item onSelect={() => suggest()(id)}>
                               {language.t("settings.memory.proposeAction")}…

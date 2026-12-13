@@ -302,6 +302,13 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "मॉडल बजट पूरा हो गया · यह मॉडल रीसेट होने तक रोका गया है",
   "ui.sessionTurn.budgetLimit.useFreeModel": "मुफ़्त मॉडल का उपयोग करें",
   "ui.sessionTurn.budgetLimit.switchModel": "मॉडल बदलें",
+  "ui.sessionTurn.ultra.burst": "Google ने कुछ समय के लिए अनुरोधों की दर सीमित कर दी है।",
+  "ui.sessionTurn.ultra.unavailable":
+    "यह मॉडल या सुविधा Google AI Ultra में उपलब्ध नहीं है। कोई दूसरा Gemini मॉडल चुनें या Gemini API कुंजी इस्तेमाल करें।",
+  "ui.sessionTurn.ultra.monthly": "तीसरे पक्ष के ऐप्लिकेशन के लिए Google AI Ultra की साझा मासिक सीमा पूरी हो गई है।",
+  "ui.sessionTurn.ultra.reset": "{{time}} में रीसेट होगा।",
+  "ui.sessionTurn.ultra.next":
+    "रीसेट होने तक प्रतीक्षा करें या Gemini API कुंजी इस्तेमाल करें ({{key}})। अधिक जानकारी: {{guide}}",
   "ui.sessionTurn.goLimit.title": "आपकी OpenCode Go उपयोग सीमा पूरी हो गई है।",
   "ui.sessionTurn.goLimit.lineReset": "आपकी OpenCode Go उपयोग सीमा पूरी हो गई है। यह {{time}} पर रीसेट होगी।",
   "dialog.usageExceeded.freeTier.reset": "आपके मुफ़्त संदेश {{time}} पर रीसेट होंगे।",

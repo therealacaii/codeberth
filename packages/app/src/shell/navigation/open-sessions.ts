@@ -1,5 +1,5 @@
 import { Schema } from "effect"
-import { createEffect, createMemo, on, onCleanup, untrack, type Accessor } from "solid-js"
+import { createEffect, createMemo, createRoot, on, onCleanup, untrack, type Accessor } from "solid-js"
 import { reconcile } from "solid-js/store"
 import { makeEventListener } from "@solid-primitives/event-listener"
 import { uuid } from "@opencode/util/uuid"
@@ -77,22 +77,31 @@ export function createOpenSessions(input: { open: Accessor<RowKey[]>; tick: Acce
     return entry ? `${entry.at}\n${entry.keys.join("\n")}` : ""
   })
 
-  createEffect(
-    on([ready, input.open, own, input.tick], (values) => {
-      // Writing before the store has loaded would replace the other windows' entries.
-      if (!values[0]) return
-      untrack(() => write(publishOpen(state.windows, windowKey, values[1], Date.now())))
-    }),
-  )
+  const stop = createRoot((dispose) => {
+    createEffect(
+      on([ready, input.open, own, input.tick], (values) => {
+        // Writing before the store has loaded would replace the other windows' entries.
+        if (!values[0]) return
+        untrack(() => write(publishOpen(state.windows, windowKey, values[1], Date.now())))
+      }),
+    )
 
-  const leave = () => write(withoutWindow(state.windows, windowKey))
-
-  makeEventListener(window, "pagehide", (event) => {
-    // A page kept in the back-forward cache can come back.
-    if (event.persisted) return
-    leave()
-    flushPersisted()
+    return dispose
   })
+
+  const leave = () => {
+    // Otherwise removing our own entry triggers the effect that repairs missing entries.
+    stop()
+    write(withoutWindow(state.windows, windowKey))
+  }
+
+  if (platform.platform === "desktop" && platform.onBeforePageHide) onCleanup(platform.onBeforePageHide(leave))
+  else
+    makeEventListener(window, "pagehide", (event) => {
+      if (event.persisted) return
+      leave()
+      flushPersisted()
+    })
   onCleanup(leave)
 
   return {

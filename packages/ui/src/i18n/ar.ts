@@ -377,6 +377,12 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "تم بلوغ ميزانية النموذج · هذا النموذج متوقف مؤقتًا حتى إعادة التعيين",
   "ui.sessionTurn.budgetLimit.useFreeModel": "استخدام نموذج مجاني",
   "ui.sessionTurn.budgetLimit.switchModel": "تبديل النموذج",
+  "ui.sessionTurn.ultra.burst": "تحدّ Google مؤقتًا من معدل الطلبات.",
+  "ui.sessionTurn.ultra.unavailable":
+    "هذا النموذج أو هذه الميزة غير متاحة في Google AI Ultra. اختر نموذج Gemini آخر أو استخدم مفتاح Gemini API.",
+  "ui.sessionTurn.ultra.monthly": "بلغت الحد الشهري لخطة Google AI Ultra المشترك بين تطبيقات الجهات الخارجية.",
+  "ui.sessionTurn.ultra.reset": "ستتم إعادة الضبط بعد {{time}}.",
+  "ui.sessionTurn.ultra.next": "انتظر إعادة الضبط أو استخدم مفتاح Gemini API ‏({{key}}). التفاصيل: {{guide}}",
   "ui.sessionTurn.goLimit.title": "لقد بلغت حد استخدام OpenCode Go.",
   "ui.sessionTurn.goLimit.lineReset": "لقد بلغت حد استخدام OpenCode Go. يُعاد تعيينه في {{time}}.",
   "dialog.usageExceeded.freeTier.reset": "يُعاد تعيين رسائلك المجانية في {{time}}.",
