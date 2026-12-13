@@ -6,24 +6,75 @@
   </picture>
 </p>
 
-<p align="center">Codeberth 是 <a href="https://github.com/anomalyco/opencode">OpenCode</a> 的分支，方便在同一專案中並行處理多項工作。</p>
+Codeberth 是 OpenCode Desktop 的獨立分支。在同一視窗與 AI 同時處理兩項工作，各自保留草稿，隨時在側邊追問，不中斷主要工作。
 
-<p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg">Codeberth · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21">發行說明與 SHA-256</a>
-</p>
+額度用完時，可由相容的模型繼續處理。你可以預先決定何時切換、等候多久，以及是否允許使用重設卡。
 
-[Русский](../../README.md) · [English](README.en.md) · 繁體中文 · [All languages](README.md)
+**[下載 · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+
+[Русский](../../README.md) · [English](README.en.md) · 繁體中文 · [所有語言](README.md)
 
 ![同一個視窗中並排顯示兩個獨立的 Codeberth 工作階段，各有不同的訊息接收對象與草稿](../images/split.png)
 
+[訂閱與用量限制](#limits) · [聊天資料夾](#folders) · [功能](#features) · [安裝與首次啟動](#start) · [文件](#docs)
+
 一個工作階段在修改搜尋功能，另一個在檢查路由：把兩者並排開啟，各自保留草稿，不必離開目前的工作階段，就能查看隔壁任務的 PR。
+
+![「阿特拉斯」專案中，針對空白搜尋查詢的側邊追問顯示在主要任務旁](../images/side-chat.png)
+
+`/btw` · `+` / `⌘U` · 20 MB — 可附加檔案、在網路錯誤後重試或轉為獨立工作階段。草稿會留在側邊聊天中。
+
+<a name="limits"></a>
+
+## 訂閱與用量限制
+
+僅適用於開始回答前因額度不足而被拒絕的請求。等候時間必須已知，預設最多 15 分鐘。僅 Codex 和 GLM 支援重設卡，每個帳號 24 小時內限用一張。用卡流程僅在模擬環境中驗證。
+
+<img width="545" src="../images/subscription-strategies.png" alt="所有專案均使用平衡策略，重設已關閉。系統會略過無法使用或未授權的操作。">
+
+- **節省**: 免費模型 → 其他訂閱 → 等候 → 重設
+- **平衡**: 其他訂閱 → 免費模型 → 重設 → 等候
+- **持續**: 重設 → 其他訂閱 → 免費模型 → 等候
+- **手動**: 免費模型 / 其他訂閱 / 等候 / 重設
+- **自訂**: ↕ 等候 → 其他訂閱 → 免費模型 → 重設
+
+預設採用平衡策略。每種策略預設都停用重設卡。你可以手動選擇或取消；自動模式會保留一張卡。切換時會傳送上下文，可能產生費用。依 API 費率估算的金額並非實際帳單。
+
+可為應用程式、專案、資料夾或聊天選擇策略。資料夾策略不允許自動重設。切換後的下一次請求仍從主要模型開始。
+
+[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+
+<a name="folders"></a>
+
+## 聊天資料夾
+
+整理聊天不會移動檔案或合併歷史紀錄。可以選擇共用指示、目標、筆記和參考連結。模型和代理程式設定只適用於新聊天，每個聊天都能變更策略。
+
+<img width="295" src="../images/chat-folders.png" alt="Atlas 專案已展開介面和文件兩個資料夾，每個資料夾各有三個聊天。">
+
+[English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
 ## Codeberth 2.5.0 (21)
 
-查看服務供應商提供的訂閱額度和重設時間，為專案和代理程式設定模型選擇規則。每段對話都有獨立的瀏覽器，可在對話中放大螢幕截圖。介面支援 14 種語言。
+查看服務供應商提供的訂閱額度和重設時間。每段對話都有獨立的瀏覽器，可在對話中放大螢幕截圖。介面支援 14 種語言。
 
-## 相較於 OpenCode 有哪些變更
+`/btw` · 聊天資料夾 · 訂閱與用量限制 · Quota GUI
+
+改善了視窗復原功能，並校訂了俄語和英語文案。 [版本紀錄](https://github.com/therealacaii/codeberth/releases)
+
+<a name="start"></a>
+
+## 安裝與首次啟動
+
+未使用 Developer ID 簽署，也未經 Apple 公證。雲端服務可能需要帳號、金鑰或付費。無須 GitHub。 歷史紀錄儲存在本機。雲端服務會收到請求與上下文。權限規則可能要求確認。
+
+開啟磁碟映像檔，將 Codeberth 拖到「應用程式」資料夾。退出磁碟映像後，從「應用程式」資料夾啟動 Codeberth。 開啟專案資料夾，選擇可用的服務供應商與模型。你可以開啟空白聊天，也可以移轉現有對話。
+
+> 說明這個資料夾裡有什麼，建議我先讀哪個檔案。不要修改任何內容。
+
+[安裝與首次啟動](../guide.zht.md)
+
+## 相較於 OpenCode 有哪些變更 [v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0)
 
 | 使用情境 | Codeberth 新增的功能 |
 |---|---|
@@ -36,7 +87,11 @@
 
 模型選擇、工具執行、權限和 MCP 都由 OpenCode 提供。這個分支仍與共用的本機歷程相容，主要變更集中在工作視窗、資料移轉和脈絡管理。
 
-![「阿特拉斯」專案中，針對空白搜尋查詢的側邊追問顯示在主要任務旁](../images/side-chat.png)
+PR 狀態並不代表 GitHub 的自動檢查結果。
+
+個人與專案記憶需要實驗性選項： `personal_memory` ([English](../guide.en.md#import) · [Русский](../guide.md#перенос-данных))
+
+<a name="docs"></a>
 
 ## 文件
 
@@ -47,9 +102,9 @@
 | 移轉對話、規則和筆記 | [匯入與記憶](../guide.zht.md#import) |
 | 了解歷程、設定和工具存放在哪裡 | [架構、技術堆疊與專案結構](../architecture.zht.md) |
 
-## 程式碼審查
+[GitHub Issues · Codeberth](https://github.com/therealacaii/codeberth/issues/new/choose) · [Build (EN)](../build.md#english) · [Сборка (RU)](../build.md)
 
-此分支以 [OpenCode](https://github.com/anomalyco/opencode/tree/v2.5.0) 為基礎。以 [`main` 上已核對的快照](https://github.com/therealacaii/codeberth/tree/1d3c5c7a5883dcb66238f23be636a6bc8253f95a) 為準，差異為 **408 個檔案，+15 235 / −10 693 行**。統計包含文件、測試、自動產生的用戶端，以及已移除的上游工作流程。
+## 程式碼審查
 
 CLI 由同一個分支的原始碼建置，並隨應用程式一併提供。公開儲存庫沒有供 Codeberth 使用的 GitHub Actions；程式碼靜態檢查、型別檢查和選定的測試都在本機執行。測試覆蓋率未公開。
 
@@ -97,7 +152,6 @@ CLI 由同一個分支的原始碼建置，並隨應用程式一併提供。公�
 
 - 用戶端運用 OpenCode 的功能，包括模型供應商、代理程式、工具、權限、外掛程式和 MCP 伺服器。各項整合能否使用，取決於服務設定。
 - 實驗性的 iOS Simulator 面板會在聊天旁顯示裝置，可選擇裝置和 iOS 版本、查看即時畫面，並進行點按和滑動操作。需要 macOS、Xcode 和模擬器執行環境。若要讓代理程式操作，必須針對選定的裝置另外啟用控制權，並先完成整合設定。
-- Codeberth 的功能提供俄文和英文介面，支援鍵盤操作和窄視窗版面。
 
 **聊天旁的模擬器。** 左邊是「阿特拉斯」專案中關於手勢測試的討論，右邊是執行著測試 App 的 iPhone 17。裝置畫面上方可看到「將控制權交給代理程式」按鈕。
 

@@ -1,19 +1,23 @@
 # Cài đặt và khởi chạy lần đầu
 
-Bản phát hành đầu tiên của Codeberth dành cho **máy Mac dùng Apple Silicon**. Bộ cài và mã kiểm tra có trên trang [Bản phát hành](https://github.com/therealacaii/codeberth/releases). Người dùng không cần cài Git, Bun hay CLI OpenCode riêng.
+**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
 
-1. Trong bản phát hành đã chọn, tải xuống tệp có dạng `Codeberth-<версия>-arm64.dmg`. Các tệp nén *Source code* không phải là bộ cài.
+Không có chữ ký Developer ID hay chứng thực của Apple. Dịch vụ đám mây có thể yêu cầu tài khoản, khóa và phí. Không cần GitHub. Lịch sử lưu trên máy. Dịch vụ đám mây nhận yêu cầu và ngữ cảnh. Quy tắc truy cập có thể yêu cầu xác nhận.
+
+1. Trong bản phát hành đã chọn, tải xuống tệp có dạng `Codeberth-2.5.0-21-arm64.dmg`. Các tệp nén *Source code* không phải là bộ cài.
 2. Mở ảnh đĩa rồi kéo Codeberth vào thư mục «Ứng dụng». Tháo ảnh đĩa và khởi chạy ứng dụng từ thư mục «Ứng dụng».
-3. Bản phát hành đầu tiên chưa có kế hoạch công chứng qua Apple. Nếu macOS chặn lần khởi chạy đầu tiên, hãy kiểm tra nguồn tải xuống. Bạn có thể cấp quyền cho riêng ứng dụng này trong «Cài đặt hệ thống → Quyền riêng tư và bảo mật».
+3. Nếu macOS chặn lần khởi chạy đầu tiên, hãy kiểm tra nguồn tải xuống. Bạn có thể cấp quyền cho riêng ứng dụng này trong «Cài đặt hệ thống → Quyền riêng tư và bảo mật».
 4. Mở thư mục dự án, chọn một nhà cung cấp khả dụng và một mô hình. Bạn có thể bắt đầu với một cuộc trò chuyện trống hoặc chuyển các cuộc trò chuyện hiện có sang.
 
 ## Thiết lập trình mô phỏng iOS
 
 Mở bảng trình mô phỏng bên cạnh cuộc trò chuyện. Nếu chưa có Xcode, nhấn «Cài đặt Xcode từ App Store», sau đó mở Xcode và hoàn tất thiết lập. Nếu mới chỉ chọn Command Line Tools, hãy chọn bản Xcode đầy đủ trong Xcode → Settings → Locations. Trong Codeberth, nhấn «Làm mới danh sách thiết bị» rồi nhấn «Cài đặt công cụ mô phỏng». Nếu cần, hãy tải môi trường chạy iOS ngay trong bảng này rồi chọn thiết bị.
 
-Đối với Gemini, hãy dùng khóa API: bản phát hành này chưa hỗ trợ đăng nhập qua Google AI Plan.
+[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [Gói đăng ký và hạn mức](readme/README.vi.md#limits)
 
 ## Cửa sổ làm việc
+
+[Thư mục trò chuyện](readme/README.vi.md#folders) · `/btw` — Đính kèm tệp, thử lại sau lỗi mạng hoặc tiếp tục trong cuộc trò chuyện riêng. Bản nháp vẫn ở bên cạnh.
 
 Chọn dự án trong thanh điều hướng rồi mô tả nhiệm vụ. Nếu câu hỏi chỉ liên quan đến một đoạn trong câu trả lời, hãy bôi chọn đoạn đó rồi đặt câu hỏi trong khung chat phụ. Để làm song song một nhiệm vụ khác, chọn «Mở bên cạnh» cho phiên tương ứng. Đây là một cuộc trò chuyện riêng, nhưng cả hai nhiệm vụ có thể thao tác trên cùng các tệp: hãy kiểm tra nhánh và thư mục trước khi chỉnh sửa.
 

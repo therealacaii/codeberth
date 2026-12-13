@@ -1,19 +1,23 @@
 # Kurulum ve ilk çalıştırma
 
-Codeberth’ün ilk sürümü **Apple Silicon işlemcili Mac’ler** için tasarlanmıştır. Yükleyici ve sağlama toplamı [Sürümler](https://github.com/therealacaii/codeberth/releases) sayfasında bulunur. Git, Bun veya ayrı bir OpenCode CLI kurmanız gerekmez.
+**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
 
-1. Seçtiğiniz sürümden `Codeberth-<версия>-arm64.dmg` biçimindeki dosyayı indirin. *Kaynak kodu* arşivleri yükleyici değildir.
+Apple Developer ID imzası ve noter onayı yoktur. Bulut hizmeti hesap, anahtar ve ödeme isteyebilir. GitHub gerekmez. Geçmiş yerelde tutulur. Bulut hizmeti isteği ve bağlamı alır. Erişim kuralları onay gerektirebilir.
+
+1. Seçtiğiniz sürümden `Codeberth-2.5.0-21-arm64.dmg` biçimindeki dosyayı indirin. *Kaynak kodu* arşivleri yükleyici değildir.
 2. Disk imajını açın ve Codeberth’ü “Uygulamalar” klasörüne sürükleyin. Disk imajını çıkarın ve uygulamayı “Uygulamalar” klasöründen başlatın.
-3. İlk sürüm için Apple noter onayı planlanmamıştır. macOS uygulamanın ilk kez açılmasını engellerse indirme kaynağını doğrulayın. Yalnızca bu uygulamaya izin verme seçeneğini “Sistem Ayarları → Gizlilik ve Güvenlik” bölümünde bulabilirsiniz.
+3. macOS uygulamanın ilk kez açılmasını engellerse indirme kaynağını doğrulayın. Yalnızca bu uygulamaya izin verme seçeneğini “Sistem Ayarları → Gizlilik ve Güvenlik” bölümünde bulabilirsiniz.
 4. Proje klasörünü açın, kullanılabilir bir sağlayıcı ve model seçin. Boş bir sohbetle başlayabilir veya mevcut konuşmalarınızı aktarabilirsiniz.
 
 ## iOS simülatörünü ayarlama
 
 Sohbetin yanındaki simülatör panelini açın. Xcode henüz kurulu değilse “Xcode’u App Store’dan yükle” seçeneğine tıklayın, ardından Xcode’u başlatıp kurulumu tamamlayın. Yalnızca Command Line Tools seçiliyse Xcode → Settings → Locations bölümünde tam Xcode kurulumunu seçin. Codeberth’te önce “Aygıt listesini yenile”, ardından “Simülatör araçlarını yükle” seçeneğine tıklayın. Gerekirse panelden iOS çalışma ortamını indirin ve bir aygıt seçin.
 
-Gemini için bir API anahtarı kullanın: Bu sürümde Google AI Plan üzerinden oturum açma desteklenmez.
+[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [Abonelikler ve sınırlar](readme/README.tr.md#limits)
 
 ## Çalışma penceresi
+
+[Sohbet klasörleri](readme/README.tr.md#folders) · `/btw` — Dosya ekleyin, ağ hatasından sonra yeniden deneyin veya ayrı sohbette devam edin. Taslak yan panelde kalır.
 
 Gezinme bölümünden projeyi seçin ve görevi tanımlayın. Sorunuz yanıtın yalnızca bir bölümüyle ilgiliyse o bölümü seçip yan sohbette sorun. Başka bir görev üzerinde eşzamanlı çalışmak için o görevin oturumunda “Yan yana aç” seçeneğini seçin. Bu ayrı bir konuşmadır ancak iki görev de aynı dosyalar üzerinde çalışabilir: Düzenleme yapmadan önce dalı ve dizini kontrol edin.
 

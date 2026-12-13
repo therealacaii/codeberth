@@ -25,38 +25,25 @@
 
 ## 빌드 및 검사
 
+[Build, test and contribute (EN)](build.md#english) · [Русский](build.md)
+
 작업 트리는 Bun 워크스페이스를 사용하는 TypeScript 모노레포입니다. 기준 Bun 버전은 1.4.4입니다. Vite는 SolidJS 인터페이스를 빌드하고, electron-vite는 데스크톱 앱의 구성 요소를 빌드하며, electron-builder는 macOS 패키지와 DMG 이미지를 생성합니다. 데스크톱 배포판에 CLI가 포함되므로 사용자가 별도로 빌드할 필요는 없습니다.
 
 <a name="compare-with-opencode"></a>
 
 ## OpenCode와의 차이점 확인 방법
 
-기준 버전은 OpenCode `v2.5.0`(`e6b216fd824d02493c7696e0dd012ddead3e6135`)이며, 포크의 스냅샷은 `1d3c5c7a5883dcb66238f23be636a6bc8253f95a`입니다. Codeberth의 공개 이력은 자체 커밋에서 시작하므로 두 트리를 비교합니다.
+기준 버전은 OpenCode `v2.5.0`(`e6b216fd824d02493c7696e0dd012ddead3e6135`)이며, 포크의 스냅샷은 `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`입니다. Codeberth의 공개 이력은 자체 커밋에서 시작하므로 두 트리를 비교합니다.
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0
 base=$(git rev-parse 'FETCH_HEAD^{commit}')
-fork=1d3c5c7a5883dcb66238f23be636a6bc8253f95a # или HEAD для текущего среза
+fork=3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e
 git diff --shortstat "$base" "$fork"
 git diff --name-status "$base" "$fork"
 git diff "$base" "$fork" -- packages/cli packages/core packages/protocol packages/server
 ```
 
-| 영역 | 파일 수 | 우선 검토할 항목 |
-|---|---:|---|
-| `packages/app` | 149 | 탐색, 세션 레이아웃, 편집기 및 설정 |
-| `packages/gui-plugins` | 60 | 사이드 채팅, Git 리뷰, 시뮬레이터 및 알림 |
-| `packages/desktop` | 44 | 가져오기, 앱 프로필, 서비스 시작 및 패키징 |
-| `packages/core` | 23 | 메모리, 지침, 세션 및 제공업체 |
-| `packages/client`, `packages/protocol`, `packages/schema`, `packages/server` | 22 | HTTP 계약, 핸들러, 오류 스키마 및 생성된 클라이언트 |
-| `packages/session-ui`, `packages/ui` | 20 | 타임라인, 컴포넌트 및 테마 |
-| `packages/cli`, `packages/plugin`, `packages/util` | 3 | 시뮬레이터 도우미, 플러그인 계약 및 버전 형식 |
-| `packages/` 외부 | 87 | 문서, 이미지, 빌드 설정 및 삭제된 업스트림 워크플로 |
-
-**CLI.** Codeberth는 OpenCode 모노레포의 포크입니다. Codeberth의 [CLI 빌드 스크립트](../packages/cli/script/build.ts)는 앱과 동일한 트리에서 바이너리를 빌드합니다. Electron은 `opencode-cli`와 `opencode-cli.version`을 [앱 리소스](../packages/desktop/electron-builder.config.ts)에 포함합니다. 이 스냅샷에서 `packages/cli/src`는 업스트림과 동일합니다. `packages/cli`에서 유일하게 다른 부분은 [시뮬레이터용 보조 플러그인](../packages/cli/script/preview-simulator-agent/index.ts)입니다. 빌드된 서비스에는 코어와 서버의 변경 사항이 포함되므로, 배포할 때 이미 빌드된 바이너리에 패치를 적용하거나 설치된 OpenCode를 래퍼로 감쌀 필요가 없습니다.
-
-**테스트.** 비교 결과 `*.test.*` / `*.spec.*` 파일은 10개 추가되었고, 42개 변경되었으며, 1개 삭제되었습니다. 이는 파일 수 통계이며, 테스트 커버리지 비율은 공개되지 않았습니다. 예: [채팅을 나란히 열기 및 초안 복원](../packages/app/e2e/regression/new-navigation.spec.ts), [사이드 질문 격리](../packages/app/e2e/regression/btw-sidebar.spec.ts), [제공업체 오류 발생 후 계속 진행](../packages/app/e2e/regression/timeline-stream.spec.ts), [구분선 컴포넌트 테스트](../packages/app/component-tests/resize-handle.spec.ts), [프로젝트 메모리](../packages/core/test/personal-memory.test.ts), [채팅 가져오기](../packages/desktop/src/main/files/chat-import.test.ts), [업데이트 확인](../packages/gui-plugins/src/updater/codeberth.test.ts).
-
-**린터, 타입 검사 및 CI.** 저장소 루트에서 `bun install --frozen-lockfile`을 실행한 뒤 `bun run check`(Oxlint, ast-grep 및 Turbo를 통한 패키지 타입 검사 포함)와 변경된 GUI TypeScript 파일을 검사하는 `bun run lint:changed "$base"`를 실행합니다. 단위 테스트는 패키지 디렉터리에서 실행합니다. 예를 들어 `cd packages/core && bun test test/personal-memory.test.ts`를 사용합니다. 공개 저장소에는 GitHub Actions가 설정되어 있지 않습니다. Husky가 설치되어 있으면 [pre-push 훅](../.husky/pre-push)이 변경된 파일을 대상으로 린터를 실행하고 전체 검사도 수행합니다. 릴리스 빌드와 별도 프로필에서의 DMG 실행 검증은 로컬에서 수행합니다. 업스트림 테스트 전체의 실행 결과는 공개되지 않았습니다.
+[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Quota GUI](../script/quota-gui-staging/README.md) · [Tests](build.md#tests)
 
 [Codeberth 개요로 돌아가기](readme/README.ko.md)

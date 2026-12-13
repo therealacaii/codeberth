@@ -6,24 +6,75 @@
   </picture>
 </p>
 
-<p align="center">Codeberth, aynı projede birden fazla görev yürütmek için geliştirilmiş bir <a href="https://github.com/anomalyco/opencode">OpenCode</a> çatalıdır.</p>
+Codeberth, OpenCode Desktop’ın bağımsız bir sürümüdür. Yapay zekâyla iki ayrı sohbette çalışın, taslakları koruyun ve işi durdurmadan yan tarafta soru sorun.
 
-<p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg">Codeberth · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21">Sürüm ve SHA-256</a>
-</p>
+Kota biterse uyumlu bir model devam edebilir. Ne zaman geçiş yapılacağını, bekleme süresini ve sıfırlama kartlarını kullanma iznini siz belirleyin.
 
-[Русский](../../README.md) · [English](README.en.md) · Türkçe · [All languages](README.md)
+**[İndir · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+
+[Русский](../../README.md) · [English](README.en.md) · Türkçe · [Tüm diller](README.md)
 
 ![Aynı pencerede farklı alıcıları ve taslakları olan iki bağımsız Codeberth oturumu](../images/split.png)
 
+[Abonelikler ve sınırlar](#limits) · [Sohbet klasörleri](#folders) · [Özellikler](#features) · [Kurulum ve ilk çalıştırma](#start) · [Belgeler](#docs)
+
 Bir oturumda arama özelliğini değiştirirken diğerinde rotaları kontrol edin: oturumları yan yana açın, her birinde ayrı bir taslak bırakın ve mevcut oturumdan çıkmadan diğer görevin PR’ına bakın.
+
+![“Atlas” projesinde ana görevin yanında boş arama sorgusuna ilişkin bir yan sohbet](../images/side-chat.png)
+
+`/btw` · `+` / `⌘U` · 20 MB — Dosya ekleyin, ağ hatasından sonra yeniden deneyin veya ayrı sohbette devam edin. Taslak yan panelde kalır.
+
+<a name="limits"></a>
+
+## Abonelikler ve sınırlar
+
+Yalnızca yanıt başlamadan önceki kota reddinde. Bekleme için süre bilinmelidir (varsayılan en çok 15 dk). Kartlar sadece Codex ve GLM için, hesap başına 24 saatte bir. Kart kullanımı yalnızca simülasyonda denendi.
+
+<img width="545" src="../images/subscription-strategies.png" alt="Tüm projelerde dengeli strateji seçili ve sıfırlamalar kapalı. Kullanılamayan veya izin verilmeyen işlemler atlanır.">
+
+- **Ekonomik**: Ücretsiz model → Abonelik → Bekleme → Sıfırlama
+- **Dengeli**: Abonelik → Ücretsiz model → Sıfırlama → Bekleme
+- **Kesintisiz**: Sıfırlama → Abonelik → Ücretsiz model → Bekleme
+- **Elle**: Ücretsiz model / Abonelik / Bekleme / Sıfırlama
+- **Özel**: ↕ Bekleme → Abonelik → Ücretsiz model → Sıfırlama
+
+Varsayılan strateji Dengeli’dir. Kartlar her stratejide başlangıçta kapalıdır. Seçim yapabilir veya iptal edebilirsiniz. Otomatik mod bir kartı saklar. Geçiş bağlamı iletir ve ücretli olabilir. API tahmini fatura değildir.
+
+Uygulama, proje, klasör veya sohbet için strateji seçin. Klasör otomatik sıfırlamaya izin vermez. Geçişten sonraki yeni istek ana modele döner.
+
+[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+
+<a name="folders"></a>
+
+## Sohbet klasörleri
+
+Dosyaları taşımadan ve geçmişleri birleştirmeden sohbetleri gruplayın. İsterseniz talimatları, hedefi, notları ve bağlantıları paylaşın. Model ve ajan yeni sohbetler içindir. Strateji sohbet içinde değişebilir.
+
+<img width="295" src="../images/chat-folders.png" alt="Atlas projesinde Arayüz ve Belgeler klasörleri açık, her birinde üç sohbet var.">
+
+[English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
 ## Codeberth 2.5.0 (21)
 
-Sağlayıcının bildirdiği kullanım sınırlarını ve yenilenme zamanlarını görün. Proje ve aracı bazında model seçimi kuralları belirleyin. Her sohbetin kendi tarayıcısı vardır. Ekran görüntülerini sohbet içinde büyütün. Arayüz 14 dili destekler.
+Sağlayıcının bildirdiği kullanım sınırlarını ve yenilenme zamanlarını görün. Her sohbetin kendi tarayıcısı vardır. Ekran görüntülerini sohbet içinde büyütün. Arayüz 14 dili destekler.
 
-## OpenCode’a göre neler değişti?
+`/btw` · Sohbet klasörleri · Abonelikler ve sınırlar · Quota GUI
+
+Pencere geri yükleme iyileştirildi, Rusça ve İngilizce metinler düzenlendi. [Sürümler](https://github.com/therealacaii/codeberth/releases)
+
+<a name="start"></a>
+
+## Kurulum ve ilk çalıştırma
+
+Apple Developer ID imzası ve noter onayı yoktur. Bulut hizmeti hesap, anahtar ve ödeme isteyebilir. GitHub gerekmez. Geçmiş yerelde tutulur. Bulut hizmeti isteği ve bağlamı alır. Erişim kuralları onay gerektirebilir.
+
+Disk imajını açın ve Codeberth’ü “Uygulamalar” klasörüne sürükleyin. Disk imajını çıkarın ve uygulamayı “Uygulamalar” klasöründen başlatın. Proje klasörünü açın, kullanılabilir bir sağlayıcı ve model seçin. Boş bir sohbetle başlayabilir veya mevcut konuşmalarınızı aktarabilirsiniz.
+
+> Bu klasörün içeriğini ve hangi dosyadan başlamam gerektiğini açıkla. Hiçbir şeyi değiştirme.
+
+[Kurulum ve ilk çalıştırma](../guide.tr.md)
+
+## OpenCode’a göre neler değişti? [v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0)
 
 | Ne zaman işe yarar? | Codeberth ne ekliyor? |
 |---|---|
@@ -36,7 +87,11 @@ Sağlayıcının bildirdiği kullanım sınırlarını ve yenilenme zamanların�
 
 Model seçimini, araçların çalıştırılmasını, izinleri ve MCP desteğini OpenCode sağlar. Bu çatal, ortak yerel geçmişle uyumluluğu korur; başlıca değişiklikler çalışma penceresi, veri aktarımı ve bağlam yönetimindedir.
 
-![“Atlas” projesinde ana görevin yanında boş arama sorgusuna ilişkin bir yan sohbet](../images/side-chat.png)
+PR durumu, GitHub otomatik kontrollerinin başarılı olup olmadığını göstermez.
+
+Kişisel bellek ve proje belleği için gereken deneysel seçenek: `personal_memory` ([English](../guide.en.md#import) · [Русский](../guide.md#перенос-данных))
+
+<a name="docs"></a>
 
 ## Belgeler
 
@@ -47,9 +102,9 @@ Model seçimini, araçların çalıştırılmasını, izinleri ve MCP desteğini
 | Yazışmaları, kuralları ve notları aktarmak | [İçe aktarma ve bellek](../guide.tr.md#import) |
 | Geçmişin, ayarların ve araçların nerede tutulduğunu anlamak | [Mimari, teknoloji yığını ve proje yapısı](../architecture.tr.md) |
 
-## Kod incelemesi için
+[GitHub Issues · Codeberth](https://github.com/therealacaii/codeberth/issues/new/choose) · [Build (EN)](../build.md#english) · [Сборка (RU)](../build.md)
 
-Çatalın temeli [OpenCode](https://github.com/anomalyco/opencode/tree/v2.5.0) sürümüdür. [`main` dalının incelenen anlık görüntüsünde](https://github.com/therealacaii/codeberth/tree/1d3c5c7a5883dcb66238f23be636a6bc8253f95a) fark **408 dosya, +15 235 / −10 693 satır**. Bu sayılara belgeler, testler, oluşturulan istemci kodu ve kaynak projeden kaldırılan iş akışları dahildir.
+## Kod incelemesi için
 
 CLI, aynı çatalın kaynak kodundan derlenir ve uygulamanın içinde dağıtılır. Herkese açık depoda Codeberth için GitHub Actions iş akışı yoktur; linter’lar, tür denetimi ve seçili testler yerel olarak çalıştırılır. Test kapsamı yüzdesi yayımlanmamıştır.
 
@@ -97,7 +152,6 @@ CLI, aynı çatalın kaynak kodundan derlenir ve uygulamanın içinde dağıtıl
 
 - İstemci; model sağlayıcıları, ajanlar, araçlar, izinler, eklentiler ve MCP sunucuları için OpenCode’un sunduğu özellikleri kullanır. Belirli bir entegrasyonun kullanılabilirliği hizmet ayarlarına bağlıdır.
 - Deneysel iOS Simulator paneli cihazı sohbetin yanında gösterir: cihazı ve iOS sürümünü seçebilir, canlı ekranı izleyebilir, ekrana dokunabilir ve kaydırabilirsiniz. macOS, Xcode ve simülatör çalışma zamanı gerekir. Ajanın cihazı kontrol etmesi için seçilen cihazda bu özellik ayrıca açılmalı ve entegrasyon yapılandırılmış olmalıdır.
-- Codeberth özellikleri için Rusça ve İngilizce arayüzler, klavyeyle kullanım ve dar pencere düzenleri sunulur.
 
 **Sohbetin yanında simülatör.** Solda “Atlas” projesinde dokunma ve kaydırma hareketlerinin nasıl test edileceği konuşuluyor; sağda test uygulamasının çalıştığı bir iPhone 17 var. Cihaz ekranının üstünde “Kontrolü ajana devret” düğmesi görünüyor.
 

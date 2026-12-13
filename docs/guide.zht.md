@@ -1,19 +1,23 @@
 # 安裝與首次啟動
 
-Codeberth 的第一個版本適用於 **搭載 Apple 晶片的 Mac**。安裝程式與總和檢查碼可在[發行版本](https://github.com/therealacaii/codeberth/releases)頁面取得。使用者不需要另外安裝 Git、Bun 或 OpenCode CLI。
+**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
 
-1. 在選定的發行版本中，下載檔名格式為 `Codeberth-<версия>-arm64.dmg` 的檔案。「*原始碼*」壓縮檔並不是安裝程式。
+未使用 Developer ID 簽署，也未經 Apple 公證。雲端服務可能需要帳號、金鑰或付費。無須 GitHub。 歷史紀錄儲存在本機。雲端服務會收到請求與上下文。權限規則可能要求確認。
+
+1. 在選定的發行版本中，下載檔名格式為 `Codeberth-2.5.0-21-arm64.dmg` 的檔案。「*原始碼*」壓縮檔並不是安裝程式。
 2. 開啟磁碟映像檔，將 Codeberth 拖到「應用程式」資料夾。退出磁碟映像後，從「應用程式」資料夾啟動 Codeberth。
-3. 第一個版本不會送交 Apple 公證。如果 macOS 阻擋首次啟動，請先確認下載來源。若要允許執行這個特定 App，請前往「系統設定 → 隱私權與安全性」。
+3. 如果 macOS 阻擋首次啟動，請先確認下載來源。若要允許執行這個特定 App，請前往「系統設定 → 隱私權與安全性」。
 4. 開啟專案資料夾，選擇可用的服務供應商與模型。你可以開啟空白聊天，也可以移轉現有對話。
 
 ## 設定 iOS 模擬器
 
 開啟聊天旁的模擬器面板。如果尚未安裝 Xcode，請按一下「從 App Store 安裝 Xcode」，接著啟動 Xcode 並完成設定。如果目前只選用了 Command Line Tools，請在「Xcode → Settings → Locations」選用完整版的 Xcode。在 Codeberth 中，先按一下「重新整理裝置清單」，再按一下「安裝模擬器工具」。如有需要，可從面板下載 iOS 執行環境並選擇裝置。
 
-使用 Gemini 時，請使用 API 金鑰：此版本不支援透過 Google AI Plan 登入。
+[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [訂閱與用量限制](readme/README.zht.md#limits)
 
 ## 操作視窗
+
+[聊天資料夾](readme/README.zht.md#folders) · `/btw` — 可附加檔案、在網路錯誤後重試或轉為獨立工作階段。草稿會留在側邊聊天中。
 
 在導覽區選擇專案，然後描述要處理的任務。如果只想針對回覆中的某一段提問，請選取該段文字，再從側邊聊天提問。若要同時處理另一項任務，請在該任務的工作階段選擇「並排開啟」。這會開啟獨立的對話，但兩項任務可能會操作同一批檔案，因此修改前請先確認分支和目錄。
 

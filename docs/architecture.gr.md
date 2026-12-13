@@ -25,38 +25,25 @@
 
 ## Δόμηση και έλεγχοι
 
+[Build, test and contribute (EN)](build.md#english) · [Русский](build.md)
+
 Το δέντρο εργασίας είναι ένα μονοαποθετήριο TypeScript με χώρους εργασίας Bun. Η βασική έκδοση του Bun είναι η 1.4.4. Το Vite αναλαμβάνει τη δόμηση της διεπαφής SolidJS, το electron-vite τη δόμηση των επιμέρους τμημάτων της εφαρμογής επιφάνειας εργασίας και το electron-builder τη δημιουργία του πακέτου macOS και του ειδώλου DMG. Το CLI περιλαμβάνεται στη διανομή της εφαρμογής επιφάνειας εργασίας. Ο χρήστης δεν χρειάζεται να το δημιουργήσει ξεχωριστά.
 
 <a name="compare-with-opencode"></a>
 
 ## Πώς να ελέγξετε τις διαφορές από το OpenCode
 
-Η βάση είναι το OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`) και το στιγμιότυπο του fork είναι το `1d3c5c7a5883dcb66238f23be636a6bc8253f95a`. Το δημόσιο ιστορικό του Codeberth ξεκινά από δικό του commit, οπότε συγκρίνονται δύο δέντρα:
+Η βάση είναι το OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`) και το στιγμιότυπο του fork είναι το `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Το δημόσιο ιστορικό του Codeberth ξεκινά από δικό του commit, οπότε συγκρίνονται δύο δέντρα:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0
 base=$(git rev-parse 'FETCH_HEAD^{commit}')
-fork=1d3c5c7a5883dcb66238f23be636a6bc8253f95a # или HEAD для текущего среза
+fork=3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e
 git diff --shortstat "$base" "$fork"
 git diff --name-status "$base" "$fork"
 git diff "$base" "$fork" -- packages/cli packages/core packages/protocol packages/server
 ```
 
-| Περιοχή | Αρχεία | Από πού να ξεκινήσετε την επισκόπηση |
-|---|---:|---|
-| `packages/app` | 149 | Πλοήγηση, διάταξη συνεδριών, επεξεργαστής και ρυθμίσεις |
-| `packages/gui-plugins` | 60 | Πλαϊνή συνομιλία, επισκόπηση αλλαγών Git, προσομοιωτής και ειδοποιήσεις |
-| `packages/desktop` | 44 | Εισαγωγή, προφίλ εφαρμογής, εκκίνηση της υπηρεσίας και δημιουργία πακέτου |
-| `packages/core` | 23 | Μνήμη, οδηγίες, συνεδρίες και πάροχοι |
-| `packages/client`, `packages/protocol`, `packages/schema`, `packages/server` | 22 | Συμβόλαια HTTP, χειριστές, σχήμα σφαλμάτων και αυτόματα παραγόμενο λογισμικό-πελάτης |
-| `packages/session-ui`, `packages/ui` | 20 | Ροή, στοιχεία διεπαφής και θέμα εμφάνισης |
-| `packages/cli`, `packages/plugin`, `packages/util` | 3 | Βοηθητικό εργαλείο προσομοιωτή, συμβόλαιο προσθέτων και μορφή έκδοσης |
-| Εκτός του `packages/` | 87 | Τεκμηρίωση, εικόνες, ρυθμίσεις δόμησης και ροές εργασίας του αρχικού αποθετηρίου που αφαιρέθηκαν |
-
-**CLI.** Το Codeberth είναι fork του μονοαποθετηρίου OpenCode. Το [σενάριο δόμησης του CLI](../packages/cli/script/build.ts) δημιουργεί το εκτελέσιμο από το ίδιο δέντρο με την εφαρμογή. Το Electron συμπεριλαμβάνει τα `opencode-cli` και `opencode-cli.version` στους [πόρους της εφαρμογής](../packages/desktop/electron-builder.config.ts). Σε αυτό το στιγμιότυπο, το `packages/cli/src` είναι ίδιο με εκείνο του αρχικού αποθετηρίου. Η μοναδική διαφορά στο `packages/cli` είναι το [βοηθητικό πρόσθετο για τον προσομοιωτή](../packages/cli/script/preview-simulator-agent/index.ts). Η υπηρεσία που προκύπτει από τη δόμηση περιλαμβάνει τις αλλαγές στον πυρήνα και στον διακομιστή. Η διανομή δεν απαιτεί ούτε τροποποίηση του έτοιμου εκτελέσιμου ούτε περιτύλιγμα γύρω από μια υπάρχουσα εγκατάσταση του OpenCode.
-
-**Δοκιμές.** Η σύγκριση δείχνει ότι προστέθηκαν 10, τροποποιήθηκαν 42 και διαγράφηκε 1 αρχείο `*.test.*` / `*.spec.*`. Οι αριθμοί αφορούν αρχεία· δεν έχει δημοσιευτεί ποσοστό κάλυψης. Παραδείγματα: [συνομιλίες δίπλα δίπλα και επαναφορά προχείρων](../packages/app/e2e/regression/new-navigation.spec.ts), [απομόνωση ερωτήσεων στην πλαϊνή συνομιλία](../packages/app/e2e/regression/btw-sidebar.spec.ts), [συνέχιση μετά από σφάλμα παρόχου](../packages/app/e2e/regression/timeline-stream.spec.ts), [δοκιμή του στοιχείου διαχωρισμού](../packages/app/component-tests/resize-handle.spec.ts), [μνήμη έργου](../packages/core/test/personal-memory.test.ts), [εισαγωγή συνομιλιών](../packages/desktop/src/main/files/chat-import.test.ts) και [έλεγχος για ενημερώσεις](../packages/gui-plugins/src/updater/codeberth.test.ts).
-
-**Εργαλεία lint, έλεγχος τύπων και CI.** Από τη ρίζα του αποθετηρίου: `bun install --frozen-lockfile`, στη συνέχεια `bun run check` (περιλαμβάνει Oxlint, ast-grep και έλεγχο τύπων των πακέτων μέσω Turbo) και `bun run lint:changed "$base"` για τα τροποποιημένα αρχεία TypeScript της γραφικής διεπαφής. Οι δοκιμές μονάδας εκτελούνται από τους καταλόγους των πακέτων, για παράδειγμα `cd packages/core && bun test test/personal-memory.test.ts`. Στο δημόσιο αποθετήριο δεν έχουν ρυθμιστεί GitHub Actions. Όταν είναι εγκατεστημένο το Husky, το [hook pre-push](../.husky/pre-push) εκτελεί έλεγχο lint στα τροποποιημένα αρχεία και τον γενικό έλεγχο. Η δόμηση της έκδοσης και η δοκιμή εκκίνησης από το DMG σε ξεχωριστό προφίλ γίνονται τοπικά. Δεν έχουν δημοσιευτεί αποτελέσματα πλήρους εκτέλεσης όλων των δοκιμών του αρχικού αποθετηρίου.
+[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Quota GUI](../script/quota-gui-staging/README.md) · [Tests](build.md#tests)
 
 [Στην επισκόπηση του Codeberth](readme/README.gr.md)

@@ -1,19 +1,23 @@
 # Instalacja i pierwsze uruchomienie
 
-Pierwsze wydanie Codeberth jest przeznaczone dla **Maców z Apple Silicon**. Instalator i suma kontrolna są dostępne w sekcji [Wydania](https://github.com/therealacaii/codeberth/releases). Użytkownik nie musi instalować Gita, Buna ani osobnego interfejsu CLI OpenCode.
+**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
 
-1. Z wybranego wydania pobierz plik o nazwie w formacie `Codeberth-<версия>-arm64.dmg`. Archiwa *Source code* nie są instalatorami.
+Bez Developer ID i notaryzacji Apple. Usługa w chmurze może wymagać konta, klucza i opłat. GitHub jest opcjonalny. Historia jest lokalna. Usługa w chmurze otrzymuje zapytanie i kontekst. Reguły dostępu mogą wymagać potwierdzenia.
+
+1. Z wybranego wydania pobierz plik o nazwie w formacie `Codeberth-2.5.0-21-arm64.dmg`. Archiwa *Source code* nie są instalatorami.
 2. Otwórz obraz i przeciągnij Codeberth do folderu „Aplikacje”. Wysuń obraz i uruchamiaj aplikację z folderu „Aplikacje”.
-3. W pierwszym wydaniu nie przewidziano notaryzacji Apple. Jeśli macOS blokuje pierwsze uruchomienie, sprawdź źródło pobrania. Zgodę na uruchomienie konkretnej aplikacji można wyrazić w „Ustawienia systemowe → Prywatność i ochrona”.
+3. Jeśli macOS blokuje pierwsze uruchomienie, sprawdź źródło pobrania. Zgodę na uruchomienie konkretnej aplikacji można wyrazić w „Ustawienia systemowe → Prywatność i ochrona”.
 4. Otwórz folder projektu, wybierz dostępnego dostawcę i model. Możesz zacząć od pustego czatu lub przenieść dotychczasowe rozmowy.
 
 ## Konfiguracja symulatora iOS
 
 Otwórz panel symulatora obok czatu. Jeśli Xcode nie jest jeszcze zainstalowany, kliknij „Zainstaluj Xcode z App Store”, a następnie uruchom Xcode i dokończ konfigurację. Jeśli wybrano tylko Command Line Tools, wybierz pełną instalację Xcode w Xcode → Settings → Locations. W Codeberth kliknij „Odśwież listę urządzeń”, a następnie „Zainstaluj narzędzia symulatora”. W razie potrzeby pobierz środowisko iOS z panelu i wybierz urządzenie.
 
-W przypadku Gemini użyj klucza API: w tym wydaniu nie ma możliwości logowania przez Google AI Plan.
+[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [Subskrypcje i limity](readme/README.pl.md#limits)
 
 ## Okno robocze
+
+[Foldery czatów](readme/README.pl.md#folders) · `/btw` — Dodaj pliki, ponów po błędzie sieci lub kontynuuj w osobnym czacie. Szkic zostaje w panelu bocznym.
 
 Wybierz projekt w panelu nawigacji i opisz zadanie. Jeśli pytanie dotyczy jednego fragmentu odpowiedzi, zaznacz go i zadaj pytanie na czacie bocznym. Aby równolegle pracować nad innym zadaniem, wybierz dla jego sesji opcję „Otwórz obok”. To osobna rozmowa, ale oba zadania mogą korzystać z tych samych plików: przed wprowadzeniem zmian sprawdź gałąź i katalog.
 

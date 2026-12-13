@@ -6,24 +6,75 @@
   </picture>
 </p>
 
-<p align="center">Codeberth es un fork de <a href="https://github.com/anomalyco/opencode">OpenCode</a> para trabajar en varias tareas de un mismo proyecto.</p>
+Codeberth es una versión independiente de OpenCode Desktop. Trabaja con IA en dos chats con borradores propios y pregunta por un detalle sin interrumpir la tarea.
 
-<p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg">Codeberth · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21">Versión y SHA-256</a>
-</p>
+Si se agota la cuota, un modelo compatible puede continuar. Decide cuándo cambiar, cuánto esperar y si se pueden usar tarjetas de restablecimiento.
 
-[Русский](../../README.md) · [English](README.en.md) · Español · [All languages](README.md)
+**[Descargar · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+
+[Русский](../../README.md) · [English](README.en.md) · Español · [Todos los idiomas](README.md)
 
 ![Dos sesiones independientes de Codeberth con distintos destinatarios y borradores en una misma ventana](../images/split.png)
 
+[Suscripciones y límites](#limits) · [Carpetas de chats](#folders) · [Funciones](#features) · [Instalación y primer inicio](#start) · [Documentación](#docs)
+
 Una sesión modifica la búsqueda y la otra comprueba las rutas: ábrelas en paralelo, deja un borrador en cada una y consulta el PR de la otra tarea sin salir de la sesión actual.
+
+![Consulta lateral sobre una búsqueda vacía junto a la tarea principal del proyecto «Atlas»](../images/side-chat.png)
+
+`/btw` · `+` / `⌘U` · 20 MB — Adjunta archivos, reintenta tras un fallo de red o continúa en otro chat. El borrador queda en el panel lateral.
+
+<a name="limits"></a>
+
+## Suscripciones y límites
+
+Solo ante un rechazo por cuota antes de empezar la respuesta. La espera exige un plazo conocido (máximo inicial de 15 min). Tarjetas solo para Codex y GLM, una por cuenta cada 24 h. El canje solo se ha simulado.
+
+<img width="545" src="../images/subscription-strategies.png" alt="Estrategia equilibrada para todos los proyectos, con los restablecimientos desactivados. Se omiten las acciones no disponibles o no autorizadas.">
+
+- **Ahorro**: Modelo gratuito → Suscripción → Espera → Restablecimiento
+- **Equilibrada**: Suscripción → Modelo gratuito → Restablecimiento → Espera
+- **Continua**: Restablecimiento → Suscripción → Modelo gratuito → Espera
+- **Manual**: Modelo gratuito / Suscripción / Espera / Restablecimiento
+- **Personalizada**: ↕ Espera → Suscripción → Modelo gratuito → Restablecimiento
+
+Por defecto: Equilibrada. Las tarjetas están desactivadas en cada estrategia. Puedes elegir o cancelar. El modo automático reserva una tarjeta. Cambiar de modelo transmite el contexto y puede tener coste. La estimación de la API no es una factura.
+
+Elige la estrategia por aplicación, proyecto, carpeta o chat. La carpeta no autoriza restablecimientos automáticos. Tras un cambio, la siguiente solicitud vuelve al modelo principal.
+
+[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+
+<a name="folders"></a>
+
+## Carpetas de chats
+
+Agrupa chats sin mover archivos ni fusionar historiales. Comparte instrucciones, objetivo, notas y referencias si lo deseas. El modelo y el agente se aplican a chats nuevos. Cada chat puede tener su propia estrategia.
+
+<img width="295" src="../images/chat-folders.png" alt="Proyecto Atlas con dos carpetas abiertas, Interfaz y Documentación, con tres chats en cada una.">
+
+[English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
 ## Codeberth 2.5.0 (21)
 
-Consulta los límites y cuándo se restablecen si el proveedor lo indica. Define reglas para elegir modelos por proyecto y agente. Cada chat tiene su propio navegador. Amplía las capturas en el chat. Interfaz en 14 idiomas.
+Consulta los límites y cuándo se restablecen si el proveedor lo indica. Cada chat tiene su propio navegador. Amplía las capturas en el chat. Interfaz en 14 idiomas.
 
-## Qué ha cambiado respecto a OpenCode
+`/btw` · Carpetas de chats · Suscripciones y límites · Quota GUI
+
+Se mejoró la recuperación de la ventana y se revisaron los textos en ruso e inglés. [Versiones](https://github.com/therealacaii/codeberth/releases)
+
+<a name="start"></a>
+
+## Instalación y primer inicio
+
+Sin Developer ID ni notarización de Apple. Un servicio en la nube puede exigir cuenta, clave y pago. GitHub es opcional. El historial se guarda localmente. La nube recibe la solicitud y el contexto. Las reglas de acceso pueden exigir confirmación.
+
+Abre la imagen de disco y arrastra Codeberth a «Aplicaciones». Expulsa la imagen y abre la aplicación desde «Aplicaciones». Abre la carpeta del proyecto y selecciona un proveedor disponible y un modelo. Puedes empezar con un chat vacío o migrar conversaciones existentes.
+
+> Explica qué contiene esta carpeta y por qué archivo empezar. No cambies nada.
+
+[Instalación y primer inicio](../guide.es.md)
+
+## Qué ha cambiado respecto a OpenCode [v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0)
 
 | Cuándo lo necesitas | Qué añade Codeberth |
 |---|---|
@@ -36,7 +87,11 @@ Consulta los límites y cuándo se restablecen si el proveedor lo indica. Define
 
 OpenCode se encarga de la selección de modelos, la ejecución de herramientas, los permisos y MCP. El fork sigue siendo compatible con el historial local compartido. Sus principales cambios se centran en la ventana de trabajo, la importación de datos y la gestión del contexto.
 
-![Consulta lateral sobre una búsqueda vacía junto a la tarea principal del proyecto «Atlas»](../images/side-chat.png)
+El estado de la PR no indica si se han superado las comprobaciones automáticas de GitHub.
+
+La memoria personal y del proyecto requiere la opción experimental `personal_memory` ([English](../guide.en.md#import) · [Русский](../guide.md#перенос-данных))
+
+<a name="docs"></a>
 
 ## Documentación
 
@@ -47,9 +102,9 @@ OpenCode se encarga de la selección de modelos, la ejecución de herramientas, 
 | Importar conversaciones, reglas y notas | [Importación y memoria](../guide.es.md#import) |
 | Entender dónde se guardan el historial y los ajustes y dónde están las herramientas | [Arquitectura, tecnologías y estructura del proyecto](../architecture.es.md) |
 
-## Para la revisión de código
+[GitHub Issues · Codeberth](https://github.com/therealacaii/codeberth/issues/new/choose) · [Build (EN)](../build.md#english) · [Сборка (RU)](../build.md)
 
-El fork se basa en [OpenCode](https://github.com/anomalyco/opencode/tree/v2.5.0). En la [revisión de `main` que se comprobó](https://github.com/therealacaii/codeberth/tree/1d3c5c7a5883dcb66238f23be636a6bc8253f95a), la diferencia es de **408 archivos, +15 235 / −10 693 líneas**. El recuento incluye la documentación, las pruebas, el cliente generado y los flujos de trabajo eliminados del proyecto original.
+## Para la revisión de código
 
 La CLI se compila a partir del código fuente de este mismo fork y se distribuye con la aplicación. El repositorio público no tiene GitHub Actions para Codeberth; los linters, la comprobación de tipos y un conjunto de pruebas seleccionadas se ejecutan en local. No se ha publicado el porcentaje de cobertura.
 
@@ -97,7 +152,6 @@ La CLI se compila a partir del código fuente de este mismo fork y se distribuye
 
 - El cliente utiliza las funciones de OpenCode: proveedores de modelos, agentes, herramientas, permisos, plugins y servidores MCP. La disponibilidad de cada integración depende de la configuración del servicio.
 - El panel experimental de iOS Simulator muestra el dispositivo junto al chat: puedes elegir el dispositivo y la versión de iOS, ver la pantalla en directo, tocar y deslizar. Se necesitan macOS, Xcode y el entorno de ejecución del simulador. El control por parte del agente se activa por separado para el dispositivo seleccionado y requiere que la integración esté configurada.
-- Las funciones de Codeberth cuentan con una interfaz en ruso e inglés, controles de teclado y disposiciones adaptadas a ventanas estrechas.
 
 **El simulador junto al chat.** A la izquierda se habla de cómo comprobar los gestos en el proyecto «Atlas»; a la derecha, un iPhone 17 ejecuta la aplicación de prueba. Sobre la pantalla del dispositivo aparece el botón «Ceder el control al agente».
 

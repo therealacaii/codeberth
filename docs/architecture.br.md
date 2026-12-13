@@ -25,38 +25,25 @@ As sessões e a memória gerenciada pertencem ao serviço. Os anexos estão vinc
 
 ## Compilação e verificações
 
+[Build, test and contribute (EN)](build.md#english) · [Русский](build.md)
+
 A árvore de trabalho é um monorepositório TypeScript com workspaces do Bun. A versão base do Bun é a 1.4.4. O Vite compila a interface em SolidJS, o electron-vite compila as partes do aplicativo desktop e o electron-builder gera o pacote para macOS e a imagem DMG. A CLI vem incluída na distribuição desktop. O usuário não precisa compilá-la separadamente.
 
 <a name="compare-with-opencode"></a>
 
 ## Como verificar as diferenças em relação ao OpenCode
 
-A base é o OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), e o estado do fork usado na comparação é `1d3c5c7a5883dcb66238f23be636a6bc8253f95a`. O histórico público do Codeberth começa com um commit próprio, por isso a comparação é feita entre duas árvores:
+A base é o OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), e o estado do fork usado na comparação é `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. O histórico público do Codeberth começa com um commit próprio, por isso a comparação é feita entre duas árvores:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0
 base=$(git rev-parse 'FETCH_HEAD^{commit}')
-fork=1d3c5c7a5883dcb66238f23be636a6bc8253f95a # или HEAD для текущего среза
+fork=3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e
 git diff --shortstat "$base" "$fork"
 git diff --name-status "$base" "$fork"
 git diff "$base" "$fork" -- packages/cli packages/core packages/protocol packages/server
 ```
 
-| Área | Arquivos | Por onde começar a revisão |
-|---|---:|---|
-| `packages/app` | 149 | Navegação, layout das sessões, editor e configurações |
-| `packages/gui-plugins` | 60 | Chat lateral, revisão no Git, simulador e notificações |
-| `packages/desktop` | 44 | Importação, perfil do aplicativo, inicialização do serviço e empacotamento |
-| `packages/core` | 23 | Memória, instruções, sessões e provedores |
-| `packages/client`, `packages/protocol`, `packages/schema`, `packages/server` | 22 | Contratos HTTP, manipuladores, esquema de erros e cliente gerado |
-| `packages/session-ui`, `packages/ui` | 20 | Linha do tempo, componentes e tema |
-| `packages/cli`, `packages/plugin`, `packages/util` | 3 | Auxiliar do simulador, contrato dos plugins e formato da versão |
-| Fora de `packages/` | 87 | Documentação, imagens, configurações de compilação e workflows removidos do upstream |
-
-**CLI.** O Codeberth é um fork do monorepositório do OpenCode. Seu [script de compilação da CLI](../packages/cli/script/build.ts) gera o binário a partir da mesma árvore usada para compilar o aplicativo. O Electron inclui `opencode-cli` e `opencode-cli.version` nos [recursos do aplicativo](../packages/desktop/electron-builder.config.ts). Nesse estado do fork, `packages/cli/src` é idêntico ao upstream. A única diferença em `packages/cli` é o [plugin auxiliar do simulador](../packages/cli/script/preview-simulator-agent/index.ts). O serviço compilado inclui as alterações no núcleo e no servidor; a distribuição não precisa de um patch para o binário já compilado nem de um wrapper para uma instalação existente do OpenCode.
-
-**Testes.** A comparação mostra 10 arquivos adicionados, 42 alterados e 1 removido nos padrões `*.test.*` / `*.spec.*`. Esses números são contagens de arquivos; o percentual de cobertura não foi publicado. Exemplos: [chats lado a lado e restauração de rascunhos](../packages/app/e2e/regression/new-navigation.spec.ts), [isolamento de perguntas no chat lateral](../packages/app/e2e/regression/btw-sidebar.spec.ts), [continuação após erro do provedor](../packages/app/e2e/regression/timeline-stream.spec.ts), [teste de componente do divisor](../packages/app/component-tests/resize-handle.spec.ts), [memória do projeto](../packages/core/test/personal-memory.test.ts), [importação de chats](../packages/desktop/src/main/files/chat-import.test.ts) e [verificação de atualizações](../packages/gui-plugins/src/updater/codeberth.test.ts).
-
-**Linters, verificação de tipos e CI.** Na raiz do repositório, execute `bun install --frozen-lockfile`, depois `bun run check` (inclui Oxlint, ast-grep e a verificação de tipos dos pacotes via Turbo) e `bun run lint:changed "$base"` para os arquivos TypeScript alterados da interface gráfica. Os testes unitários são executados nos diretórios dos pacotes, por exemplo, com `cd packages/core && bun test test/personal-memory.test.ts`. O repositório público não tem GitHub Actions configurado. Com o Husky instalado, o [hook de pre-push](../.husky/pre-push) executa o linter nos arquivos alterados e roda a verificação geral. A compilação da versão e a verificação de que o aplicativo distribuído no DMG abre em um perfil separado são feitas localmente. Não foi publicada uma execução completa de todos os testes do upstream.
+[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Quota GUI](../script/quota-gui-staging/README.md) · [Tests](build.md#tests)
 
 [Voltar à visão geral do Codeberth](readme/README.br.md)

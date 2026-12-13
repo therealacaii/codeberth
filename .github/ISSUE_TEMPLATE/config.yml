@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Руководство Codeberth · Codeberth guide
+  - name: Руководство Codeberth
     url: https://github.com/therealacaii/codeberth/blob/main/docs/guide.md
-    about: Установка, первый запуск и обновления · Installation, setup and updates.
+    about: Установка, первый запуск и обновления.
+  - name: Codeberth guide
+    url: https://github.com/therealacaii/codeberth/blob/main/docs/guide.en.md
+    about: Installation, setup and updates.

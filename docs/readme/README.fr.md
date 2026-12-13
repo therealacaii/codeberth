@@ -6,24 +6,75 @@
   </picture>
 </p>
 
-<p align="center">Codeberth est un fork d’<a href="https://github.com/anomalyco/opencode">OpenCode</a> pour mener plusieurs tâches dans le même projet.</p>
+Codeberth est une version indépendante d’OpenCode Desktop. Menez deux tâches avec l’IA, chacune avec son brouillon, et posez une question à part sans interrompre le travail.
 
-<p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg">Codeberth · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21">Version et SHA-256</a>
-</p>
+Si le quota est épuisé, un modèle compatible peut prendre le relais. Choisissez quand changer, combien de temps attendre et si vous autorisez les cartes de réinitialisation.
 
-[Русский](../../README.md) · [English](README.en.md) · Français · [All languages](README.md)
+**[Télécharger · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+
+[Русский](../../README.md) · [English](README.en.md) · Français · [Toutes les langues](README.md)
 
 ![Deux sessions Codeberth indépendantes, avec des destinataires et des brouillons distincts, dans une même fenêtre](../images/split.png)
 
+[Abonnements et limites](#limits) · [Dossiers de discussions](#folders) · [Fonctionnalités](#features) · [Installation et premier lancement](#start) · [Documentation](#docs)
+
 Une session modifie la recherche, l’autre vérifie les routes : ouvrez-les côte à côte, gardez un brouillon dans chacune et consultez la PR de l’autre tâche sans quitter la session en cours.
+
+![Une question de suivi sur une recherche vide, à côté de la tâche principale du projet « Atlas »](../images/side-chat.png)
+
+`/btw` · `+` / `⌘U` · 20 MB — Joignez des fichiers, réessayez après une coupure ou poursuivez dans une discussion distincte. Le brouillon reste dans le volet latéral.
+
+<a name="limits"></a>
+
+## Abonnements et limites
+
+Uniquement en cas de refus lié au quota avant la réponse. Il faut un délai connu pour attendre (15 min maximum par défaut). Cartes Codex et GLM uniquement, une par compte sur 24 h. Utilisation testée en simulation seulement.
+
+<img width="545" src="../images/subscription-strategies.png" alt="Stratégie équilibrée pour tous les projets, réinitialisations désactivées. Les actions indisponibles ou non autorisées sont ignorées.">
+
+- **Économique**: Modèle gratuit → Abonnement → Attente → Réinitialisation
+- **Équilibrée**: Abonnement → Modèle gratuit → Réinitialisation → Attente
+- **Continue**: Réinitialisation → Abonnement → Modèle gratuit → Attente
+- **Manuelle**: Modèle gratuit / Abonnement / Attente / Réinitialisation
+- **Personnalisée**: ↕ Attente → Abonnement → Modèle gratuit → Réinitialisation
+
+Par défaut : Équilibrée. Les cartes sont désactivées pour chaque stratégie. Vous pouvez choisir ou annuler. Le mode automatique garde une carte en réserve. Le changement transmet le contexte et peut coûter de l’argent. L’estimation API n’est pas une facture.
+
+La stratégie peut être définie pour l’application, le projet, le dossier ou la discussion. Le dossier n’autorise pas les réinitialisations automatiques. Après un changement, la demande suivante repart du modèle principal.
+
+[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+
+<a name="folders"></a>
+
+## Dossiers de discussions
+
+Regroupez les discussions sans déplacer les fichiers ni fusionner les historiques. Partagez au besoin consignes, objectif, notes et références. Le modèle et l’agent concernent les nouvelles discussions. Chacune peut avoir sa stratégie.
+
+<img width="295" src="../images/chat-folders.png" alt="Projet Atlas avec deux dossiers ouverts, Interface et Documentation, contenant chacun trois discussions.">
+
+[English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
 ## Codeberth 2.5.0 (21)
 
-Consultez les quotas et leur date de renouvellement si le fournisseur les indique. Définissez les règles de choix du modèle par projet et par agent. Chaque conversation a son navigateur. Agrandissez les captures dans la conversation. Interface en 14 langues.
+Consultez les quotas et leur date de renouvellement si le fournisseur les indique. Chaque conversation a son navigateur. Agrandissez les captures dans la conversation. Interface en 14 langues.
 
-## Ce qui a changé par rapport à OpenCode
+`/btw` · Dossiers de discussions · Abonnements et limites · Quota GUI
+
+Restauration de la fenêtre et révision des textes russes et anglais. [Versions](https://github.com/therealacaii/codeberth/releases)
+
+<a name="start"></a>
+
+## Installation et premier lancement
+
+Sans Developer ID ni notarisation Apple. Un service distant peut demander un compte, une clé et un paiement. GitHub est facultatif. L’historique reste local. Le service distant reçoit la demande et son contexte. Les règles d’accès peuvent imposer une confirmation.
+
+Ouvrez l’image disque et faites glisser Codeberth dans le dossier « Applications ». Éjectez l’image disque, puis lancez l’application depuis « Applications ». Ouvrez le dossier du projet, puis choisissez un fournisseur disponible et un modèle. Vous pouvez démarrer une conversation vide ou importer des conversations existantes.
+
+> Explique le contenu de ce dossier et indique par quel fichier commencer. Ne change rien.
+
+[Installation et premier lancement](../guide.fr.md)
+
+## Ce qui a changé par rapport à OpenCode [v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0)
 
 | Dans quelle situation ? | Ce que Codeberth ajoute |
 |---|---|
@@ -36,7 +87,11 @@ Consultez les quotas et leur date de renouvellement si le fournisseur les indiqu
 
 OpenCode prend en charge le choix des modèles, l’exécution des outils, les autorisations et MCP. Le fork reste compatible avec l’historique local partagé ; ses principales modifications concernent l’espace de travail, la migration des données et la gestion du contexte.
 
-![Une question de suivi sur une recherche vide, à côté de la tâche principale du projet « Atlas »](../images/side-chat.png)
+L’état de la PR ne dit pas si les contrôles automatiques de GitHub ont réussi.
+
+La mémoire personnelle et celle du projet nécessitent l’option expérimentale `personal_memory` ([English](../guide.en.md#import) · [Русский](../guide.md#перенос-данных))
+
+<a name="docs"></a>
 
 ## Documentation
 
@@ -47,9 +102,9 @@ OpenCode prend en charge le choix des modèles, l’exécution des outils, les a
 | Transférer les conversations, les règles et les notes | [Importation et mémoire](../guide.fr.md#import) |
 | Comprendre où se trouvent l’historique, les paramètres et les outils | [Architecture, pile technique et structure du projet](../architecture.fr.md) |
 
-## Pour la revue de code
+[GitHub Issues · Codeberth](https://github.com/therealacaii/codeberth/issues/new/choose) · [Build (EN)](../build.md#english) · [Сборка (RU)](../build.md)
 
-Le fork est basé sur [OpenCode](https://github.com/anomalyco/opencode/tree/v2.5.0). Sur [l’instantané vérifié de `main`](https://github.com/therealacaii/codeberth/tree/1d3c5c7a5883dcb66238f23be636a6bc8253f95a), l’écart est de **408 fichiers, +15 235 / −10 693 lignes**. Le décompte inclut la documentation, les tests, le client généré et les workflows supprimés du projet amont.
+## Pour la revue de code
 
 La CLI est compilée à partir du code source de ce même fork et livrée avec l’application. Le dépôt public ne contient pas de workflows GitHub Actions pour Codeberth ; les linters, la vérification des types et certains tests sont exécutés localement. Le taux de couverture des tests n’est pas publié.
 
@@ -97,7 +152,6 @@ La CLI est compilée à partir du code source de ce même fork et livrée avec l
 
 - Le client s’appuie sur les fonctionnalités d’OpenCode : fournisseurs de modèles, agents, outils, autorisations, extensions et serveurs MCP. La disponibilité de chaque intégration dépend des paramètres du service.
 - Le volet expérimental iOS Simulator affiche l’appareil à côté de la conversation : choix de l’appareil et de la version d’iOS, affichage de l’écran en direct, appuis et balayages. Il nécessite macOS, Xcode et un environnement d’exécution du simulateur. Le contrôle par l’agent s’active séparément pour l’appareil sélectionné et nécessite une intégration configurée.
-- Les fonctionnalités de Codeberth sont accessibles via une interface en russe ou en anglais, avec des commandes au clavier et des dispositions adaptées aux fenêtres étroites.
 
 **Le simulateur à côté de la conversation.** À gauche, une discussion sur la vérification des gestes dans le projet « Atlas » ; à droite, un iPhone 17 en cours de simulation avec une application de test. Le bouton « Donner la main à l’agent » est visible au-dessus de l’écran de l’appareil.
 

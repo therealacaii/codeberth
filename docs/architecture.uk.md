@@ -25,38 +25,25 @@
 
 ## Збирання й перевірки
 
+[Build, test and contribute (EN)](build.md#english) · [Русский](build.md)
+
 Робоче дерево — це монорепозиторій TypeScript із робочими просторами Bun. Базова версія Bun — 1.4.4. Vite збирає інтерфейс SolidJS, electron-vite — частини настільної програми, electron-builder — пакет для macOS і образ DMG. CLI входить до комплекту настільної програми. Користувачеві не потрібно збирати її окремо.
 
 <a name="compare-with-opencode"></a>
 
 ## Як перевірити відмінності від OpenCode
 
-База — OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), зріз форка — `1d3c5c7a5883dcb66238f23be636a6bc8253f95a`. Публічна історія Codeberth починається з власного коміту, тому порівнюються два дерева:
+База — OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), зріз форка — `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Публічна історія Codeberth починається з власного коміту, тому порівнюються два дерева:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0
 base=$(git rev-parse 'FETCH_HEAD^{commit}')
-fork=1d3c5c7a5883dcb66238f23be636a6bc8253f95a # или HEAD для текущего среза
+fork=3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e
 git diff --shortstat "$base" "$fork"
 git diff --name-status "$base" "$fork"
 git diff "$base" "$fork" -- packages/cli packages/core packages/protocol packages/server
 ```
 
-| Область | Файлів | Із чого почати перевірку |
-|---|---:|---|
-| `packages/app` | 149 | Навігація, розташування сесій, редактор і налаштування |
-| `packages/gui-plugins` | 60 | Бічний чат, перегляд змін у Git, симулятор і сповіщення |
-| `packages/desktop` | 44 | Імпорт, профіль програми, запуск служби й пакування |
-| `packages/core` | 23 | Пам’ять, інструкції, сесії та провайдери |
-| `packages/client`, `packages/protocol`, `packages/schema`, `packages/server` | 22 | HTTP-контракти, обробники, схема помилок і згенерований клієнт |
-| `packages/session-ui`, `packages/ui` | 20 | Стрічка, компоненти й тема |
-| `packages/cli`, `packages/plugin`, `packages/util` | 3 | Помічник симулятора, контракт плагінів і формат версії |
-| Поза `packages/` | 87 | Документація, зображення, налаштування збирання й вилучені робочі процеси з вихідного репозиторію |
-
-**CLI.** Codeberth — форк монорепозиторію OpenCode. Його [скрипт збирання CLI](../packages/cli/script/build.ts) збирає виконуваний файл із того самого дерева, що й програму. Electron додає `opencode-cli` та `opencode-cli.version` до [ресурсів програми](../packages/desktop/electron-builder.config.ts). У цьому зрізі `packages/cli/src` збігається з відповідним каталогом у вихідному репозиторії. Єдина відмінність у `packages/cli` — [допоміжний плагін для симулятора](../packages/cli/script/preview-simulator-agent/index.ts). Зібрана служба містить зміни в ядрі й сервері; для постачання не потрібні ані патч до готового виконуваного файла, ані обгортка навколо встановленого OpenCode.
-
-**Тести.** Порівняння показує, що серед файлів `*.test.*` / `*.spec.*` додано 10, змінено 42 й вилучено 1. Це статистика файлів; відсоток покриття не опубліковано. Приклади: [чати поруч і відновлення чернеток](../packages/app/e2e/regression/new-navigation.spec.ts), [ізоляція запитань у бічному чаті](../packages/app/e2e/regression/btw-sidebar.spec.ts), [продовження роботи після помилки провайдера](../packages/app/e2e/regression/timeline-stream.spec.ts), [компонентний тест роздільника](../packages/app/component-tests/resize-handle.spec.ts), [проєктна пам’ять](../packages/core/test/personal-memory.test.ts), [імпорт чатів](../packages/desktop/src/main/files/chat-import.test.ts) і [перевірка оновлень](../packages/gui-plugins/src/updater/codeberth.test.ts).
-
-**Лінтери, типізація та CI.** З кореневого каталогу: `bun install --frozen-lockfile`, потім `bun run check` (включає Oxlint, ast-grep і перевірку типів пакетів через Turbo) і `bun run lint:changed "$base"` для змінених файлів TypeScript в інтерфейсі. Модульні тести запускаються з каталогів пакетів, наприклад `cd packages/core && bun test test/personal-memory.test.ts`. У публічному репозиторії немає налаштованих GitHub Actions. Якщо встановлено Husky, [хук pre-push](../.husky/pre-push) запускає лінтер для змінених файлів і загальну перевірку. Випуск збирають локально, так само як і перевіряють запуск програми з DMG в окремому профілі. Результатів повного запуску всіх тестів із вихідного репозиторію не опубліковано.
+[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Quota GUI](../script/quota-gui-staging/README.md) · [Tests](build.md#tests)
 
 [До огляду Codeberth](readme/README.uk.md)

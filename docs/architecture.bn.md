@@ -25,38 +25,25 @@
 
 ## বিল্ড ও যাচাই
 
+[Build, test and contribute (EN)](build.md#english) · [Русский](build.md)
+
 ওয়ার্কিং ট্রিটি Bun ওয়ার্কস্পেস-ভিত্তিক একটি TypeScript মনোরিপোজিটরি। Bun-এর বেসলাইন সংস্করণ 1.4.4। Vite দিয়ে SolidJS ইন্টারফেস, electron-vite দিয়ে ডেস্কটপ অ্যাপের বিভিন্ন অংশ, আর electron-builder দিয়ে macOS প্যাকেজ ও DMG ইমেজ বিল্ড করা হয়। ডেস্কটপ সংস্করণের সঙ্গে CLI দেওয়া হয়। ব্যবহারকারীকে সেটি আলাদা করে বিল্ড করতে হয় না।
 
 <a name="compare-with-opencode"></a>
 
 ## OpenCode-এর সঙ্গে পার্থক্য কীভাবে যাচাই করবেন
 
-বেস হলো OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), আর ফর্কের স্ন্যাপশট হলো `1d3c5c7a5883dcb66238f23be636a6bc8253f95a`। Codeberth-এর প্রকাশ্য ইতিহাস তার নিজস্ব একটি কমিট থেকে শুরু, তাই দুটি ট্রি তুলনা করা হয়:
+বেস হলো OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), আর ফর্কের স্ন্যাপশট হলো `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`। Codeberth-এর প্রকাশ্য ইতিহাস তার নিজস্ব একটি কমিট থেকে শুরু, তাই দুটি ট্রি তুলনা করা হয়:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0
 base=$(git rev-parse 'FETCH_HEAD^{commit}')
-fork=1d3c5c7a5883dcb66238f23be636a6bc8253f95a # или HEAD для текущего среза
+fork=3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e
 git diff --shortstat "$base" "$fork"
 git diff --name-status "$base" "$fork"
 git diff "$base" "$fork" -- packages/cli packages/core packages/protocol packages/server
 ```
 
-| এলাকা | ফাইলের সংখ্যা | রিভিউ কোথা থেকে শুরু করবেন |
-|---|---:|---|
-| `packages/app` | 149 | নেভিগেশন, সেশনের বিন্যাস, এডিটর ও সেটিংস |
-| `packages/gui-plugins` | 60 | পাশের চ্যাট, Git রিভিউ, সিমুলেটর ও নোটিফিকেশন |
-| `packages/desktop` | 44 | ইমপোর্ট, অ্যাপের প্রোফাইল, সার্ভিস চালু করা ও প্যাকেজিং |
-| `packages/core` | 23 | মেমরি, নির্দেশনা, সেশন ও প্রোভাইডার |
-| `packages/client`, `packages/protocol`, `packages/schema`, `packages/server` | 22 | HTTP কন্ট্র্যাক্ট, হ্যান্ডলার, এরর স্কিমা ও জেনারেট করা ক্লায়েন্ট |
-| `packages/session-ui`, `packages/ui` | 20 | ফিড, কম্পোনেন্ট ও থিম |
-| `packages/cli`, `packages/plugin`, `packages/util` | 3 | সিমুলেটরের সহায়ক টুল, প্লাগইন কন্ট্র্যাক্ট ও সংস্করণের ফরম্যাট |
-| `packages/`-এর বাইরে | 87 | ডকুমেন্টেশন, ছবি, বিল্ড সেটিংস ও অপসারিত আপস্ট্রিম ওয়ার্কফ্লো |
-
-**CLI।** Codeberth হলো OpenCode মনোরিপোজিটরির একটি ফর্ক। এর [CLI বিল্ড স্ক্রিপ্ট](../packages/cli/script/build.ts) অ্যাপটি যে সোর্স ট্রি থেকে বিল্ড করা হয়, সেই একই ট্রি থেকে বাইনারি বিল্ড করে। Electron [অ্যাপের রিসোর্সে](../packages/desktop/electron-builder.config.ts) `opencode-cli` ও `opencode-cli.version` অন্তর্ভুক্ত করে। এই স্ন্যাপশটে `packages/cli/src` আপস্ট্রিমের সঙ্গে অভিন্ন। `packages/cli`-তে একমাত্র পার্থক্য হলো [সিমুলেটরের সহায়ক প্লাগইন](../packages/cli/script/preview-simulator-agent/index.ts)। বিল্ড করা সার্ভিসে কোর ও সার্ভারের পরিবর্তনগুলো অন্তর্ভুক্ত থাকে; অ্যাপের সঙ্গে সেটি সরবরাহ করার জন্য প্রস্তুত বাইনারিতে প্যাচ লাগাতে হয় না, আগে থেকে ইনস্টল করা OpenCode-এর ওপর কোনো র‍্যাপারও লাগে না।
-
-**টেস্ট।** তুলনায় দেখা যায়, `*.test.*` / `*.spec.*` ফাইলের মধ্যে 10টি যোগ করা হয়েছে, 42টি বদলানো হয়েছে এবং 1টি মুছে ফেলা হয়েছে। এটি ফাইলের হিসাব; টেস্ট কভারেজের শতকরা হার প্রকাশ করা হয়নি। উদাহরণ: [পাশাপাশি চ্যাট ও খসড়া পুনরুদ্ধার](../packages/app/e2e/regression/new-navigation.spec.ts), [পাশের চ্যাটের প্রশ্ন আলাদা রাখা](../packages/app/e2e/regression/btw-sidebar.spec.ts), [প্রোভাইডারের ত্রুটির পর কাজ চালিয়ে যাওয়া](../packages/app/e2e/regression/timeline-stream.spec.ts), [বিভাজকের কম্পোনেন্ট টেস্ট](../packages/app/component-tests/resize-handle.spec.ts), [প্রকল্পের মেমরি](../packages/core/test/personal-memory.test.ts), [চ্যাট ইমপোর্ট](../packages/desktop/src/main/files/chat-import.test.ts) ও [আপডেট যাচাই](../packages/gui-plugins/src/updater/codeberth.test.ts)।
-
-**লিন্টার, টাইপ যাচাই ও CI।** রিপোজিটরির রুট থেকে `bun install --frozen-lockfile` চালান, তারপর `bun run check` (এর মধ্যে Oxlint, ast-grep এবং Turbo দিয়ে প্যাকেজগুলোর টাইপ যাচাই অন্তর্ভুক্ত) এবং পরিবর্তিত GUI TypeScript ফাইলগুলোর জন্য `bun run lint:changed "$base"` চালান। ইউনিট টেস্ট প্যাকেজের ডিরেক্টরি থেকে চালানো হয়, যেমন `cd packages/core && bun test test/personal-memory.test.ts`। প্রকাশ্য রিপোজিটরিতে GitHub Actions কনফিগার করা নেই। Husky ইনস্টল থাকলে [pre-push হুক](../.husky/pre-push) পরিবর্তিত ফাইলগুলোর লিন্টার ও সামগ্রিক যাচাই চালায়। রিলিজ বিল্ড করা এবং আলাদা প্রোফাইলে DMG থেকে অ্যাপ চালু হয় কি না যাচাই করা—দুটিই লোকালি করা হয়। আপস্ট্রিমের সব টেস্ট চালানোর পূর্ণাঙ্গ ফলাফল প্রকাশ করা হয়নি।
+[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Quota GUI](../script/quota-gui-staging/README.md) · [Tests](build.md#tests)
 
 [Codeberth-এর পরিচিতিতে ফিরুন](readme/README.bn.md)

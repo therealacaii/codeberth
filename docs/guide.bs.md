@@ -1,19 +1,23 @@
 # Instalacija i prvo pokretanje
 
-Prvo izdanje Codebertha namijenjeno je za **Mac s čipom Apple Silicon**. Instalacijska datoteka i kontrolni zbir dostupni su u odjeljku [Izdanja](https://github.com/therealacaii/codeberth/releases). Korisnik ne mora instalirati Git, Bun ni zasebni CLI za OpenCode.
+**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
 
-1. Iz odabranog izdanja preuzmite datoteku naziva `Codeberth-<версия>-arm64.dmg`. Arhive *Source code* nisu instalacijske datoteke.
+Bez Developer ID potpisa i Appleove ovjere. Usluga u oblaku može tražiti račun, ključ i plaćanje. GitHub nije obavezan. Historija se čuva lokalno. Usluga u oblaku prima upit i kontekst. Pravila pristupa mogu tražiti potvrdu.
+
+1. Iz odabranog izdanja preuzmite datoteku naziva `Codeberth-2.5.0-21-arm64.dmg`. Arhive *Source code* nisu instalacijske datoteke.
 2. Otvorite sliku diska i povucite Codeberth u mapu „Aplikacije“. Izbacite sliku diska i pokrenite aplikaciju iz mape „Aplikacije“.
-3. Za prvo izdanje nije planirana Appleova notarizacija. Ako macOS blokira prvo pokretanje, provjerite izvor preuzimanja. Dozvola za pojedinačnu aplikaciju nalazi se pod „Postavke sistema → Privatnost i sigurnost“.
+3. Ako macOS blokira prvo pokretanje, provjerite izvor preuzimanja. Dozvola za pojedinačnu aplikaciju nalazi se pod „Postavke sistema → Privatnost i sigurnost“.
 4. Otvorite mapu projekta i odaberite dostupnog pružaoca usluge i model. Možete započeti novi razgovor ili prenijeti postojeće razgovore.
 
 ## Postavljanje iOS simulatora
 
 Otvorite panel simulatora pored razgovora. Ako Xcode još nije instaliran, kliknite na „Instaliraj Xcode iz App Storea“, zatim pokrenite Xcode i dovršite postavljanje. Ako su odabrani samo Command Line Tools, odaberite puni Xcode pod Xcode → Settings → Locations. U Codeberthu kliknite na „Osvježi listu uređaja“, a zatim na „Instaliraj alate za simulator“. Po potrebi preuzmite iOS okruženje iz panela i odaberite uređaj.
 
-Za Gemini koristite API ključ: prijava putem Google AI Plana nije dostupna u ovom izdanju.
+[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [Pretplate i ograničenja](readme/README.bs.md#limits)
 
 ## Radni prozor
+
+[Mape razgovora](readme/README.bs.md#folders) · `/btw` — Priložite datoteke, pokušajte ponovo nakon mrežne greške ili nastavite u zasebnom razgovoru. Nacrt ostaje sa strane.
 
 Odaberite projekt u navigaciji i opišite zadatak. Ako se pitanje odnosi na dio odgovora, označite taj dio i postavite pitanje u bočnom razgovoru. Da biste istovremeno radili na drugom zadatku, u njegovoj sesiji odaberite „Otvori jedan pored drugog“. To je zaseban razgovor, ali oba zadatka mogu raditi s istim datotekama: prije izmjena provjerite granu i direktorij.
 

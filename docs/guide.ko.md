@@ -1,19 +1,23 @@
 # 설치 및 첫 실행
 
-Codeberth의 첫 릴리스는 **Apple Silicon이 탑재된 Mac**을 대상으로 합니다. 설치 파일과 체크섬은 [릴리스](https://github.com/therealacaii/codeberth/releases)에서 확인할 수 있습니다. Git, Bun 또는 별도의 OpenCode CLI를 설치할 필요는 없습니다.
+**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
 
-1. 원하는 릴리스에서 `Codeberth-<версия>-arm64.dmg` 형식의 파일을 다운로드하세요. *소스 코드* 압축 파일은 설치 파일이 아닙니다.
+Developer ID 서명과 Apple 공증이 없습니다. 클라우드 서비스에는 계정, 키, 비용이 필요할 수 있습니다. GitHub는 필요 없습니다. 기록은 로컬에 저장됩니다. 클라우드에는 요청과 문맥이 전송됩니다. 권한 설정에 따라 승인이 필요할 수 있습니다.
+
+1. 원하는 릴리스에서 `Codeberth-2.5.0-21-arm64.dmg` 형식의 파일을 다운로드하세요. *소스 코드* 압축 파일은 설치 파일이 아닙니다.
 2. 디스크 이미지를 열고 Codeberth를 ‘응용 프로그램’ 폴더로 드래그하세요. 디스크 이미지를 추출한 뒤 ‘응용 프로그램’ 폴더에서 앱을 실행하세요.
-3. 첫 릴리스에는 Apple 공증이 예정되어 있지 않습니다. macOS가 첫 실행을 차단하면 다운로드 출처를 확인하세요. ‘시스템 설정 → 개인정보 보호 및 보안’에서 해당 앱의 실행을 허용할 수 있습니다.
+3. macOS가 첫 실행을 차단하면 다운로드 출처를 확인하세요. ‘시스템 설정 → 개인정보 보호 및 보안’에서 해당 앱의 실행을 허용할 수 있습니다.
 4. 프로젝트 폴더를 열고 사용 가능한 제공업체와 모델을 선택하세요. 빈 채팅으로 시작하거나 기존 대화를 가져올 수 있습니다.
 
 ## iOS 시뮬레이터 설정
 
 채팅 옆의 시뮬레이터 패널을 여세요. Xcode가 아직 없다면 ‘App Store에서 Xcode 설치’를 클릭한 뒤, Xcode를 실행해 설정을 완료하세요. Command Line Tools만 선택되어 있다면 Xcode → Settings → Locations에서 전체 Xcode를 선택하세요. Codeberth에서 ‘기기 목록 새로 고침’을 클릭한 다음 ‘시뮬레이터 도구 설치’를 클릭하세요. 필요한 경우 패널에서 iOS 런타임을 다운로드하고 기기를 선택하세요.
 
-Gemini를 사용하려면 API 키가 필요합니다. 이 릴리스에서는 Google AI Plan을 통한 로그인을 지원하지 않습니다.
+[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [구독 및 한도](readme/README.ko.md#limits)
 
 ## 작업 창
+
+[채팅 폴더](readme/README.ko.md#folders) · `/btw` — 파일을 첨부하거나 네트워크 오류 후 재시도하거나 별도 채팅에서 이어가세요. 초안은 옆 채팅에 남습니다.
 
 탐색 영역에서 프로젝트를 선택하고 작업 내용을 입력하세요. 답변의 특정 부분에 관해 궁금한 점이 있다면 해당 부분을 선택해 사이드 채팅에서 질문하세요. 다른 작업을 병행하려면 해당 세션에서 ‘옆에 열기’를 선택하세요. 대화는 별개지만 두 작업이 같은 파일을 다룰 수 있으므로, 수정하기 전에 브랜치와 디렉터리를 확인하세요.
 

@@ -25,38 +25,25 @@
 
 ## 建置與檢查
 
+[Build, test and contribute (EN)](build.md#english) · [Русский](build.md)
+
 工作樹是一個採用 Bun 工作區的 TypeScript 單一儲存庫。Bun 的基準版本為 1.4.4。Vite 負責建置 SolidJS 介面，electron-vite 負責建置桌面應用程式的各個部分，electron-builder 則負責產生 macOS 套件與 DMG 磁碟映像檔。桌面版隨附 CLI，使用者不需要另外建置。
 
 <a name="compare-with-opencode"></a>
 
 ## 如何檢查與 OpenCode 的差異
 
-基準是 OpenCode `v2.5.0`（`e6b216fd824d02493c7696e0dd012ddead3e6135`），分支專案的快照是 `1d3c5c7a5883dcb66238f23be636a6bc8253f95a`。Codeberth 的公開歷史從自己的提交開始，因此比較時會比對兩棵樹：
+基準是 OpenCode `v2.5.0`（`e6b216fd824d02493c7696e0dd012ddead3e6135`），分支專案的快照是 `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`。Codeberth 的公開歷史從自己的提交開始，因此比較時會比對兩棵樹：
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0
 base=$(git rev-parse 'FETCH_HEAD^{commit}')
-fork=1d3c5c7a5883dcb66238f23be636a6bc8253f95a # или HEAD для текущего среза
+fork=3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e
 git diff --shortstat "$base" "$fork"
 git diff --name-status "$base" "$fork"
 git diff "$base" "$fork" -- packages/cli packages/core packages/protocol packages/server
 ```
 
-| 範圍 | 檔案數 | 審查切入點 |
-|---|---:|---|
-| `packages/app` | 149 | 導覽、工作階段版面配置、編輯器與設定 |
-| `packages/gui-plugins` | 60 | 側邊聊天、Git 審查、模擬器與通知 |
-| `packages/desktop` | 44 | 匯入、應用程式設定檔、服務啟動與封裝 |
-| `packages/core` | 23 | 記憶、指示、工作階段與服務供應商 |
-| `packages/client`, `packages/protocol`, `packages/schema`, `packages/server` | 22 | HTTP 契約、處理常式、錯誤結構描述與產生的用戶端 |
-| `packages/session-ui`, `packages/ui` | 20 | 對話串、元件與佈景主題 |
-| `packages/cli`, `packages/plugin`, `packages/util` | 3 | 模擬器輔助工具、外掛程式契約與版本格式 |
-| `packages/` 以外 | 87 | 文件、圖片、建置設定與已移除的上游工作流程 |
-
-**CLI。** Codeberth 是從 OpenCode 的單一儲存庫分支而來的專案。它的 [CLI 建置指令碼](../packages/cli/script/build.ts)從與應用程式相同的來源樹建置二進位檔。Electron 會將 `opencode-cli` 和 `opencode-cli.version` 納入[應用程式資源](../packages/desktop/electron-builder.config.ts)。在這個快照中，`packages/cli/src` 與上游完全相同。`packages/cli` 唯一的差異是[模擬器輔助外掛程式](../packages/cli/script/preview-simulator-agent/index.ts)。建置完成的服務已包含核心和伺服器的變更；發行時不需要對現成的二進位檔套用修補，也不需要為已安裝的 OpenCode 加上包裝層。
-
-**測試。** 比對結果顯示，`*.test.*` / `*.spec.*` 檔案新增 10 個、修改 42 個、刪除 1 個。這些數字只統計檔案數量；測試覆蓋率並未公布。範例：[並排聊天與草稿還原](../packages/app/e2e/regression/new-navigation.spec.ts)、[隔離側邊提問](../packages/app/e2e/regression/btw-sidebar.spec.ts)、[供應商發生錯誤後繼續執行](../packages/app/e2e/regression/timeline-stream.spec.ts)、[分隔把手的元件測試](../packages/app/component-tests/resize-handle.spec.ts)、[專案記憶](../packages/core/test/personal-memory.test.ts)、[匯入聊天](../packages/desktop/src/main/files/chat-import.test.ts)與[檢查更新](../packages/gui-plugins/src/updater/codeberth.test.ts)。
-
-**Linter、型別檢查與 CI。** 請從根目錄執行 `bun install --frozen-lockfile`，接著執行 `bun run check`（包含 Oxlint、ast-grep，以及透過 Turbo 執行的套件型別檢查），並對有變更的 GUI TypeScript 檔案執行 `bun run lint:changed "$base"`。單元測試要從各套件的目錄執行，例如 `cd packages/core && bun test test/personal-memory.test.ts`。公開儲存庫未設定 GitHub Actions。安裝 Husky 後，[pre-push 掛鉤](../.husky/pre-push)會對有變更的檔案執行 lint，並執行整體檢查。發行版本的建置，以及在獨立設定檔中確認 DMG 版應用程式能否啟動，都是在本機進行。完整執行所有上游測試的結果並未公布。
+[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Quota GUI](../script/quota-gui-staging/README.md) · [Tests](build.md#tests)
 
 [返回 Codeberth 概覽](readme/README.zht.md)

@@ -6,24 +6,75 @@
   </picture>
 </p>
 
-<p align="center">Codeberth는 한 프로젝트에서 여러 작업을 병행할 수 있도록 만든 <a href="https://github.com/anomalyco/opencode">OpenCode</a> 포크입니다.</p>
+Codeberth는 OpenCode Desktop의 독립 포크입니다. 두 채팅에 초안을 따로 두고 AI와 작업하면서 진행을 멈추지 않고 옆에서 질문하세요.
 
-<p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg">Codeberth · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21">릴리스 및 SHA-256</a>
-</p>
+사용량 한도에 도달하면 호환되는 모델이 이어서 작업할 수 있습니다. 전환 순서, 대기 시간, 초기화 카드 사용 권한을 미리 정하세요.
 
-[Русский](../../README.md) · [English](README.en.md) · 한국어 · [All languages](README.md)
+**[다운로드 · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+
+[Русский](../../README.md) · [English](README.en.md) · 한국어 · [모든 언어](README.md)
 
 ![하나의 창에 나란히 열린, 메시지 수신 대상과 초안이 서로 다른 두 Codeberth 세션](../images/split.png)
 
+[구독 및 한도](#limits) · [채팅 폴더](#folders) · [기능](#features) · [설치 및 첫 실행](#start) · [문서](#docs)
+
 한 세션에서는 검색 기능을 수정하고, 다른 세션에서는 라우트를 점검합니다. 두 세션을 나란히 열어 각각의 초안을 남겨 두고, 현재 세션을 벗어나지 않고도 옆 작업의 PR을 확인할 수 있습니다.
+
+![‘아틀라스’ 프로젝트의 기본 작업 옆에 열린, 빈 검색어에 관한 추가 질문](../images/side-chat.png)
+
+`/btw` · `+` / `⌘U` · 20 MB — 파일을 첨부하거나 네트워크 오류 후 재시도하거나 별도 채팅에서 이어가세요. 초안은 옆 채팅에 남습니다.
+
+<a name="limits"></a>
+
+## 구독 및 한도
+
+답변 시작 전에 한도 때문에 거절된 경우에만 적용됩니다. 대기 시간이 알려져 있어야 합니다(기본 최대 15분). 카드는 Codex와 GLM에서만 계정당 24시간에 한 장까지 사용하며, 실제 사용은 모의 환경에서만 검증했습니다.
+
+<img width="545" src="../images/subscription-strategies.png" alt="모든 프로젝트에 균형 전략을 적용하고 초기화를 꺼 둔 상태입니다. 사용할 수 없거나 허용되지 않은 작업은 건너뜁니다.">
+
+- **절약**: 무료 모델 → 다른 구독 → 대기 → 초기화
+- **균형**: 다른 구독 → 무료 모델 → 초기화 → 대기
+- **연속**: 초기화 → 다른 구독 → 무료 모델 → 대기
+- **수동**: 무료 모델 / 다른 구독 / 대기 / 초기화
+- **사용자 지정**: ↕ 대기 → 다른 구독 → 무료 모델 → 초기화
+
+기본값은 균형입니다. 각 전략에서 카드 사용은 기본적으로 꺼져 있습니다. 직접 선택하거나 취소할 수 있습니다. 자동 사용 시 한 장을 남깁니다. 전환하면 문맥이 전송되고 비용이 발생할 수 있습니다. API 요금 추정치는 청구액이 아닙니다.
+
+앱, 프로젝트, 폴더 또는 채팅별로 전략을 선택하세요. 폴더에서는 자동 초기화를 허용하지 않습니다. 다음 요청은 기본 모델에서 다시 시작합니다.
+
+[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+
+<a name="folders"></a>
+
+## 채팅 폴더
+
+파일 이동이나 기록 병합 없이 채팅을 정리하세요. 필요하면 지침, 목표, 메모, 링크를 공유하세요. 모델과 에이전트는 새 채팅에만 적용되며 전략은 채팅별로 바꿀 수 있습니다.
+
+<img width="295" src="../images/chat-folders.png" alt="Atlas 프로젝트의 인터페이스와 문서 폴더가 펼쳐져 있으며 각각 채팅이 세 개씩 있습니다.">
+
+[English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
 ## Codeberth 2.5.0 (21)
 
-제공업체가 공개한 사용 한도와 초기화 시간을 확인하고 프로젝트와 에이전트별로 모델 선택 규칙을 설정하세요. 채팅마다 브라우저가 독립적으로 유지되며 채팅에서 스크린샷을 확대할 수 있습니다. 인터페이스는 14개 언어를 지원합니다.
+제공업체가 공개한 사용 한도와 초기화 시간을 확인하세요. 채팅마다 브라우저가 독립적으로 유지되며 채팅에서 스크린샷을 확대할 수 있습니다. 인터페이스는 14개 언어를 지원합니다.
 
-## OpenCode와 비교해 달라진 점
+`/btw` · 채팅 폴더 · 구독 및 한도 · Quota GUI
+
+창 복구를 개선하고 러시아어와 영어 문구를 다듬었습니다. [릴리스](https://github.com/therealacaii/codeberth/releases)
+
+<a name="start"></a>
+
+## 설치 및 첫 실행
+
+Developer ID 서명과 Apple 공증이 없습니다. 클라우드 서비스에는 계정, 키, 비용이 필요할 수 있습니다. GitHub는 필요 없습니다. 기록은 로컬에 저장됩니다. 클라우드에는 요청과 문맥이 전송됩니다. 권한 설정에 따라 승인이 필요할 수 있습니다.
+
+디스크 이미지를 열고 Codeberth를 ‘응용 프로그램’ 폴더로 드래그하세요. 디스크 이미지를 추출한 뒤 ‘응용 프로그램’ 폴더에서 앱을 실행하세요. 프로젝트 폴더를 열고 사용 가능한 제공업체와 모델을 선택하세요. 빈 채팅으로 시작하거나 기존 대화를 가져올 수 있습니다.
+
+> 이 폴더의 내용과 어떤 파일부터 보면 좋을지 설명해 줘. 아무것도 바꾸지 마.
+
+[설치 및 첫 실행](../guide.ko.md)
+
+## OpenCode와 비교해 달라진 점 [v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0)
 
 | 이런 상황에서 | Codeberth가 추가한 기능 |
 |---|---|
@@ -36,7 +87,11 @@
 
 모델 선택, 도구 실행, 권한, MCP는 OpenCode에서 제공합니다. 이 포크는 공유 로컬 기록과의 호환성을 유지하며, 주요 변경 사항은 작업 창, 데이터 가져오기, 컨텍스트 관리에 집중되어 있습니다.
 
-![‘아틀라스’ 프로젝트의 기본 작업 옆에 열린, 빈 검색어에 관한 추가 질문](../images/side-chat.png)
+PR 상태만으로는 GitHub 자동 검사를 통과했는지 알 수 없습니다.
+
+개인 및 프로젝트 메모리에 필요한 실험적 설정: `personal_memory` ([English](../guide.en.md#import) · [Русский](../guide.md#перенос-данных))
+
+<a name="docs"></a>
 
 ## 문서
 
@@ -47,9 +102,9 @@
 | 대화, 규칙, 메모 가져오기 | [가져오기 및 메모리](../guide.ko.md#import) |
 | 기록, 설정, 도구가 어디에 있는지 알아보기 | [아키텍처, 기술 스택 및 프로젝트 구조](../architecture.ko.md) |
 
-## 코드 리뷰
+[GitHub Issues · Codeberth](https://github.com/therealacaii/codeberth/issues/new/choose) · [Build (EN)](../build.md#english) · [Сборка (RU)](../build.md)
 
-이 포크의 기반은 [OpenCode](https://github.com/anomalyco/opencode/tree/v2.5.0)입니다. [검토한 `main` 스냅샷](https://github.com/therealacaii/codeberth/tree/1d3c5c7a5883dcb66238f23be636a6bc8253f95a)을 기준으로 차이는 **408개 파일, +15 235 / −10 693줄**입니다. 이 집계에는 문서, 테스트, 자동 생성된 클라이언트, 삭제된 업스트림 워크플로가 포함됩니다.
+## 코드 리뷰
 
 CLI는 이 포크의 소스에서 빌드해 앱에 포함합니다. 공개 저장소에는 Codeberth용 GitHub Actions가 없으며, 린터와 타입 검사, 일부 테스트는 로컬에서 실행합니다. 테스트 커버리지 비율은 공개되지 않았습니다.
 
@@ -97,7 +152,6 @@ CLI는 이 포크의 소스에서 빌드해 앱에 포함합니다. 공개 저�
 
 - 클라이언트는 모델 제공업체, 에이전트, 도구, 권한, 플러그인, MCP 서버 등 OpenCode의 기능을 사용합니다. 개별 연동 기능의 사용 가능 여부는 서비스 설정에 따라 달라집니다.
 - 실험용 iOS Simulator 패널에서 채팅 옆에 기기를 표시할 수 있습니다. 기기와 iOS 버전을 선택하고, 실시간 화면을 보며 탭과 스와이프를 할 수 있습니다. macOS, Xcode, 시뮬레이터 런타임이 필요합니다. 에이전트 제어는 선택한 기기에 대해 별도로 켜야 하며, 연동 설정이 필요합니다.
-- Codeberth 기능은 러시아어·영어 인터페이스, 키보드 조작, 좁은 창에 맞는 레이아웃을 지원합니다.
 
 **채팅 옆의 시뮬레이터.** 왼쪽에서는 ‘아틀라스’ 프로젝트의 제스처 점검을 논의하고, 오른쪽에서는 iPhone 17에서 테스트 앱이 실행 중입니다. 기기 화면 위에는 ‘에이전트에 제어권 넘기기’ 버튼이 보입니다.
 

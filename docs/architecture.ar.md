@@ -25,38 +25,25 @@
 
 ## البناء والفحوصات
 
+[Build, test and contribute (EN)](build.md#english) · [Русский](build.md)
+
 شجرة العمل مستودع موحّد بلغة TypeScript يستخدم مساحات عمل Bun. الإصدار الأساسي من Bun هو 1.4.4. تُستخدم Vite لبناء واجهة SolidJS، وelectron-vite لبناء أجزاء تطبيق سطح المكتب، وelectron-builder لإنشاء حزمة macOS وصورة DMG. تُرفق واجهة سطر الأوامر بنسخة سطح المكتب، فلا يحتاج المستخدم إلى بنائها منفصلةً.
 
 <a name="compare-with-opencode"></a>
 
 ## كيفية التحقّق من الاختلافات عن OpenCode
 
-نقطة الأساس هي OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`)، ولقطة النسخة المتفرعة هي `1d3c5c7a5883dcb66238f23be636a6bc8253f95a`. يبدأ السجل العلني لـ Codeberth بإيداع خاص به، لذا تُجرى المقارنة بين شجرتين:
+نقطة الأساس هي OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`)، ولقطة النسخة المتفرعة هي `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. يبدأ السجل العلني لـ Codeberth بإيداع خاص به، لذا تُجرى المقارنة بين شجرتين:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0
 base=$(git rev-parse 'FETCH_HEAD^{commit}')
-fork=1d3c5c7a5883dcb66238f23be636a6bc8253f95a # или HEAD для текущего среза
+fork=3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e
 git diff --shortstat "$base" "$fork"
 git diff --name-status "$base" "$fork"
 git diff "$base" "$fork" -- packages/cli packages/core packages/protocol packages/server
 ```
 
-| النطاق | عدد الملفات | من أين تبدأ المراجعة |
-|---|---:|---|
-| `packages/app` | 149 | التنقل، وتخطيط الجلسات، والمحرّر، والإعدادات |
-| `packages/gui-plugins` | 60 | المحادثة الجانبية، ومراجعة تغييرات Git، والمحاكي، والإشعارات |
-| `packages/desktop` | 44 | الاستيراد، وملف تعريف التطبيق، وتشغيل الخدمة، والتحزيم |
-| `packages/core` | 23 | الذاكرة، والتعليمات، والجلسات، والمزوّدون |
-| `packages/client`, `packages/protocol`, `packages/schema`, `packages/server` | 22 | عقود HTTP، ومعالجات الطلبات، ومخطط الأخطاء، والعميل المولّد |
-| `packages/session-ui`, `packages/ui` | 20 | موجز المحادثة، والمكوّنات، والسمة |
-| `packages/cli`, `packages/plugin`, `packages/util` | 3 | أداة المحاكي المساعدة، وعقد الإضافات، وتنسيق الإصدار |
-| خارج `packages/` | 87 | التوثيق، والصور، وإعدادات البناء، ومسارات العمل المحذوفة من المشروع الأصلي |
-
-**واجهة سطر الأوامر (CLI).** Codeberth نسخة متفرعة من مستودع OpenCode الموحّد. يبني [سكربت بناء واجهة سطر الأوامر](../packages/cli/script/build.ts) الملف التنفيذي من الشجرة نفسها التي يُبنى منها التطبيق. يضمّن Electron كلاً من `opencode-cli` و`opencode-cli.version` في [موارد التطبيق](../packages/desktop/electron-builder.config.ts). في هذه اللقطة، يطابق `packages/cli/src` نظيره في المشروع الأصلي. والاختلاف الوحيد في `packages/cli` هو [إضافة مساعدة للمحاكي](../packages/cli/script/preview-simulator-agent/index.ts). تتضمن الخدمة المبنية التغييرات في النواة والخادم؛ لذا لا يتطلّب توزيعها ترقيع ملف تنفيذي جاهز أو استخدام غلاف برمجي حول نسخة مثبّتة من OpenCode.
-
-**الاختبارات.** تُظهر المقارنة إضافة 10 ملفات وتعديل 42 ملفًا وحذف ملف واحد من ملفات `*.test.*` / `*.spec.*`. هذه إحصاءات لعدد الملفات؛ أما نسبة التغطية فلم تُنشر. من الأمثلة: [عرض المحادثات جنبًا إلى جنب واستعادة المسودات](../packages/app/e2e/regression/new-navigation.spec.ts)، و[عزل الأسئلة الجانبية](../packages/app/e2e/regression/btw-sidebar.spec.ts)، و[المتابعة بعد خطأ لدى المزوّد](../packages/app/e2e/regression/timeline-stream.spec.ts)، و[اختبار مكوّن الفاصل](../packages/app/component-tests/resize-handle.spec.ts)، و[ذاكرة المشروع](../packages/core/test/personal-memory.test.ts)، و[استيراد المحادثات](../packages/desktop/src/main/files/chat-import.test.ts)، و[التحقّق من التحديثات](../packages/gui-plugins/src/updater/codeberth.test.ts).
-
-**أدوات تدقيق الشيفرة وفحص الأنواع والتكامل المستمر (CI).** من المجلد الجذر، شغّل `bun install --frozen-lockfile`، ثم `bun run check` (يشمل Oxlint وast-grep وفحص أنواع الحزم باستخدام Turbo)، واستخدم `bun run lint:changed "$base"` لتدقيق ملفات TypeScript المعدّلة الخاصة بالواجهة الرسومية. تُشغّل اختبارات الوحدات من مجلدات الحزم، مثل `cd packages/core && bun test test/personal-memory.test.ts`. لم يُضبط GitHub Actions في المستودع العام. عند تثبيت Husky، يشغّل [خطّاف ما قبل الدفع](../.husky/pre-push) أداة تدقيق الملفات المعدّلة والفحص العام. يُبنى الإصدار محليًا ويُتحقّق من التشغيل من صورة DMG في ملف تعريف منفصل. لم تُنشر نتائج تشغيل مجموعة اختبارات المشروع الأصلي كاملةً.
+[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Quota GUI](../script/quota-gui-staging/README.md) · [Tests](build.md#tests)
 
 [العودة إلى نظرة عامة على Codeberth](readme/README.ar.md)

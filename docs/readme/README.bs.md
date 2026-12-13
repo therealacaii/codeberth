@@ -6,24 +6,75 @@
   </picture>
 </p>
 
-<p align="center">Codeberth je fork <a href="https://github.com/anomalyco/opencode">OpenCode</a>a za rad na više zadataka u istom projektu.</p>
+Codeberth je nezavisna verzija aplikacije OpenCode Desktop. Radite s AI asistentom u dva razgovora sa zasebnim nacrtima i postavite dodatno pitanje bez prekidanja zadatka.
 
-<p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg">Codeberth · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21">Izdanje i SHA-256</a>
-</p>
+Kad se kvota iscrpi, kompatibilan model može nastaviti rad. Odredite kada promijeniti model, koliko čekati i smiju li se koristiti kartice za obnovu kvote.
 
-[Русский](../../README.md) · [English](README.en.md) · Bosanski · [All languages](README.md)
+**[Preuzmi · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+
+[Русский](../../README.md) · [English](README.en.md) · Bosanski · [Svi jezici](README.md)
 
 ![Dvije nezavisne sesije Codebertha s različitim primaocima i nacrtima u istom prozoru](../images/split.png)
 
+[Pretplate i ograničenja](#limits) · [Mape razgovora](#folders) · [Mogućnosti](#features) · [Instalacija i prvo pokretanje](#start) · [Dokumentacija](#docs)
+
 U jednoj sesiji mijenjate pretragu, a u drugoj provjeravate rute: otvorite ih jednu pored druge, u svakoj ostavite zaseban nacrt i pogledajte PR susjednog zadatka ne napuštajući trenutni.
+
+![Bočno pojašnjenje o praznom upitu za pretragu pored glavnog zadatka u projektu „Atlas“](../images/side-chat.png)
+
+`/btw` · `+` / `⌘U` · 20 MB — Priložite datoteke, pokušajte ponovo nakon mrežne greške ili nastavite u zasebnom razgovoru. Nacrt ostaje sa strane.
+
+<a name="limits"></a>
+
+## Pretplate i ograničenja
+
+Samo pri odbijanju zbog kvote prije početka odgovora. Čekanje traži poznat rok (zadano do 15 min). Kartice samo za Codex i GLM, jedna po računu u 24 sata. Korištenje je samo simulirano.
+
+<img width="545" src="../images/subscription-strategies.png" alt="Uravnotežena strategija za sve projekte s isključenom obnovom. Nedostupne ili nedozvoljene radnje se preskaču.">
+
+- **Štedljiva**: Besplatan model → Pretplata → Čekanje → Obnova
+- **Uravnotežena**: Pretplata → Besplatan model → Obnova → Čekanje
+- **Neprekidna**: Obnova → Pretplata → Besplatan model → Čekanje
+- **Ručna**: Besplatan model / Pretplata / Čekanje / Obnova
+- **Prilagođena**: ↕ Čekanje → Pretplata → Besplatan model → Obnova
+
+Zadana je uravnotežena strategija. Kartice su isključene za svaku strategiju. Možete odabrati radnju ili odustati. Automatski način čuva jednu karticu. Promjena šalje kontekst i može koštati. Procjena po API cijenama nije račun.
+
+Odaberite strategiju za aplikaciju, projekat, mapu ili razgovor. Mapa ne odobrava automatsku obnovu. Sljedeći zahtjev opet počinje s glavnim modelom.
+
+[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+
+<a name="folders"></a>
+
+## Mape razgovora
+
+Grupišite razgovore bez premještanja datoteka ili spajanja historije. Po želji podijelite upute, cilj, bilješke i veze. Model i agent vrijede za nove razgovore. Strategiju možete promijeniti u razgovoru.
+
+<img width="295" src="../images/chat-folders.png" alt="Projekat Atlas s otvorenim mapama za interfejs i dokumentaciju, po tri razgovora u svakoj.">
+
+[English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
 ## Codeberth 2.5.0 (21)
 
-Provjerite ograničenja pretplate i vrijeme obnove ako ih pružalac usluge prikazuje. Odredite pravila izbora modela za projekte i agente. Svaki razgovor ima svoj preglednik. Uvećajte snimke ekrana u razgovoru. Sučelje je dostupno na 14 jezika.
+Provjerite ograničenja pretplate i vrijeme obnove ako ih pružalac usluge prikazuje. Svaki razgovor ima svoj preglednik. Uvećajte snimke ekrana u razgovoru. Sučelje je dostupno na 14 jezika.
 
-## Šta se promijenilo u odnosu na OpenCode
+`/btw` · Mape razgovora · Pretplate i ograničenja · Quota GUI
+
+Poboljšano je vraćanje prozora i uređeni su ruski i engleski tekstovi. [Izdanja](https://github.com/therealacaii/codeberth/releases)
+
+<a name="start"></a>
+
+## Instalacija i prvo pokretanje
+
+Bez Developer ID potpisa i Appleove ovjere. Usluga u oblaku može tražiti račun, ključ i plaćanje. GitHub nije obavezan. Historija se čuva lokalno. Usluga u oblaku prima upit i kontekst. Pravila pristupa mogu tražiti potvrdu.
+
+Otvorite sliku diska i povucite Codeberth u mapu „Aplikacije“. Izbacite sliku diska i pokrenite aplikaciju iz mape „Aplikacije“. Otvorite mapu projekta i odaberite dostupnog pružaoca usluge i model. Možete započeti novi razgovor ili prenijeti postojeće razgovore.
+
+> Objasni šta je u ovoj mapi i od koje datoteke da počnem. Ništa ne mijenjaj.
+
+[Instalacija i prvo pokretanje](../guide.bs.md)
+
+## Šta se promijenilo u odnosu na OpenCode [v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0)
 
 | Kada vam to treba | Šta Codeberth dodaje |
 |---|---|
@@ -36,7 +87,11 @@ Provjerite ograničenja pretplate i vrijeme obnove ako ih pružalac usluge prika
 
 OpenCode omogućava izbor modela, pokretanje alata i korištenje MCP-a te upravlja dozvolama. Ova izvedenica ostaje kompatibilna sa zajedničkom lokalnom historijom; glavne promjene odnose se na radni prozor, prijenos podataka i upravljanje kontekstom.
 
-![Bočno pojašnjenje o praznom upitu za pretragu pored glavnog zadatka u projektu „Atlas“](../images/side-chat.png)
+Status PR-a ne pokazuje jesu li automatske provjere na GitHubu prošle.
+
+Lična i projektna memorija zahtijevaju eksperimentalnu opciju `personal_memory` ([English](../guide.en.md#import) · [Русский](../guide.md#перенос-данных))
+
+<a name="docs"></a>
 
 ## Dokumentacija
 
@@ -47,9 +102,9 @@ OpenCode omogućava izbor modela, pokretanje alata i korištenje MCP-a te upravl
 | Prenijeti prepisku, pravila i bilješke | [Uvoz i memorija](../guide.bs.md#import) |
 | Saznati gdje se nalaze historija, postavke i alati | [Arhitektura, tehnološki skup i struktura projekta](../architecture.bs.md) |
 
-## Za pregled koda
+[GitHub Issues · Codeberth](https://github.com/therealacaii/codeberth/issues/new/choose) · [Build (EN)](../build.md#english) · [Сборка (RU)](../build.md)
 
-Osnova izvedenice je [OpenCode](https://github.com/anomalyco/opencode/tree/v2.5.0). Na [provjerenom presjeku grane `main`](https://github.com/therealacaii/codeberth/tree/1d3c5c7a5883dcb66238f23be636a6bc8253f95a) razlika iznosi **408 datoteka, +15 235 / −10 693 redova**. U broj su uračunati dokumentacija, testovi, generirani klijent i uklonjeni radni tokovi iz izvornog projekta.
+## Za pregled koda
 
 CLI se gradi iz izvornog koda ove iste izvedenice i isporučuje se unutar aplikacije. U javnom repozitoriju nema GitHub Actions radnih tokova za Codeberth; linteri, provjera tipova i odabrani testovi pokreću se lokalno. Postotak pokrivenosti testovima nije objavljen.
 
@@ -97,7 +152,6 @@ CLI se gradi iz izvornog koda ove iste izvedenice i isporučuje se unutar aplika
 
 - Klijent koristi mogućnosti OpenCodea: pružaoce modela, agente, alate, dozvole, dodatke i MCP servere. Dostupnost pojedine integracije zavisi od postavki servisa.
 - Eksperimentalni panel iOS Simulatora prikazuje uređaj pored razgovora: možete odabrati uređaj i verziju iOS-a, pratiti ekran uživo te koristiti dodire i prevlačenja. Potrebni su macOS, Xcode i izvršno okruženje simulatora. Upravljanje za agenta uključuje se zasebno za odabrani uređaj i zahtijeva podešenu integraciju.
-- Funkcije Codebertha dostupne su na ruskom i engleskom, uz upravljanje tastaturom i rasporede prilagođene uskom prozoru.
 
 **Simulator pored razgovora.** Lijevo je razgovor o provjeri gesti u projektu „Atlas“, a desno je pokrenut iPhone 17 s testnom aplikacijom. Iznad ekrana uređaja vidi se dugme „Predaj upravljanje agentu“.
 

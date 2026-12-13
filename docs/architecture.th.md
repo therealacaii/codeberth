@@ -25,38 +25,25 @@
 
 ## การบิลด์และการตรวจสอบ
 
+[Build, test and contribute (EN)](build.md#english) · [Русский](build.md)
+
 ทรีงานเป็นโมโนรีโพ TypeScript ที่ใช้เวิร์กสเปซของ Bun โดยมี Bun รุ่นพื้นฐานคือ 1.4.4 Vite ใช้บิลด์อินเทอร์เฟซ SolidJS, electron-vite ใช้บิลด์ส่วนต่าง ๆ ของแอปเดสก์ท็อป และ electron-builder ใช้สร้างแพ็กเกจ macOS กับดิสก์อิมเมจ DMG แอปเดสก์ท็อปมาพร้อม CLI ผู้ใช้ไม่ต้องบิลด์ CLI แยกต่างหาก
 
 <a name="compare-with-opencode"></a>
 
 ## วิธีตรวจสอบความแตกต่างจาก OpenCode
 
-รุ่นฐานคือ OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`) ส่วนสแนปช็อตของฟอร์กคือ `1d3c5c7a5883dcb66238f23be636a6bc8253f95a` ประวัติสาธารณะของ Codeberth เริ่มจากคอมมิตของตัวเอง จึงใช้การเปรียบเทียบทรีทั้งสอง:
+รุ่นฐานคือ OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`) ส่วนสแนปช็อตของฟอร์กคือ `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e` ประวัติสาธารณะของ Codeberth เริ่มจากคอมมิตของตัวเอง จึงใช้การเปรียบเทียบทรีทั้งสอง:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0
 base=$(git rev-parse 'FETCH_HEAD^{commit}')
-fork=1d3c5c7a5883dcb66238f23be636a6bc8253f95a # или HEAD для текущего среза
+fork=3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e
 git diff --shortstat "$base" "$fork"
 git diff --name-status "$base" "$fork"
 git diff "$base" "$fork" -- packages/cli packages/core packages/protocol packages/server
 ```
 
-| ขอบเขต | จำนวนไฟล์ | จุดเริ่มตรวจทาน |
-|---|---:|---|
-| `packages/app` | 149 | การนำทาง การจัดวางเซสชัน ตัวแก้ไข และการตั้งค่า |
-| `packages/gui-plugins` | 60 | แชตด้านข้าง การตรวจทาน Git เครื่องจำลอง และการแจ้งเตือน |
-| `packages/desktop` | 44 | การนำเข้า โปรไฟล์แอป การเริ่มบริการ และการจัดแพ็กเกจ |
-| `packages/core` | 23 | ความจำ คำสั่ง เซสชัน และผู้ให้บริการ |
-| `packages/client`, `packages/protocol`, `packages/schema`, `packages/server` | 22 | ข้อกำหนดของ HTTP ตัวจัดการ สคีมาข้อผิดพลาด และไคลเอนต์ที่สร้างขึ้นอัตโนมัติ |
-| `packages/session-ui`, `packages/ui` | 20 | ฟีด คอมโพเนนต์ และธีม |
-| `packages/cli`, `packages/plugin`, `packages/util` | 3 | ตัวช่วยสำหรับเครื่องจำลอง ข้อกำหนดของปลั๊กอิน และรูปแบบเวอร์ชัน |
-| นอก `packages/` | 87 | เอกสาร รูปภาพ การตั้งค่าบิลด์ และเวิร์กโฟลว์จากต้นทางที่ถูกลบออก |
-
-**CLI.** Codeberth เป็นฟอร์กของโมโนรีโพ OpenCode [สคริปต์บิลด์ CLI](../packages/cli/script/build.ts) สร้างไฟล์ไบนารีจากทรีเดียวกับที่ใช้บิลด์แอป Electron รวม `opencode-cli` และ `opencode-cli.version` ไว้ใน[ทรัพยากรของแอป](../packages/desktop/electron-builder.config.ts) ในสแนปช็อตนี้ `packages/cli/src` ตรงกับต้นทาง ความแตกต่างเพียงอย่างเดียวใน `packages/cli` คือ[ปลั๊กอินตัวช่วยสำหรับเครื่องจำลอง](../packages/cli/script/preview-simulator-agent/index.ts) บริการที่บิลด์แล้วมีการเปลี่ยนแปลงของแกนหลักและเซิร์ฟเวอร์รวมอยู่ด้วย จึงไม่ต้องแพตช์ไบนารีที่บิลด์เสร็จแล้วหรือใช้ตัวห่อหุ้ม OpenCode ที่ติดตั้งอยู่เพื่อจัดส่งแอป
-
-**การทดสอบ.** ผลการเปรียบเทียบไฟล์ `*.test.*` / `*.spec.*` พบว่าเพิ่ม 10 ไฟล์ แก้ไข 42 ไฟล์ และลบ 1 ไฟล์ ตัวเลขนี้เป็นสถิติจำนวนไฟล์ ไม่มีการเผยแพร่เปอร์เซ็นต์ความครอบคลุมของการทดสอบ ตัวอย่าง: [แชตแบบวางข้างกันและการกู้คืนฉบับร่าง](../packages/app/e2e/regression/new-navigation.spec.ts), [การแยกคำถามในแชตด้านข้าง](../packages/app/e2e/regression/btw-sidebar.spec.ts), [การทำงานต่อหลังผู้ให้บริการเกิดข้อผิดพลาด](../packages/app/e2e/regression/timeline-stream.spec.ts), [การทดสอบคอมโพเนนต์ตัวแบ่งแผง](../packages/app/component-tests/resize-handle.spec.ts), [ความจำของโปรเจกต์](../packages/core/test/personal-memory.test.ts), [การนำเข้าแชต](../packages/desktop/src/main/files/chat-import.test.ts) และ[การตรวจหาอัปเดต](../packages/gui-plugins/src/updater/codeberth.test.ts)
-
-**ลินเตอร์ การตรวจสอบชนิดข้อมูล และ CI.** จากไดเรกทอรีราก ให้รัน `bun install --frozen-lockfile` แล้วรัน `bun run check` (รวม Oxlint, ast-grep และการตรวจสอบชนิดข้อมูลของแพ็กเกจผ่าน Turbo) และ `bun run lint:changed "$base"` สำหรับไฟล์ TypeScript ของ GUI ที่มีการเปลี่ยนแปลง ให้รันการทดสอบหน่วยจากไดเรกทอรีของแต่ละแพ็กเกจ เช่น `cd packages/core && bun test test/personal-memory.test.ts` รีโพซิทอรีสาธารณะไม่ได้ตั้งค่า GitHub Actions ไว้ หากติดตั้ง Husky ไว้ [ฮุก pre-push](../.husky/pre-push) จะรันลินเตอร์กับไฟล์ที่เปลี่ยนแปลงและรันการตรวจสอบโดยรวม การบิลด์รุ่นเผยแพร่และการทดสอบเปิดแอปจาก DMG โดยใช้โปรไฟล์แยกจะทำในเครื่อง ไม่มีการเผยแพร่ผลการรันชุดทดสอบต้นทางทั้งหมด
+[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Quota GUI](../script/quota-gui-staging/README.md) · [Tests](build.md#tests)
 
 [ไปยังภาพรวมของ Codeberth](readme/README.th.md)

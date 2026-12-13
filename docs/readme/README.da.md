@@ -6,24 +6,75 @@
   </picture>
 </p>
 
-<p align="center">Codeberth er en fork af <a href="https://github.com/anomalyco/opencode">OpenCode</a> til flere opgaver i samme projekt.</p>
+Codeberth er en uafhængig udgave af OpenCode Desktop. Arbejd med AI i to chats med hvert sit udkast, og stil spørgsmål ved siden af uden at afbryde opgaven.
 
-<p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg">Codeberth · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21">Udgivelse og SHA-256</a>
-</p>
+Når kvoten er brugt, kan en kompatibel model tage over. Vælg, hvornår der skal skiftes, hvor længe der skal ventes, og om nulstillingskort må bruges.
 
-[Русский](../../README.md) · [English](README.en.md) · Dansk · [All languages](README.md)
+**[Hent · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+
+[Русский](../../README.md) · [English](README.en.md) · Dansk · [Alle sprog](README.md)
 
 ![To uafhængige Codeberth-sessioner med forskellige modtagere og kladder i samme vindue](../images/split.png)
 
+[Abonnementer og grænser](#limits) · [Chatmapper](#folders) · [Funktioner](#features) · [Installation og første opstart](#start) · [Dokumentation](#docs)
+
 Den ene session ændrer søgningen, den anden tjekker ruterne: Åbn dem side om side, behold en kladde i hver, og se den anden opgaves PR uden at forlade den aktuelle opgave.
+
+![Opfølgende spørgsmål i en sidechat om en tom søgeforespørgsel ved siden af hovedopgaven i projektet »Atlas«](../images/side-chat.png)
+
+`/btw` · `+` / `⌘U` · 20 MB — Vedhæft filer, prøv igen efter en netværksfejl eller fortsæt i en separat chat. Udkastet bliver i sidepanelet.
+
+<a name="limits"></a>
+
+## Abonnementer og grænser
+
+Kun ved afvisning på grund af kvote før svaret starter. Ventetiden skal være kendt (som standard højst 15 min.). Kort kun til Codex og GLM, ét pr. konto på 24 timer. Indløsning er kun simuleret.
+
+<img width="545" src="../images/subscription-strategies.png" alt="Balanceret strategi for alle projekter med nulstilling slået fra. Utilgængelige og ikke-tilladte handlinger springes over.">
+
+- **Økonomisk**: Gratis model → Abonnement → Vent → Nulstil
+- **Balanceret**: Abonnement → Gratis model → Nulstil → Vent
+- **Kontinuerlig**: Nulstil → Abonnement → Gratis model → Vent
+- **Manuel**: Gratis model / Abonnement / Vent / Nulstil
+- **Tilpasset**: ↕ Vent → Abonnement → Gratis model → Nulstil
+
+Standard: Balanceret. Kort er slået fra for hver strategi. Du kan vælge eller annullere. Automatisk brug gemmer ét kort. Et skift sender konteksten videre og kan koste penge. API-estimatet er ikke en regning.
+
+Vælg strategi for app, projekt, mappe eller chat. Mappen giver ikke tilladelse til automatisk nulstilling. Næste forespørgsel starter igen med den primære model.
+
+[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+
+<a name="folders"></a>
+
+## Chatmapper
+
+Gruppér chats uden at flytte filer eller flette historik. Del eventuelt instruktioner, mål, noter og links. Model og agent gælder nye chats. Strategien kan ændres i hver chat.
+
+<img width="295" src="../images/chat-folders.png" alt="Projektet Atlas med to åbne mapper til brugerflade og dokumentation med tre chats i hver.">
+
+[English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
 ## Codeberth 2.5.0 (21)
 
-Se abonnementsgrænser og nulstillingstidspunkter, når udbyderen oplyser dem. Vælg regler for modeller pr. projekt og agent. Hver chat har sin egen browser. Forstør skærmbilleder i chatten. Brugerfladen findes på 14 sprog.
+Se abonnementsgrænser og nulstillingstidspunkter, når udbyderen oplyser dem. projekt og agent. Hver chat har sin egen browser. Forstør skærmbilleder i chatten. Brugerfladen findes på 14 sprog.
 
-## Hvad er ændret i forhold til OpenCode
+`/btw` · Chatmapper · Abonnementer og grænser · Quota GUI
+
+Bedre gendannelse af vinduet og reviderede russiske og engelske tekster. [Udgivelser](https://github.com/therealacaii/codeberth/releases)
+
+<a name="start"></a>
+
+## Installation og første opstart
+
+Uden Developer ID og Apple-notarisering. En skytjeneste kan kræve konto, nøgle og betaling. GitHub er valgfrit. Historikken gemmes lokalt. Skytjenesten får forespørgsel og kontekst. Adgangsregler kan kræve bekræftelse.
+
+Åbn diskbilledet, og træk Codeberth til »Programmer«. Skub diskbilledet ud, og start appen fra »Programmer«. Åbn projektmappen, og vælg en tilgængelig udbyder og model. Du kan starte med en tom chat eller overføre eksisterende samtaler.
+
+> Forklar indholdet af mappen, og hvilken fil jeg skal starte med. Du må ikke ændre noget.
+
+[Installation og første opstart](../guide.da.md)
+
+## Hvad er ændret i forhold til OpenCode [v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0)
 
 | Når du har brug for det | Det tilføjer Codeberth |
 |---|---|
@@ -36,7 +87,11 @@ Se abonnementsgrænser og nulstillingstidspunkter, når udbyderen oplyser dem. V
 
 OpenCode står for valg af modeller, kørsel af værktøjer, tilladelser og MCP. Forken er fortsat kompatibel med den fælles lokale historik. De vigtigste ændringer ligger i arbejdsvinduet, dataoverførslen og styringen af kontekst.
 
-![Opfølgende spørgsmål i en sidechat om en tom søgeforespørgsel ved siden af hovedopgaven i projektet »Atlas«](../images/side-chat.png)
+En pull requests status viser ikke, om de automatiske tjek på GitHub er bestået.
+
+Personlig hukommelse og projekthukommelse kræver den eksperimentelle indstilling `personal_memory` ([English](../guide.en.md#import) · [Русский](../guide.md#перенос-данных))
+
+<a name="docs"></a>
 
 ## Dokumentation
 
@@ -47,9 +102,9 @@ OpenCode står for valg af modeller, kørsel af værktøjer, tilladelser og MCP.
 | Overføre samtaler, regler og noter | [Import og hukommelse](../guide.da.md#import) |
 | Finde ud af, hvor historik, indstillinger og værktøjer ligger | [Arkitektur, teknologistak og projektstruktur](../architecture.da.md) |
 
-## Til kodegennemgang
+[GitHub Issues · Codeberth](https://github.com/therealacaii/codeberth/issues/new/choose) · [Build (EN)](../build.md#english) · [Сборка (RU)](../build.md)
 
-Forken bygger på [OpenCode](https://github.com/anomalyco/opencode/tree/v2.5.0). I den [gennemgåede version af `main`](https://github.com/therealacaii/codeberth/tree/1d3c5c7a5883dcb66238f23be636a6bc8253f95a) er forskellen **408 filer, +15 235 / −10 693 linjer**. Optællingen omfatter dokumentation, tests, den genererede klient og fjernede workflows fra upstream.
+## Til kodegennemgang
 
 CLI'en bygges fra kildekoden i samme fork og følger med appen. Det offentlige repository har ingen GitHub Actions til Codeberth. Linters, typekontrol og udvalgte tests køres lokalt. Testdækningen i procent er ikke offentliggjort.
 
@@ -97,7 +152,6 @@ CLI'en bygges fra kildekoden i samme fork og følger med appen. Det offentlige r
 
 - Klienten bruger OpenCodes funktioner: modeludbydere, agenter, værktøjer, tilladelser, plugins og MCP-servere. Om en bestemt integration er tilgængelig, afhænger af tjenestens indstillinger.
 - Det eksperimentelle iOS Simulator-panel viser enheden ved siden af chatten. Du kan vælge enhed og iOS-version, se skærmen live, trykke og swipe. Det kræver macOS, Xcode og et kørselsmiljø til simulatoren. Agentstyring skal aktiveres særskilt for den valgte enhed og kræver en konfigureret integration.
-- Codeberths funktioner har brugerflade på russisk og engelsk, tastaturbetjening og layout til smalle vinduer.
 
 **Simulatoren ved siden af chatten.** Til venstre ses en samtale om test af bevægelser i projektet »Atlas«. Til højre kører en iPhone 17 med testappen. Over enhedens skærm ses knappen »Overdrag styringen til agenten«.
 

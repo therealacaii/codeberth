@@ -1,19 +1,23 @@
 # Installation und erster Start
 
-Die erste Version von Codeberth ist für **Macs mit Apple Silicon** ausgelegt. Das Installationsabbild und die Prüfsumme sind unter [Veröffentlichungen](https://github.com/therealacaii/codeberth/releases) verfügbar. Git, Bun oder eine separate OpenCode-CLI müssen nicht installiert werden.
+**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
 
-1. Laden Sie aus der gewünschten Veröffentlichung die Datei nach dem Muster `Codeberth-<версия>-arm64.dmg` herunter. Die *Source code*-Archive sind keine Installationsabbilder.
+Ohne Apple Developer ID und Beglaubigung. Für Cloud-Modelle können Konto, Schlüssel und Gebühren nötig sein. GitHub ist optional. Die Historie liegt lokal. Der Cloud-Dienst erhält Anfrage und Kontext. Zugriffsregeln können eine Bestätigung verlangen.
+
+1. Laden Sie aus der gewünschten Veröffentlichung die Datei nach dem Muster `Codeberth-2.5.0-21-arm64.dmg` herunter. Die *Source code*-Archive sind keine Installationsabbilder.
 2. Öffnen Sie das Abbild und ziehen Sie Codeberth in den Ordner „Programme“. Werfen Sie das Abbild aus und starten Sie die App aus dem Ordner „Programme“.
-3. Für die erste Version ist keine Notarisierung durch Apple vorgesehen. Wenn macOS den ersten Start blockiert, überprüfen Sie die Downloadquelle. Die Freigabe für die einzelne App finden Sie unter „Systemeinstellungen → Datenschutz & Sicherheit“.
+3. Wenn macOS den ersten Start blockiert, überprüfen Sie die Downloadquelle. Die Freigabe für die einzelne App finden Sie unter „Systemeinstellungen → Datenschutz & Sicherheit“.
 4. Öffnen Sie den Projektordner und wählen Sie einen verfügbaren Anbieter und ein Modell aus. Sie können mit einem leeren Chat beginnen oder bestehende Unterhaltungen übernehmen.
 
 ## iOS-Simulator einrichten
 
 Öffnen Sie neben dem Chat das Simulator-Panel. Falls Xcode noch nicht installiert ist, klicken Sie auf „Xcode aus dem App Store installieren“, starten Sie anschließend Xcode und schließen Sie die Einrichtung ab. Falls nur die Command Line Tools ausgewählt sind, wählen Sie unter Xcode → Settings → Locations die vollständige Xcode-Installation aus. Klicken Sie in Codeberth auf „Geräteliste aktualisieren“ und anschließend auf „Simulator-Tools installieren“. Laden Sie bei Bedarf über das Panel die iOS-Laufzeitumgebung herunter und wählen Sie ein Gerät aus.
 
-Verwenden Sie für Gemini einen API-Schlüssel: Die Anmeldung über Google AI Plan ist in dieser Version nicht verfügbar.
+[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [Abos und Limits](readme/README.de.md#limits)
 
 ## Arbeitsfenster
+
+[Chatordner](readme/README.de.md#folders) · `/btw` — Dateien anhängen, nach einem Netzfehler erneut versuchen oder in einem eigenen Chat fortfahren. Der Entwurf bleibt im Seitenchat.
 
 Wählen Sie in der Navigation ein Projekt aus und formulieren Sie die Aufgabe. Wenn sich eine Frage auf einen bestimmten Ausschnitt einer Antwort bezieht, markieren Sie ihn und stellen Sie eine Nebenfrage. Um parallel an einer anderen Aufgabe zu arbeiten, wählen Sie für deren Sitzung „Daneben öffnen“. Das ist eine separate Unterhaltung, aber beide Aufgaben können auf dieselben Dateien zugreifen: Prüfen Sie vor Änderungen den Branch und das Verzeichnis.
 

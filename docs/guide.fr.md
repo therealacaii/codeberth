@@ -1,19 +1,23 @@
 # Installation et premier lancement
 
-La première version de Codeberth est destinée aux **Mac équipés d’une puce Apple Silicon**. Le programme d’installation et la somme de contrôle sont disponibles dans les [versions publiées](https://github.com/therealacaii/codeberth/releases). Il n’est pas nécessaire d’installer Git, Bun ou une CLI OpenCode séparée.
+**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
 
-1. Dans la version de votre choix, téléchargez le fichier de la forme `Codeberth-<версия>-arm64.dmg`. Les archives *Code source* ne sont pas des programmes d’installation.
+Sans Developer ID ni notarisation Apple. Un service distant peut demander un compte, une clé et un paiement. GitHub est facultatif. L’historique reste local. Le service distant reçoit la demande et son contexte. Les règles d’accès peuvent imposer une confirmation.
+
+1. Dans la version de votre choix, téléchargez le fichier de la forme `Codeberth-2.5.0-21-arm64.dmg`. Les archives *Code source* ne sont pas des programmes d’installation.
 2. Ouvrez l’image disque et faites glisser Codeberth dans le dossier « Applications ». Éjectez l’image disque, puis lancez l’application depuis « Applications ».
-3. La première version ne sera pas notariée par Apple. Si macOS bloque le premier lancement, vérifiez la provenance du téléchargement. L’autorisation propre à l’application se trouve dans « Réglages Système → Confidentialité et sécurité ».
+3. Si macOS bloque le premier lancement, vérifiez la provenance du téléchargement. L’autorisation propre à l’application se trouve dans « Réglages Système → Confidentialité et sécurité ».
 4. Ouvrez le dossier du projet, puis choisissez un fournisseur disponible et un modèle. Vous pouvez démarrer une conversation vide ou importer des conversations existantes.
 
 ## Configuration du simulateur iOS
 
 Ouvrez le panneau du simulateur à côté de la conversation. Si Xcode n’est pas encore installé, cliquez sur « Installer Xcode depuis l’App Store », puis lancez Xcode et terminez sa configuration. Si seuls les Command Line Tools sont sélectionnés, choisissez l’installation complète de Xcode dans Xcode → Settings → Locations. Dans Codeberth, cliquez sur « Actualiser la liste des appareils », puis sur « Installer les outils du simulateur ». Si nécessaire, téléchargez l’environnement d’exécution iOS depuis le panneau, puis sélectionnez un appareil.
 
-Pour Gemini, utilisez une clé API : cette version ne permet pas de se connecter via Google AI Plan.
+[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [Abonnements et limites](readme/README.fr.md#limits)
 
 ## Fenêtre de travail
+
+[Dossiers de discussions](readme/README.fr.md#folders) · `/btw` — Joignez des fichiers, réessayez après une coupure ou poursuivez dans une discussion distincte. Le brouillon reste dans le volet latéral.
 
 Sélectionnez un projet dans la navigation et décrivez la tâche. Si votre question porte sur un passage précis d’une réponse, sélectionnez-le pour poser une question dans la conversation latérale. Pour travailler sur une autre tâche en parallèle, choisissez « Ouvrir à côté » dans la session correspondante. Il s’agit d’une conversation distincte, mais les deux tâches peuvent travailler sur les mêmes fichiers : vérifiez la branche et le répertoire avant de modifier quoi que ce soit.
 

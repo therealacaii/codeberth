@@ -25,38 +25,25 @@ Các phiên và bộ nhớ được quản lý thuộc về dịch vụ. Tệp �
 
 ## Biên dịch và kiểm tra
 
+[Build, test and contribute (EN)](build.md#english) · [Русский](build.md)
+
 Cây mã nguồn là một monorepo TypeScript sử dụng các workspace của Bun. Phiên bản Bun cơ sở là 1.4.4. Vite biên dịch giao diện SolidJS, electron-vite biên dịch các phần của ứng dụng máy tính, còn electron-builder tạo gói macOS và ảnh đĩa DMG. CLI được đóng gói cùng ứng dụng máy tính. Người dùng không cần tự biên dịch CLI riêng.
 
 <a name="compare-with-opencode"></a>
 
 ## Cách kiểm tra khác biệt so với OpenCode
 
-Mốc cơ sở là OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), còn mốc của bản fork là `1d3c5c7a5883dcb66238f23be636a6bc8253f95a`. Lịch sử công khai của Codeberth bắt đầu bằng một commit riêng, vì vậy phép so sánh được thực hiện trên hai cây mã nguồn:
+Mốc cơ sở là OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), còn mốc của bản fork là `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Lịch sử công khai của Codeberth bắt đầu bằng một commit riêng, vì vậy phép so sánh được thực hiện trên hai cây mã nguồn:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0
 base=$(git rev-parse 'FETCH_HEAD^{commit}')
-fork=1d3c5c7a5883dcb66238f23be636a6bc8253f95a # или HEAD для текущего среза
+fork=3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e
 git diff --shortstat "$base" "$fork"
 git diff --name-status "$base" "$fork"
 git diff "$base" "$fork" -- packages/cli packages/core packages/protocol packages/server
 ```
 
-| Phạm vi | Số tệp | Nên bắt đầu rà soát từ đâu |
-|---|---:|---|
-| `packages/app` | 149 | Điều hướng, bố cục các phiên, trình soạn thảo và cài đặt |
-| `packages/gui-plugins` | 60 | Khung chat phụ, rà soát thay đổi Git, trình mô phỏng và thông báo |
-| `packages/desktop` | 44 | Nhập dữ liệu, hồ sơ ứng dụng, khởi chạy dịch vụ và đóng gói |
-| `packages/core` | 23 | Bộ nhớ, chỉ dẫn, phiên và nhà cung cấp |
-| `packages/client`, `packages/protocol`, `packages/schema`, `packages/server` | 22 | Hợp đồng HTTP, trình xử lý, lược đồ lỗi và máy khách được sinh tự động |
-| `packages/session-ui`, `packages/ui` | 20 | Luồng hội thoại, thành phần giao diện và chủ đề |
-| `packages/cli`, `packages/plugin`, `packages/util` | 3 | Trình trợ giúp mô phỏng, hợp đồng plugin và định dạng phiên bản |
-| Ngoài `packages/` | 87 | Tài liệu, hình ảnh, cấu hình biên dịch và các workflow của dự án gốc đã bị xóa |
-
-**CLI.** Codeberth là một bản fork của monorepo OpenCode. [Tập lệnh biên dịch CLI](../packages/cli/script/build.ts) của Codeberth tạo tệp nhị phân từ cùng cây mã nguồn với ứng dụng. Electron đưa `opencode-cli` và `opencode-cli.version` vào [tài nguyên ứng dụng](../packages/desktop/electron-builder.config.ts). Tại mốc này, `packages/cli/src` giống hệt mã nguồn gốc. Điểm khác biệt duy nhất trong `packages/cli` là [plugin hỗ trợ trình mô phỏng](../packages/cli/script/preview-simulator-agent/index.ts). Dịch vụ sau khi biên dịch đã bao gồm các thay đổi ở lõi và máy chủ; khi phân phối, không cần vá tệp nhị phân đã biên dịch hay dùng lớp bọc quanh bản OpenCode đã cài đặt.
-
-**Kiểm thử.** So với mốc cơ sở, có 10 tệp `*.test.*` / `*.spec.*` được thêm, 42 tệp được sửa và 1 tệp bị xóa. Đây là thống kê số tệp; tỷ lệ bao phủ kiểm thử chưa được công bố. Ví dụ: [các cuộc trò chuyện mở cạnh nhau và khôi phục bản nháp](../packages/app/e2e/regression/new-navigation.spec.ts), [tách biệt các câu hỏi trong khung chat phụ](../packages/app/e2e/regression/btw-sidebar.spec.ts), [tiếp tục sau lỗi của nhà cung cấp](../packages/app/e2e/regression/timeline-stream.spec.ts), [kiểm thử thành phần thanh phân cách](../packages/app/component-tests/resize-handle.spec.ts), [bộ nhớ dự án](../packages/core/test/personal-memory.test.ts), [nhập cuộc trò chuyện](../packages/desktop/src/main/files/chat-import.test.ts) và [kiểm tra bản cập nhật](../packages/gui-plugins/src/updater/codeberth.test.ts).
-
-**Lint, kiểm tra kiểu và CI.** Từ thư mục gốc, chạy `bun install --frozen-lockfile`, sau đó chạy `bun run check` (bao gồm Oxlint, ast-grep và kiểm tra kiểu của các gói thông qua Turbo) và `bun run lint:changed "$base"` để kiểm tra các tệp TypeScript của GUI đã thay đổi. Các bài kiểm thử đơn vị được chạy từ thư mục của từng gói, ví dụ `cd packages/core && bun test test/personal-memory.test.ts`. Kho mã công khai chưa cấu hình GitHub Actions. Khi đã cài Husky, [hook pre-push](../.husky/pre-push) sẽ chạy lint trên các tệp đã thay đổi và chạy kiểm tra tổng thể. Việc tạo bản phát hành và kiểm tra khả năng khởi chạy từ DMG trong một hồ sơ riêng được thực hiện cục bộ. Chưa có kết quả công khai cho lần chạy toàn bộ bộ kiểm thử của dự án gốc.
+[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Quota GUI](../script/quota-gui-staging/README.md) · [Tests](build.md#tests)
 
 [Về trang tổng quan Codeberth](readme/README.vi.md)

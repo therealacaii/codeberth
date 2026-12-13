@@ -6,24 +6,75 @@
   </picture>
 </p>
 
-<p align="center">Codeberth là một bản fork của <a href="https://github.com/anomalyco/opencode">OpenCode</a> để xử lý nhiều việc trong cùng một dự án.</p>
+Codeberth là phiên bản độc lập của OpenCode Desktop. Làm việc với AI trong hai cuộc trò chuyện có bản nháp riêng và hỏi thêm ở bên cạnh mà không ngắt công việc.
 
-<p align="center">
-  <a href="https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg">Codeberth · DMG · Apple Silicon</a> ·
-  <a href="https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21">Bản phát hành và SHA-256</a>
-</p>
+Khi hết hạn mức, một mô hình tương thích có thể tiếp tục. Bạn chọn lúc chuyển, thời gian chờ và có cho dùng thẻ đặt lại hạn mức hay không.
 
-[Русский](../../README.md) · [English](README.en.md) · Tiếng Việt · [All languages](README.md)
+**[Tải xuống · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+
+[Русский](../../README.md) · [English](README.en.md) · Tiếng Việt · [Tất cả ngôn ngữ](README.md)
 
 ![Hai phiên Codeberth độc lập với người nhận và bản nháp riêng trong cùng một cửa sổ](../images/split.png)
 
+[Gói đăng ký và hạn mức](#limits) · [Thư mục trò chuyện](#folders) · [Tính năng](#features) · [Cài đặt và khởi chạy lần đầu](#start) · [Tài liệu](#docs)
+
 Một phiên chỉnh sửa chức năng tìm kiếm, phiên kia kiểm tra định tuyến: hãy mở hai phiên cạnh nhau, giữ bản nháp riêng cho từng phiên và xem PR của tác vụ bên cạnh mà không cần rời phiên hiện tại.
+
+![Cuộc trò chuyện phụ về truy vấn tìm kiếm trống bên cạnh tác vụ chính trong dự án “Атлас”](../images/side-chat.png)
+
+`/btw` · `+` / `⌘U` · 20 MB — Đính kèm tệp, thử lại sau lỗi mạng hoặc tiếp tục trong cuộc trò chuyện riêng. Bản nháp vẫn ở bên cạnh.
+
+<a name="limits"></a>
+
+## Gói đăng ký và hạn mức
+
+Chỉ áp dụng khi bị từ chối do hạn mức trước khi bắt đầu trả lời. Phải biết thời gian chờ (mặc định tối đa 15 phút). Thẻ chỉ dành cho Codex và GLM, mỗi tài khoản một thẻ trong 24 giờ. Việc dùng thẻ chỉ được thử trên mô phỏng.
+
+<img width="545" src="../images/subscription-strategies.png" alt="Chiến lược cân bằng cho mọi dự án, đã tắt đặt lại hạn mức. Các thao tác không khả dụng hoặc không được phép sẽ bị bỏ qua.">
+
+- **Tiết kiệm**: Mô hình miễn phí → Gói đăng ký → Chờ → Đặt lại
+- **Cân bằng**: Gói đăng ký → Mô hình miễn phí → Đặt lại → Chờ
+- **Liên tục**: Đặt lại → Gói đăng ký → Mô hình miễn phí → Chờ
+- **Thủ công**: Mô hình miễn phí / Gói đăng ký / Chờ / Đặt lại
+- **Tùy chỉnh**: ↕ Chờ → Gói đăng ký → Mô hình miễn phí → Đặt lại
+
+Mặc định là Cân bằng. Từng chiến lược đều tắt sử dụng thẻ lúc đầu. Bạn có thể chọn hoặc hủy. Chế độ tự động giữ lại một thẻ. Chuyển mô hình sẽ gửi ngữ cảnh và có thể tốn phí. Ước tính theo giá API không phải hóa đơn.
+
+Chọn chiến lược cho ứng dụng, dự án, thư mục hoặc cuộc trò chuyện. Thư mục không cấp quyền đặt lại tự động. Yêu cầu tiếp theo trở về mô hình chính.
+
+[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+
+<a name="folders"></a>
+
+## Thư mục trò chuyện
+
+Nhóm các cuộc trò chuyện mà không di chuyển tệp hay gộp lịch sử. Tùy chọn chia sẻ hướng dẫn, mục tiêu, ghi chú và liên kết. Mô hình và tác nhân chỉ áp dụng cho cuộc trò chuyện mới. Có thể đổi chiến lược cho từng cuộc trò chuyện.
+
+<img width="295" src="../images/chat-folders.png" alt="Dự án Atlas có hai thư mục Giao diện và Tài liệu đang mở, mỗi thư mục có ba cuộc trò chuyện.">
+
+[English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
 ## Codeberth 2.5.0 (21)
 
-Xem hạn mức và thời điểm đặt lại nếu nhà cung cấp công bố. Đặt quy tắc chọn mô hình theo dự án và tác nhân. Mỗi cuộc trò chuyện có trình duyệt riêng. Phóng to ảnh chụp màn hình ngay trong cuộc trò chuyện. Giao diện hỗ trợ 14 ngôn ngữ.
+Xem hạn mức và thời điểm đặt lại nếu nhà cung cấp công bố. Mỗi cuộc trò chuyện có trình duyệt riêng. Phóng to ảnh chụp màn hình ngay trong cuộc trò chuyện. Giao diện hỗ trợ 14 ngôn ngữ.
 
-## Có gì thay đổi so với OpenCode
+`/btw` · Thư mục trò chuyện · Gói đăng ký và hạn mức · Quota GUI
+
+Cải thiện khôi phục cửa sổ và hiệu đính nội dung tiếng Nga và tiếng Anh. [Bản phát hành](https://github.com/therealacaii/codeberth/releases)
+
+<a name="start"></a>
+
+## Cài đặt và khởi chạy lần đầu
+
+Không có chữ ký Developer ID hay chứng thực của Apple. Dịch vụ đám mây có thể yêu cầu tài khoản, khóa và phí. Không cần GitHub. Lịch sử lưu trên máy. Dịch vụ đám mây nhận yêu cầu và ngữ cảnh. Quy tắc truy cập có thể yêu cầu xác nhận.
+
+Mở ảnh đĩa rồi kéo Codeberth vào thư mục «Ứng dụng». Tháo ảnh đĩa và khởi chạy ứng dụng từ thư mục «Ứng dụng». Mở thư mục dự án, chọn một nhà cung cấp khả dụng và một mô hình. Bạn có thể bắt đầu với một cuộc trò chuyện trống hoặc chuyển các cuộc trò chuyện hiện có sang.
+
+> Giải thích nội dung thư mục này và nên bắt đầu từ tệp nào. Đừng thay đổi gì.
+
+[Cài đặt và khởi chạy lần đầu](../guide.vi.md)
+
+## Có gì thay đổi so với OpenCode [v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0)
 
 | Khi nào cần | Codeberth bổ sung gì |
 |---|---|
@@ -36,7 +87,11 @@ Xem hạn mức và thời điểm đặt lại nếu nhà cung cấp công bố
 
 OpenCode cung cấp tính năng chọn mô hình, chạy công cụ, quản lý quyền và MCP. Bản fork vẫn tương thích với lịch sử cục bộ dùng chung; những thay đổi chính tập trung vào cửa sổ làm việc, chuyển dữ liệu và quản lý ngữ cảnh.
 
-![Cuộc trò chuyện phụ về truy vấn tìm kiếm trống bên cạnh tác vụ chính trong dự án “Атлас”](../images/side-chat.png)
+Trạng thái PR không cho biết các kiểm tra tự động trên GitHub có thành công hay không.
+
+Bộ nhớ cá nhân và dự án cần tùy chọn thử nghiệm `personal_memory` ([English](../guide.en.md#import) · [Русский](../guide.md#перенос-данных))
+
+<a name="docs"></a>
 
 ## Tài liệu
 
@@ -47,9 +102,9 @@ OpenCode cung cấp tính năng chọn mô hình, chạy công cụ, quản lý 
 | Chuyển cuộc trò chuyện, quy tắc và ghi chú | [Nhập dữ liệu và bộ nhớ](../guide.vi.md#import) |
 | Tìm hiểu lịch sử, cài đặt và công cụ nằm ở đâu | [Kiến trúc, bộ công nghệ và cấu trúc dự án](../architecture.vi.md) |
 
-## Dành cho việc rà soát mã
+[GitHub Issues · Codeberth](https://github.com/therealacaii/codeberth/issues/new/choose) · [Build (EN)](../build.md#english) · [Сборка (RU)](../build.md)
 
-Bản fork dựa trên [OpenCode](https://github.com/anomalyco/opencode/tree/v2.5.0). Tại [mốc đã kiểm tra trên `main`](https://github.com/therealacaii/codeberth/tree/1d3c5c7a5883dcb66238f23be636a6bc8253f95a), mức chênh lệch là **408 tệp, +15 235 / −10 693 dòng**. Số liệu này bao gồm tài liệu, bài kiểm thử, mã máy khách được sinh tự động và các workflow từ dự án gốc đã bị xóa.
+## Dành cho việc rà soát mã
 
 CLI được dựng từ mã nguồn của chính bản fork này và đóng gói cùng ứng dụng. Kho mã công khai không có GitHub Actions dành cho Codeberth; các công cụ lint, bước kiểm tra kiểu và một số bài kiểm thử được chạy cục bộ. Tỷ lệ bao phủ kiểm thử chưa được công bố.
 
@@ -97,7 +152,6 @@ CLI được dựng từ mã nguồn của chính bản fork này và đóng gó
 
 - Ứng dụng khách sử dụng các tính năng của OpenCode: nhà cung cấp mô hình, tác tử, công cụ, quyền, plugin và máy chủ MCP. Việc có dùng được từng tích hợp hay không phụ thuộc vào cấu hình dịch vụ.
 - Khung iOS Simulator thử nghiệm hiển thị thiết bị bên cạnh cuộc trò chuyện: bạn có thể chọn thiết bị và phiên bản iOS, xem màn hình theo thời gian thực, chạm và vuốt. Tính năng này cần macOS, Xcode và môi trường chạy của trình mô phỏng. Quyền điều khiển của tác tử phải được bật riêng cho thiết bị đã chọn và chỉ hoạt động khi đã cấu hình tích hợp.
-- Các tính năng của Codeberth có giao diện tiếng Nga và tiếng Anh, hỗ trợ thao tác bằng bàn phím và có bố cục dành cho cửa sổ hẹp.
 
 **Trình mô phỏng bên cạnh cuộc trò chuyện.** Bên trái là phần thảo luận về việc kiểm tra thao tác cử chỉ trong dự án “Атлас”; bên phải là iPhone 17 đang chạy ứng dụng thử nghiệm. Phía trên màn hình thiết bị có nút “Trao quyền điều khiển cho tác tử”.
 
