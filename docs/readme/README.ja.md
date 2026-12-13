@@ -86,7 +86,10 @@ Atlas では2回リセットできます。確定せずに閉じれば回数は�
 
 ファイルを移動したり履歴を統合したりせずに整理できます。必要に応じて指示、目標、メモ、参照先を共有します。モデルとエージェントの設定は新規チャットにのみ適用され、戦略はチャットごとに変更できます。
 
-<img width="295" src="../images/chat-folders.png" alt="Atlas プロジェクトの画面とドキュメントのフォルダーを展開し、それぞれにチャットが3件ずつ表示されています。">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="ドキュメントフォルダーを作成し、インターフェースから検索ガイドのチャットを移動して、新しいフォルダーに節約戦略を設定します。">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

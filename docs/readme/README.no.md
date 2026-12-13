@@ -86,7 +86,10 @@ Atlas har to nullstillinger. Lukk vinduet uten å bekrefte for å beholde begge.
 
 Grupper samtaler uten å flytte filer eller slå sammen historikk. Del instruksjoner, mål, notater og lenker etter behov. Modell og agent gjelder nye samtaler. Strategien kan endres i hver samtale.
 
-<img width="295" src="../images/chat-folders.png" alt="Atlas-prosjektet med åpne mapper for grensesnitt og dokumentasjon, med tre samtaler i hver.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Opprett mappen Dokumentasjon, flytt samtalen om søkehjelp fra Grensesnitt og velg sparestrategien for den nye mappen.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

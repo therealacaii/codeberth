@@ -86,7 +86,10 @@ Codeberth — незалежна версія OpenCode Desktop. Працюйте
 
 Групуйте чати без переміщення файлів і злиття історій. За бажанням додайте інструкції, мету, нотатки й посилання. Модель і агент діють для нових чатів, стратегію можна змінити в чаті.
 
-<img width="295" src="../images/chat-folders.png" alt="Проєкт «Атлас»: у розгорнутих папках «Інтерфейс» і «Документація» по три чати.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Створення папки «Документація», перенесення чату «Довідка з пошуку» з «Інтерфейсу» й вибір економної стратегії для нової папки.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

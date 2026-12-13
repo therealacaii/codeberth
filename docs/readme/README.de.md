@@ -86,7 +86,10 @@ Atlas kann das Kontingent zweimal zurücksetzen. Schließe das Fenster ohne Best
 
 Gruppiere Chats im Projekt, ohne Dateien zu verschieben oder Verläufe zusammenzuführen. Teile bei Bedarf Regeln, Ziel, Notizen und Verweise. Modell und Agent gelten für neue Chats, die Strategie lässt sich im Chat ändern.
 
-<img width="295" src="../images/chat-folders.png" alt="Projekt Atlas mit den geöffneten Ordnern für Oberfläche und Dokumentation und je drei Chats.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Den Ordner Dokumentation anlegen, den Chat zur Suchhilfe aus Oberfläche verschieben und die sparsame Strategie für den neuen Ordner wählen.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

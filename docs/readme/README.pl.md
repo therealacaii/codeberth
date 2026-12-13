@@ -86,7 +86,10 @@ Atlas ma dwa dostępne resety. Zamknij okno bez potwierdzania, aby zachować oba
 
 Grupuj czaty bez przenoszenia plików i łączenia historii. Opcjonalnie udostępnij reguły, cel, notatki i odnośniki. Model i agent dotyczą nowych czatów. Strategię można zmienić w czacie.
 
-<img width="295" src="../images/chat-folders.png" alt="Projekt Atlas z rozwiniętymi folderami interfejsu i dokumentacji, po trzy czaty w każdym.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Utwórz folder Dokumentacja, przenieś czat o wyszukiwaniu z folderu Interfejs i wybierz strategię oszczędną dla nowego folderu.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

@@ -86,7 +86,10 @@ Atlas รีเซ็ตได้สองครั้ง ปิดหน้า�
 
 จัดกลุ่มแชตโดยไม่ย้ายไฟล์หรือรวมประวัติ เลือกแชร์คำแนะนำ เป้าหมาย บันทึก และลิงก์ได้ โมเดลและเอเจนต์ใช้กับแชตใหม่เท่านั้น แต่ละแชตเปลี่ยนกลยุทธ์ได้
 
-<img width="295" src="../images/chat-folders.png" alt="โปรเจกต์ Atlas เปิดโฟลเดอร์ส่วนติดต่อและเอกสาร แต่ละโฟลเดอร์มีสามแชต">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="สร้างโฟลเดอร์เอกสาร ย้ายแชตคู่มือการค้นหาจากโฟลเดอร์ส่วนติดต่อ แล้วเลือกกลยุทธ์ประหยัดสำหรับโฟลเดอร์ใหม่">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

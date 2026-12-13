@@ -145,13 +145,20 @@ You can use the last card manually. Automatic and agent-triggered resets each re
 
 ## One project, multiple workspaces
 
-In Projects, open the project menu → **New chat folder**. Drag related chats into Interface and Documentation. A collapsed group still signals when a chat needs your input. Open two chats side by side or restore archived conversations from the folder menu. Files and Git branches stay put.
+In Atlas, the search guide sits alongside interface tasks. Move it into a new folder and give that folder its own subscription strategy.
 
-<img width="295" src="../images/chat-folders.png" alt="Atlas project: three catalog chats in Interface, and a search guide, glossary and getting started chat in Documentation.">
+1. In Projects, open the Atlas menu → **New chat folder**. Enter “Documentation” and choose Save.
+2. Drag Search guide from Interface onto Documentation. Alternatively, open the chat menu → **Move to folder** → Documentation. Files and Git branches stay put.
+3. In the Documentation menu, open **Folder settings**. Expand “Model · Agent · Strategy”, choose Economy and save. Interface still inherits the project strategy.
+
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Create Documentation, move Search guide from Interface and choose Economy for the new folder.">
+</picture>
 
 Folders only group chats until you opt in. In folder settings, set a goal like “Update search help”, add a rule like “Use sentence case” and pin a glossary path. Select “Empty searches show all books” in a reply and save it to folder memory. Enabled instructions and notes accompany subsequent requests. Ask the agent to read the glossary when needed. Conversations keep separate histories.
 
-Keep the project strategy for Interface, choose Economy for Documentation and override it in one chat. Agent and model defaults apply only to new chats created from the folder menu. [Inheritance, moves and deletion](../guide.en.md#folders)
+To use the project strategy again, select the inherited setting and save. Individual chats can override the folder strategy. Agent and model defaults apply only to new chats created from the folder menu. [Inheritance, moves and deletion](../guide.en.md#folders)
 
 <a name="migration"></a>
 

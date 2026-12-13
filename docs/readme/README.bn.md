@@ -86,7 +86,10 @@ Atlas-এর দুটি রিসেট আছে। কোনোটি ব্
 
 ফাইল না সরিয়ে বা ইতিহাস না মিশিয়ে চ্যাট সাজান। চাইলে নির্দেশনা, লক্ষ্য, নোট ও লিংক ভাগ করুন। মডেল ও এজেন্ট নতুন চ্যাটে প্রযোজ্য। প্রতি চ্যাটে কৌশল বদলানো যায়।
 
-<img width="295" src="../images/chat-folders.png" alt="Atlas প্রকল্পে ইন্টারফেস ও ডকুমেন্টেশনের দুটি খোলা ফোল্ডারে তিনটি করে চ্যাট।">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="ডকুমেন্টেশন ফোল্ডার তৈরি করে ইন্টারফেস থেকে অনুসন্ধানের নির্দেশিকা চ্যাটটি সরিয়ে নতুন ফোল্ডারের জন্য সাশ্রয়ী কৌশল বেছে নেওয়া।">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

@@ -86,7 +86,10 @@ Atlas dispone di due ripristini. Chiudi la finestra senza confermare per conserv
 
 Raggruppa le chat senza spostare file né unire cronologie. Puoi condividere istruzioni, obiettivo, note e riferimenti. Modello e agente valgono per le nuove chat. Ogni chat può cambiare strategia.
 
-<img width="295" src="../images/chat-folders.png" alt="Progetto Atlas con le cartelle Interfaccia e Documentazione aperte, ciascuna con tre chat.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Crea la cartella Documentazione, sposta la chat sulla guida alla ricerca da Interfaccia e scegli la strategia economica per la nuova cartella.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

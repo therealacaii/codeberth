@@ -86,7 +86,10 @@ Codeberth إصدار مستقل من OpenCode Desktop. اعمل مع مساعد 
 
 جمّع المحادثات دون نقل الملفات أو دمج السجلات. شارك التعليمات والهدف والملاحظات والروابط اختياريًا. ينطبق النموذج والمساعد على المحادثات الجديدة، ويمكن تغيير الاستراتيجية لكل محادثة.
 
-<img width="295" src="../images/chat-folders.png" alt="مشروع Atlas وفيه مجلدان مفتوحان للواجهة والوثائق، في كل منهما ثلاث محادثات.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="إنشاء مجلد الوثائق ونقل محادثة دليل البحث من مجلد الواجهة واختيار الاستراتيجية الاقتصادية للمجلد الجديد.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

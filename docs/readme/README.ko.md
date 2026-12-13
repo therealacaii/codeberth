@@ -86,7 +86,10 @@ Atlas는 두 번 초기화할 수 있습니다. 확인하지 않고 닫으면 �
 
 파일 이동이나 기록 병합 없이 채팅을 정리하세요. 필요하면 지침, 목표, 메모, 링크를 공유하세요. 모델과 에이전트는 새 채팅에만 적용되며 전략은 채팅별로 바꿀 수 있습니다.
 
-<img width="295" src="../images/chat-folders.png" alt="Atlas 프로젝트의 인터페이스와 문서 폴더가 펼쳐져 있으며 각각 채팅이 세 개씩 있습니다.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="문서 폴더를 만들고 인터페이스 폴더에서 검색 가이드 채팅을 옮긴 다음 새 폴더에 절약 전략을 설정합니다.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

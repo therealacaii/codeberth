@@ -86,7 +86,10 @@ O Atlas tem duas redefinições. Feche a janela sem confirmar para não gastar n
 
 Agrupe chats sem mover arquivos nem misturar históricos. Compartilhe instruções, objetivo, notas e referências se quiser. Modelo e agente só valem para novos chats. Cada chat pode ter sua estratégia.
 
-<img width="295" src="../images/chat-folders.png" alt="Projeto Atlas com as pastas Interface e Documentação abertas, cada uma com três chats.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Crie a pasta Documentação, mova o chat Guia de busca da pasta Interface e escolha a estratégia econômica para a nova pasta.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

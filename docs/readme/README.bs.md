@@ -86,7 +86,10 @@ Atlas ima dvije obnove. Prozor možete zatvoriti bez potvrde i sačuvati obje.
 
 Grupišite razgovore bez premještanja datoteka ili spajanja historije. Po želji podijelite upute, cilj, bilješke i veze. Model i agent vrijede za nove razgovore. Strategiju možete promijeniti u razgovoru.
 
-<img width="295" src="../images/chat-folders.png" alt="Projekat Atlas s otvorenim mapama za interfejs i dokumentaciju, po tri razgovora u svakoj.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Kreiranje mape Dokumentacija, premještanje razgovora o pretrazi iz mape Interfejs i odabir štedljive strategije za novu mapu.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

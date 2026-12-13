@@ -86,7 +86,10 @@ Atlas 有两次重置机会。直接关闭窗口而不确认，不会消耗次�
 
 整理聊天不会移动文件或合并历史。可以选择共享指令、目标、笔记和参考链接。模型和智能体设置仅适用于新聊天，策略可在单个聊天中更改。
 
-<img width="295" src="../images/chat-folders.png" alt="Atlas 项目已展开界面和文档两个文件夹，每个文件夹中各有三个聊天。">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="创建文档文件夹，从界面文件夹移入搜索指南聊天，并为新文件夹选择节省策略。">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

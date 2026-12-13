@@ -86,7 +86,10 @@ Atlas 有兩次重設機會。直接關閉視窗而不確認，不會消耗次�
 
 整理聊天不會移動檔案或合併歷史紀錄。可以選擇共用指示、目標、筆記和參考連結。模型和代理程式設定只適用於新聊天，每個聊天都能變更策略。
 
-<img width="295" src="../images/chat-folders.png" alt="Atlas 專案已展開介面和文件兩個資料夾，每個資料夾各有三個聊天。">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="建立文件資料夾，從介面資料夾移入搜尋指南對話，並為新資料夾選擇節省策略。">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

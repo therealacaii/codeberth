@@ -86,7 +86,10 @@ Atlas tiene dos restablecimientos. Cierra la ventana sin confirmar para conserva
 
 Agrupa chats sin mover archivos ni fusionar historiales. Comparte instrucciones, objetivo, notas y referencias si lo deseas. El modelo y el agente se aplican a chats nuevos. Cada chat puede tener su propia estrategia.
 
-<img width="295" src="../images/chat-folders.png" alt="Proyecto Atlas con dos carpetas abiertas, Interfaz y Documentación, con tres chats en cada una.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Crea la carpeta Documentación, mueve el chat de ayuda sobre la búsqueda desde Interfaz y elige la estrategia de ahorro para la nueva carpeta.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

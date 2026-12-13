@@ -86,7 +86,10 @@ Atlas har to nulstillinger. Luk vinduet uden at bekræfte for at beholde begge.
 
 Gruppér chats uden at flytte filer eller flette historik. Del eventuelt instruktioner, mål, noter og links. Model og agent gælder nye chats. Strategien kan ændres i hver chat.
 
-<img width="295" src="../images/chat-folders.png" alt="Projektet Atlas med to åbne mapper til brugerflade og dokumentation med tre chats i hver.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Opret mappen Dokumentation, flyt søgevejledningen fra Brugerflade, og vælg den økonomiske strategi for den nye mappe.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

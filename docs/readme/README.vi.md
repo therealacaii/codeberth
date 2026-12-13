@@ -86,7 +86,10 @@ Atlas có hai lượt đặt lại. Đóng cửa sổ mà không xác nhận đ�
 
 Nhóm các cuộc trò chuyện mà không di chuyển tệp hay gộp lịch sử. Tùy chọn chia sẻ hướng dẫn, mục tiêu, ghi chú và liên kết. Mô hình và tác nhân chỉ áp dụng cho cuộc trò chuyện mới. Có thể đổi chiến lược cho từng cuộc trò chuyện.
 
-<img width="295" src="../images/chat-folders.png" alt="Dự án Atlas có hai thư mục Giao diện và Tài liệu đang mở, mỗi thư mục có ba cuộc trò chuyện.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Tạo thư mục Tài liệu, chuyển cuộc trò chuyện về hướng dẫn tìm kiếm từ Giao diện và chọn chiến lược tiết kiệm cho thư mục mới.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

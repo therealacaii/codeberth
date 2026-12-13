@@ -86,7 +86,10 @@ Atlas’ın iki sıfırlama hakkı var. Onaylamadan kapatırsanız iki hak da ko
 
 Dosyaları taşımadan ve geçmişleri birleştirmeden sohbetleri gruplayın. İsterseniz talimatları, hedefi, notları ve bağlantıları paylaşın. Model ve ajan yeni sohbetler içindir. Strateji sohbet içinde değişebilir.
 
-<img width="295" src="../images/chat-folders.png" alt="Atlas projesinde Arayüz ve Belgeler klasörleri açık, her birinde üç sohbet var.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Belgeler klasörünü oluşturun, arama kılavuzu sohbetini Arayüz klasöründen taşıyın ve yeni klasör için tasarruf stratejisini seçin.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 

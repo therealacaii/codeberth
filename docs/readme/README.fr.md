@@ -86,7 +86,10 @@ Atlas dispose de deux réinitialisations. Fermez la fenêtre sans confirmer pour
 
 Regroupez les discussions sans déplacer les fichiers ni fusionner les historiques. Partagez au besoin consignes, objectif, notes et références. Le modèle et l’agent concernent les nouvelles discussions. Chacune peut avoir sa stratégie.
 
-<img width="295" src="../images/chat-folders.png" alt="Projet Atlas avec deux dossiers ouverts, Interface et Documentation, contenant chacun trois discussions.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
+  <img width="295" src="../images/chat-folders.png" alt="Créer le dossier Documentation, y déplacer la discussion sur l’aide à la recherche depuis Interface et choisir la stratégie économique pour le nouveau dossier.">
+</picture>
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
