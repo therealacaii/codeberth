@@ -14,13 +14,19 @@ Codeberth는 OpenCode Desktop의 독립 포크입니다. 두 채팅에 초안을
 
 [Русский](../../README.md) · [English](README.en.md) · 한국어 · [모든 언어](README.md)
 
-![하나의 창에 나란히 열린, 메시지 수신 대상과 초안이 서로 다른 두 Codeberth 세션](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="하나의 창에 나란히 열린, 메시지 수신 대상과 초안이 서로 다른 두 Codeberth 세션">
+</picture>
 
 [구독 및 한도](#limits) · [채팅 폴더](#folders) · [기능](#features) · [설치 및 첫 실행](#start) · [문서](#docs)
 
 한 세션에서는 검색 기능을 수정하고, 다른 세션에서는 라우트를 점검합니다. 두 세션을 나란히 열어 각각의 초안을 남겨 두고, 현재 세션을 벗어나지 않고도 옆 작업의 PR을 확인할 수 있습니다.
 
-![‘아틀라스’ 프로젝트의 기본 작업 옆에 열린, 빈 검색어에 관한 추가 질문](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="‘아틀라스’ 프로젝트의 기본 작업 옆에 열린, 빈 검색어에 관한 추가 질문">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — 파일을 첨부하거나 네트워크 오류 후 재시도하거나 별도 채팅에서 이어가세요. 초안은 옆 채팅에 남습니다.
 
@@ -30,7 +36,10 @@ Codeberth는 OpenCode Desktop의 독립 포크입니다. 두 채팅에 초안을
 
 답변 시작 전에 한도 때문에 거절된 경우에만 적용됩니다. 대기 시간이 알려져 있어야 합니다(기본 최대 15분). 카드는 Codex와 GLM에서만 계정당 24시간에 한 장까지 사용하며, 실제 사용은 모의 환경에서만 검증했습니다.
 
-<img width="545" src="../images/subscription-strategies.png" alt="모든 프로젝트에 균형 전략을 적용하고 초기화를 꺼 둔 상태입니다. 사용할 수 없거나 허용되지 않은 작업은 건너뜁니다.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="모든 프로젝트에 균형 전략을 적용하고 초기화를 꺼 둔 상태입니다. 사용할 수 없거나 허용되지 않은 작업은 건너뜁니다.">
+</picture>
 
 - **절약**: 무료 모델 → 다른 구독 → 대기 → 초기화
 - **균형**: 다른 구독 → 무료 모델 → 초기화 → 대기

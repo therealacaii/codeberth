@@ -14,13 +14,19 @@ Codeberth 是 OpenCode Desktop 的独立分支。在同一窗口与 AI 并行处
 
 [Русский](../../README.md) · [English](README.en.md) · 简体中文 · [所有语言](README.md)
 
-![同一窗口中的两个独立 Codeberth 会话，各有自己的消息接收方和草稿](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="同一窗口中的两个独立 Codeberth 会话，各有自己的消息接收方和草稿">
+</picture>
 
 [订阅与限额](#limits) · [聊天文件夹](#folders) · [功能](#features) · [安装与首次启动](#start) · [文档](#docs)
 
 一个会话修改搜索功能，另一个会话检查路由。把它们并排打开，各自保留草稿，还能在不离开当前会话的情况下查看另一项任务的 PR。
 
-![在“阿特拉斯”项目的主任务旁，通过侧边对话追问空搜索查询的问题](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="在“阿特拉斯”项目的主任务旁，通过侧边对话追问空搜索查询的问题">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — 可添加附件、在网络出错后重试或转为独立会话。草稿保留在侧边聊天中。
 
@@ -30,7 +36,10 @@ Codeberth 是 OpenCode Desktop 的独立分支。在同一窗口与 AI 并行处
 
 仅适用于开始回答前因额度不足而被拒绝的请求。等待时长须已知，默认最多 15 分钟。仅 Codex 和 GLM 支持重置卡，每个账号 24 小时内限用一张。用卡流程仅在模拟环境中验证。
 
-<img width="545" src="../images/subscription-strategies.png" alt="所有项目均使用均衡策略，重置已关闭。不可用或未经允许的操作会被跳过。">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="所有项目均使用均衡策略，重置已关闭。不可用或未经允许的操作会被跳过。">
+</picture>
 
 - **节约**: 免费模型 → 其他订阅 → 等待 → 重置
 - **均衡**: 其他订阅 → 免费模型 → 重置 → 等待

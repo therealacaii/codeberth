@@ -14,13 +14,19 @@ Codeberth は OpenCode Desktop の独立した派生版です。AI と並行し�
 
 [Русский](../../README.md) · [English](README.en.md) · 日本語 · [すべての言語](README.md)
 
-![1つのウィンドウに並ぶ、送信先と下書きがそれぞれ異なる2つの独立したCodeberthセッション](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="1つのウィンドウに並ぶ、送信先と下書きがそれぞれ異なる2つの独立したCodeberthセッション">
+</picture>
 
 [サブスクリプションと上限](#limits) · [チャットフォルダー](#folders) · [機能](#features) · [インストールと初回起動](#start) · [ドキュメント](#docs)
 
 片方のセッションでは検索機能を変更し、もう片方ではルートを確認する。2つを並べて開き、それぞれに下書きを残したまま、今のセッションを離れずに隣のタスクのPRを確認できます。
 
-![プロジェクト「アトラス」で、メインのタスクの隣に表示された空の検索クエリに関する追加質問](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="プロジェクト「アトラス」で、メインのタスクの隣に表示された空の検索クエリに関する追加質問">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — ファイルの添付、通信障害後の再試行、別のチャットでの続行が可能です。下書きはサイドチャットに残ります。
 
@@ -30,7 +36,10 @@ Codeberth は OpenCode Desktop の独立した派生版です。AI と並行し�
 
 回答開始前に利用枠の不足で拒否された場合のみ対象です。待機には既知の時間が必要です（初期上限15分）。カードは Codex と GLM のみで、1アカウントにつき24時間に1枚まで。使用の検証はシミュレーションのみです。
 
-<img width="545" src="../images/subscription-strategies.png" alt="全プロジェクトにバランス戦略を適用し、リセットは無効。利用できない操作や許可されていない操作はスキップされます。">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="全プロジェクトにバランス戦略を適用し、リセットは無効。利用できない操作や許可されていない操作はスキップされます。">
+</picture>
 
 - **節約**: 無料モデル → 別の契約 → 待機 → リセット
 - **バランス**: 別の契約 → 無料モデル → リセット → 待機

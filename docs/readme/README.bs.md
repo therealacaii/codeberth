@@ -14,13 +14,19 @@ Kad se kvota iscrpi, kompatibilan model može nastaviti rad. Odredite kada promi
 
 [Русский](../../README.md) · [English](README.en.md) · Bosanski · [Svi jezici](README.md)
 
-![Dvije nezavisne sesije Codebertha s različitim primaocima i nacrtima u istom prozoru](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="Dvije nezavisne sesije Codebertha s različitim primaocima i nacrtima u istom prozoru">
+</picture>
 
 [Pretplate i ograničenja](#limits) · [Mape razgovora](#folders) · [Mogućnosti](#features) · [Instalacija i prvo pokretanje](#start) · [Dokumentacija](#docs)
 
 U jednoj sesiji mijenjate pretragu, a u drugoj provjeravate rute: otvorite ih jednu pored druge, u svakoj ostavite zaseban nacrt i pogledajte PR susjednog zadatka ne napuštajući trenutni.
 
-![Bočno pojašnjenje o praznom upitu za pretragu pored glavnog zadatka u projektu „Atlas“](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="Bočno pojašnjenje o praznom upitu za pretragu pored glavnog zadatka u projektu „Atlas“">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — Priložite datoteke, pokušajte ponovo nakon mrežne greške ili nastavite u zasebnom razgovoru. Nacrt ostaje sa strane.
 
@@ -30,7 +36,10 @@ U jednoj sesiji mijenjate pretragu, a u drugoj provjeravate rute: otvorite ih je
 
 Samo pri odbijanju zbog kvote prije početka odgovora. Čekanje traži poznat rok (zadano do 15 min). Kartice samo za Codex i GLM, jedna po računu u 24 sata. Korištenje je samo simulirano.
 
-<img width="545" src="../images/subscription-strategies.png" alt="Uravnotežena strategija za sve projekte s isključenom obnovom. Nedostupne ili nedozvoljene radnje se preskaču.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="Uravnotežena strategija za sve projekte s isključenom obnovom. Nedostupne ili nedozvoljene radnje se preskaču.">
+</picture>
 
 - **Štedljiva**: Besplatan model → Pretplata → Čekanje → Obnova
 - **Uravnotežena**: Pretplata → Besplatan model → Obnova → Čekanje

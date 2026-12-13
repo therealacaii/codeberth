@@ -14,13 +14,19 @@ Kota biterse uyumlu bir model devam edebilir. Ne zaman geçiş yapılacağını,
 
 [Русский](../../README.md) · [English](README.en.md) · Türkçe · [Tüm diller](README.md)
 
-![Aynı pencerede farklı alıcıları ve taslakları olan iki bağımsız Codeberth oturumu](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="Aynı pencerede farklı alıcıları ve taslakları olan iki bağımsız Codeberth oturumu">
+</picture>
 
 [Abonelikler ve sınırlar](#limits) · [Sohbet klasörleri](#folders) · [Özellikler](#features) · [Kurulum ve ilk çalıştırma](#start) · [Belgeler](#docs)
 
 Bir oturumda arama özelliğini değiştirirken diğerinde rotaları kontrol edin: oturumları yan yana açın, her birinde ayrı bir taslak bırakın ve mevcut oturumdan çıkmadan diğer görevin PR’ına bakın.
 
-![“Atlas” projesinde ana görevin yanında boş arama sorgusuna ilişkin bir yan sohbet](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="“Atlas” projesinde ana görevin yanında boş arama sorgusuna ilişkin bir yan sohbet">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — Dosya ekleyin, ağ hatasından sonra yeniden deneyin veya ayrı sohbette devam edin. Taslak yan panelde kalır.
 
@@ -30,7 +36,10 @@ Bir oturumda arama özelliğini değiştirirken diğerinde rotaları kontrol edi
 
 Yalnızca yanıt başlamadan önceki kota reddinde. Bekleme için süre bilinmelidir (varsayılan en çok 15 dk). Kartlar sadece Codex ve GLM için, hesap başına 24 saatte bir. Kart kullanımı yalnızca simülasyonda denendi.
 
-<img width="545" src="../images/subscription-strategies.png" alt="Tüm projelerde dengeli strateji seçili ve sıfırlamalar kapalı. Kullanılamayan veya izin verilmeyen işlemler atlanır.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="Tüm projelerde dengeli strateji seçili ve sıfırlamalar kapalı. Kullanılamayan veya izin verilmeyen işlemler atlanır.">
+</picture>
 
 - **Ekonomik**: Ücretsiz model → Abonelik → Bekleme → Sıfırlama
 - **Dengeli**: Abonelik → Ücretsiz model → Sıfırlama → Bekleme

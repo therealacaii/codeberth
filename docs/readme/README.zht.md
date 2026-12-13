@@ -14,13 +14,19 @@ Codeberth 是 OpenCode Desktop 的獨立分支。在同一視窗與 AI 同時處
 
 [Русский](../../README.md) · [English](README.en.md) · 繁體中文 · [所有語言](README.md)
 
-![同一個視窗中並排顯示兩個獨立的 Codeberth 工作階段，各有不同的訊息接收對象與草稿](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="同一個視窗中並排顯示兩個獨立的 Codeberth 工作階段，各有不同的訊息接收對象與草稿">
+</picture>
 
 [訂閱與用量限制](#limits) · [聊天資料夾](#folders) · [功能](#features) · [安裝與首次啟動](#start) · [文件](#docs)
 
 一個工作階段在修改搜尋功能，另一個在檢查路由：把兩者並排開啟，各自保留草稿，不必離開目前的工作階段，就能查看隔壁任務的 PR。
 
-![「阿特拉斯」專案中，針對空白搜尋查詢的側邊追問顯示在主要任務旁](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="「阿特拉斯」專案中，針對空白搜尋查詢的側邊追問顯示在主要任務旁">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — 可附加檔案、在網路錯誤後重試或轉為獨立工作階段。草稿會留在側邊聊天中。
 
@@ -30,7 +36,10 @@ Codeberth 是 OpenCode Desktop 的獨立分支。在同一視窗與 AI 同時處
 
 僅適用於開始回答前因額度不足而被拒絕的請求。等候時間必須已知，預設最多 15 分鐘。僅 Codex 和 GLM 支援重設卡，每個帳號 24 小時內限用一張。用卡流程僅在模擬環境中驗證。
 
-<img width="545" src="../images/subscription-strategies.png" alt="所有專案均使用平衡策略，重設已關閉。系統會略過無法使用或未授權的操作。">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="所有專案均使用平衡策略，重設已關閉。系統會略過無法使用或未授權的操作。">
+</picture>
 
 - **節省**: 免費模型 → 其他訂閱 → 等候 → 重設
 - **平衡**: 其他訂閱 → 免費模型 → 重設 → 等候

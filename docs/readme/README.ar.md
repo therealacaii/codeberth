@@ -14,13 +14,19 @@ Codeberth إصدار مستقل من OpenCode Desktop. اعمل مع مساعد 
 
 [Русский](../../README.md) · [English](README.en.md) · العربية · [كل اللغات](README.md)
 
-![جلستان مستقلتان في Codeberth، لكل منهما جهة تلقٍّ ومسودة مختلفتان، في نافذة واحدة](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="جلستان مستقلتان في Codeberth، لكل منهما جهة تلقٍّ ومسودة مختلفتان، في نافذة واحدة">
+</picture>
 
 [الاشتراكات والحدود](#limits) · [مجلدات المحادثات](#folders) · [الميزات](#features) · [التثبيت والتشغيل الأول](#start) · [الوثائق](#docs)
 
 في إحدى الجلستين تعدّل البحث، وفي الأخرى تراجع المسارات: افتحهما جنبًا إلى جنب، واترك لكل منهما مسودتها، واطّلع على طلب السحب (PR) للمهمة المجاورة من دون مغادرة الجلسة الحالية.
 
-![استفسار جانبي عن استعلام بحث فارغ بجوار المهمة الرئيسية في مشروع «أطلس»](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="استفسار جانبي عن استعلام بحث فارغ بجوار المهمة الرئيسية في مشروع «أطلس»">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — أرفق ملفات أو أعد المحاولة بعد انقطاع الشبكة أو تابع في محادثة مستقلة. تبقى المسودة في المحادثة الجانبية.
 
@@ -30,7 +36,10 @@ Codeberth إصدار مستقل من OpenCode Desktop. اعمل مع مساعد 
 
 فقط عند رفض الطلب بسبب الحصة قبل بدء الإجابة. يتطلب الانتظار مدة معلومة (حتى 15 دقيقة افتراضيًا). البطاقات متاحة فقط لـ Codex وGLM، بحد بطاقة لكل حساب خلال 24 ساعة. اختُبر الاستخدام بالمحاكاة فقط.
 
-<img width="545" src="../images/subscription-strategies.png" alt="الاستراتيجية المتوازنة لكل المشاريع مع تعطيل إعادة الضبط. يتخطى Codeberth الإجراءات غير المتاحة أو غير المسموح بها.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="الاستراتيجية المتوازنة لكل المشاريع مع تعطيل إعادة الضبط. يتخطى Codeberth الإجراءات غير المتاحة أو غير المسموح بها.">
+</picture>
 
 - **اقتصادية**: نموذج مجاني ← اشتراك ← انتظار ← إعادة ضبط
 - **متوازنة**: اشتراك ← نموذج مجاني ← إعادة ضبط ← انتظار

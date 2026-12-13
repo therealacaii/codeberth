@@ -14,13 +14,19 @@ Po wyczerpaniu limitu pracę może przejąć zgodny model. Ustal, kiedy zmienić
 
 [Русский](../../README.md) · [English](README.en.md) · Polski · [Wszystkie języki](README.md)
 
-![Dwie niezależne sesje Codeberth z różnymi adresatami i szkicami w jednym oknie](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="Dwie niezależne sesje Codeberth z różnymi adresatami i szkicami w jednym oknie">
+</picture>
 
 [Subskrypcje i limity](#limits) · [Foldery czatów](#folders) · [Funkcje](#features) · [Instalacja i pierwsze uruchomienie](#start) · [Dokumentacja](#docs)
 
 W jednej sesji zmieniasz wyszukiwanie, w drugiej sprawdzasz trasy: otwórz je obok siebie, zostaw w każdej osobny szkic i zajrzyj do PR-a sąsiedniego zadania bez opuszczania bieżącej sesji.
 
-![Poboczne pytanie o puste zapytanie wyszukiwania obok głównego zadania w projekcie „Atlas”](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="Poboczne pytanie o puste zapytanie wyszukiwania obok głównego zadania w projekcie „Atlas”">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — Dodaj pliki, ponów po błędzie sieci lub kontynuuj w osobnym czacie. Szkic zostaje w panelu bocznym.
 
@@ -30,7 +36,10 @@ W jednej sesji zmieniasz wyszukiwanie, w drugiej sprawdzasz trasy: otwórz je ob
 
 Tylko przy odmowie z powodu limitu przed rozpoczęciem odpowiedzi. Czekanie wymaga znanego terminu (domyślnie do 15 min). Karty tylko dla Codex i GLM, jedna na konto w ciągu 24 godzin. Użycie sprawdzono tylko w symulacji.
 
-<img width="545" src="../images/subscription-strategies.png" alt="Strategia zrównoważona dla wszystkich projektów z wyłączonym resetowaniem. Niedostępne i niedozwolone działania są pomijane.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="Strategia zrównoważona dla wszystkich projektów z wyłączonym resetowaniem. Niedostępne i niedozwolone działania są pomijane.">
+</picture>
 
 - **Oszczędna**: Darmowy model → Subskrypcja → Czekanie → Reset
 - **Zrównoważona**: Subskrypcja → Darmowy model → Reset → Czekanie

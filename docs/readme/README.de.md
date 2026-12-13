@@ -14,13 +14,19 @@ Bei erschöpftem Kontingent kann ein passendes Modell übernehmen. Du bestimmst 
 
 [Русский](../../README.md) · [English](README.en.md) · Deutsch · [Alle Sprachen](README.md)
 
-![Zwei unabhängige Codeberth-Sitzungen mit unterschiedlichen Empfängern und Entwürfen in einem Fenster](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="Zwei unabhängige Codeberth-Sitzungen mit unterschiedlichen Empfängern und Entwürfen in einem Fenster">
+</picture>
 
 [Abos und Limits](#limits) · [Chatordner](#folders) · [Funktionen](#features) · [Installation und erster Start](#start) · [Dokumentation](#docs)
 
 In einer Sitzung wird die Suche geändert, in der anderen werden die Routen geprüft. Öffne beide nebeneinander, behalte für jede einen eigenen Entwurf und sieh dir den PR der anderen Aufgabe an, ohne die aktuelle Sitzung zu verlassen.
 
-![Seitliche Rückfrage zu einer leeren Suchanfrage neben der Hauptaufgabe im Projekt „Atlas“](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="Seitliche Rückfrage zu einer leeren Suchanfrage neben der Hauptaufgabe im Projekt „Atlas“">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — Dateien anhängen, nach einem Netzfehler erneut versuchen oder in einem eigenen Chat fortfahren. Der Entwurf bleibt im Seitenchat.
 
@@ -30,7 +36,10 @@ In einer Sitzung wird die Suche geändert, in der anderen werden die Routen gepr
 
 Nur bei bestätigtem Quotenfehler vor Antwortbeginn. Warten setzt eine bekannte Frist voraus (Standard: höchstens 15 Minuten). Karten nur für Codex und GLM, höchstens eine pro Konto in 24 Stunden. Einlösungen wurden nur simuliert.
 
-<img width="545" src="../images/subscription-strategies.png" alt="Ausgewogene Strategie für alle Projekte, Zurücksetzen deaktiviert. Nicht verfügbare oder nicht erlaubte Aktionen werden übersprungen.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="Ausgewogene Strategie für alle Projekte, Zurücksetzen deaktiviert. Nicht verfügbare oder nicht erlaubte Aktionen werden übersprungen.">
+</picture>
 
 - **Sparsam**: Gratis-Modell → Abo → Warten → Reset
 - **Ausgewogen**: Abo → Gratis-Modell → Reset → Warten

@@ -14,13 +14,19 @@ Når kvoten er brukt opp, kan en kompatibel modell overta. Velg når du vil bytt
 
 [Русский](../../README.md) · [English](README.en.md) · Norsk · [Alle språk](README.md)
 
-![To uavhengige Codeberth-økter med ulike mottakere og utkast i samme vindu](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="To uavhengige Codeberth-økter med ulike mottakere og utkast i samme vindu">
+</picture>
 
 [Abonnementer og grenser](#limits) · [Samtalemapper](#folders) · [Funksjoner](#features) · [Installasjon og første oppstart](#start) · [Dokumentasjon](#docs)
 
 I den ene økten endrer du søket, i den andre sjekker du rutene. Åpne dem side om side, behold et eget utkast i hver, og se PR-en for den andre oppgaven uten å forlate den du jobber med.
 
-![Sidesamtale om et tomt søk ved siden av hovedoppgaven i prosjektet «Atlas»](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="Sidesamtale om et tomt søk ved siden av hovedoppgaven i prosjektet «Atlas»">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — Legg ved filer, prøv på nytt etter nettverksfeil eller fortsett i en egen samtale. Utkastet blir i sidepanelet.
 
@@ -30,7 +36,10 @@ I den ene økten endrer du søket, i den andre sjekker du rutene. Åpne dem side
 
 Bare ved kvoteavslag før svaret starter. Ventetiden må være kjent (som standard maks. 15 min). Kort bare for Codex og GLM, ett per konto på 24 timer. Innløsning er bare simulert.
 
-<img width="545" src="../images/subscription-strategies.png" alt="Balansert strategi for alle prosjekter med nullstilling slått av. Utilgjengelige eller ikke tillatte handlinger hoppes over.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="Balansert strategi for alle prosjekter med nullstilling slått av. Utilgjengelige eller ikke tillatte handlinger hoppes over.">
+</picture>
 
 - **Økonomisk**: Gratis modell → Abonnement → Vent → Nullstill
 - **Balansert**: Abonnement → Gratis modell → Nullstill → Vent

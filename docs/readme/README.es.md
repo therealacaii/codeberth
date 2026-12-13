@@ -14,13 +14,19 @@ Si se agota la cuota, un modelo compatible puede continuar. Decide cuándo cambi
 
 [Русский](../../README.md) · [English](README.en.md) · Español · [Todos los idiomas](README.md)
 
-![Dos sesiones independientes de Codeberth con distintos destinatarios y borradores en una misma ventana](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="Dos sesiones independientes de Codeberth con distintos destinatarios y borradores en una misma ventana">
+</picture>
 
 [Suscripciones y límites](#limits) · [Carpetas de chats](#folders) · [Funciones](#features) · [Instalación y primer inicio](#start) · [Documentación](#docs)
 
 Una sesión modifica la búsqueda y la otra comprueba las rutas: ábrelas en paralelo, deja un borrador en cada una y consulta el PR de la otra tarea sin salir de la sesión actual.
 
-![Consulta lateral sobre una búsqueda vacía junto a la tarea principal del proyecto «Atlas»](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="Consulta lateral sobre una búsqueda vacía junto a la tarea principal del proyecto «Atlas»">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — Adjunta archivos, reintenta tras un fallo de red o continúa en otro chat. El borrador queda en el panel lateral.
 
@@ -30,7 +36,10 @@ Una sesión modifica la búsqueda y la otra comprueba las rutas: ábrelas en par
 
 Solo ante un rechazo por cuota antes de empezar la respuesta. La espera exige un plazo conocido (máximo inicial de 15 min). Tarjetas solo para Codex y GLM, una por cuenta cada 24 h. El canje solo se ha simulado.
 
-<img width="545" src="../images/subscription-strategies.png" alt="Estrategia equilibrada para todos los proyectos, con los restablecimientos desactivados. Se omiten las acciones no disponibles o no autorizadas.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="Estrategia equilibrada para todos los proyectos, con los restablecimientos desactivados. Se omiten las acciones no disponibles o no autorizadas.">
+</picture>
 
 - **Ahorro**: Modelo gratuito → Suscripción → Espera → Restablecimiento
 - **Equilibrada**: Suscripción → Modelo gratuito → Restablecimiento → Espera

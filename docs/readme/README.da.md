@@ -14,13 +14,19 @@ Når kvoten er brugt, kan en kompatibel model tage over. Vælg, hvornår der ska
 
 [Русский](../../README.md) · [English](README.en.md) · Dansk · [Alle sprog](README.md)
 
-![To uafhængige Codeberth-sessioner med forskellige modtagere og kladder i samme vindue](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="To uafhængige Codeberth-sessioner med forskellige modtagere og kladder i samme vindue">
+</picture>
 
 [Abonnementer og grænser](#limits) · [Chatmapper](#folders) · [Funktioner](#features) · [Installation og første opstart](#start) · [Dokumentation](#docs)
 
 Den ene session ændrer søgningen, den anden tjekker ruterne: Åbn dem side om side, behold en kladde i hver, og se den anden opgaves PR uden at forlade den aktuelle opgave.
 
-![Opfølgende spørgsmål i en sidechat om en tom søgeforespørgsel ved siden af hovedopgaven i projektet »Atlas«](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="Opfølgende spørgsmål i en sidechat om en tom søgeforespørgsel ved siden af hovedopgaven i projektet »Atlas«">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — Vedhæft filer, prøv igen efter en netværksfejl eller fortsæt i en separat chat. Udkastet bliver i sidepanelet.
 
@@ -30,7 +36,10 @@ Den ene session ændrer søgningen, den anden tjekker ruterne: Åbn dem side om 
 
 Kun ved afvisning på grund af kvote før svaret starter. Ventetiden skal være kendt (som standard højst 15 min.). Kort kun til Codex og GLM, ét pr. konto på 24 timer. Indløsning er kun simuleret.
 
-<img width="545" src="../images/subscription-strategies.png" alt="Balanceret strategi for alle projekter med nulstilling slået fra. Utilgængelige og ikke-tilladte handlinger springes over.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="Balanceret strategi for alle projekter med nulstilling slået fra. Utilgængelige og ikke-tilladte handlinger springes over.">
+</picture>
 
 - **Økonomisk**: Gratis model → Abonnement → Vent → Nulstil
 - **Balanceret**: Abonnement → Gratis model → Nulstil → Vent

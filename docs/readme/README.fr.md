@@ -14,13 +14,19 @@ Si le quota est épuisé, un modèle compatible peut prendre le relais. Choisiss
 
 [Русский](../../README.md) · [English](README.en.md) · Français · [Toutes les langues](README.md)
 
-![Deux sessions Codeberth indépendantes, avec des destinataires et des brouillons distincts, dans une même fenêtre](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="Deux sessions Codeberth indépendantes, avec des destinataires et des brouillons distincts, dans une même fenêtre">
+</picture>
 
 [Abonnements et limites](#limits) · [Dossiers de discussions](#folders) · [Fonctionnalités](#features) · [Installation et premier lancement](#start) · [Documentation](#docs)
 
 Une session modifie la recherche, l’autre vérifie les routes : ouvrez-les côte à côte, gardez un brouillon dans chacune et consultez la PR de l’autre tâche sans quitter la session en cours.
 
-![Une question de suivi sur une recherche vide, à côté de la tâche principale du projet « Atlas »](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="Une question de suivi sur une recherche vide, à côté de la tâche principale du projet « Atlas »">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — Joignez des fichiers, réessayez après une coupure ou poursuivez dans une discussion distincte. Le brouillon reste dans le volet latéral.
 
@@ -30,7 +36,10 @@ Une session modifie la recherche, l’autre vérifie les routes : ouvrez-les cô
 
 Uniquement en cas de refus lié au quota avant la réponse. Il faut un délai connu pour attendre (15 min maximum par défaut). Cartes Codex et GLM uniquement, une par compte sur 24 h. Utilisation testée en simulation seulement.
 
-<img width="545" src="../images/subscription-strategies.png" alt="Stratégie équilibrée pour tous les projets, réinitialisations désactivées. Les actions indisponibles ou non autorisées sont ignorées.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="Stratégie équilibrée pour tous les projets, réinitialisations désactivées. Les actions indisponibles ou non autorisées sont ignorées.">
+</picture>
 
 - **Économique**: Modèle gratuit → Abonnement → Attente → Réinitialisation
 - **Équilibrée**: Abonnement → Modèle gratuit → Réinitialisation → Attente

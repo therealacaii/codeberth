@@ -14,13 +14,19 @@ Quando a cota acaba, um modelo compatível pode continuar. Escolha quando trocar
 
 [Русский](../../README.md) · [English](README.en.md) · Português (Brasil) · [Todos os idiomas](README.md)
 
-![Duas sessões independentes do Codeberth, com destinatários e rascunhos diferentes, na mesma janela](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="Duas sessões independentes do Codeberth, com destinatários e rascunhos diferentes, na mesma janela">
+</picture>
 
 [Assinaturas e limites](#limits) · [Pastas de chats](#folders) · [Recursos](#features) · [Instalação e primeira execução](#start) · [Documentação](#docs)
 
 Uma sessão altera a busca e a outra verifica as rotas: abra as duas lado a lado, mantenha um rascunho em cada uma e confira o PR da outra tarefa sem sair da sessão atual.
 
-![Conversa paralela sobre uma busca vazia ao lado da tarefa principal no projeto «Atlas»](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="Conversa paralela sobre uma busca vazia ao lado da tarefa principal no projeto «Atlas»">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — Anexe arquivos, tente de novo após uma falha de rede ou continue em outro chat. O rascunho fica na lateral.
 
@@ -30,7 +36,10 @@ Uma sessão altera a busca e a outra verifica as rotas: abra as duas lado a lado
 
 Só em caso de recusa por cota antes da resposta. A espera exige prazo conhecido (máximo inicial de 15 min). Cartões só para Codex e GLM, um por conta em 24 h. O resgate foi apenas simulado.
 
-<img width="545" src="../images/subscription-strategies.png" alt="Estratégia equilibrada para todos os projetos, com redefinições desativadas. Ações indisponíveis ou não autorizadas são ignoradas.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="Estratégia equilibrada para todos os projetos, com redefinições desativadas. Ações indisponíveis ou não autorizadas são ignoradas.">
+</picture>
 
 - **Econômica**: Modelo gratuito → Assinatura → Espera → Redefinição
 - **Equilibrada**: Assinatura → Modelo gratuito → Redefinição → Espera

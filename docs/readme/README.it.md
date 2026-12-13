@@ -14,13 +14,19 @@ Se la quota si esaurisce, un modello compatibile può proseguire. Decidi quando 
 
 [Русский](../../README.md) · [English](README.en.md) · Italiano · [Tutte le lingue](README.md)
 
-![Due sessioni indipendenti di Codeberth con destinatari e bozze diversi nella stessa finestra](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="Due sessioni indipendenti di Codeberth con destinatari e bozze diversi nella stessa finestra">
+</picture>
 
 [Abbonamenti e limiti](#limits) · [Cartelle delle chat](#folders) · [Funzionalità](#features) · [Installazione e primo avvio](#start) · [Documentazione](#docs)
 
 Una sessione modifica la ricerca, l’altra verifica i percorsi: aprile una accanto all’altra, mantieni una bozza distinta per ciascuna e consulta la PR dell’altra attività senza uscire da quella corrente.
 
-![Domanda di chiarimento laterale su una ricerca vuota accanto all’attività principale del progetto «Атлас»](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="Domanda di chiarimento laterale su una ricerca vuota accanto all’attività principale del progetto «Атлас»">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — Allega file, riprova dopo un errore di rete o continua in una chat separata. La bozza resta nel pannello laterale.
 
@@ -30,7 +36,10 @@ Una sessione modifica la ricerca, l’altra verifica i percorsi: aprile una acca
 
 Solo in caso di rifiuto per quota prima della risposta. Serve un tempo noto per attendere (limite iniziale 15 min). Carte solo per Codex e GLM, una per account in 24 ore. Utilizzo verificato solo in simulazione.
 
-<img width="545" src="../images/subscription-strategies.png" alt="Strategia bilanciata per tutti i progetti con ripristini disattivati. Le azioni non disponibili o non autorizzate vengono saltate.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="Strategia bilanciata per tutti i progetti con ripristini disattivati. Le azioni non disponibili o non autorizzate vengono saltate.">
+</picture>
 
 - **Economica**: Modello gratuito → Abbonamento → Attesa → Ripristino
 - **Bilanciata**: Abbonamento → Modello gratuito → Ripristino → Attesa

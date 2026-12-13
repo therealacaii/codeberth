@@ -14,13 +14,19 @@ Khi hết hạn mức, một mô hình tương thích có thể tiếp tục. B�
 
 [Русский](../../README.md) · [English](README.en.md) · Tiếng Việt · [Tất cả ngôn ngữ](README.md)
 
-![Hai phiên Codeberth độc lập với người nhận và bản nháp riêng trong cùng một cửa sổ](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="Hai phiên Codeberth độc lập với người nhận và bản nháp riêng trong cùng một cửa sổ">
+</picture>
 
 [Gói đăng ký và hạn mức](#limits) · [Thư mục trò chuyện](#folders) · [Tính năng](#features) · [Cài đặt và khởi chạy lần đầu](#start) · [Tài liệu](#docs)
 
 Một phiên chỉnh sửa chức năng tìm kiếm, phiên kia kiểm tra định tuyến: hãy mở hai phiên cạnh nhau, giữ bản nháp riêng cho từng phiên và xem PR của tác vụ bên cạnh mà không cần rời phiên hiện tại.
 
-![Cuộc trò chuyện phụ về truy vấn tìm kiếm trống bên cạnh tác vụ chính trong dự án “Атлас”](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="Cuộc trò chuyện phụ về truy vấn tìm kiếm trống bên cạnh tác vụ chính trong dự án “Атлас”">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — Đính kèm tệp, thử lại sau lỗi mạng hoặc tiếp tục trong cuộc trò chuyện riêng. Bản nháp vẫn ở bên cạnh.
 
@@ -30,7 +36,10 @@ Một phiên chỉnh sửa chức năng tìm kiếm, phiên kia kiểm tra đị
 
 Chỉ áp dụng khi bị từ chối do hạn mức trước khi bắt đầu trả lời. Phải biết thời gian chờ (mặc định tối đa 15 phút). Thẻ chỉ dành cho Codex và GLM, mỗi tài khoản một thẻ trong 24 giờ. Việc dùng thẻ chỉ được thử trên mô phỏng.
 
-<img width="545" src="../images/subscription-strategies.png" alt="Chiến lược cân bằng cho mọi dự án, đã tắt đặt lại hạn mức. Các thao tác không khả dụng hoặc không được phép sẽ bị bỏ qua.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="Chiến lược cân bằng cho mọi dự án, đã tắt đặt lại hạn mức. Các thao tác không khả dụng hoặc không được phép sẽ bị bỏ qua.">
+</picture>
 
 - **Tiết kiệm**: Mô hình miễn phí → Gói đăng ký → Chờ → Đặt lại
 - **Cân bằng**: Gói đăng ký → Mô hình miễn phí → Đặt lại → Chờ

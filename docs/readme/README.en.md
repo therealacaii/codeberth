@@ -14,7 +14,10 @@ If the model hits a usage limit mid-task, the agent can continue on a compatible
 
 [Русский](../../README.md) · English · [All languages](README.md)
 
-![Two chats in Atlas, each with a separate draft for search and routing](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="Two chats in Atlas, each with a separate draft for search and routing">
+</picture>
 
 [Two tasks](#tasks) · [Review](#review) · [Strategies](#limits) · [Quota charts](#quota) · [Resets](#resets) · [Recovery](#recovery) · [Chat folders](#folders) · [Migration](#migration) · [More tools](#more) · [Install](#start) · [Comparison](#compare) · [FAQ](#faq) · [Contribute](#dev)
 
@@ -22,10 +25,13 @@ If the model hits a usage limit mid-task, the agent can continue on a compatible
 
 ## Check a search fix without losing your draft
 
-1. **Open two tasks side by side.** Ask the agent to keep the search filter when a reader returns from a book page. Open a second chat beside it and draft a test for an empty search. Check the recipient above each editor. Drag the divider or switch between chats in a narrow window. The layout returns when you reopen the window. Each chat keeps its own browser tabs.
-2. **Ask about one line.** Select “save the query in the URL” and ask “What if the query is all spaces?” in a side chat (`/btw`). Attach a screenshot or follow up. Quote just “Show the entire catalog” back into your original draft. Your text stays in place until you send it.
+1. **Open two tasks side by side.** In Catalog search, type “Add a test for an empty query.” From the Catalog routes chat menu, choose “Open beside” and type “Check the link in a new tab.” Check the recipient above each editor. Drag the divider or switch between chats in a narrow window. The layout returns when you reopen the window. Each chat keeps its own browser tabs.
+2. **Ask about one line.** Select “Keep the query in the page URL”, choose “Ask about selection” and type “What if it’s just spaces?” In the side reply, select “Show the full catalog” and choose “Add to main chat draft”. The quote appears above your test request. Nothing is sent until you send it. Use `/btw` to ask a side question without quoting a passage.
 
-![Side conversation about an empty query next to the original search task](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="Side conversation about an empty query next to the original search task">
+</picture>
 
 3. **Find a task that needs you.** Check the work list for active jobs and unread results. Filter for pending decisions to find permission requests, including those from agents working on subtasks.
 4. **Verify the fix.** Check the actual test command and result below the reply. View changes shows the branch, comparison base and changes across the working copy, including your own edits. Open the other chat’s GitHub pull request (PR) card from the sidebar. A merged PR does not tell you whether GitHub’s automated checks passed.
@@ -67,9 +73,12 @@ Open the PR card next to the session in the list. Check the repository and PR nu
 
 The tests ran, but the model refuses the next request before starting its answer. For a recognized quota refusal, Codeberth can send the history and test result to a compatible model without rerunning the tests. The next request starts with your primary model again. If another provider must not receive the context, select Manual and choose to wait.
 
-Open **Settings → Subscriptions and limits → Subscription strategies**. Here, Balanced applies to all projects. Resets are off, so they don’t appear in the action sequence.
+Open **Settings → Subscriptions and limits → Subscription strategies**. Start with Balanced for all projects. Switch to Economy to try a free model first, or Manual to decide each time a request hits a limit. Changes save immediately. The example returns to Balanced with resets still off.
 
-<img width="545" src="../images/subscription-strategies.png" alt="Balanced strategy: try another subscription, a free model, then wait for renewal. Resets are off.">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="Switching between Balanced, Economy and Manual strategies with automatic resets off.">
+</picture>
 
 The table shows the full order after the primary model refuses a request. Codeberth skips unavailable or disabled actions.
 

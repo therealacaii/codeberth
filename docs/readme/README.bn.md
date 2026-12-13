@@ -14,13 +14,19 @@ Codeberth হলো OpenCode Desktop-এর একটি স্বতন্ত�
 
 [Русский](../../README.md) · [English](README.en.md) · বাংলা · [সব ভাষা](README.md)
 
-![একই উইন্ডোতে আলাদা প্রাপক ও খসড়াসহ দুটি স্বতন্ত্র Codeberth সেশন](../images/split.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
+  <img src="../images/split.png" alt="একই উইন্ডোতে আলাদা প্রাপক ও খসড়াসহ দুটি স্বতন্ত্র Codeberth সেশন">
+</picture>
 
 [সাবস্ক্রিপশন ও সীমা](#limits) · [চ্যাট ফোল্ডার](#folders) · [ফিচারসমূহ](#features) · [ইনস্টলেশন ও প্রথমবার চালু করা](#start) · [ডকুমেন্টেশন](#docs)
 
 একটি সেশনে সার্চে পরিবর্তন আনা হচ্ছে, অন্যটিতে রাউটগুলো পরীক্ষা করা হচ্ছে। দুটো সেশন পাশাপাশি খুলুন, প্রতিটির খসড়া আলাদা রাখুন, আর বর্তমান সেশন না ছেড়েই পাশের কাজের PR দেখুন।
 
-![‘অ্যাটলাস’ প্রজেক্টে মূল কাজের পাশে খালি সার্চ কোয়েরি নিয়ে আলাদা প্রশ্নোত্তর](../images/side-chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
+  <img src="../images/side-chat.png" alt="‘অ্যাটলাস’ প্রজেক্টে মূল কাজের পাশে খালি সার্চ কোয়েরি নিয়ে আলাদা প্রশ্নোত্তর">
+</picture>
 
 `/btw` · `+` / `⌘U` · 20 MB — ফাইল দিন, নেটওয়ার্ক ত্রুটির পর আবার চেষ্টা করুন বা আলাদা চ্যাটে চালিয়ে যান। খসড়া পাশেই থাকে।
 
@@ -30,7 +36,10 @@ Codeberth হলো OpenCode Desktop-এর একটি স্বতন্ত�
 
 উত্তর শুরুর আগে কোটার কারণে প্রত্যাখ্যান হলেই প্রযোজ্য। অপেক্ষার সময় জানা চাই (শুরুতে সর্বোচ্চ ১৫ মিনিট)। কার্ড কেবল Codex ও GLM-এ, প্রতি অ্যাকাউন্টে ২৪ ঘণ্টায় একটি। ব্যবহার কেবল সিমুলেশনে পরীক্ষা করা হয়েছে।
 
-<img width="545" src="../images/subscription-strategies.png" alt="সব প্রকল্পের জন্য ভারসাম্যপূর্ণ কৌশল, রিসেট বন্ধ। অনুপলব্ধ বা নিষিদ্ধ পদক্ষেপ বাদ যায়।">
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
+  <img width="545" src="../images/subscription-strategies.png" alt="সব প্রকল্পের জন্য ভারসাম্যপূর্ণ কৌশল, রিসেট বন্ধ। অনুপলব্ধ বা নিষিদ্ধ পদক্ষেপ বাদ যায়।">
+</picture>
 
 - **সাশ্রয়ী**: বিনামূল্যের মডেল → সাবস্ক্রিপশন → অপেক্ষা → রিসেট
 - **ভারসাম্যপূর্ণ**: সাবস্ক্রিপশন → বিনামূল্যের মডেল → রিসেট → অপেক্ষা
