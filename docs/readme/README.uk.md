@@ -10,7 +10,7 @@ Codeberth — незалежна версія OpenCode Desktop. Працюйте
 
 Якщо ліміт вичерпано, роботу може продовжити сумісна модель. Виберіть, коли перемикатися, скільки чекати й чи дозволяти картки скидання.
 
-**[Завантажити · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Встановлення й перший запуск](#start)**
+**[Завантажити · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Встановлення й перший запуск](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Українська · [Усі мови](README.md)
 
@@ -93,13 +93,9 @@ Codeberth — незалежна версія OpenCode Desktop. Працюйте
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-Переглядайте ліміти й час їх поновлення, якщо постачальник надає ці дані. Кожен чат має власний браузер. Знімки екрана можна збільшити в чаті. Інтерфейс доступний 14 мовами.
-
-`/btw` · Папки чатів · Підписки й ліміти · Quota GUI
-
-Поліпшено відновлення вікна й відредаговано російські та англійські тексти. [Випуски](https://github.com/therealacaii/codeberth/releases)
+Перетягуйте заголовки проєктів і папок, щоб змінити їхній порядок. Додавайте позначки на знімки екрана й переносьте зауваження з GitHub у чернетку повідомлення.
 
 <a name="start"></a>
 

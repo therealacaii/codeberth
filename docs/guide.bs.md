@@ -1,10 +1,10 @@
 # Instalacija i prvo pokretanje
 
-**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
 Bez Developer ID potpisa i Appleove ovjere. Usluga u oblaku može tražiti račun, ključ i plaćanje. GitHub nije obavezan. Historija se čuva lokalno. Usluga u oblaku prima upit i kontekst. Pravila pristupa mogu tražiti potvrdu.
 
-1. Iz odabranog izdanja preuzmite datoteku naziva `Codeberth-2.5.0-21-arm64.dmg`. Arhive *Source code* nisu instalacijske datoteke.
+1. Iz odabranog izdanja preuzmite datoteku naziva `Codeberth-2.5.0-22-arm64.dmg`. Arhive *Source code* nisu instalacijske datoteke.
 2. Otvorite sliku diska i povucite Codeberth u mapu „Aplikacije“. Izbacite sliku diska i pokrenite aplikaciju iz mape „Aplikacije“.
 3. Ako macOS blokira prvo pokretanje, provjerite izvor preuzimanja. Dozvola za pojedinačnu aplikaciju nalazi se pod „Postavke sistema → Privatnost i sigurnost“.
 4. Otvorite mapu projekta i odaberite dostupnog pružaoca usluge i model. Možete započeti novi razgovor ili prenijeti postojeće razgovore.

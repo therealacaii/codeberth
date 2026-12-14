@@ -1,6 +1,6 @@
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
-import { ai, CacheHint, LanguageModel, Message } from "../../src/effect.js"
+import { ai, CacheHint, LanguageModel, Media, Message } from "../../src/effect.js"
 import { compileRequest } from "../../src/route/client.js"
 import * as OpenRouter from "../../src/providers/openrouter.js"
 import { it } from "../lib/effect.js"
@@ -8,6 +8,20 @@ import { dynamicResponse, fixedResponse } from "../lib/http.js"
 import { sseEvents } from "../lib/sse.js"
 
 describe("OpenRouter", () => {
+  it.effect("sends raw base64 on both routes, including Responses", () =>
+    Effect.gen(function* () {
+      const router = OpenRouter.openrouter({ apiKey: "fixture" })
+      const messages = [Message.user({ type: "media", media: Media.base64("SUQz", "audio/mpeg") })]
+      const audio = [{ type: "input_audio", input_audio: { data: "SUQz", format: "mp3" } }]
+      const chat = yield* compileRequest(ai.request({ model: router.model("openai/gpt-audio"), messages }))
+      expect(chat.body.messages[0].content).toEqual(audio)
+      const responses = yield* compileRequest(
+        ai.request({ model: router.model("openai/gpt-audio", { api: "responses" }), messages }),
+      )
+      expect(responses.body.input).toMatchObject([{ role: "user", content: audio }])
+    }),
+  )
+
   it.effect("prepares OpenRouter models through the OpenAI-compatible Chat route", () =>
     Effect.gen(function* () {
       const model = OpenRouter.openrouter({ apiKey: "test-key" }).model("openai/gpt-4o-mini")

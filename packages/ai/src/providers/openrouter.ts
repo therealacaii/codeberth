@@ -189,9 +189,18 @@ const responsesProtocol = Protocol.make({
   id: "openrouter-responses",
   body: {
     from: (request) =>
-      OpenResponses.fromRequest(request).pipe(
-        Effect.map((body) => ({ ...body, ...sharedOptions(decodeOptions(request.native ?? {})) })),
-      ),
+      OpenResponses.fromRequestWithAdapter(request, {
+        id: "openrouter-responses",
+        name: "OpenRouter Responses",
+        lowerMedia: ({ part, media }) => {
+          if (part.media.kind !== "audio" || !media) return
+          if (media.mime !== "audio/mpeg" && media.mime !== "audio/wav") return
+          return {
+            type: "input_audio",
+            input_audio: { data: media.base64, format: media.mime === "audio/wav" ? "wav" : "mp3" },
+          }
+        },
+      }).pipe(Effect.map((body) => ({ ...body, ...sharedOptions(decodeOptions(request.native ?? {})) }))),
   },
   stream: OpenResponses.protocol.stream,
   supportsEffortUpdates: OpenResponses.protocol.supportsEffortUpdates,

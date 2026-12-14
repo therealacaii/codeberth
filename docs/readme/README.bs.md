@@ -10,7 +10,7 @@ Codeberth je nezavisna verzija aplikacije OpenCode Desktop. Radite s AI asistent
 
 Kad se kvota iscrpi, kompatibilan model može nastaviti rad. Odredite kada promijeniti model, koliko čekati i smiju li se koristiti kartice za obnovu kvote.
 
-**[Preuzmi · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Instalacija i prvo pokretanje](#start)**
+**[Preuzmi · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Instalacija i prvo pokretanje](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Bosanski · [Svi jezici](README.md)
 
@@ -93,13 +93,9 @@ Grupišite razgovore bez premještanja datoteka ili spajanja historije. Po želj
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-Provjerite ograničenja pretplate i vrijeme obnove ako ih pružalac usluge prikazuje. Svaki razgovor ima svoj preglednik. Uvećajte snimke ekrana u razgovoru. Sučelje je dostupno na 14 jezika.
-
-`/btw` · Mape razgovora · Pretplate i ograničenja · Quota GUI
-
-Poboljšano je vraćanje prozora i uređeni su ruski i engleski tekstovi. [Izdanja](https://github.com/therealacaii/codeberth/releases)
+Prevucite naslove projekata i fascikli da promijenite redoslijed. Označite snimke ekrana i dodajte komentare s GitHuba u nacrt poruke.
 
 <a name="start"></a>
 

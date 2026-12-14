@@ -10,7 +10,7 @@ Codeberth è una versione indipendente di OpenCode Desktop. Lavora con l’IA in
 
 Se la quota si esaurisce, un modello compatibile può proseguire. Decidi quando cambiare, quanto attendere e se usare le carte di ripristino.
 
-**[Scarica · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Installazione e primo avvio](#start)**
+**[Scarica · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Installazione e primo avvio](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Italiano · [Tutte le lingue](README.md)
 
@@ -93,13 +93,9 @@ Raggruppa le chat senza spostare file né unire cronologie. Puoi condividere ist
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-Consulta i limiti e le date di rinnovo se il fornitore li comunica. Ogni chat ha il proprio browser. Ingrandisci le schermate nella chat. Interfaccia in 14 lingue.
-
-`/btw` · Cartelle delle chat · Abbonamenti e limiti · Quota GUI
-
-Ripristino della finestra e revisione dei testi russi e inglesi. [Versioni](https://github.com/therealacaii/codeberth/releases)
+Trascina i titoli dei progetti e delle cartelle per riordinarli. Annota le schermate e aggiungi i commenti di revisione di GitHub alla bozza della chat.
 
 <a name="start"></a>
 

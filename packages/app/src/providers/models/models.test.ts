@@ -24,9 +24,26 @@ test("keeps the newest model of each provider and family", () => {
 })
 
 test("a tie in release date keeps the first model listed", () => {
+  expect(latestModels([model("a", "first", "2026-01-01", "f"), model("a", "second", "2026-01-01", "f")])).toEqual([
+    { providerID: "a", modelID: "first" },
+  ])
+})
+
+test("keeps the newest release and its available speeds, even if Fast sorts first", () => {
+  const base = "gpt-6.3-astra"
+  const mode = (id: string) => ({ ...model("openai", id, "2026-12-14", "gpt-astra"), api: { id: base } })
+
   expect(
-    latestModels([model("a", "first", "2026-01-01", "f"), model("a", "second", "2026-01-01", "f")]),
-  ).toEqual([{ providerID: "a", modelID: "first" }])
+    latestModels([
+      mode(`${base}-fast`),
+      mode(base),
+      mode(`${base}-pro`),
+      model("openai", "gpt-6.2-astra-fast", "2026-10-01", "gpt-astra"),
+    ]),
+  ).toEqual([
+    { providerID: "openai", modelID: `${base}-fast` },
+    { providerID: "openai", modelID: base },
+  ])
 })
 
 test("groups free models apart from their paid twin", () => {

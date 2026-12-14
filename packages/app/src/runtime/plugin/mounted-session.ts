@@ -14,7 +14,6 @@ import {
 import type {
   BackgroundTask,
   Comments,
-  Composer,
   ComposerDelivery,
   Files,
   LineRange,
@@ -22,6 +21,10 @@ import type {
   MountedSession,
   SessionScreen,
 } from "@opencode/plugin/gui"
+import type { BuiltinComposer } from "@opencode/plugin/gui/builtin"
+import { uuid } from "@opencode/util/uuid"
+import { usePlatform } from "@/runtime/platform/platform"
+import { createBlobReference } from "@/runtime/persistence/drafts"
 import { useComments } from "@/composer/comments"
 import { createComposerEditorActions } from "@/composer/editor/actions"
 import { useComposerState } from "@/composer/persistence"
@@ -65,6 +68,7 @@ export function createMountedSession(session: SessionModel) {
   const file = useFile()
   const comments = useComments()
   const composer = useComposerState()
+  const platform = usePlatform()
   const local = useLocal()
   const server = useServer()
   const servers = useServers()
@@ -237,7 +241,28 @@ export function createMountedSession(session: SessionModel) {
     if (!session.data.isChild()) write((target) => apply(createComposerEditorActions(target.store)))
   }
 
-  const composerRef: Composer = {
+  const composerRef: BuiltinComposer = {
+    async attachVisual(owner, image, note, signal) {
+      const current = () => !signal.aborted && mounted()?.visit === owner.visit && !session.data.isChild()
+
+      if (!current()) return false
+      const draft = composer.capture()
+      await composer.ready.promise
+
+      if (!current() || draft.mode.current() === "shell") return false
+      const blob = await (platform.draftStore?.putBlob(image) ?? createBlobReference(image))
+
+      if (!current() || draft.mode.current() === "shell") return false
+      batch(() => {
+        draft.set(
+          [...draft.current(), { type: "image", id: uuid(), filename: image.name, mime: image.type, blob }],
+          draft.cursor(),
+        )
+        draft.context.add(note)
+      })
+
+      return true
+    },
     text: () =>
       session.data.isChild()
         ? ""

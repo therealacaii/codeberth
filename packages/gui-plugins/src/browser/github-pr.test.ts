@@ -1,5 +1,16 @@
 import { describe, expect, test } from "bun:test"
 import { createGitHubPRCache, decodeGitHubPR, parseGitHubPR, type PullRequestRef } from "./github-pr"
+import { link, target } from "./github-review"
+
+test("chat drafts retain the GitHub item type but discard tracking, credentials and unrelated hosts", () => {
+  const issue = target("https://github.com/demo/atlas/issues/42?ref=source#issuecomment-1")
+
+  expect(issue && link(issue)).toBe("https://github.com/demo/atlas/issues/42")
+  expect(target("https://github.com/demo/atlas/pull/42/files")?.kind).toBe("pull")
+  expect(target("https://user@github.com/demo/atlas/issues/42")).toBeUndefined()
+  expect(target("https://github.com.example.org/demo/atlas/issues/42")).toBeUndefined()
+  expect(target("https://github.com/demo/atlas/issues/42x")).toBeUndefined()
+})
 
 describe("parseGitHubPR", () => {
   test("parses valid GitHub PR URLs including subpaths", () => {

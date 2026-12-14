@@ -47,7 +47,7 @@ import { SessionModelTransport } from "./model-transport.js"
 import { SessionRunnerModel } from "./runner/model.js"
 import { SessionSchema } from "./schema.js"
 import { SessionSystemPrompt } from "./system-prompt.js"
-import { toLLMMessages } from "./runner/to-llm-message.js"
+import { toLLMMessage } from "./runner/to-llm-message.js"
 import type { SessionMessage } from "./message.js"
 
 const IMAGE_BYTES_TRIGGER = 25 * 1024 * 1024 // 25 MiB
@@ -132,12 +132,11 @@ export const baseTranscript = (input: {
       },
     ].filter((part) => part.text.length > 0),
     // Hooks read each stored message's metadata on the messages built from it; `prepare` strips it before the request.
-    messages: input.messages.flatMap((message) =>
-      toLLMMessages([message], input.model.ref, metadataKey).map(
-        (item): SessionHookMessage.RequestMessage =>
-          message.metadata === undefined || item.id !== message.id ? item : { ...item, metadata: message.metadata },
-      ),
-    ),
+    messages: input.messages.flatMap((message): SessionHookMessage.RequestMessage[] => {
+      const items = toLLMMessage(message, input.model.ref, metadataKey)
+      if (message.metadata === undefined) return items
+      return items.map((item) => (item.id === message.id ? { ...item, metadata: message.metadata } : item))
+    }),
   }
 }
 
@@ -151,9 +150,25 @@ const mimeToModality = (mime: string) => {
 // xAI rejects any other image type (e.g. GIF) with invalid_image, and the stored image would fail every later turn.
 const XAI_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/webp"])
 
-// Only Gemini's protocols carry audio and video; other protocols reject them, even for a model that lists the modality
-// (e.g. a Gemini model behind an OpenAI Chat-compatible route).
-const AUDIO_VIDEO_APIS = new Set(["generate-content", "interactions"])
+const GEMINI_APIS = new Set(["generate-content", "interactions"])
+const basicAudio = ["audio/wav", "audio/mpeg"]
+const omniAudio = [...basicAudio, "audio/aac"]
+const responsesAudio = [...basicAudio, "audio/mp4", "audio/ogg", "audio/webm"]
+const extendedAudio = [...responsesAudio, "audio/flac", "audio/aac", "audio/aiff"]
+
+// A model's input modality alone doesn't specify the wire encoding used by its host.
+function audioFormats(provider: string | undefined, api: string) {
+  if (api === "responses") {
+    if (provider === "openai") return responsesAudio
+    if (provider === "meta" || provider === "openrouter" || provider === "opencode") return basicAudio
+  }
+  if (api === "chat-completions") {
+    if (provider === "openrouter") return extendedAudio
+    if (provider === "alibaba" || provider === "alibaba-cn") return omniAudio
+    if (provider === "openai" || provider === "azure") return basicAudio
+  }
+  if (api === "mistral-chat" || api === "converse") return basicAudio
+}
 
 type MediaUpdate = string | { readonly mime: string } | undefined
 
@@ -176,6 +191,14 @@ const unsupportedMedia = (
   const modality = mimeToModality(declared)
   if (!modality) return
   const label = media.name ? `"${media.name}"` : modality
+  const formats = modality === "audio" && api ? audioFormats(provider, api) : undefined
+  if (formats && capabilities.input.some((item) => item.startsWith("audio"))) {
+    if (!formats.includes(declared))
+      return `ERROR: Cannot read ${label} (unsupported audio format: ${declared}). Use WAV or MP3.`
+    if (!media.inline) return `ERROR: Cannot read ${label} (audio input requires inline data). Inform the user.`
+    if (media.inline.kind === "base64" ? !Mime.isValidBase64(media.inline.data) : !media.inline.data.length)
+      return `ERROR: Cannot read ${label} (empty or invalid audio data). Inform the user.`
+  }
   let mime = declared
   if (modality === "image" && media.inline !== undefined) {
     const valid =
@@ -191,7 +214,7 @@ const unsupportedMedia = (
   }
   const unsupported =
     !capabilities.input.some((item) => item.startsWith(modality)) ||
-    ((modality === "audio" || modality === "video") && api !== undefined && !AUDIO_VIDEO_APIS.has(api))
+    ((modality === "audio" || modality === "video") && !formats && api !== undefined && !GEMINI_APIS.has(api))
       ? modality
       : provider === "xai" && modality === "image" && !XAI_IMAGE_MIMES.has(mime)
         ? mime
@@ -427,7 +450,11 @@ const bound = (
   let index = 0
   return replaceMedia(messages, (media) => {
     if (!matches(media.mime)) return
-    return index++ < cut ? removedNote(media) : undefined
+    const position = index++
+    if (position >= cut) return
+    // Remote media in the trimmed prefix only helps satisfy a count limit.
+    if (trigger.count === undefined && sizes[position] === 0) return
+    return removedNote(media)
   })
 }
 
@@ -525,9 +552,10 @@ export const layer = Layer.effect(
         messages: boundMedia(
           unsupportedParts(
             // Strip the stored metadata hooks could read, so it never reaches the provider.
-            (converted ? shaped.messages.map(SessionHookMessage.fromHook) : input.messages).map((message) => {
+            mapChanged(converted ? shaped.messages.map(SessionHookMessage.fromHook) : input.messages, (message) => {
+              if (message.metadata === undefined) return message
               const { metadata, ...rest } = message
-              return metadata === undefined ? message : Message.make(rest)
+              return Message.make(rest)
             }),
             model.capabilities,
             model.model.provider,

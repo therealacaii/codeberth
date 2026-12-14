@@ -1,4 +1,4 @@
-import { createUniqueId, For, Show } from "solid-js"
+import { createMemo, createUniqueId, For, Show } from "solid-js"
 import { usePlugin, type SessionRef } from "@opencode/plugin/gui"
 import { Button } from "@opencode/ui/button"
 import { Icon } from "@opencode/ui/icon"
@@ -8,6 +8,7 @@ import type { BtwModel } from "./model"
 export default function NavigationChats(props: {
   session: SessionRef
   ids: readonly string[]
+  query?: string
   btw: BtwModel
   open: (id: string) => void
 }) {
@@ -16,27 +17,37 @@ export default function NavigationChats(props: {
   const store = () => ctx.stores.chats(props.session)
   const expanded = () => !store().value?.sidebarCollapsed
 
+  const found = createMemo(() => {
+    const text = props.query
+
+    return text
+      ? props.ids.filter((id) => props.btw.stored(props.session, id)?.question.toLocaleLowerCase().includes(text))
+      : []
+  })
+
   return (
     <Show when={store().ready()}>
       <div class="ms-5 flex min-w-0 flex-col border-s border-v2-border-border-muted ps-1" data-focus-scope>
-        <Button
-          variant="ghost-muted"
-          size="small"
-          class="w-full justify-start gap-1.5 px-2"
-          aria-expanded={expanded()}
-          aria-controls={expanded() ? group : undefined}
-          onClick={() =>
-            void store().update((draft) => {
-              draft.sidebarCollapsed = !draft.sidebarCollapsed
-            })
-          }
-        >
-          <Icon name={expanded() ? "chevron-down" : "chevron-right"} class={expanded() ? "" : "rtl:-scale-x-100"} />
-          {ctx.t("sidebar.chats")}
-        </Button>
-        <Show when={expanded()}>
+        <Show when={!found().length}>
+          <Button
+            variant="ghost-muted"
+            size="small"
+            class="w-full justify-start gap-1.5 px-2"
+            aria-expanded={expanded()}
+            aria-controls={expanded() ? group : undefined}
+            onClick={() =>
+              void store().update((draft) => {
+                draft.sidebarCollapsed = !draft.sidebarCollapsed
+              })
+            }
+          >
+            <Icon name={expanded() ? "chevron-down" : "chevron-right"} class={expanded() ? "" : "rtl:-scale-x-100"} />
+            {ctx.t("sidebar.chats")}
+          </Button>
+        </Show>
+        <Show when={found().length || expanded()}>
           <div id={group} class="flex flex-col">
-            <For each={props.ids}>
+            <For each={found().length ? found() : props.ids}>
               {(id) => {
                 const tab = () => {
                   const current = props.btw.tab(props.session, id)

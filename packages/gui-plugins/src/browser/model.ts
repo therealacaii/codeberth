@@ -1171,6 +1171,9 @@ export function createModel(ctx: SetupContext<typeof definition>, githubPRs = cr
         if (!set.size) inspectors.delete(session.key)
       }
     },
+    visual(session: Session, tabID: Browser.TabID, generation: number, signal: AbortSignal) {
+      return requireBinding(session).registration.visual(tabID, generation, signal)
+    },
     inspect(session: Session, tabID: Browser.TabID, enabled: boolean) {
       registration(session)?.inspect(tabID, enabled)
     },

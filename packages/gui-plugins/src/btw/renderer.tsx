@@ -9,7 +9,13 @@ import {
   type Plugin,
   type SessionRef,
 } from "@opencode/plugin/gui"
-import { BuiltinPanel, BuiltinSideQuestion, BuiltinSlot, onIdle } from "@opencode/plugin/gui/builtin"
+import {
+  BuiltinPanel,
+  BuiltinSideQuestion,
+  BuiltinSlot,
+  type BuiltinSlotMap,
+  onIdle,
+} from "@opencode/plugin/gui/builtin"
 import type Btw from "./index"
 import type { BtwTabView } from "./machine"
 import { createBtw } from "./model"
@@ -19,6 +25,16 @@ const setup: Plugin.Setup<typeof Btw> = (ctx) => {
   const NavigationChats = lazy(() => import("./navigation-chats"))
   onCleanup(onIdle(() => void SessionBtwPanel.preload()))
   const sessions = ctx.sessions
+
+  const openSessions = createMemo(() => {
+    const keys = new Set(sessions.list().map((session) => session.key))
+    const current = sessions.current()
+
+    if (current) keys.add(current.key)
+
+    return keys
+  })
+
   const btw = createBtw(ctx)
   const [sidebarChat, setSidebarChat] = createSignal<{ key: string; id: string }>()
 
@@ -35,37 +51,51 @@ const setup: Plugin.Setup<typeof Btw> = (ctx) => {
     },
   )
 
+  const reference = (input: BuiltinSlotMap["navigation.session"]): SessionRef | undefined => {
+    const server = ctx.servers.get(input.serverID)
+    const id = input.sessionID
+
+    if (!server) return
+
+    return {
+      key: `${server.id}\n${id}`,
+      id,
+      tab: input.tab,
+      server,
+      get pending() {
+        return server.data.session.creating(id)
+      },
+      get location() {
+        return server.data.session.get(id)?.location ?? input.location
+      },
+    }
+  }
+
+  const conversations = (session?: SessionRef) => {
+    if (!session) return []
+    const order = ctx.layout.stored(session)
+
+    // Don't load every unopened session's store when searching the sidebar.
+    if (!order.length && !openSessions().has(session.key)) return []
+    const store = ctx.stores.chats(session)
+
+    if (!store.ready()) return []
+    const saved = new Map(store.value?.chats.map((chat) => [chat.id, chat.question]))
+    const ids = new Set([...order, ...saved.keys()])
+
+    return [...ids].flatMap((id) => {
+      const title = saved.get(id)
+
+      return title ? [{ id, title }] : []
+    })
+  }
+
   ctx.add(BuiltinSlot, {
     at: "navigation.session",
     render(input) {
       if (input.surface !== "children") return
-
-      const ref = createMemo((): SessionRef | undefined => {
-        const server = ctx.servers.get(input.serverID)
-        const id = input.sessionID
-        const tab = input.tab
-
-        if (!server) return
-
-        return {
-          key: `${server.id}\n${id}`,
-          id,
-          tab,
-          server,
-          get pending() {
-            return server.data.session.creating(id)
-          },
-          get location() {
-            return server.data.session.get(id)?.location
-          },
-        }
-      })
-
-      const ids = createMemo(() => {
-        const session = ref()
-
-        return session ? ctx.layout.stored(session) : []
-      })
+      const ref = createMemo(() => reference(input))
+      const ids = createMemo(() => conversations(ref()).map((chat) => chat.id))
 
       return (
         <Show when={ids().length > 0 && ref()}>
@@ -74,6 +104,7 @@ const setup: Plugin.Setup<typeof Btw> = (ctx) => {
               <NavigationChats
                 session={session()}
                 ids={ids()}
+                query={input.query}
                 btw={btw}
                 open={(id) => {
                   setSidebarChat({ key: session().key, id })
@@ -109,7 +140,10 @@ const setup: Plugin.Setup<typeof Btw> = (ctx) => {
     btw.ask(question, quote)
   }
 
-  ctx.add(BuiltinSideQuestion, { prompt })
+  ctx.add(BuiltinSideQuestion, {
+    prompt,
+    titles: (input) => conversations(reference(input)).map((chat) => chat.title),
+  })
 
   ctx.add(
     Command,
@@ -144,13 +178,9 @@ const setup: Plugin.Setup<typeof Btw> = (ctx) => {
 
   // Drops the tab objects and chats of sessions whose shell tab closed.
   createKeyed(
-    () => [...sessions.list().map((session) => session.key), sessions.current()?.key].join("\u0000"),
+    () => [...openSessions()].join("\u0000"),
     () => {
-      const keep = new Set(
-        [...sessions.list().map((session) => session.key), sessions.current()?.key].filter(
-          (key): key is string => key !== undefined,
-        ),
-      )
+      const keep = openSessions()
 
       tabs.forEach((_cache, key) => {
         if (!keep.has(key)) tabs.delete(key)

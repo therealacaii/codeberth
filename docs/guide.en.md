@@ -1,10 +1,10 @@
 # Installation and first launch
 
-Codeberth 2.5.0 (21) is available for **Macs with Apple silicon**. You do not need Git, Bun or a separate installation of the OpenCode command-line interface (CLI) for a first chat. [Русский](guide.md) · [Subscriptions and limits](subscriptions.en.md) · [Folders](#folders)
+Codeberth 2.5.0 (22) is available for **Macs with Apple silicon**. You do not need Git, Bun or a separate installation of the OpenCode command-line interface (CLI) for a first chat. [Русский](guide.md) · [Subscriptions and limits](subscriptions.en.md) · [Folders](#folders)
 
 <a name="sha"></a>
 
-1. Download `Codeberth-2.5.0-21-arm64.dmg` and `SHA256SUMS` from the [release](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21). The longer filename is for older updaters. In Terminal run `shasum -a 256 ~/Downloads/Codeberth-2.5.0-21-arm64.dmg`. Compare all 64 characters with the matching line in `SHA256SUMS`. Do not open a mismatched file.
+1. Download `Codeberth-2.5.0-22-arm64.dmg` and `SHA256SUMS` from the [release](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22). The longer filename is for older updaters. In Terminal run `shasum -a 256 ~/Downloads/Codeberth-2.5.0-22-arm64.dmg`. Compare all 64 characters with the matching line in `SHA256SUMS`. Do not open a mismatched file.
 2. Open the disk image and drag Codeberth into Applications. Eject the disk image and launch the app from Applications.
 3. The app has no Developer ID signature or Apple notarization. If macOS blocks the app on first launch, verify where you downloaded it from. You can allow the specific app in System Settings → Privacy & Security.
 4. Skip import or [bring over your chats](#import). Open a project folder.

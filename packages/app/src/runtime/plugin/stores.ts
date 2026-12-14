@@ -305,7 +305,8 @@ export function createSessionStore<T extends object>(input: {
         return current().pending
       },
       get location() {
-        return current().location
+        // A restored tab may not have loaded its session yet, while its sidebar row already has the indexed location.
+        return current().location ?? session.location
       },
     }
 

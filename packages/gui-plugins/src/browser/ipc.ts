@@ -9,6 +9,20 @@ const detail = (maximum: number) => Schema.String.check(Schema.isMaxLength(maxim
 
 const binding = text(128)
 
+export const GitHubCheckout = Ipc.define({
+  id: "browser.github-checkout",
+  methods: {
+    read: {
+      input: Schema.Struct({ directory: text(16_384) }),
+      output: Schema.Struct({
+        branch: Schema.String,
+        sha: Schema.String,
+        repositories: Schema.Array(Schema.String),
+      }),
+    },
+  },
+})
+
 export const PluginTabHandle = text(128).pipe(Schema.brand("ExperimentalBrowserTab"))
 
 /** The longest page icon data URL main reports: a 32px PNG is a few kilobytes; larger icons are dropped. */
@@ -45,6 +59,15 @@ export const PaneElement = Schema.Struct({
 })
 
 export type PaneElement = typeof PaneElement.Type
+
+const VisualFrame = Schema.Struct({
+  src: Schema.String,
+  width: Schema.Finite,
+  height: Schema.Finite,
+  errors: Schema.Array(Schema.String),
+})
+
+export type VisualFrame = typeof VisualFrame.Type
 
 const FindAction = Schema.Union([
   Schema.Struct({ type: Schema.Literals(["open", "close", "previous", "next"]) }),
@@ -277,6 +300,7 @@ export const BrowserPane = Ipc.define({
     answer: { input: Schema.Struct({ binding, tabID: Browser.TabID, id: Schema.Int, answer: PromptAnswer }) },
     // Starts or stops the page's element picker; the page reports picks and exits as inspect events.
     inspect: { input: Schema.Struct({ binding, tabID: Browser.TabID, enabled: Schema.Boolean }) },
+    visual: { input: Schema.Struct({ binding, tabID: Browser.TabID, generation: Schema.Int }), output: VisualFrame },
     // Highlights a picked element briefly, or clears any highlight when ref is omitted.
     highlight: { input: Schema.Struct({ binding, tabID: Browser.TabID, ref: Schema.optionalKey(Browser.Ref) }) },
     // Zooms the page one step in or out, or back to 100%; the page reports its new zoom as a page event.

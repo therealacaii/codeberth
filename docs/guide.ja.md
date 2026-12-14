@@ -1,10 +1,10 @@
 # インストールと初回起動
 
-**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
 Developer ID 署名と Apple の公証はありません。クラウドサービスにはアカウントやキー、料金が必要な場合があります。GitHub は不要です。 履歴はローカルに保存されます。クラウドにはリクエストと文脈が送られます。権限の設定により確認が必要です。
 
-1. 選んだリリースから `Codeberth-2.5.0-21-arm64.dmg` 形式のファイルをダウンロードします。*ソースコード*のアーカイブはインストーラではありません。
+1. 選んだリリースから `Codeberth-2.5.0-22-arm64.dmg` 形式のファイルをダウンロードします。*ソースコード*のアーカイブはインストーラではありません。
 2. ディスクイメージを開き、Codeberth を「アプリケーション」フォルダにドラッグします。ディスクイメージを取り出し、「アプリケーション」フォルダから Codeberth を起動します。
 3. macOS によって初回起動がブロックされた場合は、ダウンロード元を確認してください。個別のアプリの起動は「システム設定 → プライバシーとセキュリティ」で許可できます。
 4. プロジェクトフォルダを開き、利用可能なプロバイダーとモデルを選択します。新規チャットを始めることも、既存の会話を移行することもできます。

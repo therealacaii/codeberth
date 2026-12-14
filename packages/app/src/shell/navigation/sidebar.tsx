@@ -2,6 +2,9 @@ import { batch, createEffect, createMemo, createSignal, on, onCleanup, Show, typ
 import { produce, reconcile } from "solid-js/store"
 import { Schema } from "effect"
 import { Button } from "@opencode/ui/button"
+import { Icon } from "@opencode/ui/icon"
+import { IconButton } from "@opencode/ui/icon-button"
+import { Tooltip } from "@opencode/ui/tooltip"
 import { Menu } from "@opencode/ui/menu"
 import { BuiltinSideQuestion } from "@opencode/plugin/gui/builtin"
 import { uuid } from "@opencode/util/uuid"
@@ -22,7 +25,7 @@ import type { BuiltinSlotMap } from "@opencode/plugin/gui/builtin"
 import type { InboxEntry } from "@/shell/titlebar/inbox-model"
 import { usePins } from "@/shell/titlebar/pinned-area"
 import { nextManualGroupColor, nextManualGroupNumber } from "@/shell/titlebar/tab-groups"
-import { draftKey, navigationKey, type NavigationKey, type RowKey, type SessionRow } from "./model"
+import { draftKey, navigationKey, type NavigationKey, type NavSession, type RowKey, type SessionRow } from "./model"
 import { createAutoArchive, createNavigationArchive } from "./archive"
 import type { NavigationGroupsStore } from "./groups"
 import { NavigationList } from "./list"
@@ -38,7 +41,7 @@ const SessionsViewSchema = Persistence.struct({
   expanded: Persistence.record(Schema.Number),
 })
 
-const ProjectPinsSchema = Persistence.struct({ keys: Persistence.array(Schema.String) })
+const ProjectKeysSchema = Persistence.struct({ keys: Persistence.array(Schema.String) })
 
 /**
  * What New navigation shares across one window in both modes: the source, the Inbox entry of each session, the
@@ -119,6 +122,8 @@ export function NavigationSessions(props: {
   const source = props.navigation.source
   const entryOf = props.navigation.entryOf
   const [requestsOnly, setRequestsOnly] = createSignal(false)
+  const [filter, setFilter] = createSignal<string>()
+  const query = () => filter()?.trim().toLocaleLowerCase()
   const [expandedSubagents, setExpandedSubagents] = createSignal<ReadonlySet<NavigationKey>>(new Set())
 
   const projectOf = (server: ServerConnection.Key, projectID: string) =>
@@ -142,35 +147,126 @@ export function NavigationSessions(props: {
 
   const [projectPinState, setProjectPinState] = persisted(
     { ...Persist.global("navigation.project-pins"), sync: true },
-    ProjectPinsSchema,
+    ProjectKeysSchema,
     { keys: [] },
   )
 
   const projectPins = createMemo(() => new Set(projectPinState.keys))
-  const folders = createChatFolders(source, (id) => setState("collapsed", `folder:${id}`, false))
 
-  const view = createMemo(() =>
-    navigationView(
+  const [order, setOrder] = persisted(
+    { ...Persist.global("navigation.project-order"), sync: true },
+    ProjectKeysSchema,
+    { keys: [] },
+  )
+
+  const projectOrder = createMemo(() => new Map(order.keys.map((id, index) => [id, index])))
+
+  const expand = (project: string, id?: string) => {
+    setFilter(undefined)
+    setRequestsOnly(false)
+    setState("collapsed", `project:${project}`, false)
+
+    if (id) setState("collapsed", `folder:${id}`, false)
+  }
+
+  const folders = createChatFolders(source, expand)
+
+  const slot = (
+    session: NavSession,
+    surface: BuiltinSlotMap["navigation.session"]["surface"],
+  ): BuiltinSlotMap["navigation.session"] => ({
+    serverID: session.server,
+    sessionID: session.id,
+    get location() {
+      return source.inbox.byKey().get(session.key)?.session.location ?? { directory: session.directory }
+    },
+    get query() {
+      return query()
+    },
+    tab: tabKey({ type: "session", server: session.server, sessionId: session.id }),
+    surface,
+    open: () => open(session.key),
+  })
+
+  const titles = (session: NavSession) =>
+    settings.navigation.get().sideChats
+      ? (plugins.list(BuiltinSideQuestion)[0]?.titles(slot(session, "children")) ?? [])
+      : []
+
+  const [folded, setFolded] = createSignal<Record<string, boolean>>({})
+
+  const groupBy = () => (query() ? "project" : settings.navigation.get().groupBy)
+
+  const group = (value: "project" | "none") => {
+    setFilter(undefined)
+    settings.navigation.set({ groupBy: value })
+  }
+
+  const view = createMemo(() => {
+    const text = query()
+    const navigation = settings.navigation.get()
+    const all = folders.list()
+
+    const matching = new Set(
+      text ? all.filter((folder) => folder.name.toLocaleLowerCase().includes(text)).map((folder) => folder.id) : [],
+    )
+
+    const sessions = !text
+      ? source.sessions()
+      : source.sessions().filter((session) => {
+          const folder = global.folders.find(session.server, session.id)
+
+          return (
+            (folder && matching.has(folder.id)) ||
+            session.title.toLocaleLowerCase().includes(text) ||
+            titles(session).some((title) => title.toLocaleLowerCase().includes(text))
+          )
+        })
+
+    const visible = new Set(text ? sessions.map((session) => global.folders.find(session.server, session.id)?.id) : [])
+
+    return navigationView(
       {
-        sessions: source.sessions(),
-        folders: folders.list(),
-        drafts: source.drafts(),
+        sessions,
+        folders: text ? all.filter((folder) => matching.has(folder.id) || visible.has(folder.id)) : all,
+        drafts: text ? [] : source.drafts(),
         pins: source.pins(),
-        groups: props.groups.state(),
+        groups: text ? { groups: [], membership: {}, order: [] } : props.groups.state(),
         selected: source.selected(),
         open: source.open(),
         now: source.now(),
         servers: source.servers(),
         projects: source.projects(),
-        projectPins: projectPins(),
-        view: { collapsed: state.collapsed, expanded: state.expanded },
+        projectPins: text ? undefined : projectPins(),
+        projectOrder: projectOrder(),
+        view: { collapsed: text ? folded() : state.collapsed, expanded: state.expanded },
         hiddenUntilReply: source.hiddenUntilReply(),
         requestsOnly: requestsOnly(),
         expandedSubagents: expandedSubagents(),
       },
-      settings.navigation.get(),
-    ),
-  )
+      text ? { ...navigation, groupBy: "project", show: "all" } : navigation,
+    )
+  })
+
+  const reorderProject = (id: string, target: string, after: boolean) => {
+    if (id === target) return
+
+    const projects = view().sections.filter(
+      (item) => item.heading?.type === "project" && item.heading.projectID && !item.heading.continuation,
+    )
+
+    const source = projects.find((item) => item.id === id)
+    const destination = projects.find((item) => item.id === target)
+
+    if (source?.heading?.type !== "project" || destination?.heading?.type !== "project") return
+
+    if (source.heading.pinned !== destination.heading.pinned) return
+
+    const keys = [...new Set([...order.keys, ...projects.map((item) => item.id)])].filter((key) => key !== id)
+
+    keys.splice(keys.indexOf(target) + Number(after), 0, id)
+    setOrder("keys", keys)
+  }
 
   // Git info is not stored on the session, so load it for every rendered row while the row layout shows a branch.
   createEffect(() => {
@@ -263,30 +359,20 @@ export function NavigationSessions(props: {
   }
 
   const rowPlugin = (row: SessionRow, surface: BuiltinSlotMap["navigation.session"]["surface"]) => (
-    <PluginSlot
-      at="navigation.session"
-      input={{
-        get serverID() {
-          return row.session.server
-        },
-        get sessionID() {
-          return row.session.id
-        },
-        get tab() {
-          return tabKey({ type: "session", server: row.session.server, sessionId: row.session.id })
-        },
-        surface,
-        open: () => open(row.key),
-      }}
-    />
+    <PluginSlot at="navigation.session" input={slot(row.session, surface)} />
   )
 
   return (
     <NavigationList
       view={view()}
+      filtering={!!query()}
       folderMenu={folders.menu}
-      folderDrag={settings.navigation.get().groupBy === "project" ? folders.drag : undefined}
+      onNewFolder={(server, projectID) => folders.newFolder(navigationKey(server, projectID))}
+      onNewFolderSession={folders.create}
+      folderDrag={groupBy() === "project" ? folders.drag : undefined}
       folderDrop={folders.drop}
+      folderReorder={folders.reorder}
+      projectReorder={query() || requestsOnly() ? undefined : reorderProject}
       settings={settings.navigation.get()}
       now={source.now()}
       servers={source.servers()}
@@ -302,32 +388,68 @@ export function NavigationSessions(props: {
             <Button
               size="small"
               class="min-w-0 flex-1 focus-visible:-outline-offset-2"
-              variant={settings.navigation.get().groupBy === "project" ? "neutral" : "ghost-muted"}
-              aria-pressed={settings.navigation.get().groupBy === "project"}
-              onClick={() => settings.navigation.set({ groupBy: "project" })}
+              variant={groupBy() === "project" ? "neutral" : "ghost-muted"}
+              aria-pressed={groupBy() === "project"}
+              onClick={() => group("project")}
             >
               <span class="truncate">{language.t("home.projects")}</span>
             </Button>
             <Button
               size="small"
               class="min-w-0 flex-1 focus-visible:-outline-offset-2"
-              variant={settings.navigation.get().groupBy === "none" ? "neutral" : "ghost-muted"}
-              aria-pressed={settings.navigation.get().groupBy === "none"}
-              onClick={() => settings.navigation.set({ groupBy: "none" })}
+              variant={groupBy() === "none" ? "neutral" : "ghost-muted"}
+              aria-pressed={groupBy() === "none"}
+              onClick={() => group("none")}
             >
               <span class="truncate">{language.t("sidebar.inbox.section.recent")}</span>
             </Button>
           </div>
           <div class="flex items-center justify-between gap-1">
-            <Button
-              size="small"
-              class="min-w-0"
-              variant={requestsOnly() ? "neutral" : "ghost-muted"}
-              aria-pressed={requestsOnly()}
-              onClick={() => setRequestsOnly((value) => !value)}
+            <Show
+              when={filter() === undefined}
+              fallback={
+                <input
+                  type="search"
+                  class="h-7 min-w-0 flex-1 rounded-md bg-v2-overlay-simple-overlay-hover px-2 text-13-regular"
+                  aria-label={language.t("folders.search")}
+                  placeholder={language.t("folders.search")}
+                  ref={(el) => queueMicrotask(() => el.focus())}
+                  value={filter() ?? ""}
+                  onInput={(event) => {
+                    setFolded({})
+                    setFilter(event.currentTarget.value)
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Escape") return
+                    event.preventDefault()
+                    event.stopPropagation()
+                    setFilter(undefined)
+                  }}
+                />
+              }
             >
-              <span class="truncate">{language.t("navigation.requests.filter")}</span>
-            </Button>
+              <Button
+                size="small"
+                class="min-w-0"
+                variant={requestsOnly() ? "neutral" : "ghost-muted"}
+                aria-pressed={requestsOnly()}
+                onClick={() => setRequestsOnly((value) => !value)}
+              >
+                <span class="truncate">{language.t("navigation.requests.filter")}</span>
+              </Button>
+            </Show>
+            <Tooltip value={language.t(filter() === undefined ? "folders.search" : "common.close")}>
+              <IconButton
+                variant="ghost-muted"
+                size="small"
+                aria-label={language.t(filter() === undefined ? "folders.search" : "common.close")}
+                icon={<Icon name={filter() === undefined ? "magnifying-glass" : "close"} />}
+                onClick={() => {
+                  setRequestsOnly(false)
+                  setFilter((value) => (value === undefined ? "" : undefined))
+                }}
+              />
+            </Tooltip>
             <Show when={!props.settingsAction}>
               <NavigationViewMenu />
             </Show>
@@ -345,6 +467,8 @@ export function NavigationSessions(props: {
 
         if (!section) return
 
+        if (query()) return void setFolded((value) => ({ ...value, [id]: !section.collapsed }))
+
         batch(() => {
           setState("collapsed", id, !section.collapsed)
 
@@ -360,7 +484,7 @@ export function NavigationSessions(props: {
         const section = view().sections.find((item) => item.id === id)
 
         if (!section) return
-        const key = section.heading?.type === "project" ? section.heading.continuation ?? id : id
+        const key = section.heading?.type === "project" ? (section.heading.continuation ?? id) : id
 
         setState("expanded", key, (state.expanded[key] ?? 0) + moreStep(settings.navigation.get().show))
       }}
@@ -380,12 +504,33 @@ export function NavigationSessions(props: {
           onHide={archive.hideSession}
         />
       )}
-      rowIndicator={(row) => rowPlugin(row, "action")}
+      rowIndicator={(row) => {
+        const count = createMemo(() => titles(row.session).length)
+
+        return (
+          <>
+            <Show when={count() > 0}>
+              <Tooltip value={language.t("navigation.setting.sideChats.title")}>
+                <span
+                  class="flex h-6 items-center gap-0.5 px-1 text-12-regular text-v2-text-text-muted"
+                  role="img"
+                  data-side-count
+                  aria-label={language.t("navigation.sideCount", { total: count() })}
+                >
+                  <Icon name="comment" size="small" />
+                  {count()}
+                </span>
+              </Tooltip>
+            </Show>
+            {rowPlugin(row, "action")}
+          </>
+        )
+      }}
       rowMenu={(row, item) => {
         if (item === "plugin")
           return (
             <>
-              <Show when={settings.navigation.get().groupBy === "project"}>{folders.moveMenu(row)}</Show>
+              <Show when={groupBy() === "project"}>{folders.moveMenu(row)}</Show>
               {rowPlugin(row, "menu")}
             </>
           )
@@ -447,7 +592,7 @@ export function NavigationSessions(props: {
           </Show>
         )
       }}
-      rowChildren={(row) => rowPlugin(row, "children")}
+      rowChildren={(row) => <Show when={settings.navigation.get().sideChats}>{rowPlugin(row, "children")}</Show>}
       onRenameGroup={(id, name) => props.groups.rename(id, name)}
       onRecolorGroup={(id, color) => props.groups.recolor(id, color)}
       onUngroup={(id) => props.groups.ungroup(id)}
@@ -455,7 +600,9 @@ export function NavigationSessions(props: {
         const project = projectOf(server, projectID)
         const connection = servers.visible.find((item) => ServerConnection.key(item) === server)
 
-        if (project && connection) projectActions.openProjectNewSession(connection, project.worktree)
+        if (!project || !connection) return
+        expand(navigationKey(server, projectID))
+        projectActions.openProjectNewSession(connection, project.worktree)
       }}
       onPinProject={(server, projectID, pinned) => {
         const key = navigationKey(server, projectID)

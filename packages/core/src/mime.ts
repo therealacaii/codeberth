@@ -59,6 +59,7 @@ export function detectMediaFromBase64(value: string) {
 // since a stored attachment the provider rejects would fail every later request.
 export const audioVideo = new Set([
   "audio/wav",
+  "audio/webm",
   "audio/mpeg",
   "audio/aiff",
   "audio/aac",

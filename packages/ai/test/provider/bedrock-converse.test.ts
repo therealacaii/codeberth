@@ -640,6 +640,33 @@ describe("Bedrock Converse route", () => {
     }),
   )
 
+  it.effect("sends Voxtral audio beside the tool result and maps MPEG to mp3", () =>
+    Effect.gen(function* () {
+      const prepared = yield* compileRequest(
+        ai.request({
+          model: AmazonBedrock.amazonBedrock({ region: "us-east-1", apiKey: "fixture" }).model(
+            "mistral.voxtral-small-24b-2507",
+          ),
+          messages: [
+            Message.user({ type: "media", media: Media.base64("UklGRg==", "audio/wav") }),
+            Message.assistant([ToolCallPart.make({ id: "readClip", name: "read", input: {} })]),
+            Message.tool({
+              id: "readClip",
+              name: "read",
+              resultType: "content",
+              result: [{ type: "file", mime: "audio/mpeg", uri: "data:audio/mpeg;base64,SUQz" }],
+            }),
+          ],
+        }),
+      )
+      expect(prepared.body.messages[0].content).toEqual([{ audio: { format: "wav", source: { bytes: "UklGRg==" } } }])
+      expect(prepared.body.messages[2].content).toMatchObject([
+        { toolResult: { status: "success", content: [{ text: "Audio retrieved." }] } },
+        { audio: { format: "mp3", source: { bytes: "SUQz" } } },
+      ])
+    }),
+  )
+
   it.effect("hoists tool-result images beside the result for Bedrock GPT models", () =>
     Effect.gen(function* () {
       const prepared = yield* compileRequest(

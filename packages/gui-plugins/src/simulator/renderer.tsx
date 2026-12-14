@@ -1,6 +1,15 @@
 import { createMemo, createSignal, onCleanup, Show, type JSX } from "solid-js"
-import { createKeyed, MenuItem, Style, usePanel, type MountedSession, type Plugin } from "@opencode/plugin/gui"
+import {
+  createKeyed,
+  MenuItem,
+  Style,
+  usePanel,
+  type MountedSession,
+  type Plugin,
+  type SessionScreen,
+} from "@opencode/plugin/gui"
 import { BuiltinPanel } from "@opencode/plugin/gui/builtin"
+import { VisualEditor } from "../visual"
 import { Button } from "@opencode/ui/button"
 import { Collapsible } from "@opencode/ui/collapsible"
 import { Select } from "@opencode/ui/select"
@@ -45,12 +54,12 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
     list: (input) => (input.session.local && input.session.server.local && input.open.includes(tab.id) ? [tab] : []),
     render: (props) => (
       <Show when={`${props.session.key}\n${props.session.directory}`} keyed>
-        {(_identity) => <DevicePicker session={props.session} />}
+        {(_identity) => <DevicePicker session={props.session} screen={props.screen} />}
       </Show>
     ),
   })
 
-  function DevicePicker(props: { session: MountedSession }) {
+  function DevicePicker(props: { session: MountedSession; screen: SessionScreen }) {
     const panel = usePanel()
     const saved = ctx.stores.device(props.session)
     const [inventory, setInventory] = createSignal<typeof Inventory.Type>()
@@ -305,7 +314,9 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
                     {(device) => (
                       <DeviceScreen
                         session={props.session}
+                        screen={props.screen}
                         device={device}
+                        source={`${selected()?.name} · iOS ${runtime()?.replace(/^iOS\s*/i, "")}`}
                         phone={selected()?.name.startsWith("iPhone") ?? false}
                         visible={panel.visible}
                         error={setError}
@@ -323,7 +334,9 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
 
   function DeviceScreen(props: {
     session: MountedSession
+    screen: SessionScreen
     device: string
+    source: string
     phone: boolean
     visible: () => boolean
     error: (code: "failed" | "stopped" | "controlFailed" | undefined) => void
@@ -459,6 +472,31 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
     return (
       <>
         <div class="flex shrink-0 flex-wrap items-center gap-2">
+          <Button
+            size="small"
+            variant="neutral"
+            disabled={!image()}
+            onClick={() => {
+              const screen = props.screen
+              const session = props.session
+              const src = image()
+              const source = props.source
+
+              if (!src) return
+              ctx.dialogs.open((dialog) => (
+                <VisualEditor
+                  session={session}
+                  screen={screen}
+                  source={source}
+                  t={(key) => ctx.t(key)}
+                  close={() => dialog.close()}
+                  load={async () => ({ src })}
+                />
+              ))
+            }}
+          >
+            {ctx.t("visual.title")}
+          </Button>
           <Button size="small" variant="neutral" disabled={!ready() || pending()} onClick={() => void handoff()}>
             {ctx.t(granted() ? "revoke" : "allow")}
           </Button>

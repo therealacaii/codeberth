@@ -67,10 +67,11 @@ import { createPanelMotion, holdLandingWidth, panelOpacity, setPanelResizing } f
 export function SessionScreenView(props: { session: SessionModel }) {
   // Link handling for the rest of the screen; each cached timeline provides its own for its session.
   const mounted = createMountedSession(props.session)
-  createWebLinks(mounted.view)
+  const linkMenu = createWebLinks(mounted.view)
 
   return (
     <PluginLinks session={mounted.view()}>
+      {linkMenu}
       <SessionScreenContent
         session={props.session}
         screen={mounted.screen}

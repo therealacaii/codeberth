@@ -957,6 +957,7 @@ function mockHandlers(
                   data: { resources: [], templates: [] },
                 }),
           ),
+        memoryStatus: () => Effect.succeed({ available: false }),
         memoryGet: () => Effect.succeed({ enabled: false, entries: [], revision: "mock-memory" }),
         memoryPreview: () => Effect.succeed({ selected: [], omitted: [] }),
         projectList: () =>

@@ -2,7 +2,7 @@
 
 [English](#english) · [Обзор](../README.md) · [Архитектура и сравнение с OpenCode](architecture.md)
 
-Для работы над Codeberth клонируйте `therealacaii/codeberth`, проверьте `git remote -v` и начинайте от публичной `main`. Для воспроизведения Codeberth 2.5.0 (21) используйте отдельную копию тега `2.5.0-codeberth.21`. Из корня нужны Git, Bun версии из `packageManager` (1.4.4 для этого выпуска), Node.js и npm. Для сборки приложения нужен Mac с Apple Silicon и Xcode.
+Для работы над Codeberth клонируйте `therealacaii/codeberth`, проверьте `git remote -v` и начинайте от публичной `main`. Для воспроизведения Codeberth 2.5.0 (22) используйте отдельную копию тега `2.5.0-codeberth.22`. Из корня нужны Git, Bun версии из `packageManager` (1.4.4 для этого выпуска), Node.js и npm. Для сборки приложения нужен Mac с Apple Silicon и Xcode.
 
 <a name="dev"></a>
 
@@ -31,7 +31,7 @@ OPENCODE_CODEBERTH_PREVIEW=1 bun run dev:desktop
 
 [Overview](readme/README.en.md) · [Architecture and upstream comparison](architecture.en.md)
 
-Clone `therealacaii/codeberth`, verify `git remote -v` and base changes on the fork’s public `main`. To reproduce Codeberth 2.5.0 (21), use a separate checkout of `2.5.0-codeberth.21`. Install Git, the Bun version in `packageManager` (1.4.4 for this release), Node.js and npm. Packaging requires an Apple silicon Mac and Xcode.
+Clone `therealacaii/codeberth`, verify `git remote -v` and base changes on the fork’s public `main`. To reproduce Codeberth 2.5.0 (22), use a separate checkout of `2.5.0-codeberth.22`. Install Git, the Bun version in `packageManager` (1.4.4 for this release), Node.js and npm. Packaging requires an Apple silicon Mac and Xcode.
 
 For docs, preview Markdown, follow changed links and run `git diff --check`. For the desktop UI, run `bun install --frozen-lockfile` and then `OPENCODE_CODEBERTH_PREVIEW=1 bun run dev:desktop` from the root. Open a test folder and check your change. Stop with `Ctrl+C`. Development can reuse existing data. For a clean first launch, use the [packaged app](#isolated).
 
@@ -89,7 +89,7 @@ Use a fresh temporary directory: the CLI builder clears `--outdir`. These comman
 
 ```sh
 set -e
-export OPENCODE_VERSION=2.5.0-codeberth.21
+export OPENCODE_VERSION=2.5.0-codeberth.22
 stage=$(mktemp -d)
 export OPENCODE_CODEBERTH_CLI_DIR="$stage/resources"
 mkdir "$OPENCODE_CODEBERTH_CLI_DIR"

@@ -1,10 +1,10 @@
 # 安装与首次启动
 
-**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
 未使用 Developer ID 签名，也未经 Apple 公证。云服务可能需要账号、密钥或付费。无需 GitHub。 历史保存在本机。云服务会收到请求和上下文。权限规则可能要求确认。
 
-1. 在选定的发行版本中，下载形如 `Codeberth-2.5.0-21-arm64.dmg` 的文件。*源代码*压缩包不是安装程序。
+1. 在选定的发行版本中，下载形如 `Codeberth-2.5.0-22-arm64.dmg` 的文件。*源代码*压缩包不是安装程序。
 2. 打开磁盘映像，将 Codeberth 拖到“应用程序”文件夹。推出磁盘映像，然后从“应用程序”中启动 Codeberth。
 3. 如果 macOS 阻止首次启动，请核实下载来源。允许特定应用运行的选项位于“系统设置 → 隐私与安全性”。
 4. 打开项目文件夹，选择可用的服务提供商和模型。你可以新建空白聊天，也可以迁移已有对话。

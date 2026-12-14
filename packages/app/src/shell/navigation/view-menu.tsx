@@ -20,7 +20,7 @@ import {
 import { NavigationLayoutDialog } from "./layout-editor"
 import { useNavigationServerCount } from "./source"
 
-const TOGGLES = ["subagents", "archived", "runningAtBottom"] as const
+const TOGGLES = ["subagents", "sideChats", "archived", "runningAtBottom"] as const
 
 /**
  * The Sessions list's view menu: the list settings from Settings → Navigation, so they change without leaving the

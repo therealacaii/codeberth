@@ -10,7 +10,7 @@ Codeberth là phiên bản độc lập của OpenCode Desktop. Làm việc vớ
 
 Khi hết hạn mức, một mô hình tương thích có thể tiếp tục. Bạn chọn lúc chuyển, thời gian chờ và có cho dùng thẻ đặt lại hạn mức hay không.
 
-**[Tải xuống · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Cài đặt và khởi chạy lần đầu](#start)**
+**[Tải xuống · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Cài đặt và khởi chạy lần đầu](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Tiếng Việt · [Tất cả ngôn ngữ](README.md)
 
@@ -93,13 +93,9 @@ Nhóm các cuộc trò chuyện mà không di chuyển tệp hay gộp lịch s�
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-Xem hạn mức và thời điểm đặt lại nếu nhà cung cấp công bố. Mỗi cuộc trò chuyện có trình duyệt riêng. Phóng to ảnh chụp màn hình ngay trong cuộc trò chuyện. Giao diện hỗ trợ 14 ngôn ngữ.
-
-`/btw` · Thư mục trò chuyện · Gói đăng ký và hạn mức · Quota GUI
-
-Cải thiện khôi phục cửa sổ và hiệu đính nội dung tiếng Nga và tiếng Anh. [Bản phát hành](https://github.com/therealacaii/codeberth/releases)
+Kéo tiêu đề dự án và thư mục để thay đổi thứ tự. Chú thích ảnh chụp màn hình và thêm nhận xét từ GitHub vào bản nháp trò chuyện.
 
 <a name="start"></a>
 

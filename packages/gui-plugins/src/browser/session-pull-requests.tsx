@@ -2,19 +2,22 @@ import { HoverCard } from "@kobalte/core/hover-card"
 import { For, Show, createSignal, createUniqueId } from "solid-js"
 import { IconButton } from "@opencode/ui/icon-button"
 import { MenuScroll } from "@opencode/ui/menu-scroll"
-import { usePlugin, type SessionRef } from "@opencode/plugin/gui"
+import { usePlugin } from "@opencode/plugin/gui"
+import { useGitHub, type GitHubProps } from "./github-result"
 import { linkedPullRequests, type LinkedPullRequest, type PullRequestInfo, type PullRequestStatus } from "./github-pr"
 import type definition from "./index"
 import type { Model } from "./model"
 import { PrStatusIcon } from "./pr-status-icon"
 import { cachedSessionLinks } from "./session-links"
 
-export default function SessionPullRequests(props: { session: SessionRef; model: Model }) {
+export default function SessionPullRequests(props: GitHubProps & { model: Model }) {
   const [requests, setRequests] = createSignal<LinkedPullRequest[]>([])
+  const github = useGitHub(props)
 
   return (
     <PullRequestsCard
       requests={requests()}
+      manage={github.open}
       metadata={props.model.githubPR}
       onOpen={() => {
         const session = props.session
@@ -36,6 +39,7 @@ export function PullRequestsCard(props: {
   onOpen: () => void
   openLink: (url: string) => void
   compact?: boolean
+  manage?: () => void
   status?: PullRequestStatus
   observeTrigger?: (element: HTMLButtonElement) => void
 }) {
@@ -47,6 +51,9 @@ export function PullRequestsCard(props: {
   let content: HTMLElement | undefined
 
   const show = (next: boolean) => {
+    // HoverCard's delayed open can arrive after the session header unmounts.
+    if (next && !trigger?.isConnected) return
+
     if (next && !open()) props.onOpen()
     setOpen(next)
   }
@@ -63,12 +70,19 @@ export function PullRequestsCard(props: {
         size={props.compact ? "small" : "normal"}
         icon={<PrStatusIcon status={props.status} />}
         role="button"
-        aria-label={ctx.t("session.pullRequests")}
+        aria-label={props.manage ? ctx.t("github.title") : ctx.t("session.pullRequests")}
         aria-expanded={open()}
         aria-controls={open() ? popup : undefined}
         onPointerDown={(event: PointerEvent) => event.stopPropagation()}
         onClick={(event: MouseEvent) => {
           event.stopPropagation()
+
+          if (props.manage) {
+            show(false)
+
+            return props.manage()
+          }
+
           show(true)
         }}
         onKeyDown={(event: KeyboardEvent) => {

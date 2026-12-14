@@ -10,14 +10,15 @@ import { useGlobal } from "@/runtime/server/runtime"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { showToast } from "@/shell/notifications/toast"
 import { createProjectSessionActions } from "@/shell/tabs/project-sessions"
-import { navigationKey, type ChatFolder, type SectionHeading, type SessionRow } from "./model"
+import { GROUP_COLORS, navigationKey, type ChatFolder, type SectionHeading, type SessionRow } from "./model"
+import { GroupSquare } from "@/shell/titlebar/pinned-area"
 import type { NavigationSource } from "./source"
 import { FolderDialog } from "./folder-dialog"
 import { included, initialFolder } from "@/runtime/folder-store"
 
 type Target = Extract<SectionHeading, { type: "folder" | "project" }>
 
-export function createChatFolders(source: NavigationSource, expand: (id: string) => void) {
+export function createChatFolders(source: NavigationSource, expand: (project: string, id?: string) => void) {
   const language = useLanguage()
   const dialog = useDialog()
   const global = useGlobal()
@@ -26,7 +27,12 @@ export function createChatFolders(source: NavigationSource, expand: (id: string)
 
   const { store, update } = global.folders
 
-  const list = (project?: string) => store.folders.filter((folder) => !project || folder.project === project)
+  const list = (project?: string) =>
+    store.folders
+      .filter((folder) => !project || folder.project === project)
+      .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
+
+  const peers = (folder: ChatFolder) => list(folder.project).filter((item) => !!item.pinned === !!folder.pinned)
   let dragged: SessionRow | undefined
 
   const move = (project: string, id: string, target?: string) => {
@@ -51,7 +57,7 @@ export function createChatFolders(source: NavigationSource, expand: (id: string)
       }),
     )
 
-    if (target) expand(target)
+    if (target) expand(project, target)
 
     const changes = (["instructions", "memory", "materials", "goal", "profile"] as const)
       .values()
@@ -87,8 +93,10 @@ export function createChatFolders(source: NavigationSource, expand: (id: string)
 
             if (folder) update("folders", (item) => item.id === id, "name", name().trim())
 
-            if (!folder)
-              update("folders", (items) => [...items, { project, id, name: name().trim(), members: [], archived: [] }])
+            if (!folder) {
+              update("folders", (items) => [{ project, id, name: name().trim(), members: [], archived: [] }, ...items])
+              expand(project, id)
+            }
 
             if (member) move(project, member, id)
             dialog.close()
@@ -137,20 +145,29 @@ export function createChatFolders(source: NavigationSource, expand: (id: string)
     projects.openProjectSession(connection, directory, session)
   }
 
-  const reorder = (folder: ChatFolder, delta: number) => {
-    const siblings = list(folder.project)
+  const reorder = (id: string, target: ChatFolder, after: boolean) => {
+    const siblings = peers(target)
+    const source = siblings.find((item) => item.id === id)
+
+    if (!source || id === target.id) return
+    const ordered = siblings.filter((item) => item.id !== id)
+    const index = ordered.findIndex((item) => item.id === target.id)
+
+    if (index < 0) return
+    ordered.splice(index + Number(after), 0, source)
+    let position = 0
+    update("folders", (items) =>
+      items.map((item) =>
+        item.project === target.project && !!item.pinned === !!target.pinned ? ordered[position++] : item,
+      ),
+    )
+  }
+
+  const step = (folder: ChatFolder, delta: number) => {
+    const siblings = peers(folder)
     const next = siblings[siblings.findIndex((item) => item.id === folder.id) + delta]
 
-    if (!next) return
-    update("folders", (items) =>
-      items.map((item) => {
-        if (item.id === folder.id) return next
-
-        if (item.id === next.id) return folder
-
-        return item
-      }),
-    )
+    if (next) reorder(folder.id, next, delta > 0)
   }
 
   const remove = (folder: ChatFolder) => {
@@ -238,7 +255,7 @@ export function createChatFolders(source: NavigationSource, expand: (id: string)
 
       if (results.includes(false)) showToast({ title: language.t("error.page.title.status") })
 
-      if (restore) expand(folder.id)
+      if (restore) expand(folder.project, folder.id)
 
       dialog.close(dialogID)
     }
@@ -269,6 +286,9 @@ export function createChatFolders(source: NavigationSource, expand: (id: string)
 
   return {
     list,
+    create,
+    newFolder: (project: string) => edit(project),
+    reorder,
     drag: (row?: SessionRow) => {
       dragged = row
     },
@@ -309,11 +329,46 @@ export function createChatFolders(source: NavigationSource, expand: (id: string)
           >
             {language.t("folders.settings")}
           </Menu.Item>
-          <Show when={list(project).at(0)?.id !== target.folder.id}>
-            <Menu.Item onSelect={() => reorder(target.folder, -1)}>{language.t("sidebar.recent.moveUp")}</Menu.Item>
+          <Menu.Item
+            onSelect={() => update("folders", (item) => item.id === target.folder.id, "pinned", !target.folder.pinned)}
+          >
+            {language.t(target.folder.pinned ? "sidebar.recent.unpin" : "sidebar.recent.pin")}
+          </Menu.Item>
+          <Menu.Sub gutter={4} overlap>
+            <Menu.SubTrigger>{language.t("folders.color")}</Menu.SubTrigger>
+            <Menu.Portal>
+              <Menu.SubContent class="min-w-[140px]">
+                <Menu.RadioGroup
+                  value={target.folder.color ?? "default"}
+                  onChange={(value) =>
+                    update(
+                      "folders",
+                      (item) => item.id === target.folder.id,
+                      "color",
+                      GROUP_COLORS.find((color) => color === value),
+                    )
+                  }
+                >
+                  <Menu.RadioItem closeOnSelect value="default">
+                    {language.t("common.default")}
+                  </Menu.RadioItem>
+                  <For each={GROUP_COLORS}>
+                    {(color) => (
+                      <Menu.RadioItem closeOnSelect value={color}>
+                        <GroupSquare color={color} />
+                        {language.t(`common.color.${color}`)}
+                      </Menu.RadioItem>
+                    )}
+                  </For>
+                </Menu.RadioGroup>
+              </Menu.SubContent>
+            </Menu.Portal>
+          </Menu.Sub>
+          <Show when={peers(target.folder).at(0)?.id !== target.folder.id}>
+            <Menu.Item onSelect={() => step(target.folder, -1)}>{language.t("sidebar.recent.moveUp")}</Menu.Item>
           </Show>
-          <Show when={list(project).at(-1)?.id !== target.folder.id}>
-            <Menu.Item onSelect={() => reorder(target.folder, 1)}>{language.t("sidebar.recent.moveDown")}</Menu.Item>
+          <Show when={peers(target.folder).at(-1)?.id !== target.folder.id}>
+            <Menu.Item onSelect={() => step(target.folder, 1)}>{language.t("sidebar.recent.moveDown")}</Menu.Item>
           </Show>
           <Show when={target.folder.members.length}>
             <Menu.Item onSelect={() => archive(target)}>

@@ -10,7 +10,7 @@ Codeberth er en uafhængig udgave af OpenCode Desktop. Arbejd med AI i to chats 
 
 Når kvoten er brugt, kan en kompatibel model tage over. Vælg, hvornår der skal skiftes, hvor længe der skal ventes, og om nulstillingskort må bruges.
 
-**[Hent · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Installation og første opstart](#start)**
+**[Hent · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Installation og første opstart](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Dansk · [Alle sprog](README.md)
 
@@ -93,13 +93,9 @@ Gruppér chats uden at flytte filer eller flette historik. Del eventuelt instruk
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-Se abonnementsgrænser og nulstillingstidspunkter, når udbyderen oplyser dem. projekt og agent. Hver chat har sin egen browser. Forstør skærmbilleder i chatten. Brugerfladen findes på 14 sprog.
-
-`/btw` · Chatmapper · Abonnementer og grænser · Quota GUI
-
-Bedre gendannelse af vinduet og reviderede russiske og engelske tekster. [Udgivelser](https://github.com/therealacaii/codeberth/releases)
+Træk i overskrifterne for at ændre rækkefølgen af projekter og mapper. Markér områder på skærmbilleder, og føj kommentarer fra GitHub til en kladde.
 
 <a name="start"></a>
 

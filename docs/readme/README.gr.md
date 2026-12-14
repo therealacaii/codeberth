@@ -10,7 +10,7 @@
 
 Αν εξαντληθεί το όριο, μπορεί να συνεχίσει ένα συμβατό μοντέλο. Ορίστε πότε θα αλλάξει, πόσο θα περιμένει και αν επιτρέπονται κάρτες επαναφοράς.
 
-**[Λήψη · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Εγκατάσταση και πρώτη εκκίνηση](#start)**
+**[Λήψη · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Εγκατάσταση και πρώτη εκκίνηση](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Ελληνικά · [Όλες οι γλώσσες](README.md)
 
@@ -93,13 +93,9 @@
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-Δείτε τα όρια συνδρομής και τον χρόνο ανανέωσης, εφόσον τα παρέχει ο πάροχος. Κάθε συνομιλία έχει δικό της πρόγραμμα περιήγησης. Μεγεθύνετε τα στιγμιότυπα μέσα στη συνομιλία. Περιβάλλον σε 14 γλώσσες.
-
-`/btw` · Φάκελοι συνομιλιών · Συνδρομές και όρια · Quota GUI
-
-Βελτιώθηκε η επαναφορά παραθύρου και αναθεωρήθηκαν τα ρωσικά και αγγλικά κείμενα. [Εκδόσεις](https://github.com/therealacaii/codeberth/releases)
+Σύρετε τους τίτλους των έργων και των φακέλων για να αλλάξετε τη σειρά τους. Σχολιάστε στιγμιότυπα οθόνης και προσθέστε σχόλια από το GitHub στο πρόχειρο της συνομιλίας.
 
 <a name="start"></a>
 

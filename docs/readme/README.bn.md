@@ -10,7 +10,7 @@ Codeberth হলো OpenCode Desktop-এর একটি স্বতন্ত�
 
 কোটা শেষ হলে উপযুক্ত অন্য মডেল কাজ চালাতে পারে। কখন মডেল বদলাবে, কতক্ষণ অপেক্ষা করবে আর রিসেট কার্ড ব্যবহার করবে কি না ঠিক করুন।
 
-**[ডাউনলোড করুন · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[ইনস্টলেশন ও প্রথমবার চালু করা](#start)**
+**[ডাউনলোড করুন · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[ইনস্টলেশন ও প্রথমবার চালু করা](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · বাংলা · [সব ভাষা](README.md)
 
@@ -93,13 +93,9 @@ Atlas-এর দুটি রিসেট আছে। কোনোটি ব্
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-প্রদানকারী তথ্য দিলে সাবস্ক্রিপশনের সীমা ও পুনর্নবীকরণের সময় দেখুন। প্রতিটি চ্যাটের আলাদা ব্রাউজার আছে। চ্যাটেই স্ক্রিনশট বড় করে দেখুন। ইন্টারফেস ১৪টি ভাষায় পাওয়া যায়।
-
-`/btw` · চ্যাট ফোল্ডার · সাবস্ক্রিপশন ও সীমা · Quota GUI
-
-উইন্ডো পুনরুদ্ধার উন্নত হয়েছে এবং রুশ ও ইংরেজি লেখা সম্পাদনা করা হয়েছে। [রিলিজ](https://github.com/therealacaii/codeberth/releases)
+প্রকল্প ও ফোল্ডারের শিরোনাম টেনে ক্রম বদলান। স্ক্রিনশটে টীকা দিন এবং GitHub থেকে পর্যালোচনার মন্তব্য চ্যাটের খসড়ায় যোগ করুন।
 
 <a name="start"></a>
 

@@ -2,6 +2,7 @@ export * as SessionRunnerLLM from "./llm.js"
 
 import { PersonalMemory } from "../../personal-memory.js"
 import { Token } from "../../util/token.js"
+import { lazy } from "../../util/lazy.js"
 import { folderTokens } from "@opencode/util/folder-context"
 import { Message, SystemPart } from "@opencode/ai/effect"
 import { and, desc, eq, inArray, sql } from "drizzle-orm"
@@ -335,7 +336,8 @@ const layer = Layer.effect(
           : ""
         const folder = SessionFolder.context(yield* SessionFolder.read(db, sessionID), loaded.session)
         const memory = [personal, folder].filter(Boolean).join("\n\n")
-        const baseEstimate = SessionCompaction.estimatePrompt(loaded)
+        const full = lazy(() => SessionModelRequest.baseTranscript({ ...loaded, agent: loaded.agent.info }))
+        const baseEstimate = SessionCompaction.estimatePrompt(loaded, full)
         const estimate = {
           ...baseEstimate,
           estimated: baseEstimate.estimated + Token.estimate(personal) + folderTokens(folder),
@@ -349,13 +351,7 @@ const layer = Layer.effect(
         }
         yield* compaction.precompute(Effect.succeed(loaded), estimate)
         const stepLimitReached = loaded.agent.info.steps !== undefined && step >= loaded.agent.info.steps
-        const transcript = SessionModelRequest.baseTranscript({
-          agent: loaded.agent.info,
-          model: loaded.model,
-          tools: loaded.tools,
-          initial: loaded.initial,
-          messages: loaded.messages,
-        })
+        const transcript = full()
         const prepared = yield* context.request
           .primary({
             session: loaded.session,

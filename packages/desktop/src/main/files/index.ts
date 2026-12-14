@@ -206,7 +206,14 @@ function make(
       return true
     }),
     fileActions: Effect.fn("DesktopFiles.fileActions")(function* (target: string) {
-      if (process.platform !== "darwin" || !path.isAbsolute(target)) return null
+      if (process.platform !== "darwin") return null
+
+      // Ask for handlers of the scheme only. Never pass the user's link to the discovery process.
+      if (/^https?:\/\//i.test(target) && URL.canParse(target)) {
+        return { apps: yield* openWithApplications(`${new URL(target).protocol}//example.com/`), text: false }
+      }
+
+      if (!path.isAbsolute(target)) return null
 
       const info = yield* fs.stat(target).pipe(Effect.option)
 
@@ -344,7 +351,8 @@ const openWithApplications = (target: string) =>
             "-e",
             `ObjC.import("AppKit");
              function run(args) {
-               const urls = $.NSWorkspace.sharedWorkspace.URLsForApplicationsToOpenURL($.NSURL.fileURLWithPath(args[0]));
+               const target = args[0].startsWith("/") ? $.NSURL.fileURLWithPath(args[0]) : $.NSURL.URLWithString(args[0]);
+               const urls = $.NSWorkspace.sharedWorkspace.URLsForApplicationsToOpenURL(target);
                const apps = [];
                for (let i = 0; i < urls.count; i++) {
                  const url = urls.objectAtIndex(i);

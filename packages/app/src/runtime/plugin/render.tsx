@@ -269,22 +269,63 @@ export function createWebLinks(session: () => MountedSession) {
   makeEventListener(document, "click", (event) => {
     if (pane && !pane.contains(event.target)) return
 
-    const href = webLink(event, session)
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return
 
-    if (href && host.links.open({ href, session: session() })) event.preventDefault()
+    const link = webLink(event, session)
+
+    if (link && host.links.open({ href: link.href, session: session() })) event.preventDefault()
   })
+
+  if (platform.platform !== "desktop") return
+
+  const [menu, setMenu] = createSignal<MarkdownFileMenuTarget>()
+
+  const show = (event: MouseEvent | KeyboardEvent) => {
+    if (event.defaultPrevented || (pane && !pane.contains(event.target))) return
+
+    if (!(event.target instanceof Element) || event.target.closest("img, [contenteditable=true]")) return
+
+    const link = webLink(event, session)
+
+    if (!link) return
+
+    const point = event instanceof MouseEvent ? { left: event.clientX, bottom: event.clientY } : link.anchor.getBoundingClientRect()
+
+    event.preventDefault()
+    setMenu({
+      session: session(),
+      web: true,
+      path: link.href,
+      x: point.left,
+      y: point.bottom,
+      focus: link.anchor,
+      selection: window.getSelection()?.toString(),
+    })
+  }
+
+  makeEventListener(document, "contextmenu", show)
+  makeEventListener(document, "keydown", (event) => {
+    if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) show(event)
+  })
+
+  return (
+    <Show when={menu()?.session === session() && menu()} keyed>
+      {(target) => <MarkdownFileMenu target={target} onClose={() => setMenu(undefined)} />}
+    </Show>
+  )
 }
 
-function webLink(event: MouseEvent, session: () => MountedSession) {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-    return
+function webLink(event: MouseEvent | KeyboardEvent, session: () => MountedSession) {
   const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null
 
   // `data-pane-row` holds the conversation and the side panels; dialogs and menus render outside it.
   if (!(anchor instanceof HTMLAnchorElement) || !anchor.closest("[data-pane-row]") || anchor.hasAttribute("download"))
     return
 
-  return webHref(anchor.getAttribute("href") ?? "", session().server.url)
+  const href = webHref(anchor.getAttribute("href") ?? "", session().server.url)
+
+  if (href) return { href, anchor }
 }
 
 /**

@@ -10,7 +10,7 @@ Codeberth er en uavhengig utgave av OpenCode Desktop. Jobb med KI i to samtaler 
 
 Når kvoten er brukt opp, kan en kompatibel modell overta. Velg når du vil bytte, hvor lenge du vil vente og om nullstillingskort kan brukes.
 
-**[Last ned · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Installasjon og første oppstart](#start)**
+**[Last ned · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Installasjon og første oppstart](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Norsk · [Alle språk](README.md)
 
@@ -93,13 +93,9 @@ Grupper samtaler uten å flytte filer eller slå sammen historikk. Del instruksj
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-Se abonnementsgrenser og tidspunkt for nullstilling når leverandøren oppgir dem. Hver samtale har sin egen nettleser. Forstørr skjermbilder i samtalen. Grensesnittet støtter 14 språk.
-
-`/btw` · Samtalemapper · Abonnementer og grenser · Quota GUI
-
-Bedre gjenoppretting av vinduet og reviderte russiske og engelske tekster. [Utgivelser](https://github.com/therealacaii/codeberth/releases)
+Dra i overskriftene for å endre rekkefølgen på prosjekter og mapper. Marker områder på skjermbilder og legg til kommentarer fra GitHub i et chatutkast.
 
 <a name="start"></a>
 

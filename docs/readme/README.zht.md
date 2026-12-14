@@ -10,7 +10,7 @@ Codeberth 是 OpenCode Desktop 的獨立分支。在同一視窗與 AI 同時處
 
 額度用完時，可由相容的模型繼續處理。你可以預先決定何時切換、等候多久，以及是否允許使用重設卡。
 
-**[下載 · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[安裝與首次啟動](#start)**
+**[下載 · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[安裝與首次啟動](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · 繁體中文 · [所有語言](README.md)
 
@@ -93,13 +93,9 @@ Atlas 有兩次重設機會。直接關閉視窗而不確認，不會消耗次�
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-查看服務供應商提供的訂閱額度和重設時間。每段對話都有獨立的瀏覽器，可在對話中放大螢幕截圖。介面支援 14 種語言。
-
-`/btw` · 聊天資料夾 · 訂閱與用量限制 · Quota GUI
-
-改善了視窗復原功能，並校訂了俄語和英語文案。 [版本紀錄](https://github.com/therealacaii/codeberth/releases)
+拖曳專案和資料夾標題即可調整順序。還可以在螢幕截圖上加上註解，並將 GitHub 審查意見加入聊天草稿。
 
 <a name="start"></a>
 

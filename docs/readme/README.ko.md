@@ -10,7 +10,7 @@ Codeberth는 OpenCode Desktop의 독립 포크입니다. 두 채팅에 초안을
 
 사용량 한도에 도달하면 호환되는 모델이 이어서 작업할 수 있습니다. 전환 순서, 대기 시간, 초기화 카드 사용 권한을 미리 정하세요.
 
-**[다운로드 · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[설치 및 첫 실행](#start)**
+**[다운로드 · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[설치 및 첫 실행](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · 한국어 · [모든 언어](README.md)
 
@@ -93,13 +93,9 @@ Atlas는 두 번 초기화할 수 있습니다. 확인하지 않고 닫으면 �
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-제공업체가 공개한 사용 한도와 초기화 시간을 확인하세요. 채팅마다 브라우저가 독립적으로 유지되며 채팅에서 스크린샷을 확대할 수 있습니다. 인터페이스는 14개 언어를 지원합니다.
-
-`/btw` · 채팅 폴더 · 구독 및 한도 · Quota GUI
-
-창 복구를 개선하고 러시아어와 영어 문구를 다듬었습니다. [릴리스](https://github.com/therealacaii/codeberth/releases)
+프로젝트와 폴더 제목을 끌어 순서를 바꿀 수 있습니다. 스크린샷에 주석을 달고 GitHub 리뷰 댓글을 채팅 초안에 추가할 수 있습니다.
 
 <a name="start"></a>
 

@@ -1186,10 +1186,14 @@ const total = (estimate: Estimate) => estimate.measured + estimate.estimated
 export const estimateContext = (context: SessionContext.Loaded) => total(estimatePrompt(context))
 
 /** The size of the prompt `context` sends. */
-export const estimatePrompt = (context: SessionContext.Loaded): Estimate => {
+export const estimatePrompt = (
+  context: SessionContext.Loaded,
+  full = () => transcript(context, context.messages),
+): Estimate => {
   const anchorIndex = context.messages.findLastIndex((message) => hasMeasuredPrompt(message, context.model.ref))
   const anchor = context.messages[anchorIndex]
-  const base = transcript(context, context.messages.slice(Math.max(0, anchorIndex)))
+  // Without a measured prefix, the runner will need this same transcript for the request.
+  const base = anchorIndex <= 0 ? full() : transcript(context, context.messages.slice(anchorIndex))
   // TODO: Pass compaction history the runner has already shaped. This and `recentUserMessages` repeat the
   // runner's unsupported-media and image-budget passes; here the image budget only sees images since the anchor,
   // so image-heavy sessions can estimate high.

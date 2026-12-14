@@ -112,6 +112,7 @@ export type NavigationSettings = {
   rowActions: RowAction[]
   /** On: children nest under their parent. Off: children are hidden and the root carries their requests. */
   subagents: boolean
+  sideChats: boolean
   /** List archived and hidden sessions at the end. */
   archived: boolean
   /** Place the running shelf below the other sections. */
@@ -130,6 +131,7 @@ export const DEFAULT_NAVIGATION: NavigationSettings = {
   show: "week",
   rowActions: ["archive"],
   subagents: false,
+  sideChats: true,
   archived: false,
   runningAtBottom: false,
   autoArchive: "never",
@@ -206,6 +208,8 @@ export type GroupColor = TabGroupColor
 export type NavigationGroup = { id: string; name: string; color: GroupColor }
 
 export type ChatFolder = {
+  color?: GroupColor
+  pinned?: boolean
   settings?: FolderSettings
   id: string
   project: string
@@ -247,6 +251,7 @@ export type ViewInput = {
   servers: NavServer[]
   projects: NavProject[]
   projectPins?: ReadonlySet<NavigationKey>
+  projectOrder?: ReadonlyMap<string, number>
   requestsOnly?: boolean
   expandedSubagents?: ReadonlySet<NavigationKey>
   view: NavigationViewState

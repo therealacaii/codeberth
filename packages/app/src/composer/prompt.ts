@@ -147,7 +147,7 @@ export function extractPromptFromMessage(
         : (fileUri ?? (stored ? `data:${file.mime};base64,${fileData ?? ""}` : undefined))
 
     const isInlineMedia =
-      (file.mime.startsWith("image/") || file.mime === "application/pdf") &&
+      (file.mime.startsWith("image/") || file.mime.startsWith("audio/") || file.mime === "application/pdf") &&
       (source.type === "inline" ||
         (source.type === "uri" && (source.uri.startsWith("data:") || source.uri.startsWith("blob:"))))
 

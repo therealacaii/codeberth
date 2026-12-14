@@ -1,10 +1,10 @@
 # Installation und erster Start
 
-**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
 Ohne Apple Developer ID und Beglaubigung. Für Cloud-Modelle können Konto, Schlüssel und Gebühren nötig sein. GitHub ist optional. Die Historie liegt lokal. Der Cloud-Dienst erhält Anfrage und Kontext. Zugriffsregeln können eine Bestätigung verlangen.
 
-1. Laden Sie aus der gewünschten Veröffentlichung die Datei nach dem Muster `Codeberth-2.5.0-21-arm64.dmg` herunter. Die *Source code*-Archive sind keine Installationsabbilder.
+1. Laden Sie aus der gewünschten Veröffentlichung die Datei nach dem Muster `Codeberth-2.5.0-22-arm64.dmg` herunter. Die *Source code*-Archive sind keine Installationsabbilder.
 2. Öffnen Sie das Abbild und ziehen Sie Codeberth in den Ordner „Programme“. Werfen Sie das Abbild aus und starten Sie die App aus dem Ordner „Programme“.
 3. Wenn macOS den ersten Start blockiert, überprüfen Sie die Downloadquelle. Die Freigabe für die einzelne App finden Sie unter „Systemeinstellungen → Datenschutz & Sicherheit“.
 4. Öffnen Sie den Projektordner und wählen Sie einen verfügbaren Anbieter und ein Modell aus. Sie können mit einem leeren Chat beginnen oder bestehende Unterhaltungen übernehmen.

@@ -126,7 +126,9 @@ const materializeAttachment = Effect.fn("SessionPrompt.materializeAttachment")(f
       message: `Attachment exceeds the ${MAX_ATTACHMENT_BYTES} byte limit: ${label}`,
     })
 
-  const detected = resolved.mime ?? Mime.detect(resolved.bytes)
+  // EBML identifies a WebM container, not whether a recording has a video track.
+  const container = resolved.mime ?? Mime.detect(resolved.bytes)
+  const detected = container === "video/webm" && resolved.declared === "audio/webm" ? resolved.declared : container
   const fileName = resolved.name ?? input.name
   const mime =
     detected === "application/octet-stream"

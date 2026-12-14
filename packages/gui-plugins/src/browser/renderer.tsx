@@ -180,6 +180,19 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
 
   // The native pane is a desktop feature.
   if (ctx.app.platform !== "desktop") return
+  const GitHubResult = lazy(() => import("./github-result"))
+  const [refresh, setRefresh] = createSignal<{ url: string }>()
+  const github = { refresh, reload: (url: string) => setRefresh({ url }) }
+  ctx.add(BuiltinSlot, {
+    at: "session.result.end",
+    render: (input) => (
+      <Show when={input.session.key} keyed>
+        <Suspense>
+          <GitHubResult session={input.session} screen={input.screen} github={github} />
+        </Suspense>
+      </Show>
+    ),
+  })
   const SessionPullRequests = lazy(() => import("./session-pull-requests"))
   onCleanup(onIdle(() => void SessionPullRequests.preload()))
 
@@ -191,7 +204,7 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
         {(browser) => (
           <Show when={input.session.key} keyed>
             <Suspense>
-              <SessionPullRequests model={browser()} session={input.session} />
+              <SessionPullRequests model={browser()} session={input.session} screen={input.screen} github={github} />
             </Suspense>
           </Show>
         )}

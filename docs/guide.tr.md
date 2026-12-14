@@ -1,10 +1,10 @@
 # Kurulum ve ilk çalıştırma
 
-**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
 Apple Developer ID imzası ve noter onayı yoktur. Bulut hizmeti hesap, anahtar ve ödeme isteyebilir. GitHub gerekmez. Geçmiş yerelde tutulur. Bulut hizmeti isteği ve bağlamı alır. Erişim kuralları onay gerektirebilir.
 
-1. Seçtiğiniz sürümden `Codeberth-2.5.0-21-arm64.dmg` biçimindeki dosyayı indirin. *Kaynak kodu* arşivleri yükleyici değildir.
+1. Seçtiğiniz sürümden `Codeberth-2.5.0-22-arm64.dmg` biçimindeki dosyayı indirin. *Kaynak kodu* arşivleri yükleyici değildir.
 2. Disk imajını açın ve Codeberth’ü “Uygulamalar” klasörüne sürükleyin. Disk imajını çıkarın ve uygulamayı “Uygulamalar” klasöründen başlatın.
 3. macOS uygulamanın ilk kez açılmasını engellerse indirme kaynağını doğrulayın. Yalnızca bu uygulamaya izin verme seçeneğini “Sistem Ayarları → Gizlilik ve Güvenlik” bölümünde bulabilirsiniz.
 4. Proje klasörünü açın, kullanılabilir bir sağlayıcı ve model seçin. Boş bir sohbetle başlayabilir veya mevcut konuşmalarınızı aktarabilirsiniz.

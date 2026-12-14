@@ -1,10 +1,10 @@
 # Встановлення й перший запуск
 
-**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
 Без Developer ID і нотаризації Apple. Хмарні сервіси можуть потребувати облікового запису, ключа й оплати. GitHub не обов’язковий. Історія зберігається локально. Хмарний сервіс отримує запит і контекст. Правила доступу можуть вимагати підтвердження.
 
-1. У вибраному випуску завантажте файл на зразок `Codeberth-2.5.0-21-arm64.dmg`. Архіви *Source code* — не інсталятори.
+1. У вибраному випуску завантажте файл на зразок `Codeberth-2.5.0-22-arm64.dmg`. Архіви *Source code* — не інсталятори.
 2. Відкрийте образ і перетягніть Codeberth до папки «Програми». Витягніть образ і запускайте програму з папки «Програми».
 3. Якщо macOS блокує перший запуск, перевірте джерело завантаження. Дозвіл для конкретної програми можна надати в розділі «Системні параметри → Приватність і безпека».
 4. Відкрийте папку проєкту, виберіть доступного провайдера й модель. Можна почати з порожнього чату або перенести наявні розмови.

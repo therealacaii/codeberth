@@ -56,6 +56,8 @@ export const OpenResponsesInputFile = Schema.Struct({
 export type MediaInput =
   | typeof OpenResponsesInputImage.Type
   | typeof OpenResponsesInputFile.Type
+  | { readonly type: "input_audio"; readonly audio_url: string }
+  | { readonly type: "input_audio"; readonly input_audio: { readonly data: string; readonly format: "wav" | "mp3" } }
   | { readonly type: "input_video"; readonly video_url: string }
 type OpenResponsesInputContent = typeof OpenResponsesInputText.Type | MediaInput
 
@@ -606,10 +608,17 @@ export const lowerMessages = Effect.fnUntraced(function* (request: LLMRequest, a
   const key = metadataKey(request.model)
   const custom = OpenAIFreeform.tools(request)
   const pendingCommentaryRejected = rejectsPendingCommentary(request)
+  // Responses only accepts audio in user messages. Consecutive tool messages
+  // can answer parallel calls; emit all their outputs before attaching audio.
+  const audio: OpenResponsesInputContent[] = []
+  const flushAudio = () => {
+    if (audio.length) input.push({ type: "message", role: "user", content: audio.splice(0) })
+  }
   const customTool = (part: ToolCallPart | ToolResultPart) =>
     part.namespace === undefined ? custom.get(part.name) : undefined
 
   for (const message of request.messages) {
+    if (message.role !== "tool") flushAudio()
     const rawMetadata = message.role === "user" || message.role === "assistant" ? message.native?.[key] : undefined
     const metadata = rawMetadata === undefined ? undefined : yield* decodeMessageMetadata(rawMetadata)
     if (message.role === "system") {
@@ -762,14 +771,24 @@ export const lowerMessages = Effect.fnUntraced(function* (request: LLMRequest, a
     }
 
     for (const part of message.content) {
+      const output = yield* lowerToolResultOutput(part, request, adapter)
+      const items =
+        typeof output === "string" || !output.some((item) => item.type === "input_audio")
+          ? output
+          : output.filter((item) => {
+              if (item.type !== "input_audio") return true
+              audio.push(item)
+              return false
+            })
       input.push({
         type: customTool(part) ? "custom_tool_call_output" : "function_call_output",
         call_id: part.id,
-        output: yield* lowerToolResultOutput(part, request, adapter),
+        output: items !== output && !items.length ? "Audio attached in the following user message." : items,
       })
     }
   }
 
+  flushAudio()
   return input
 })
 

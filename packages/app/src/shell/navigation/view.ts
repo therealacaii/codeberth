@@ -440,7 +440,11 @@ function groupedSpecs(
 
   tagged.forEach(({ bucket }) => byID.set(bucket.id, bucket))
 
-  const buckets = [...byID.values()].toSorted((a, b) => a.rank - b.rank || compareNames(a.name, b.name))
+  const position = (id: string) => input.projectOrder?.get(id) ?? Number.MAX_SAFE_INTEGER
+
+  const buckets = [...byID.values()].toSorted(
+    (a, b) => a.rank - b.rank || position(a.id) - position(b.id) || compareNames(a.name, b.name),
+  )
 
   return buckets.flatMap((bucket) => {
     const list = grouped.get(bucket.id)?.map((item) => item.session) ?? []

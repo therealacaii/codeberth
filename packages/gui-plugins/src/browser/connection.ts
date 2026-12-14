@@ -2,7 +2,7 @@ import type { Browser } from "@opencode/plugin-browser/rpc"
 import type { IpcClient } from "@opencode/plugin/gui"
 import type { ExperimentalBrowserTab } from "@opencode/plugin/gui/browser"
 import { uuid } from "@opencode/util/uuid"
-import type { BrowserPane, FindAction, PaneEvent, PromptAnswer, Viewport } from "./ipc"
+import type { BrowserPane, FindAction, PaneEvent, PromptAnswer, Viewport, VisualFrame } from "./ipc"
 
 type Client = IpcClient<(typeof BrowserPane)["spec"]>
 
@@ -22,6 +22,7 @@ export type Registration = {
   createTab(owner: string, url: string, onScreen: () => boolean): Promise<ExperimentalBrowserTab>
   closeTab(owner: string, id: ExperimentalBrowserTab): Promise<boolean>
   inspect(tabID: Browser.TabID, enabled: boolean): void
+  visual(tabID: Browser.TabID, generation: number, signal: AbortSignal): Promise<VisualFrame>
   highlight(tabID: Browser.TabID, ref?: Browser.Ref): void
   zoom(tabID: Browser.TabID, zoom: Zoom): void
   find(tabID: Browser.TabID, action: FindAction): Promise<void>
@@ -87,6 +88,7 @@ export function openBinding(input: {
     notice: (tabID, token, dismiss, copy) => ready.then(() => client.notice({ binding, tabID, token, dismiss, copy })),
     reviewLink: (url) => ready.then(() => client.reviewLink({ binding, url })),
     answer: (tabID, id, answer) => ready.then(() => client.answer({ binding, tabID, id, answer })),
+    visual: (tabID, generation, signal) => ready.then(() => client.visual({ binding, tabID, generation }, { signal })),
     inspect(tabID, enabled) {
       if (status.closed) return
       void ready.then(() => client.inspect({ binding, tabID, enabled })).catch(() => undefined)

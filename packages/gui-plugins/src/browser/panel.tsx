@@ -1,4 +1,5 @@
 import { Popover } from "@kobalte/core/popover"
+import { VisualEditor } from "../visual"
 import { Button } from "@opencode/ui/button"
 import { Icon } from "@opencode/ui/icon"
 import type { IconName } from "@opencode/ui/icons/catalog"
@@ -464,6 +465,38 @@ export default function SessionBrowserPane(props: {
   const [menuPage, setMenuPage] = createSignal<ReturnType<typeof pageTarget>>()
 
   const closeOverlay = () => dispatchOverlay({ type: "overlay.cancelled" })
+
+  const annotate = () => {
+    const tab = state()
+    const picked = comment()
+    const session = props.session
+    const screen = props.screen
+
+    if (!tab || (picked && picked.generation !== tab.generation)) return
+    const { id, generation, url } = tab
+    plugin.dialogs.open((dialog) => (
+      <VisualEditor
+        session={session}
+        screen={screen}
+        source={url}
+        element={picked && [picked.element.selector, picked.element.role, picked.element.name || picked.element.label].filter(Boolean).join(" · ")}
+        comment={picked?.draft}
+        t={(key) => plugin.t(key)}
+        close={() => dialog.close()}
+        done={() => {
+          if (picked && picked === comment()) closeOverlay()
+        }}
+        load={async (signal) => {
+          const image = await props.model.visual(session, id, generation, signal)
+
+          if (state()?.id !== id || state()?.url !== url || state()?.generation !== generation) throw new Error("browser.pane.unavailable")
+
+          return { src: image.src, viewport: { width: image.width, height: image.height }, errors: image.errors }
+        }}
+      />
+    ))
+  }
+
   const toggleInspect = () => dispatchOverlay({ type: "picker.toggled", context: context() })
 
   const focusAddress = () => addressField()?.focus()
@@ -950,6 +983,16 @@ export default function SessionBrowserPane(props: {
               </Menu.Portal>
             </Menu>
           </Show>
+          <Tooltip placement="top" value={plugin.t("visual.title")}>
+            <IconButton
+              variant="ghost-muted"
+              size="large"
+              disabled={!inspectable() || picking() || !!note() || (!!comment() && comment()?.generation !== state()?.generation)}
+              aria-label={plugin.t("visual.title")}
+              onClick={annotate}
+              icon={<Icon name="outline-photo" />}
+            />
+          </Tooltip>
           <Tooltip placement="top" value={tip(plugin.t("inspect"), keybinds.keybind("browser.inspect"))}>
             {/* The ghost variant sets the button color, so the active accent needs precedence over it. */}
             <IconButton
@@ -1312,6 +1355,9 @@ export default function SessionBrowserPane(props: {
                       "max-height": `${position().maxHeight}px`,
                     }}
                   >
+                    <Button size="small" variant="neutral" disabled={current().generation !== state()?.generation} onClick={annotate}>
+                      {plugin.t("visual.title")}
+                    </Button>
                     <MenuScroll class="min-h-0">
                       <LineCommentEditor
                         variant="compact"

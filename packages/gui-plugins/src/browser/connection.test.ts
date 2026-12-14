@@ -55,6 +55,7 @@ function fixture(reject?: Error) {
     reviewLink: async () => tabID,
     answer: async () => undefined,
     inspect: async () => undefined,
+    visual: async () => ({ src: "", width: 0, height: 0, errors: [] }),
     highlight: async (input) => {
       highlights.push(input)
     },

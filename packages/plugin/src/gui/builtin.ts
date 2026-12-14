@@ -3,8 +3,28 @@
 
 import type { Schema } from "effect"
 import type { Context } from "./context.js"
-import { Registry, type Catalog, type Cleanup, type Contract, type Messages, type Persisted, type StoreDeclaration, type StoreFrom } from "./core.js"
-import type { Desktop, Layout, Locale, OpenOptions, SessionRef, StorageScope, StoreOptions } from "./host-apis.js"
+import {
+  Registry,
+  type Catalog,
+  type Cleanup,
+  type Contract,
+  type Messages,
+  type Persisted,
+  type StoreDeclaration,
+  type StoreFrom,
+} from "./core.js"
+import type {
+  Composer,
+  ComposerNote,
+  Desktop,
+  Layout,
+  Locale,
+  MountedSession,
+  OpenOptions,
+  SessionRef,
+  StorageScope,
+  StoreOptions,
+} from "./host-apis.js"
 import type { MainContext } from "./main.js"
 import type { Command, IconName, Panel, PanelTab, SlotMap } from "./registries.js"
 import { type JSX } from "solid-js"
@@ -29,6 +49,10 @@ export const BuiltinSideQuestion = Registry.define<{
    * @param quote - An optional excerpt from the transcript.
    */
   prompt(quote?: string): Promise<void>
+  /** Lists saved side chat titles for filtering and counting.
+   * @param input - The parent row in the session list.
+   */
+  titles(input: BuiltinSlotMap["navigation.session"]): readonly string[]
 }>("side-question")
 
 /**
@@ -222,6 +246,10 @@ export interface BuiltinSlotMap extends SlotMap {
     readonly serverID: string
     /** The session identified by the row. */
     readonly sessionID: string
+    /** The indexed location, available before the session is opened. */
+    readonly location?: SessionRef["location"]
+    /** The current sidebar filter, used to reveal matching conversations. */
+    readonly query?: string
     /** The standalone tab key for this session, even before a tab is open. */
     readonly tab: string
     /** The area to fill: a persistent inline action, a context menu item, or content directly below the row. */
@@ -516,6 +544,29 @@ export function builtinContext(ctx: Context): BuiltinContext {
   // SAFETY: the app's window host builds every context as a `BuiltinContext` (its HostApi factories are typed by it),
   // and built-ins run only in that host.
   return ctx as BuiltinContext
+}
+
+/** Draft operations reserved for the built-in visual editors. */
+export interface BuiltinComposer extends Composer {
+  /** Adds the image and note together, without sending. Returns false if the destination changed or closed.
+   * @param session - The visit that opened the editor.
+   * @param image - The reviewed image.
+   * @param note - The matching source information and comment.
+   * @param signal - Aborted when the editor closes.
+   */
+  attachVisual(session: MountedSession, image: File, note: ComposerNote, signal: AbortSignal): Promise<boolean>
+}
+
+/** Accesses the host's built-in draft operations.
+ * @param composer - The composer of the originating panel's screen.
+ * @example
+ * ```ts
+ * const draft = builtinComposer(screen.composer)
+ * ```
+ */
+export function builtinComposer(composer: Composer): BuiltinComposer {
+  // SAFETY: the window host constructs the screen composer as BuiltinComposer.
+  return composer as BuiltinComposer
 }
 
 /**

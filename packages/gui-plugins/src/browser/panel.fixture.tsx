@@ -524,6 +524,7 @@ export function browserPaneFixture(input: PaneHost | LabHost) {
 
     // Address rejection counters and cleanup run through the real model over this main-process Ipc boundary.
     const pane: PaneClient = {
+      visual: async () => ({ src: "", width: 0, height: 0, errors: [] }),
       register: async (value) => {
         bindings.set(value.session, value.binding)
         queueMicrotask(() => {
@@ -1567,6 +1568,7 @@ export function mountBrowserRegion(input: RegionHost) {
     })
 
     const pane: PaneClient = {
+      visual: async () => ({ src: "", width: 0, height: 0, errors: [] }),
       register: async (value) => {
         setStore("registrations", (items) => [
           ...items,

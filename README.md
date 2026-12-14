@@ -12,7 +12,7 @@
 
 Codeberth — независимая версия OpenCode Desktop для Mac с Apple Silicon. Прямо в чате видно, сколько квоты осталось. Заранее выберите, что делать при исчерпании лимита: продолжить на другой доступной модели или дождаться обновления квоты.
 
-**[Скачать для macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Установка и первый чат](#start)**
+**[Скачать для macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Установка и первый чат](#start)**
 
 Русский · [English](docs/readme/README.en.md) · [Все языки](docs/readme/README.md) · [Перенести чаты](#migration) · [Документация](docs/README.md) · [Запустить из исходников](docs/build.md#dev)
 
@@ -203,17 +203,17 @@ Codeberth — независимая версия OpenCode Desktop для Mac с
 
 </details>
 
-### Что нового в Codeberth 2.5.0 (21)
+### Что нового в Codeberth 2.5.0 (22)
 
-По сравнению с (20) появились стратегии подписок, встроенный Quota GUI и папки с общими материалами. В `/btw` можно приложить файлы, повторить вопрос после сетевого сбоя и продолжить переписку в отдельной сессии. У каждого чата свои вкладки браузера, снимки открываются в переписке.
+Перетаскивайте проекты и папки за заголовок, чтобы настроить порядок в боковой панели. Он сохранится после перезапуска. У папок можно менять цвет, а поиск теперь находит и боковые чаты.
 
-Исправлены восстановление окна и смена контекста при быстрых переходах. Проверены производительность, расход памяти и длительные задачи на эмуляторах. Уточнены русские и английские формулировки. Интерфейс поддерживает 14 языков. [История выпусков](https://github.com/therealacaii/codeberth/releases)
+В браузере и iOS Simulator выделите область снимка и добавьте стрелку или комментарий. Из GitHub можно начать чат по Issue или PR, а ошибку CI или замечание ревью передать в черновик. [Подробности выпуска](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)
 
 <a name="start"></a>
 
 ## Установка и первый запуск
 
-1. В меню Apple → «Об этом Mac» проверьте чип. Готовый установщик есть только для **macOS на Apple Silicon (arm64)**. [Скачайте DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg) и [сверьте SHA-256](docs/guide.md#sha).
+1. В меню Apple → «Об этом Mac» проверьте чип. Готовый установщик есть только для **macOS на Apple Silicon (arm64)**. [Скачайте DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg) и [сверьте SHA-256](docs/guide.md#sha).
 2. Перетащите Codeberth в «Программы» и откройте оттуда. Сборка без подписи Developer ID и нотариализации Apple. Если macOS блокирует запуск, после первой попытки разрешите открыть именно Codeberth в «Системных настройках → Конфиденциальность и безопасность».
 3. Пропустите импорт и откройте папку с несколькими тестовыми файлами. Если моделей нет, [подключите сервис](docs/guide.md#provider) в **Настройки → Провайдеры** и вернитесь в чат. Выберите модель. У Codeberth нет обязательной подписки. Облачный сервис может потребовать вход, API-ключ или оплату.
 4. Отправьте: **«Объясни, что находится в этой папке, и с какого файла лучше начать. Ничего не меняй».** Сравните ответ со списком файлов.

@@ -223,6 +223,7 @@ const Group = HttpApiGroup.make("mock")
       error: MockInternal.pipe(HttpApiSchema.status(500)),
     }),
   )
+  .add(HttpApiEndpoint.get("memoryStatus", "/api/experimental/memory/status", { success: Json }))
   .add(HttpApiEndpoint.get("memoryGet", "/api/experimental/memory", { success: Json }))
   .add(HttpApiEndpoint.get("memoryPreview", "/api/experimental/memory/preview", { success: Json }))
   .add(HttpApiEndpoint.get("projectList", "/api/project", { success: Json }))

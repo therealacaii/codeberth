@@ -1906,25 +1906,58 @@ describe("OpenAI Responses route", () => {
     }),
   )
 
-  it.effect("passes non-image tool-result content through as an input file", () =>
+  it.effect("keeps Meta parallel tool results together before replaying audio", () =>
+    Effect.gen(function* () {
+      const prepared = yield* compileRequest(
+        ai.request({
+          model: Meta.meta({ apiKey: "test" }).model("muse-spark-1.3"),
+          messages: [
+            Message.assistant(["first", "second"].map((id) => ToolCallPart.make({ id, name: "read", input: {} }))),
+            Message.tool({
+              id: "first",
+              name: "read",
+              resultType: "content",
+              result: [{ type: "file", uri: "data:audio/mpeg;base64,SUQz", mime: "audio/mpeg" }],
+            }),
+            Message.tool({ id: "second", name: "read", resultType: "text", result: "transcript" }),
+          ],
+        }),
+      )
+      expect(prepared.body.input.slice(2)).toMatchObject([
+        { type: "function_call_output", call_id: "first" },
+        { type: "function_call_output", call_id: "second" },
+        { role: "user", content: [{ type: "input_audio", audio_url: "data:audio/mpeg;base64,SUQz" }] },
+      ])
+    }),
+  )
+
+  it.effect("puts inline audio in user messages, including audio read by tools", () =>
     Effect.gen(function* () {
       const prepared = yield* compileRequest(
         ai.request({
           model,
           messages: [
+            Message.user({ type: "media", media: Media.base64("AQID", "audio/wav") }),
             Message.assistant([ToolCallPart.make({ id: "call_1", name: "fetch", input: {} })]),
             Message.tool({
               id: "call_1",
               name: "fetch",
               resultType: "content",
-              result: [{ type: "file", uri: "data:audio/mpeg;base64,AAECAw==", mime: "audio/mpeg" }],
+              result: [
+                { type: "text", text: "Audio read successfully" },
+                { type: "file", uri: "data:audio/mpeg;base64,AAECAw==", mime: "audio/mpeg" },
+              ],
             }),
           ],
         }),
       )
 
-      expect(expectToolOutput(prepared.body).output).toEqual([
-        { type: "input_file", filename: "file", file_data: "data:audio/mpeg;base64,AAECAw==" },
+      expect(expectToolOutput(prepared.body).output).toEqual([{ type: "input_text", text: "Audio read successfully" }])
+      expect(prepared.body.input).toMatchObject([
+        { role: "user", content: [{ type: "input_audio", audio_url: "data:audio/wav;base64,AQID" }] },
+        { type: "function_call" },
+        { type: "function_call_output", call_id: "call_1" },
+        { role: "user", content: [{ type: "input_audio", audio_url: "data:audio/mpeg;base64,AAECAw==" }] },
       ])
     }),
   )

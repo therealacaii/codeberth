@@ -12,7 +12,7 @@ While your AI agent fixes search, open a second chat beside it to find gaps in t
 
 Codeberth is an independent fork of OpenCode Desktop for Apple silicon Macs. See your remaining quota in the chat and choose what happens when you hit a limit. Switch to an available model or wait for the quota to renew.
 
-**[Download for macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Install and start a chat](#start)**
+**[Download for macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Install and start a chat](#start)**
 
 [Русский](../../README.md) · English · [All languages](README.md) · [Import chats](#migration) · [Documentation](../README.md#english) · [Run from source](../build.md#english)
 
@@ -203,17 +203,17 @@ Run the app in the simulator, tap a book and swipe up. To have the agent repeat 
 
 </details>
 
-### What’s new in Codeberth 2.5.0 (21)
+### What’s new in Codeberth 2.5.0 (22)
 
-Since (20): subscription strategies, bundled Quota GUI, chat folders with shared references, and attachments, network retry and independent sessions in `/btw`. Browser tabs now belong to each chat. Enlarge screenshots in the conversation.
+Drag project and folder headings to reorder the sidebar. The order survives a restart. You can also color folders and find side chats in search.
 
-This release improves window recovery and fixes context changes when switching chats quickly. Release checks covered performance, memory use and long-running tasks with simulated providers. Russian and English copy was revised. The interface supports 14 languages. [Release history](https://github.com/therealacaii/codeberth/releases)
+Mark up screenshots in the browser or iOS Simulator, start a chat from a GitHub issue or PR, and add CI failures or review comments to a draft. [Release notes in Russian](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)
 
 <a name="start"></a>
 
 ## Install and try it
 
-1. Check Apple menu → About This Mac. The installer is for **macOS on Apple silicon (arm64)** only. [Download the DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg) and [verify SHA-256](../guide.en.md#sha).
+1. Check Apple menu → About This Mac. The installer is for **macOS on Apple silicon (arm64)** only. [Download the DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg) and [verify SHA-256](../guide.en.md#sha).
 2. Drag Codeberth to Applications and open it there. The app has no Developer ID signature or Apple notarization. If blocked after the first launch attempt, allow Codeberth specifically in System Settings → Privacy & Security.
 3. Skip import and open a test folder with a few files. If the model list is empty, [connect a service](../guide.en.md#provider) in **Settings → Providers**, then return to the chat. Choose a model. Codeberth requires no subscription. Cloud providers may require an account, API key or payment.
 4. Ask **“Explain what’s in this folder and which file to start with. Don’t change anything.”** Compare the answer with the file list.

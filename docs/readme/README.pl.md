@@ -10,7 +10,7 @@ Codeberth to niezależna wersja OpenCode Desktop. Pracuj z AI na dwóch czatach 
 
 Po wyczerpaniu limitu pracę może przejąć zgodny model. Ustal, kiedy zmienić model, ile czekać i czy zezwalasz na użycie kart resetu.
 
-**[Pobierz · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Instalacja i pierwsze uruchomienie](#start)**
+**[Pobierz · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Instalacja i pierwsze uruchomienie](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Polski · [Wszystkie języki](README.md)
 
@@ -93,13 +93,9 @@ Grupuj czaty bez przenoszenia plików i łączenia historii. Opcjonalnie udostę
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-Sprawdź limity i terminy ich odnowienia, jeśli dostawca je udostępnia. Każdy czat ma własną przeglądarkę. Zrzuty ekranu można powiększać w rozmowie. Interfejs obsługuje 14 języków.
-
-`/btw` · Foldery czatów · Subskrypcje i limity · Quota GUI
-
-Poprawiono przywracanie okna oraz teksty rosyjskie i angielskie. [Wydania](https://github.com/therealacaii/codeberth/releases)
+Przeciągaj nagłówki projektów i folderów, aby zmienić ich kolejność. Dodawaj adnotacje do zrzutów ekranu i przenoś uwagi z GitHuba do wersji roboczej wiadomości.
 
 <a name="start"></a>
 

@@ -7,7 +7,7 @@ import type { Pane } from "./pane"
 import type { Profile } from "./profile"
 import { RefsStore } from "./refs"
 import { viewportToolbarAvailable } from "./viewport-toolbar-machine"
-import { BrowserPane } from "./ipc"
+import { BrowserPane, GitHubCheckout } from "./ipc"
 import { BrowserProfile, type ImportResult } from "./profile/ipc"
 import { BrowserSites, createSitePermissions } from "./site-permissions"
 import { createSystemMedia } from "./system-media"
@@ -30,6 +30,13 @@ type OpenedHistory = { store?: Promise<HistoryStore> }
 const NO_COOKIES: ImportResult = { type: "imported", imported: 0, skipped: 0, protected: 0, failed: 0 }
 
 const setup: Plugin.MainSetup = (ctx) => {
+  ctx.provide(GitHubCheckout, {
+    async read({ directory }) {
+      const { checkout } = await import("./github-checkout")
+
+      return checkout(directory)
+    },
+  })
   let paneState = createMainPaneState<Pane>()
   const loads = new Map<number, ReturnType<typeof Promise.withResolvers<Pane>>>()
   let disposing: Promise<void> | undefined
@@ -249,6 +256,7 @@ const setup: Plugin.MainSetup = (ctx) => {
     reviewLink: async (input, caller) => (await pane()).reviewLink(caller.window, input.binding, input.url),
     answer: async (input, caller) =>
       (await pane()).answer(caller.window, input.binding, input.tabID, input.id, input.answer),
+    visual: async (input, caller) => (await pane()).visual(caller.window, input.binding, input.tabID, input.generation),
     inspect: async (input, caller) => (await pane()).inspect(caller.window, input.binding, input.tabID, input.enabled),
     highlight: async (input, caller) => (await pane()).highlight(caller.window, input.binding, input.tabID, input.ref),
     zoom: async (input, caller) => (await pane()).zoom(caller.window, input.binding, input.tabID, input.zoom),

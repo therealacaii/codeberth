@@ -1,10 +1,10 @@
 # 설치 및 첫 실행
 
-**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
 Developer ID 서명과 Apple 공증이 없습니다. 클라우드 서비스에는 계정, 키, 비용이 필요할 수 있습니다. GitHub는 필요 없습니다. 기록은 로컬에 저장됩니다. 클라우드에는 요청과 문맥이 전송됩니다. 권한 설정에 따라 승인이 필요할 수 있습니다.
 
-1. 원하는 릴리스에서 `Codeberth-2.5.0-21-arm64.dmg` 형식의 파일을 다운로드하세요. *소스 코드* 압축 파일은 설치 파일이 아닙니다.
+1. 원하는 릴리스에서 `Codeberth-2.5.0-22-arm64.dmg` 형식의 파일을 다운로드하세요. *소스 코드* 압축 파일은 설치 파일이 아닙니다.
 2. 디스크 이미지를 열고 Codeberth를 ‘응용 프로그램’ 폴더로 드래그하세요. 디스크 이미지를 추출한 뒤 ‘응용 프로그램’ 폴더에서 앱을 실행하세요.
 3. macOS가 첫 실행을 차단하면 다운로드 출처를 확인하세요. ‘시스템 설정 → 개인정보 보호 및 보안’에서 해당 앱의 실행을 허용할 수 있습니다.
 4. 프로젝트 폴더를 열고 사용 가능한 제공업체와 모델을 선택하세요. 빈 채팅으로 시작하거나 기존 대화를 가져올 수 있습니다.

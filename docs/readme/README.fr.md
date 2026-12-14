@@ -10,7 +10,7 @@ Codeberth est une version indépendante d’OpenCode Desktop. Menez deux tâches
 
 Si le quota est épuisé, un modèle compatible peut prendre le relais. Choisissez quand changer, combien de temps attendre et si vous autorisez les cartes de réinitialisation.
 
-**[Télécharger · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Installation et premier lancement](#start)**
+**[Télécharger · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Installation et premier lancement](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Français · [Toutes les langues](README.md)
 
@@ -93,13 +93,9 @@ Regroupez les discussions sans déplacer les fichiers ni fusionner les historiqu
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-Consultez les quotas et leur date de renouvellement si le fournisseur les indique. Chaque conversation a son navigateur. Agrandissez les captures dans la conversation. Interface en 14 langues.
-
-`/btw` · Dossiers de discussions · Abonnements et limites · Quota GUI
-
-Restauration de la fenêtre et révision des textes russes et anglais. [Versions](https://github.com/therealacaii/codeberth/releases)
+Faites glisser les titres des projets et des dossiers pour les réorganiser. Annotez les captures d’écran et ajoutez les commentaires de revue GitHub au brouillon du chat.
 
 <a name="start"></a>
 

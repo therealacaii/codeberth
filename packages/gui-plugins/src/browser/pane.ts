@@ -542,6 +542,14 @@ export function createBrowserPane(input: {
       owned(window, binding)
       await page(binding, tabID)?.answer(id, answer)
     },
+    async visual(window: number, binding: string, tabID: Browser.TabID, generation: number) {
+      owned(window, binding)
+      const target = page(binding, tabID)
+
+      if (!target) throw new Error("browser.pane.unavailable")
+
+      return target.visual(generation)
+    },
     async inspect(window: number, binding: string, tabID: Browser.TabID, enabled: boolean) {
       owned(window, binding)
       await page(binding, tabID)?.inspect(enabled)

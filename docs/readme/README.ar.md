@@ -10,7 +10,7 @@ Codeberth إصدار مستقل من OpenCode Desktop. اعمل مع مساعد 
 
 عند نفاد الحصة يمكن لنموذج متوافق متابعة المهمة. حدّد متى يتغير النموذج ومدة الانتظار وما إذا كنت تسمح باستخدام بطاقات إعادة الضبط.
 
-**[تنزيل · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[التثبيت والتشغيل الأول](#start)**
+**[تنزيل · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[التثبيت والتشغيل الأول](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · العربية · [كل اللغات](README.md)
 
@@ -93,13 +93,9 @@ Codeberth إصدار مستقل من OpenCode Desktop. اعمل مع مساعد 
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-عرض حدود الاشتراكات ومواعيد تجديدها حسب المزوّد. لكل محادثة متصفّح مستقل. يمكنك تكبير لقطات الشاشة داخل المحادثة. الواجهة متاحة بـ14 لغة.
-
-`/btw` · مجلدات المحادثات · الاشتراكات والحدود · Quota GUI
-
-تحسين استعادة النافذة ومراجعة النصوص الروسية والإنجليزية. [الإصدارات](https://github.com/therealacaii/codeberth/releases)
+اسحب عناوين المشاريع والمجلدات لتغيير ترتيبها. أضف ملاحظات إلى لقطات الشاشة وانقل تعليقات المراجعة من GitHub إلى مسودة المحادثة.
 
 <a name="start"></a>
 

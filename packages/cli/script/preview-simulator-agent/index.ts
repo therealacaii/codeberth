@@ -22,7 +22,7 @@ export default Plugin.define({
         .transform((editor) => {
           editor.namespace({
             name: "simulator",
-            description: "Use the iOS Simulator device explicitly assigned to this OpenCode Desktop session.",
+            description: "Use the iOS Simulator device explicitly assigned to this Codeberth Desktop session.",
           })
           editor.add({
             name: "control",

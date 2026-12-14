@@ -1,10 +1,10 @@
 # Installasjon og første oppstart
 
-**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
 Uten Developer ID og notarisering fra Apple. Skytjenesten kan kreve konto, nøkkel og betaling. GitHub er valgfritt. Historikken lagres lokalt. Skytjenesten får forespørselen og konteksten. Tilgangsregler kan kreve bekreftelse.
 
-1. Last ned filen med navnemønsteret `Codeberth-2.5.0-21-arm64.dmg` fra den valgte utgivelsen. Arkivene merket *Source code* er ikke installasjonsfiler.
+1. Last ned filen med navnemønsteret `Codeberth-2.5.0-22-arm64.dmg` fra den valgte utgivelsen. Arkivene merket *Source code* er ikke installasjonsfiler.
 2. Åpne diskbildet og dra Codeberth til «Programmer». Mat ut diskbildet, og start appen fra «Programmer».
 3. Hvis macOS blokkerer første oppstart, bør du kontrollere hvor du lastet ned appen fra. Du kan gi tillatelse til den enkelte appen under «Systeminnstillinger → Personvern og sikkerhet».
 4. Åpne prosjektmappen, og velg en tilgjengelig leverandør og modell. Du kan starte med en tom chat eller overføre eksisterende samtaler.

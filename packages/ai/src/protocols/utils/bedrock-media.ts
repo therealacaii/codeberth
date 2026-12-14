@@ -7,6 +7,10 @@ import { ProviderShared } from "../shared.js"
 // `source.bytes` as base64 in the JSON wire format.
 export type ImageFormat = "png" | "jpeg" | "gif" | "webp"
 
+export type AudioBlock = {
+  readonly audio: { readonly format: "wav" | "mp3"; readonly source: { readonly bytes: string } }
+}
+
 export type ImageBlock = {
   readonly image: { readonly format: ImageFormat; readonly source: { readonly bytes: string } }
 }
@@ -87,6 +91,10 @@ const mediaBase64 = Effect.fnUntraced(function* (part: MediaPart) {
 // not a kind-detection issue.
 export const lower = Effect.fnUntraced(function* (part: MediaPart, documentNames: Set<string>) {
   const mime = part.media.mediaType.toLowerCase()
+  if (mime === "audio/wav" || mime === "audio/mpeg") {
+    const format = mime === "audio/wav" ? "wav" : "mp3"
+    return [{ audio: { format, source: { bytes: yield* mediaBase64(part) } } } satisfies AudioBlock]
+  }
   const imageFormat = IMAGE_FORMATS[mime as keyof typeof IMAGE_FORMATS]
   if (imageFormat) {
     return [{ image: { format: imageFormat, source: { bytes: yield* mediaBase64(part) } } } satisfies ImageBlock]

@@ -1,10 +1,10 @@
 # Cài đặt và khởi chạy lần đầu
 
-**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
 Không có chữ ký Developer ID hay chứng thực của Apple. Dịch vụ đám mây có thể yêu cầu tài khoản, khóa và phí. Không cần GitHub. Lịch sử lưu trên máy. Dịch vụ đám mây nhận yêu cầu và ngữ cảnh. Quy tắc truy cập có thể yêu cầu xác nhận.
 
-1. Trong bản phát hành đã chọn, tải xuống tệp có dạng `Codeberth-2.5.0-21-arm64.dmg`. Các tệp nén *Source code* không phải là bộ cài.
+1. Trong bản phát hành đã chọn, tải xuống tệp có dạng `Codeberth-2.5.0-22-arm64.dmg`. Các tệp nén *Source code* không phải là bộ cài.
 2. Mở ảnh đĩa rồi kéo Codeberth vào thư mục «Ứng dụng». Tháo ảnh đĩa và khởi chạy ứng dụng từ thư mục «Ứng dụng».
 3. Nếu macOS chặn lần khởi chạy đầu tiên, hãy kiểm tra nguồn tải xuống. Bạn có thể cấp quyền cho riêng ứng dụng này trong «Cài đặt hệ thống → Quyền riêng tư và bảo mật».
 4. Mở thư mục dự án, chọn một nhà cung cấp khả dụng và một mô hình. Bạn có thể bắt đầu với một cuộc trò chuyện trống hoặc chuyển các cuộc trò chuyện hiện có sang.

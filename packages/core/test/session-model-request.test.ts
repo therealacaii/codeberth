@@ -330,6 +330,28 @@ describe("SessionModelRequest.unsupportedParts", () => {
 })
 
 describe("SessionModelRequest.unsupportedParts audio and video", () => {
+  test("checks the audio container and inline payload before provider encoding", () => {
+    const accepts = capabilities(["text", "audio"])
+    const messages = [
+      Message.user([
+        { type: "media", media: Media.base64("AAAA", "audio/mp4") },
+        { type: "media", media: Media.base64("!", "audio/wav") },
+        { type: "media", media: Media.url("https://example.test/a.wav", { mediaType: "audio/wav" }) },
+      ]),
+    ]
+    const result = unsupportedParts(messages, accepts, "openai", "responses")
+    expect(result[0].content).toMatchObject([
+      { type: "media" },
+      { type: "text", text: expect.stringContaining("invalid audio data") },
+      { type: "text", text: expect.stringContaining("requires inline data") },
+    ])
+    for (const provider of ["openai", "alibaba", "alibaba-cn"])
+      expect(unsupportedParts(messages, accepts, provider, "chat-completions")[0].content[0]).toMatchObject({
+        type: "text",
+        text: expect.stringContaining("unsupported audio format"),
+      })
+  })
+
   test("refuses audio and video on protocols that cannot carry them, even when the model lists them", () => {
     const messages = [
       Message.user([
@@ -340,7 +362,25 @@ describe("SessionModelRequest.unsupportedParts audio and video", () => {
     const accepts = capabilities(["text", "audio", "video"])
 
     expect(unsupportedParts(messages, accepts, "google", "generate-content")).toEqual(messages)
-    expect(unsupportedParts(messages, accepts, "openrouter", "chat-completions")[0]?.content).toEqual([
+    for (const [provider, api] of [
+      ["openai", "responses"],
+      ["meta", "responses"],
+      ["opencode", "responses"],
+      ["openrouter", "responses"],
+      ["openai", "chat-completions"],
+      ["openrouter", "chat-completions"],
+      ["alibaba", "chat-completions"],
+      ["mistral", "mistral-chat"],
+      ["amazon-bedrock", "converse"],
+    ])
+      expect(unsupportedParts(messages, accepts, provider, api)[0]?.content).toEqual([
+        messages[0].content[0],
+        TextPart.make('ERROR: Cannot read "clip.mp4" (this model does not support video input). Inform the user.'),
+      ])
+    expect(unsupportedParts(messages, capabilities(["text"]), "openai", "responses")[0]?.content[0]).toEqual(
+      TextPart.make('ERROR: Cannot read "clip.wav" (this model does not support audio input). Inform the user.'),
+    )
+    expect(unsupportedParts(messages, accepts, "unknown", "chat-completions")[0]?.content).toEqual([
       TextPart.make('ERROR: Cannot read "clip.wav" (this model does not support audio input). Inform the user.'),
       TextPart.make('ERROR: Cannot read "clip.mp4" (this model does not support video input). Inform the user.'),
     ])

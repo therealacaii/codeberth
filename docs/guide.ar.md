@@ -1,10 +1,10 @@
 # التثبيت والتشغيل الأول
 
-**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
 لا يحمل التطبيق توقيع Developer ID أو توثيق Apple. قد تتطلب الخدمة السحابية حسابًا ومفتاحًا ورسومًا. لا يلزم GitHub. يُحفظ السجل محليًا. تتلقى الخدمة السحابية الطلب والسياق. قد تتطلب قواعد الوصول تأكيدًا.
 
-1. نزّل من الإصدار الذي اخترته ملفًا بالصيغة `Codeberth-2.5.0-21-arm64.dmg`. أرشيفات *الشيفرة المصدرية* ليست برامج تثبيت.
+1. نزّل من الإصدار الذي اخترته ملفًا بالصيغة `Codeberth-2.5.0-22-arm64.dmg`. أرشيفات *الشيفرة المصدرية* ليست برامج تثبيت.
 2. افتح صورة القرص واسحب Codeberth إلى مجلد «التطبيقات». أخرج صورة القرص وشغّل التطبيق من مجلد «التطبيقات».
 3. إذا منع macOS التشغيل الأول، فتحقّق من مصدر التنزيل. يمكنك السماح بتشغيل التطبيق بعينه من «إعدادات النظام ← الخصوصية والأمان».
 4. افتح مجلد المشروع واختر أحد المزوّدين المتاحين ونموذجًا. يمكنك البدء بمحادثة فارغة أو نقل المحادثات الموجودة.

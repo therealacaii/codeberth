@@ -1446,6 +1446,24 @@ export function createBrowserPage(
     setViewport,
     /** The host embed the renderer lays this page out with. */
     embed: embed.id,
+    async visual(generation: number) {
+      const current = () => !closed() && generation === documentGeneration(documentState) &&
+        !isNavigationPending(documentState) && !agentRefusal({ type: "snapshot" }, mainDocument())
+
+      if (!current()) throw new Error("browser.pane.unavailable")
+      const viewport = (await cdp.send("Page.getLayoutMetrics")).cssVisualViewport
+      const image = await captureFrame({ type: "screenshot", tabID: options.id, format: "png" }, pageLifetime.signal)
+
+      if (!current()) throw new Error("browser.pane.unavailable")
+      const errors = diagnostics.console({ type: "console", tabID: options.id, level: "error", limit: 30 })
+
+      return {
+        src: `data:image/${image.format};base64,${image.data.toString("base64")}`,
+        width: Math.round(viewport.clientWidth),
+        height: Math.round(viewport.clientHeight),
+        errors: errors.messages.map((entry) => entry.text.slice(0, 1000)),
+      }
+    },
     async inspect(enabled: boolean) {
       if (closed()) return
       await ready

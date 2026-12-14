@@ -18,6 +18,7 @@ import { Keybind } from "@opencode/ui/keybind"
 import { Loader } from "@opencode/ui/loader"
 import { Menu } from "@opencode/ui/menu"
 import { TextInput } from "@opencode/ui/text-input"
+import { Tooltip } from "@opencode/ui/tooltip"
 import { useLanguage } from "@/runtime/i18n/language"
 import type { ServerConnection } from "@/runtime/server/registry"
 import { useGlobal } from "@/runtime/server/runtime"
@@ -29,6 +30,7 @@ import { createSessionRowNavigation } from "@/shell/titlebar/tab-strip"
 import {
   GROUP_COLORS,
   NEXT_ATTENTION_COMMAND,
+  type ChatFolder,
   type GroupColor,
   type ListView,
   type NavigationGroup,
@@ -66,6 +68,7 @@ export type NavigationListProps = NavigationRowActions & {
   /** Shows a loader instead of the empty state while the first sessions load. */
   loading?: boolean
   requestsOnly?: boolean
+  filtering?: boolean
   onToggleSection: (id: string) => void
   onShowMore: (id: string) => void
   onNewSession?: () => void
@@ -80,8 +83,12 @@ export type NavigationListProps = NavigationRowActions & {
 
 /** The group header menu; each item shows only when its handler is given. */
 export type NavigationGroupActions = {
+  onNewFolder?: (server: ServerConnection.Key, projectID: string) => void
+  onNewFolderSession?: (target: Extract<SectionHeading, { type: "folder" }>) => void
   folderMenu?: (heading: Extract<SectionHeading, { type: "folder" | "project" }>) => JSX.Element
   folderDrop?: (project: string, folder?: string) => void
+  folderReorder?: (id: string, target: ChatFolder, after: boolean) => void
+  projectReorder?: (id: string, target: string, after: boolean) => void
   onRenameGroup?: (id: string, name: string) => void
   onRecolorGroup?: (id: string, color: GroupColor) => void
   onUngroup?: (id: string) => void
@@ -372,9 +379,15 @@ export function NavigationList(props: NavigationListProps) {
             <Match when={props.view.empty}>
               <div data-slot="navigation-empty" class="flex flex-col gap-1 px-2 py-2 text-[13px] leading-4">
                 <span class="font-medium text-v2-text-text-muted">
-                  {language.t(props.requestsOnly ? "navigation.requests.empty" : "navigation.empty.title")}
+                  {language.t(
+                    props.filtering
+                      ? "session.search.noResults"
+                      : props.requestsOnly
+                        ? "navigation.requests.empty"
+                        : "navigation.empty.title",
+                  )}
                 </span>
-                <Show when={!props.requestsOnly}>
+                <Show when={!props.requestsOnly && !props.filtering}>
                   <span class="text-v2-text-text-faint">{language.t("navigation.empty.description")}</span>
                 </Show>
               </div>
@@ -465,10 +478,11 @@ function SectionView(props: {
 
     if (heading?.type !== "folder") return headingLabel(heading, (key) => language.t(key))
 
+    if (heading.status === "working") return heading.folder.name
+
     const status = {
       approval: "navigation.section.attention",
       question: "navigation.section.attention",
-      working: "navigation.section.running",
       unread: "sidebar.recent.group.status.unread",
       failed: "notification.session.error.title",
       idle: "navigation.section.archived",
@@ -500,7 +514,22 @@ function SectionView(props: {
   const leading = () => {
     const heading = props.section.heading
 
-    if (heading?.type === "folder") return <Icon name="folder" class="shrink-0 text-v2-icon-icon-muted" />
+    if (heading?.type === "folder")
+      return (
+        <span
+          class="relative flex text-v2-icon-icon-muted"
+          data-group-color={heading.folder.color}
+          style={{ color: heading.folder.color ? "var(--tab-group-swatch)" : undefined }}
+        >
+          <Icon name="folder" />
+          <Show when={heading.status === "working"}>
+            <span
+              class="absolute -end-0.5 bottom-0 size-1.5 rounded-full bg-v2-state-fg-info"
+              title={language.t("navigation.status.working")}
+            />
+          </Show>
+        </span>
+      )
 
     if (heading?.type === "group")
       return (
@@ -566,12 +595,21 @@ function SectionView(props: {
           >
             <SectionHeader
               id={headerId}
+              folder={props.section.heading?.type === "folder" ? props.section.heading.folder : undefined}
+              reorder={actions().folderReorder}
+              projectKey={project() ? props.section.id : undefined}
+              projectReorder={actions().projectReorder}
               label={text()}
               leading={leading()}
-              pinned={project()?.pinned}
+              pinned={
+                props.section.heading?.type === "folder" ? props.section.heading.folder.pinned : project()?.pinned
+              }
+              quickActions={
+                <Show when={destination()}>{(target) => <SectionActions target={target()} actions={actions()} />}</Show>
+              }
               project={props.section.heading?.type === "project"}
               count={
-                ["status", "pinned", "group", "server"].includes(props.section.heading?.type ?? "")
+                ["status", "pinned", "group", "server", "folder"].includes(props.section.heading?.type ?? "")
                   ? undefined
                   : props.section.total
               }
@@ -600,7 +638,10 @@ function SectionView(props: {
                 <Match when={sessionRow(sectionRows().get(key))}>
                   {(row) => (
                     <>
-                      <NavigationSessionRow ctx={props.ctx} row={row()} section={props.section} />
+                      {/* Isolate sibling :has() invalidation when the pointer crosses rows during scrolling. */}
+                      <div class="contents">
+                        <NavigationSessionRow ctx={props.ctx} row={row()} section={props.section} />
+                      </div>
                       <Show when={props.ctx.actions.rowChildren}>{(children) => children()(row())}</Show>
                       <For each={row().more?.toSorted((a, b) => b.depth - a.depth)}>
                         {(more) => <NavigationSubagentMore ctx={props.ctx} section={props.section} more={more} />}
@@ -609,7 +650,11 @@ function SectionView(props: {
                   )}
                 </Match>
                 <Match when={draftRow(sectionRows().get(key))}>
-                  {(row) => <NavigationDraftRow ctx={props.ctx} row={row()} />}
+                  {(row) => (
+                    <div class="contents">
+                      <NavigationDraftRow ctx={props.ctx} row={row()} />
+                    </div>
+                  )}
                 </Match>
               </Switch>
             )}
@@ -663,9 +708,55 @@ function headingLabel(heading: SectionHeading | undefined, t: (key: HeadingKey) 
   return t("navigation.section.archived")
 }
 
+function SectionActions(props: {
+  target: Extract<SectionHeading, { type: "project" | "folder" }>
+  actions: NavigationGroupActions
+}) {
+  const language = useLanguage()
+  const label = () => language.t(props.target.type === "folder" ? "folders.createChat" : "folders.projectChat")
+
+  const button = (name: "folder-add-left" | "plus", title: string, click: () => void) => (
+    <Tooltip value={title} placement="top">
+      <IconButton variant="ghost-muted" size="small" aria-label={title} icon={<Icon name={name} />} onClick={click} />
+    </Tooltip>
+  )
+
+  return (
+    <>
+      <Show when={props.target.type === "project" && props.actions.onNewFolder}>
+        {button("folder-add-left", language.t("folders.create"), () => {
+          const item = props.target
+
+          if (item.projectID) props.actions.onNewFolder?.(item.server, item.projectID)
+        })}
+      </Show>
+      <Show
+        when={
+          props.target.type === "folder"
+            ? !props.target.folder.archived.length && props.actions.onNewFolderSession
+            : props.actions.onNewProjectSession
+        }
+      >
+        {button("plus", label(), () => {
+          const item = props.target
+
+          if (item.type === "folder") return props.actions.onNewFolderSession?.(item)
+
+          if (item.projectID) props.actions.onNewProjectSession?.(item.server, item.projectID)
+        })}
+      </Show>
+    </>
+  )
+}
+
 /** The Recent heading (`GroupHeader`) with a leading project avatar, group square or server icon. */
 function SectionHeader(props: {
   id: string
+  quickActions?: JSX.Element
+  folder?: ChatFolder
+  reorder?: NavigationListProps["folderReorder"]
+  projectKey?: string
+  projectReorder?: NavigationListProps["projectReorder"]
   label: string
   leading: JSX.Element
   project?: boolean
@@ -682,6 +773,9 @@ function SectionHeader(props: {
 }) {
   const language = useLanguage()
 
+  const options = () =>
+    language.t(props.folder ? "folders.options" : props.project ? "folders.projectOptions" : "navigation.group.options")
+
   const leading = () => (
     <Show when={props.leading}>
       <span
@@ -696,6 +790,15 @@ function SectionHeader(props: {
 
   const holdFocus = (event: Event) => {
     if (props.renaming) event.preventDefault()
+  }
+
+  const dragType = () => {
+    if (props.folder && props.reorder) return "application/x-codeberth-folder"
+
+    if (props.projectKey && props.projectReorder)
+      return props.pinned ? "application/x-codeberth-pinned-project" : "application/x-codeberth-project"
+
+    return ""
   }
 
   const body = () => (
@@ -717,6 +820,37 @@ function SectionHeader(props: {
           type="button"
           id={props.id}
           data-slot="navigation-section-toggle"
+          draggable={!!dragType()}
+          onDragStart={(event) => {
+            const id = props.folder?.id ?? props.projectKey
+
+            if (!id || !dragType() || !event.dataTransfer) return
+            event.dataTransfer.effectAllowed = "move"
+            event.dataTransfer.setData(dragType(), id)
+          }}
+          onDragOver={(event) => {
+            if (!dragType() || !event.dataTransfer?.types.includes(dragType())) return
+            event.preventDefault()
+            const rect = event.currentTarget.getBoundingClientRect()
+            event.currentTarget.dataset.insert = event.clientY < rect.top + rect.height / 2 ? "before" : "after"
+          }}
+          onDragLeave={(event) => {
+            delete event.currentTarget.dataset.insert
+          }}
+          onDrop={(event) => {
+            const id = dragType() && event.dataTransfer?.getData(dragType())
+
+            if (!id) return
+            event.preventDefault()
+            const rect = event.currentTarget.getBoundingClientRect()
+            const after = event.clientY >= rect.top + rect.height / 2
+
+            delete event.currentTarget.dataset.insert
+
+            if (props.folder) props.reorder?.(id, props.folder, after)
+
+            if (props.projectKey) props.projectReorder?.(id, props.projectKey, after)
+          }}
           aria-expanded={!props.collapsed}
           class="group/toggle flex h-6 min-w-0 flex-1 items-center gap-1 rounded-[6px] ps-2 pe-8 text-start text-[13px] leading-4 font-medium text-v2-text-text-faint hover:text-v2-text-text-base focus-visible:-outline-offset-2"
           onClick={() => props.onToggle()}
@@ -770,17 +904,20 @@ function SectionHeader(props: {
       </Show>
       <Show when={props.menu}>
         {(items) => (
-          <div class="absolute inset-y-0 end-0.5 flex items-center">
+          <div data-slot="navigation-header-actions" class="flex shrink-0 items-center pe-0.5">
+            {props.quickActions}
             <Menu modal={false} gutter={4} placement="bottom-end">
-              <Menu.Trigger
-                as={IconButton}
-                variant="ghost-muted"
-                size="small"
-                data-action="navigation-group-options"
-                aria-label={language.t("navigation.group.options")}
-                icon={<Icon name="outline-dots" />}
-                class="shrink-0 opacity-0 group-hover/header:opacity-100 group-has-[:focus-visible]/header:opacity-100 data-[expanded]:opacity-100"
-              />
+              <Tooltip value={options()} placement="top">
+                <Menu.Trigger
+                  as={IconButton}
+                  variant="ghost-muted"
+                  size="small"
+                  data-action="navigation-group-options"
+                  aria-label={options()}
+                  icon={<Icon name="outline-dots" />}
+                  class="shrink-0"
+                />
+              </Tooltip>
               <Menu.Portal>
                 <Menu.Content class="w-48" onCloseAutoFocus={holdFocus}>
                   {items()()}

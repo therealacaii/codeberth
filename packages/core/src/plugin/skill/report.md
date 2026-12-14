@@ -4,23 +4,23 @@
   content.
 -->
 
-# Report an opencode Issue
+# Report a Codeberth issue
 
-Use this skill when the user wants to report an opencode issue or bug. Your job
+Use this skill when the user wants to report a Codeberth issue or bug. Your job
 is to turn the user's problem into a useful GitHub issue with standard
 diagnostics plus the context needed to reproduce and resolve it.
 
 ## Workflow
 
 1. Check that it is a bug. Read the documentation page for the area at
-   <https://opencode.ai/docs/>. If OpenCode works as documented, tell the user
+   <https://github.com/therealacaii/codeberth>. If Codeberth works as documented, tell the user
    instead of filing an issue.
 2. Search for an existing issue with
-   `gh issue list --repo anomalyco/opencode --state all --search "<keywords>"`.
+   `gh issue list --repo therealacaii/codeberth --state all --search "<keywords>"`.
    If one matches, give the user its URL and offer to add their details there
    instead of opening a new one.
-3. Collect the standard diagnostics below. Compare the opencode version with the
-   latest release (`gh release view --repo anomalyco/opencode --json tagName`).
+3. Collect the standard diagnostics below. Compare the Codeberth version with the
+   latest release (`gh release view --repo therealacaii/codeberth --json tagName`).
    If the user is behind, ask them to update and check whether it still happens.
 4. Ask only for missing details that are necessary to reproduce or understand
    impact.
@@ -39,7 +39,7 @@ that the user says differ, for example when the bug is in another install.
 
 Collect these values when possible:
 
-- opencode version: run `opencode --version`.
+- Codeberth version: run `opencode --version`.
 - Client: the TUI, the desktop app, `opencode run`, the web app, or a server
   started with `opencode serve`.
 - Model and provider: the provider and model ID in use when the problem
@@ -61,7 +61,7 @@ guessing.
 
 ## Logs
 
-OpenCode writes logs to `opencode.log` in the log directory named in the
+Codeberth writes logs to `opencode.log` in the log directory named in the
 snapshot, or `opencode-<channel>.log` for builds run from source. Find the
 lines around the failure, such as the error and the few lines before it, and
 include only those, at most about 40 lines. Never attach a whole log file.
@@ -76,7 +76,7 @@ Capture the details that make the issue actionable:
 - Reproduction steps, ideally minimal and numbered.
 - Relevant logs, stack traces, screenshots, terminal output, or config snippets.
 - Whether the issue is reproducible consistently, intermittently, or only once.
-- Recent changes that may be related, such as updating opencode, changing
+- Recent changes that may be related, such as updating Codeberth, changing
   config, installing a plugin, changing terminal, or switching workspace.
 - Workarounds tried and whether they helped.
 
@@ -98,7 +98,7 @@ otherwise:
 
 ## Environment
 
-- opencode version: <!-- value or Unavailable: reason -->
+- Codeberth version: <!-- value or Unavailable: reason -->
 - Client: <!-- TUI, desktop, run, web, or serve -->
 - Model and provider: <!-- provider/model, or Not relevant -->
 - OS: <!-- value or Unavailable: reason -->

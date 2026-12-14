@@ -1,10 +1,10 @@
 # ইনস্টলেশন ও প্রথমবার চালু করা
 
-**[Codeberth 2.5.0 (21) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
 Apple Developer ID স্বাক্ষর ও নোটারাইজেশন নেই। ক্লাউড সেবায় অ্যাকাউন্ট, কী ও অর্থ লাগতে পারে। GitHub জরুরি নয়। ইতিহাস স্থানীয়ভাবে থাকে। ক্লাউড সেবা অনুরোধ ও প্রসঙ্গ পায়। অনুমতির নিয়মে নিশ্চিতকরণ লাগতে পারে।
 
-1. নির্বাচিত রিলিজ থেকে `Codeberth-2.5.0-21-arm64.dmg` ধরনের ফাইলটি ডাউনলোড করুন। *Source code* আর্কাইভগুলো ইনস্টলার নয়।
+1. নির্বাচিত রিলিজ থেকে `Codeberth-2.5.0-22-arm64.dmg` ধরনের ফাইলটি ডাউনলোড করুন। *Source code* আর্কাইভগুলো ইনস্টলার নয়।
 2. ডিস্ক ইমেজটি খুলে Codeberth-কে ‘অ্যাপ্লিকেশন’ ফোল্ডারে টেনে নিয়ে যান। ইমেজটি ইজেক্ট করুন এবং ‘অ্যাপ্লিকেশন’ ফোল্ডার থেকে অ্যাপটি চালু করুন।
 3. macOS প্রথমবার অ্যাপটি চালু করতে বাধা দিলে ডাউনলোডের উৎস যাচাই করুন। নির্দিষ্ট অ্যাপকে চালানোর অনুমতি দেওয়ার বিকল্পটি ‘সিস্টেম সেটিংস → গোপনীয়তা ও নিরাপত্তা’-তে পাবেন।
 4. প্রকল্পের ফোল্ডার খুলে উপলভ্য কোনো প্রোভাইডার ও মডেল বেছে নিন। খালি চ্যাট দিয়ে শুরু করতে পারেন, অথবা আগের কথোপকথন স্থানান্তর করতে পারেন।

@@ -4,6 +4,7 @@ import type { ExperimentalSessionQuestionInput } from "@opencode/client/promise"
 import { Persistence } from "./persistence/schema"
 import { Persist, persisted } from "./persistence/storage"
 import type { ServerApi } from "./server/api"
+import { TAB_GROUP_COLORS } from "@/shell/titlebar/tab-groups"
 
 const Note = Persistence.struct({
   id: Schema.String,
@@ -48,6 +49,8 @@ export const initialFolder = (): FolderSettings => ({
 })
 
 const Folder = Persistence.struct({
+  color: Persistence.optional(Schema.Literals(TAB_GROUP_COLORS)),
+  pinned: Persistence.optional(Schema.Boolean),
   id: Schema.String,
   project: Schema.String,
   name: Schema.String,

@@ -8,7 +8,11 @@ import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
 import { showToast } from "@/shell/notifications/toast"
 
-export type MarkdownFileMenuTarget = Parameters<MarkdownLocalFileMenu>[0] & { session: MountedSession }
+export type MarkdownFileMenuTarget = Parameters<MarkdownLocalFileMenu>[0] & {
+  session: MountedSession
+  web?: boolean
+  selection?: string
+}
 
 export function MarkdownFileMenu(props: { target: MarkdownFileMenuTarget; onClose: () => void }) {
   const platform = usePlatform()
@@ -25,7 +29,15 @@ export function MarkdownFileMenu(props: { target: MarkdownFileMenuTarget; onClos
   const failed = () =>
     showToast({ variant: "error", title: language.t("common.requestFailed"), description: target.path })
 
-  const open = (app?: string) => void platform.openPath?.(target.path, app).catch(failed)
+  const open = (app?: string) => {
+    if (!target.web || app) return void platform.openPath?.(target.path, app).catch(failed)
+
+    if (!platform.openBrowser) return platform.openExternal(target.path)
+
+    void platform.openBrowser(target.path).then((opened) => {
+      if (!opened) failed()
+    }, failed)
+  }
 
   const copy = async (content: string) => {
     await (platform.writeClipboardText?.(content) ?? navigator.clipboard.writeText(content))
@@ -70,9 +82,11 @@ export function MarkdownFileMenu(props: { target: MarkdownFileMenuTarget; onClos
             target.focus?.focus({ preventScroll: true })
           }}
         >
-          <Show when={platform.openPath && actions.latest}>
-            <Menu.Item onSelect={() => open()}>{language.t("session.fileMenu.open")}</Menu.Item>
-            <Show when={vscode()}>
+          <Show when={target.web || (platform.openPath && actions.latest)}>
+            <Menu.Item onSelect={() => open()}>
+              {target.web ? language.t("session.linkMenu.open") : language.t("session.fileMenu.open")}
+            </Menu.Item>
+            <Show when={!target.web && vscode()}>
               {(app) => (
                 <Menu.Item onSelect={() => open(app().path)}>
                   <AppIcon id="vscode" alt="" class="size-4" />
@@ -80,7 +94,7 @@ export function MarkdownFileMenu(props: { target: MarkdownFileMenuTarget; onClos
                 </Menu.Item>
               )}
             </Show>
-            <Show when={apps().length}>
+            <Show when={platform.openPath && apps().length}>
               <Menu.Sub>
                 <Menu.SubTrigger>{language.t("session.fileMenu.openWith")}</Menu.SubTrigger>
                 <Menu.Portal>
@@ -94,7 +108,7 @@ export function MarkdownFileMenu(props: { target: MarkdownFileMenuTarget; onClos
             </Show>
             <Menu.Separator />
           </Show>
-          <Show when={actions.latest && platform.saveFileCopy}>
+          <Show when={!target.web && actions.latest && platform.saveFileCopy}>
             {(save) => (
               <Menu.Item onSelect={() => void save()(target.path).catch(failed)}>
                 {language.t("session.fileMenu.saveAs")}
@@ -102,22 +116,31 @@ export function MarkdownFileMenu(props: { target: MarkdownFileMenuTarget; onClos
             )}
           </Show>
           <Menu.Item onSelect={() => void copy(target.path).catch(failed)}>
-            {language.t("session.location.copyPath")}
+            {target.web ? language.t("session.linkMenu.copy") : language.t("session.location.copyPath")}
           </Menu.Item>
-          <Show when={actions.latest?.text}>
+          <Show when={target.selection}>
+            {(text) => (
+              <Menu.Item onSelect={() => void copy(text()).catch(failed)}>
+                {language.t("session.linkMenu.copySelection")}
+              </Menu.Item>
+            )}
+          </Show>
+          <Show when={!target.web && actions.latest?.text}>
             <Menu.Item onSelect={() => void copyContents().catch(failed)}>
               {language.t("session.fileMenu.copyContents")}
             </Menu.Item>
           </Show>
-          <Menu.Item
-            onSelect={() =>
-              void platform.revealPath?.(target.path).then((revealed) => {
-                if (!revealed) failed()
-              }, failed)
-            }
-          >
-            {language.t("session.header.reveal.finder")}
-          </Menu.Item>
+          <Show when={!target.web}>
+            <Menu.Item
+              onSelect={() =>
+                void platform.revealPath?.(target.path).then((revealed) => {
+                  if (!revealed) failed()
+                }, failed)
+              }
+            >
+              {language.t("session.header.reveal.finder")}
+            </Menu.Item>
+          </Show>
         </Menu.Content>
       </Menu.Portal>
     </Menu>

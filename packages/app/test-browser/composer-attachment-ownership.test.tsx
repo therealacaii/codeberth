@@ -23,7 +23,11 @@ function target() {
 }
 
 describe("Composer attachment ownership", () => {
-  test("keeps an async attachment with the Composer where it started", async () => {
+  test.each([
+    ["image.png", "image/png", "image/png"],
+    ["demo.m4a", "audio/x-m4a", "audio/mp4"],
+    ["demo.wav", "", "audio/wav"],
+  ])("keeps inline %s with the Composer where it started", async (name, type, mime) => {
     await new Promise<void>((resolveTest, rejectTest) => {
       createRoot((dispose) => {
         const first = target()
@@ -39,7 +43,7 @@ describe("Composer attachment ownership", () => {
           setDraggingType() {},
           directory: () => "C:/repo",
           destination: () => ({
-            input: { image: true, pdf: true },
+            input: { image: true, pdf: true, audio: true },
             local: false,
             upload: () => Promise.reject(new Error("native attachments must not upload")),
           }),
@@ -50,11 +54,14 @@ describe("Composer attachment ownership", () => {
           store: () => stored.promise,
         })
 
-        const pending = attachments.addAttachments([new File(["image"], "image.png", { type: "image/png" })])
+        const pending = attachments.addAttachments([new File(["media"], name, { type })])
         active = second.capture
         stored.resolve({ id: "blob-1", url: "blob:test" })
         void pending.then(() => {
-          expect(first.prompt.prompt.some((part) => part.type === "image" && part.blob.id === "blob-1")).toBe(true)
+          expect(first.prompt.prompt.find((part) => part.type === "image")).toMatchObject({
+            mime,
+            blob: { id: "blob-1" },
+          })
           expect(second.prompt.prompt.some((part) => part.type === "image")).toBe(false)
           dispose()
           resolveTest()

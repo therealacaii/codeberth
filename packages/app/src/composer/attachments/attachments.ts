@@ -366,12 +366,21 @@ const MAX_INLINE_BYTES = 20 * 1024 * 1024
 function native(mime: string, input: AttachmentDestination["input"]) {
   if (imageMimes.has(mime)) return input.image
 
+  if (mime.startsWith("audio/")) return !!input.audio
+
   if (mime === "application/pdf") return input.pdf
 
   return false
 }
 
-const imageExtensions = new Map([
+const mediaExtensions = new Map([
+  ["wav", "audio/wav"],
+  ["mp3", "audio/mpeg"],
+  ["m4a", "audio/mp4"],
+  ["ogg", "audio/ogg"],
+  ["flac", "audio/flac"],
+  ["aac", "audio/aac"],
+  ["aiff", "audio/aiff"],
   ["gif", "image/gif"],
   ["jpeg", "image/jpeg"],
   ["jpg", "image/jpeg"],
@@ -397,7 +406,9 @@ async function attachmentMime(file: File) {
   if (imageMimes.has(type) || type === "application/pdf") return type
   const index = file.name.lastIndexOf(".")
   const suffix = index === -1 ? "" : file.name.slice(index + 1).toLowerCase()
-  const fallback = imageExtensions.get(suffix) ?? (suffix === "pdf" ? "application/pdf" : undefined)
+  const fallback = mediaExtensions.get(suffix) ?? (suffix === "pdf" ? "application/pdf" : undefined)
+
+  if (type.startsWith("audio/")) return fallback?.startsWith("audio/") ? fallback : type
 
   if ((!type || type === "application/octet-stream") && fallback) return fallback
 

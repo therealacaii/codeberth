@@ -10,7 +10,7 @@ Codeberth, OpenCode Desktop’ın bağımsız bir sürümüdür. Yapay zekâyla 
 
 Kota biterse uyumlu bir model devam edebilir. Ne zaman geçiş yapılacağını, bekleme süresini ve sıfırlama kartlarını kullanma iznini siz belirleyin.
 
-**[İndir · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Kurulum ve ilk çalıştırma](#start)**
+**[İndir · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Kurulum ve ilk çalıştırma](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Türkçe · [Tüm diller](README.md)
 
@@ -93,13 +93,9 @@ Dosyaları taşımadan ve geçmişleri birleştirmeden sohbetleri gruplayın. İ
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-Sağlayıcının bildirdiği kullanım sınırlarını ve yenilenme zamanlarını görün. Her sohbetin kendi tarayıcısı vardır. Ekran görüntülerini sohbet içinde büyütün. Arayüz 14 dili destekler.
-
-`/btw` · Sohbet klasörleri · Abonelikler ve sınırlar · Quota GUI
-
-Pencere geri yükleme iyileştirildi, Rusça ve İngilizce metinler düzenlendi. [Sürümler](https://github.com/therealacaii/codeberth/releases)
+Projeleri ve klasörleri sıralamak için başlıklarını sürükleyin. Ekran görüntülerini işaretleyin ve GitHub inceleme yorumlarını sohbet taslağına ekleyin.
 
 <a name="start"></a>
 

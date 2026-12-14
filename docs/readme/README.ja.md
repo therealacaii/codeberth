@@ -10,7 +10,7 @@ Codeberth は OpenCode Desktop の独立した派生版です。AI と並行し�
 
 利用上限に達した場合、互換性のあるモデルで続行できます。切り替えの順序、待ち時間、リセットカードの使用許可を事前に設定します。
 
-**[ダウンロード · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[インストールと初回起動](#start)**
+**[ダウンロード · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[インストールと初回起動](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · 日本語 · [すべての言語](README.md)
 
@@ -93,13 +93,9 @@ Atlas では2回リセットできます。確定せずに閉じれば回数は�
 
 [English](../guide.en.md#folders) · [Русский](../guide.md#folders)
 
-## Codeberth 2.5.0 (21)
+## Codeberth 2.5.0 (22)
 
-プロバイダーが提供する利用上限とリセット時刻を確認できます。ブラウザーはチャットごとに独立し、スクリーンショットは会話内で拡大できます。画面表示は14言語に対応しています。
-
-`/btw` · チャットフォルダー · サブスクリプションと上限 · Quota GUI
-
-ウィンドウの復元を改善し、ロシア語と英語の文言を見直しました。 [リリース](https://github.com/therealacaii/codeberth/releases)
+プロジェクトやフォルダーの見出しをドラッグして並べ替えられます。スクリーンショットに注釈を付けたり、GitHub のレビューコメントをチャットの下書きに追加したりできます。
 
 <a name="start"></a>
 
