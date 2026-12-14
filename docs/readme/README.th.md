@@ -10,7 +10,7 @@ Codeberth เป็นรุ่นอิสระของ OpenCode Desktop ท�
 
 เมื่อโควตาหมด โมเดลที่รองรับอาจทำงานต่อได้ คุณกำหนดเวลาเปลี่ยนโมเดล ระยะเวลารอ และสิทธิ์ใช้บัตรรีเซ็ตได้
 
-**[ดาวน์โหลด · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[ดาวน์โหลด · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[การติดตั้งและเปิดใช้งานครั้งแรก](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · ไทย · [ทุกภาษา](README.md)
 

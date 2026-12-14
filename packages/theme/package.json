@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@opencode/theme",
+  "description": "Theme definitions and color tokens for the terminal interface.",
   "version": "2.5.0",
   "type": "module",
   "license": "MIT",

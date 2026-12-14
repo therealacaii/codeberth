@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@opencode/protocol",
+  "description": "Public HTTP API contracts and event definitions shared by server and client.",
   "version": "2.5.0",
   "type": "module",
   "license": "MIT",

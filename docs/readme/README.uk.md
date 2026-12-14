@@ -10,7 +10,7 @@ Codeberth — незалежна версія OpenCode Desktop. Працюйте
 
 Якщо ліміт вичерпано, роботу може продовжити сумісна модель. Виберіть, коли перемикатися, скільки чекати й чи дозволяти картки скидання.
 
-**[Завантажити · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Завантажити · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Встановлення й перший запуск](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Українська · [Усі мови](README.md)
 

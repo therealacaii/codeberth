@@ -1,15 +1,23 @@
 # Installation and first launch
 
-Codeberth 2.5.0 (21) is available for **Macs with Apple silicon**. You do not need Git, Bun or a separate OpenCode CLI for a first chat. [Русский](guide.md) · [Subscriptions and limits](subscriptions.en.md) · [Folders](#folders)
+Codeberth 2.5.0 (21) is available for **Macs with Apple silicon**. You do not need Git, Bun or a separate installation of the OpenCode command-line interface (CLI) for a first chat. [Русский](guide.md) · [Subscriptions and limits](subscriptions.en.md) · [Folders](#folders)
 
 <a name="sha"></a>
 
 1. Download `Codeberth-2.5.0-21-arm64.dmg` and `SHA256SUMS` from the [release](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21). The longer filename is for older updaters. In Terminal run `shasum -a 256 ~/Downloads/Codeberth-2.5.0-21-arm64.dmg`. Compare all 64 characters with the matching line in `SHA256SUMS`. Do not open a mismatched file.
 2. Open the disk image and drag Codeberth into Applications. Eject the disk image and launch the app from Applications.
 3. The app has no Developer ID signature or Apple notarization. If macOS blocks the app on first launch, verify where you downloaded it from. You can allow the specific app in System Settings → Privacy & Security.
-4. Open a project folder and select an available provider and model. You can start with an empty chat or import existing conversations.
+4. Skip import or [bring over your chats](#import). Open a project folder.
 
-In provider settings, select a service and a sign-in method. A Gemini API key and Google AI Ultra plan sign-in are separate connections. If a model is missing, check your account and plan. Access and prices depend on your provider.
+<a name="provider"></a>
+
+## Connect your first model
+
+1. Open **Settings → Providers**. A provider is a service that gives you access to models. If yours is connected, go to step 3.
+2. Select your service and sign in. For Gemini, an API key and Google AI Ultra plan sign-in are separate connections.
+3. Return to the chat and choose a model from the list. Ask “What’s in this folder? Don’t change anything.” Compare the answer with your files.
+
+**Empty list?** Check that the service appears under connected providers, that you selected the right account and that your plan includes the model. Your provider sets access and prices.
 
 ## Setting up the iOS simulator
 

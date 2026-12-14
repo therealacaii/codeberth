@@ -1,5 +1,6 @@
 {
   "name": "@opencode/ui",
+  "description": "Shared interface components, design tokens and styles for the web and desktop apps.",
   "version": "2.5.0",
   "type": "module",
   "license": "MIT",

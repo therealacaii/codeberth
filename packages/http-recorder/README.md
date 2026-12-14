@@ -225,7 +225,7 @@ type SocketRecorderOptions = Omit<RecorderOptions, "match">
 
 `directory` defaults to `<cwd>/test/fixtures/recordings`.
 
-See [`examples/`](./examples) for complete HTTP and WebSocket examples.
+See the [HTTP](test/http.test.ts) and [WebSocket](test/websocket.test.ts) tests for working examples.
 
 ## Cassettes
 

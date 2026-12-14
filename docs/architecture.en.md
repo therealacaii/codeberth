@@ -12,6 +12,31 @@ The app window is separate from task execution. The interface displays sessions 
 | Runtime | Sessions, models, permissions, MCP, tools, message queue, and SQLite migrations | `packages/core`, `packages/ai`, `packages/codemode` |
 | CLI | Executable bundled with the app that can start the service | `packages/cli` |
 
+<a name="map"></a>
+
+## Find the code
+
+A typical request in the desktop app follows this path:
+
+```text
+desktop → app / gui-plugins → client → HTTP → server → core → ai / SQLite
+```
+
+These are request stages, not import dependencies. `schema` defines data structures and `protocol` defines API contracts. `server` connects handlers to `core`. [Regenerate the client](build.md#tests) when the API changes. At runtime `client` imports neither `server` nor `core`. The [SDK](../packages/sdk/README.md) combines all three for in-process use.
+
+| Change | Start here |
+|---|---|
+| Projects and folders | [`packages/app/src/shell/navigation`](../packages/app/src/shell/navigation/) |
+| Subscription settings | [`packages/app/src/settings/providers`](../packages/app/src/settings/providers/) |
+| Quota handling | [`packages/core/src/quota`](../packages/core/src/quota/) |
+| Side chat | [`packages/gui-plugins/src/btw`](../packages/gui-plugins/src/btw/) |
+| Browser and PR cards | [`packages/gui-plugins/src/browser`](../packages/gui-plugins/src/browser/) |
+| App translations | [`packages/app/src/runtime/i18n`](../packages/app/src/runtime/i18n/) |
+| Shared components | [`packages/ui/src`](../packages/ui/src/) |
+| Chat timeline | [`packages/session-ui/src`](../packages/session-ui/src/) |
+| macOS windows | [`packages/desktop/src/main`](../packages/desktop/src/main/) |
+| Bundled Quota GUI | [`script/quota-gui-staging`](../script/quota-gui-staging/) |
+
 ## From message to result
 
 1. The user selects a model and sends a message from a particular pane. Drafts in other panes stay in place.

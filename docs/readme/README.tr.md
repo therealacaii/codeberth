@@ -10,7 +10,7 @@ Codeberth, OpenCode Desktop’ın bağımsız bir sürümüdür. Yapay zekâyla 
 
 Kota biterse uyumlu bir model devam edebilir. Ne zaman geçiş yapılacağını, bekleme süresini ve sıfırlama kartlarını kullanma iznini siz belirleyin.
 
-**[İndir · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[İndir · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Kurulum ve ilk çalıştırma](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Türkçe · [Tüm diller](README.md)
 

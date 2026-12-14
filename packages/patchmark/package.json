@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@opencode/patchmark",
+  "description": "Incremental Markdown parser for streaming responses and HTML rendering.",
   "version": "2.5.0",
   "private": true,
   "type": "module",

@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@opencode/locale",
+  "description": "Supported locale identifiers and helpers shared across OpenCode packages.",
   "version": "2.5.0",
   "private": true,
   "type": "module",

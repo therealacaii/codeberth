@@ -10,7 +10,7 @@ Codeberth è una versione indipendente di OpenCode Desktop. Lavora con l’IA in
 
 Se la quota si esaurisce, un modello compatibile può proseguire. Decidi quando cambiare, quanto attendere e se usare le carte di ripristino.
 
-**[Scarica · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Scarica · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Installazione e primo avvio](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Italiano · [Tutte le lingue](README.md)
 

@@ -6,24 +6,28 @@
   </picture>
 </p>
 
-**Codeberth is an independent fork of OpenCode Desktop for working on projects with AI.** Keep two tasks in one window, each with its own chat and draft. While your AI assistant (the agent) checks the code, ask about a line in its answer without interrupting the task.
+**Two tasks, one window. Each chat keeps its own draft.**
 
-If the model hits a usage limit mid-task, the agent can continue on a compatible model. Decide when to switch, how long to wait for renewal and whether to spend saved reset cards. Automatic resets are off by default.
+While your AI agent fixes search, open a second chat beside it to find gaps in the tests. Curious about one line of the reply? Highlight it and ask in a side chat. Bring just the quote you need back to your draft without interrupting the agent.
 
-**[Download for macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+Codeberth is an independent fork of OpenCode Desktop for Apple silicon Macs. See your remaining quota in the chat and choose what happens when you hit a limit. Switch to an available model or wait for the quota to renew.
 
-[Русский](../../README.md) · English · [All languages](README.md)
+**[Download for macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Install and start a chat](#start)**
+
+[Русский](../../README.md) · English · [All languages](README.md) · [Import chats](#migration) · [Documentation](../README.md#english) · [Run from source](../build.md#english)
 
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
   <img src="../images/split.png" alt="Two chats in Atlas, each with a separate draft for search and routing">
 </picture>
 
-[Two tasks](#tasks) · [Review](#review) · [Strategies](#limits) · [Quota charts](#quota) · [Resets](#resets) · [Recovery](#recovery) · [Chat folders](#folders) · [Migration](#migration) · [More tools](#more) · [Install](#start) · [Comparison](#compare) · [FAQ](#faq) · [Contribute](#dev)
+*Atlas is a sample project. Try this in any folder with two chats.*
+
+[Two tasks](#tasks) · [Review](#review) · [Strategies](#limits) · [Quota charts](#quota) · [Resets](#resets) · [Recovery](#recovery) · [Chat folders](#folders) · [More tools](#more) · [Comparison](#compare) · [FAQ](#faq)
 
 <a name="tasks"></a>
 
-## Check a search fix without losing your draft
+## Ask a question while your agent works
 
 1. **Open two tasks side by side.** In Catalog search, type “Add a test for an empty query.” From the Catalog routes chat menu, choose “Open beside” and type “Check the link in a new tab.” Check the recipient above each editor. Drag the divider or switch between chats in a narrow window. The layout returns when you reopen the window. Each chat keeps its own browser tabs.
 2. **Ask about one line.** Select “Keep the query in the page URL”, choose “Ask about selection” and type “What if it’s just spaces?” In the side reply, select “Show the full catalog” and choose “Add to main chat draft”. The quote appears above your test request. Nothing is sent until you send it. Use `/btw` to ask a side question without quoting a passage.
@@ -34,7 +38,7 @@ If the model hits a usage limit mid-task, the agent can continue on a compatible
 </picture>
 
 3. **Find a task that needs you.** Check the work list for active jobs and unread results. Filter for pending decisions to find permission requests, including those from agents working on subtasks.
-4. **Verify the fix.** Check the actual test command and result below the reply. View changes shows the branch, comparison base and changes across the working copy, including your own edits. Open the other chat’s GitHub pull request (PR) card from the sidebar. A merged PR does not tell you whether GitHub’s automated checks passed.
+4. **Verify the fix.** Check the actual test command and result below the reply. View changes shows the branch, comparison base and changes across the working copy (the project folder on disk), including your own edits. Open the other chat’s GitHub pull request (PR) card from the sidebar. A merged PR does not tell you whether GitHub’s automated checks passed.
 
 [Separate working copies](../guide.en.md#git) · [Attachments and side chat history](../guide.en.md#btw)
 
@@ -100,7 +104,7 @@ Hover over a ring in the chat header or focus it with the keyboard. In this exam
 
 <img width="455" src="../images/quota-limits.png" alt="Codex has 0% left for five hours and 58% for the week. Claude has 72% and 43% respectively.">
 
-In the side panel, choose **+ → Quota & Usage**, then **Analytics → 7 days**. Each bar shows daily token usage: blue for cache reads, purple for input and green for output. Read the yellow cache hit rate line against the right axis. In this example, December 12 had the highest usage and the lowest cache hit rate.
+In the side panel, choose **+ → Quota & Usage**, then **Analytics → 7 days**. Models process text in small pieces called tokens. Each bar shows daily token usage: blue for cache reads, purple for input and green for output. Read the yellow cache hit rate line against the right axis. In this example, December 12 had the highest usage and the lowest cache hit rate.
 
 ![Sample week with 772,600 tokens and an API-equivalent estimate of about $2.60](../images/quota-usage.png)
 
@@ -133,7 +137,7 @@ You can use the last card manually. Automatic and agent-triggered resets each re
 
 ## A reply stopped. What should I check first?
 
-**The window disconnected.** Check the last step after reconnecting. The service may have finished the command in the meantime. If the output is already in the chat, ask the agent to interpret it. If the request was interrupted and you see Continue, use it instead of sending the message again.
+**The window disconnected.** Check the last step after reconnecting. The local service runs tasks in the background on your Mac. It may have finished the command while the window was offline. If the output is already in the chat, ask the agent to interpret it. If the request was interrupted and you see Continue, use it instead of sending the message again.
 
 **A `/btw` question went unanswered.** Choose Continue in the side chat to retry with the attachments. The question appears only once in the history. If the discussion needs its own task, choose Continue as a separate session. Sent messages and files are copied to a new tab. Your draft stays in the side chat, and subsequent replies stay in their respective chats.
 
@@ -143,12 +147,14 @@ You can use the last card manually. Automatic and agent-triggered resets each re
 
 <a name="folders"></a>
 
-## One project, multiple workspaces
+## Organize project chats into folders
+
+Folders group chats without moving files or changing Git branches. Use [separate working copies](../guide.en.md#git) to isolate code changes.
 
 In Atlas, the search guide sits alongside interface tasks. Move it into a new folder and give that folder its own subscription strategy.
 
 1. In Projects, open the Atlas menu → **New chat folder**. Enter “Documentation” and choose Save.
-2. Drag Search guide from Interface onto Documentation. Alternatively, open the chat menu → **Move to folder** → Documentation. Files and Git branches stay put.
+2. Drag Search guide from Interface onto Documentation. Alternatively, open the chat menu → **Move to folder** → Documentation.
 3. In the Documentation menu, open **Folder settings**. Expand “Model · Agent · Strategy”, choose Economy and save. Interface still inherits the project strategy.
 
 <picture>
@@ -209,14 +215,16 @@ This release improves window recovery and fixes context changes when switching c
 
 1. Check Apple menu → About This Mac. The installer is for **macOS on Apple silicon (arm64)** only. [Download the DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg) and [verify SHA-256](../guide.en.md#sha).
 2. Drag Codeberth to Applications and open it there. The app has no Developer ID signature or Apple notarization. If blocked after the first launch attempt, allow Codeberth specifically in System Settings → Privacy & Security.
-3. Skip import, open a test folder with a few files and choose a provider and model. No GitHub account, terminal or separate CLI installation is required. Codeberth requires no subscription. Cloud providers may require an account, API key or payment.
+3. Skip import and open a test folder with a few files. If the model list is empty, [connect a service](../guide.en.md#provider) in **Settings → Providers**, then return to the chat. Choose a model. Codeberth requires no subscription. Cloud providers may require an account, API key or payment.
 4. Ask **“Explain what’s in this folder and which file to start with. Don’t change anything.”** Compare the answer with the file list.
+
+Chatting requires no GitHub account, terminal or separate OpenCode installation. The guide uses Terminal to verify the download checksum.
 
 <a name="compare"></a>
 
 ## What Codeberth adds to OpenCode
 
-[OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0) provides agents, models, tools, permissions and external integrations through MCP. Codeberth adds side-by-side editors, extends side questions, ties context to folders and handles quota refusals according to your strategy. The bundled third-party Quota GUI plugin supplies usage analytics. The Codeberth service makes recovery decisions.
+[OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0) provides agents, models, tools, permissions and MCP, a protocol for connecting external tools. Codeberth adds side-by-side editors, extends side questions, ties context to folders and handles quota refusals according to your strategy. The bundled third-party Quota GUI plugin supplies usage analytics. The Codeberth service makes recovery decisions.
 
 <a name="faq"></a>
 
@@ -232,6 +240,6 @@ This release improves window recovery and fixes context changes when switching c
 
 ## Documentation and contributions
 
-[Guide](../guide.en.md) · [Architecture](../architecture.en.md) · [Build, test and contribute](../build.md#english) · [Codeberth help and bug reports](https://github.com/therealacaii/codeberth/issues/new/choose)
+[Documentation](../README.md#english) · [Code map](../architecture.en.md#map) · [Build and test](../build.md#english) · [Contribute](../../CONTRIBUTING.md) · [Report a bug](https://github.com/therealacaii/codeberth/issues/new/choose) · [Report a vulnerability privately](../../SECURITY.md)
 
 Fork by [Maksim Ziryanov (ACAII)](https://github.com/therealacaii). [Original OpenCode and contributors](https://github.com/anomalyco/opencode) · [MIT license](../../LICENSE)

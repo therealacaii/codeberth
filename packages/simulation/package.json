@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@opencode/simulation",
+  "description": "Test infrastructure for simulated frontend and backend sessions and recordings.",
   "version": "2.5.0",
   "type": "module",
   "license": "MIT",

@@ -1,20 +1,10 @@
-# Contributing to OpenCode
+# Contributing to Codeberth
 
-The changes most likely to be accepted are:
+**Для первого изменения:** [запуск и проверки](docs/build.md) · [карта кода](docs/architecture.md#map) · [задачи Codeberth](https://github.com/therealacaii/codeberth/issues). Ветки и PR для Codeberth начинайте от `main`.
 
-- Bug fixes
-- Additional LSPs and formatters
-- LLM performance improvements
-- Environment-specific fixes
-- Missing standard behavior
-- Documentation improvements
+Start from [therealacaii/codeberth `main`](https://github.com/therealacaii/codeberth/tree/main). Check `git remote -v` before creating your branch. For changes intended for the original OpenCode, follow [its contribution guide](https://github.com/anomalyco/opencode/blob/dev/CONTRIBUTING.md) and target its `dev` branch instead.
 
-UI and core product features require design review before implementation. If you are unsure whether a change fits, ask a maintainer or choose an issue labeled [`help wanted`](https://github.com/anomalyco/opencode/issues?q=is%3Aissue%20state%3Aopen%20label%3Ahelp-wanted), [`good first issue`](https://github.com/anomalyco/opencode/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22), [`bug`](https://github.com/anomalyco/opencode/issues?q=is%3Aissue%20state%3Aopen%20label%3Abug), or [`perf`](https://github.com/anomalyco/opencode/issues?q=is%3Aopen%20is%3Aissue%20label%3A%22perf%22).
-
-Want to take on an issue? Leave a comment and a maintainer may assign it unless it is already being worked on.
-
-> [!NOTE]
-> PRs that ignore these guardrails will likely be closed.
+For a first contribution, pick a [Codeberth issue](https://github.com/therealacaii/codeberth/issues) or improve a page in the [documentation](docs/README.md#english). Discuss new features before implementation. For security issues use [private reporting](SECURITY.md).
 
 ## Adding Providers
 
@@ -22,46 +12,17 @@ New providers should rarely require OpenCode changes. Add the provider to [model
 
 ## Development
 
-OpenCode requires the Bun version in the `packageManager` field of [`package.json`](./package.json) or newer. From the repository root:
+See [Build and contribute](docs/build.md#english) for prerequisites, UI development without packaging and an isolated first launch. Use the Bun version in the root [package.json](package.json). Documentation-only changes need no install.
 
-```bash
-bun install
-bun dev [directory]
-```
-
-`bun dev` runs the V2 CLI and TUI. Pass a directory to open another project, or `.` to open this repository.
-
-To test a development TUI against your installed OpenCode V2 background service and live sessions:
-
-```bash
-bun run dev:live [directory]
-```
-
-For web development, run the backend and app in separate terminals. Other interfaces have root scripts:
-
-```bash
-bun dev serve --port 4096
-bun run dev:web
-bun run dev:desktop
-bun run dev:site
-```
+For the browser UI, run `bun dev serve --port 4096` and `bun run dev:web` in separate terminals after installing dependencies. For the terminal UI, run `bun dev .`. `bun run dev:live` connects to your installed service and real sessions.
 
 ### Packages
 
-- `packages/schema`: shared wire and storage contracts
-- `packages/core`: domain behavior and persistence
-- `packages/protocol`: public API definitions
-- `packages/server`: HTTP server and runtime composition
-- `packages/client`: generated TypeScript clients
-- `packages/cli`: command-line entrypoint and service lifecycle
-- `packages/tui`: terminal interface
-- `packages/app`: shared web interface
-- `packages/desktop`: Electron desktop application
-- `packages/plugin`: plugin API
+Use the [package map and task index](docs/architecture.en.md#map) to find the UI, desktop shell, plugins, API and runtime. The `@opencode/` package names are inherited from OpenCode.
 
 ### Verification
 
-Run typechecks, and tests where defined, from the affected package rather than the repository root:
+Run the [root checks and GUI lint](docs/build.md#tests). For UI changes update all 14 locales and check a narrow window. Run typechecks, and tests where defined, from the affected package rather than the repository root:
 
 ```bash
 cd packages/core
@@ -77,11 +38,11 @@ Follow the repository [style guide](./AGENTS.md).
 
 ### Link Issues When Required
 
-Bug fixes, chores, and tests must reference an existing issue. Documentation, refactor, and feature PRs are exempt from the automated linked-issue check. When required, use `Fixes #123` or `Closes #123` in the PR description.
+Bug fixes, chores, and tests must reference an existing issue. Documentation, refactor, and feature PRs are exempt from the linked-issue requirement. When required, use `Fixes #123` or `Closes #123` in the PR description.
 
-Before implementing new functionality, open a feature request describing the problem, why it belongs in OpenCode, and your proposed approach if you have one. Wait for design approval before opening the implementation PR.
+Before implementing new functionality, open a feature request describing the problem, why it belongs in Codeberth, and your proposed approach if you have one. Wait for design approval before opening the implementation PR.
 
-Base branches on `dev` and complete the provided pull request template.
+Target `therealacaii/codeberth:main`. Keep all six headings in the [PR template](.github/pull_request_template.md), including `Screenshots / recordings` (`N/A` for non-UI changes).
 
 ### Keep It Focused
 
@@ -107,6 +68,4 @@ Examples:
 
 ## Issues
 
-Bug reports and feature requests must use their issue templates. Blank issues are not allowed; ask support and how-to questions in the [Discord community](https://discord.gg/opencode).
-
-Automated checks flag missing templates, placeholder text, AI-generated walls of text, and missing meaningful content. You have two hours to correct a flagged issue before it closes automatically. Ask a maintainer if an issue was flagged incorrectly.
+Use the [Codeberth issue forms](https://github.com/therealacaii/codeberth/issues/new/choose). Include your version, reproduction steps and expected result. For setup questions, start with the [user guide](docs/guide.en.md).

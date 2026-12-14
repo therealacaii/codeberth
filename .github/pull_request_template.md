@@ -1,6 +1,6 @@
 ### Issue for this PR
 
-Closes #
+<!-- For fix, chore or test, use Closes #123 or Fixes #123. Otherwise write N/A if there is no issue. -->
 
 ### Type of change
 
@@ -19,11 +19,9 @@ Please provide a description of the issue, the changes you made to fix it, and w
 
 ### Screenshots / recordings
 
-_If this is a UI change, please include a screenshot or recording._
+_Include before/after screenshots or a short recording for UI changes. Otherwise write N/A._
 
 ### Checklist
 
 - [ ] I have tested my changes locally
 - [ ] I have not included unrelated changes in this PR
-
-_If you do not follow this template your PR will be automatically rejected._

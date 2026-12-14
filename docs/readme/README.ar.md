@@ -10,7 +10,7 @@ Codeberth إصدار مستقل من OpenCode Desktop. اعمل مع مساعد 
 
 عند نفاد الحصة يمكن لنموذج متوافق متابعة المهمة. حدّد متى يتغير النموذج ومدة الانتظار وما إذا كنت تسمح باستخدام بطاقات إعادة الضبط.
 
-**[تنزيل · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[تنزيل · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[التثبيت والتشغيل الأول](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · العربية · [كل اللغات](README.md)
 

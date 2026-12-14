@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@opencode/server",
+  "description": "HTTP handlers that connect protocol endpoints to core runtime services.",
   "version": "2.5.0",
   "type": "module",
   "license": "MIT",

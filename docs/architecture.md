@@ -12,6 +12,31 @@
 | Исполнение | Сессии, модели, разрешения, MCP, инструменты, очередь сообщений и миграции SQLite | `packages/core`, `packages/ai`, `packages/codemode` |
 | CLI | Исполняемый файл, который поставляется с приложением и позволяет запустить службу | `packages/cli` |
 
+<a name="map"></a>
+
+## Где искать код
+
+Путь запроса в обычном настольном приложении:
+
+```text
+desktop → app / gui-plugins → client → HTTP → server → core → ai / SQLite
+```
+
+Это путь сообщения, а не схема импортов. `schema` задаёт структуры данных, `protocol` — контракты API. `server` связывает обработчики с `core`. При изменении API [перегенерируйте клиент](build.md#tests). Во время работы `client` не импортирует `server` или `core`. Для запуска внутри одного процесса [SDK](../packages/sdk/README.md) объединяет все три пакета.
+
+| Что изменить | С чего начать |
+|---|---|
+| Проекты и папки | [`packages/app/src/shell/navigation`](../packages/app/src/shell/navigation/) |
+| Стратегии подписок | [`packages/app/src/settings/providers`](../packages/app/src/settings/providers/) |
+| Обработка лимитов | [`packages/core/src/quota`](../packages/core/src/quota/) |
+| Боковой чат | [`packages/gui-plugins/src/btw`](../packages/gui-plugins/src/btw/) |
+| Браузер и карточки PR | [`packages/gui-plugins/src/browser`](../packages/gui-plugins/src/browser/) |
+| Переводы приложения | [`packages/app/src/runtime/i18n`](../packages/app/src/runtime/i18n/) |
+| Общие компоненты | [`packages/ui/src`](../packages/ui/src/) |
+| Лента чата | [`packages/session-ui/src`](../packages/session-ui/src/) |
+| Окна macOS | [`packages/desktop/src/main`](../packages/desktop/src/main/) |
+| Встроенный Quota GUI | [`script/quota-gui-staging`](../script/quota-gui-staging/) |
+
 ## От сообщения до результата
 
 1. Пользователь выбирает модель и отправляет сообщение из конкретной панели. Черновики других панелей остаются на месте.

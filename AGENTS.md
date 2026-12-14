@@ -86,7 +86,7 @@ Examples: `fix(tui): simplify thinking toggle styling`, `docs: update contributi
 ## Pull Requests
 
 - Before opening or updating a PR, read the `pull-request` skill from `.opencode/skills/pull-request/SKILL.md` if present, or from [OpenCode `dev`](https://github.com/anomalyco/opencode/blob/dev/.opencode/skills/pull-request/SKILL.md). Follow this file for the target repository and branch.
-- Always use `.github/pull_request_template.md` verbatim, keeping all five required `###` headings (`### Issue for this PR`, `### Type of change`, `### What does this PR do?`, `### How did you verify your code works?`, `### Checklist`), checking at least one `Type of change` box and both `Checklist` boxes. Keep the write-up brief.
+- Keep all six `###` headings in `.github/pull_request_template.md`, including `### Screenshots / recordings` (write `N/A` for non-UI changes). Select at least one type and check both checklist items after verification. Keep the write-up brief.
 - `fix`, `chore`, and `test` PRs must reference an existing issue (`Closes #<number>` or `Fixes #<number>`) under `### Issue for this PR`; `feat`, `docs`, and `refactor` PRs are exempt.
 - Keep each PR focused on one logical change. Split large or multi-feature diffs before opening.
 - For UI changes, include before/after screenshots or a short recording when practical.

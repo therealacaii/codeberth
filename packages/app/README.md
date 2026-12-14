@@ -1,33 +1,22 @@
-## Usage
+# Codeberth app
 
-Dependencies for these templates are managed with [pnpm](https://pnpm.io) using `pnpm up -Lri`.
+This SolidJS package renders the shared web and desktop UI. Start with [navigation](src/shell/navigation/), [settings](src/settings/) or [translations](src/runtime/i18n/). Native windows belong to [Desktop](../desktop/README.md); the side chat and browser are [GUI plugins](../gui-plugins/README.md).
 
-This is the reason you see a `pnpm-lock.yaml`. That said, any package manager will work. This file can safely be removed once you clone a template.
+## Development
 
-```bash
-$ npm install # or pnpm install or yarn install
+From the repository root, run `bun install --frozen-lockfile` once. For the [desktop workflow](../../docs/build.md#dev) use the root desktop command. For the browser, start two terminals at the root:
+
+```sh
+# Terminal 1 — local service
+bun dev serve --port 4096
 ```
 
-### Learn more on the [Solid Website](https://solidjs.com) and come chat with us on our [Discord](https://discord.com/invite/solidjs)
+```sh
+# Terminal 2 — Vite
+bun run dev:web
+```
 
-## Available Scripts
-
-In the project directory, you can run:
-
-### `npm run dev` or `npm start`
-
-Runs the app in the development mode.<br>
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-
-The page will reload if you make edits.<br>
-
-### `npm run build`
-
-Builds the app for production to the `dist` folder.<br>
-It correctly bundles Solid in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.<br>
-Your app is ready to be deployed!
+Open the address Vite prints (normally http://localhost:3000). For the commands below, first `cd packages/app`. Run `bun run test:unit` for unit tests.
 
 ## E2E Testing
 
@@ -39,7 +28,7 @@ bun run test:e2e:local
 bun run test:e2e:local -- --grep "settings"
 ```
 
-CI builds the app once and runs the same suite against a static Bun server (`e2e/utils/serve.ts`) that serves the production assets in `dist` with Vite preview's SPA fallback rules. Managed built runs never reuse an existing server, so a running dev server cannot silently replace the production build. To run this mode locally:
+Built mode builds the app once and runs the same suite against a static Bun server (`e2e/utils/serve.ts`) that serves the production assets in `dist` with Vite preview's SPA fallback rules. Managed built runs never reuse an existing server, so a running dev server cannot silently replace the production build. To run this mode locally:
 
 ```bash
 bun run test:e2e:built

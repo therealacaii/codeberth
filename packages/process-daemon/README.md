@@ -356,9 +356,8 @@ gh run view RUN_ID --repo anomalyco/opencode --log-failed
 
 ## Releases
 
-Releases are built by
-[`.github/workflows/release-process-daemon.yml`](../../.github/workflows/release-process-daemon.yml)
-in anomalyco/opencode. To release version `X.Y.Z`:
+These release steps apply to `anomalyco/opencode` only. Codeberth does not run
+the upstream `release-process-daemon.yml` workflow. To release version `X.Y.Z` upstream:
 
 1. Bump `version` in `Cargo.toml` (and `Cargo.lock`), and `version` plus every
    `optionalDependencies` entry in `npm/package.json`, to `X.Y.Z`. The workflow

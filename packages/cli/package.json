@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@opencode/cli",
+  "description": "Command-line entry point that starts the local service and terminal interface.",
   "version": "2.5.0",
   "type": "module",
   "license": "MIT",

@@ -1,12 +1,10 @@
 # Codeberth: журнал разработки
 
-Начинать с [активной рабочей версии и очереди задач](PLAN.md#активная-рабочая-версия). Ветки, пути и результаты ниже относятся к конкретным проверкам.
+> Это журнал проверок. Временные пути, ветки и названия тестовых сборок относятся к конкретным запускам. Для первого изменения откройте [карту кода](../architecture.md#map) и [запуск из исходников](../build.md#dev). [Текущая работа](PLAN.md#активная-рабочая-версия).
 
 ### Google AI Ultra при сборке
 
-При сборке CLI для Codeberth добавьте к `bun run script/build.ts` флаг `--google-plan-stdin`. Передайте через стандартный ввод две строки: идентификатор разрешённого Google OAuth-клиента для настольных приложений и его клиентский секрет. Без пары сборка Codeberth остановится. Эти значения входят в бинарник публичного клиента (RFC 8252); не используйте данные конфиденциального веб-клиента. Пользователю готового DMG ничего настраивать не нужно.
-
-При запуске из исходников используются `CODEBERTH_GOOGLE_CLIENT_ID` и `CODEBERTH_GOOGLE_CLIENT_SECRET`. Без них вход по плану не регистрируется. Тесты используют фиктивные данные.
+Пара настольного клиента исключена из исходников. [Запуск из исходников](../build.md#dev) и [передача параметров при упаковке](../build.md#mac) описаны в руководстве по сборке.
 
 - [Правила разработки и выпуска](../../AGENTS.md) · [Руководство пользователя](../guide.md)
 - [Решения](DECISIONS.md) · [Дальнейшие задачи](ROADMAP.md)
@@ -14,25 +12,11 @@
 
 ## Где находится код
 
-| Область | Путь от корня |
-| --- | --- |
-| Список сессий, поиск, проекты, контекстное меню | `packages/app/src/shell/navigation/` |
-| Действия над выделенным текстом | `packages/app/src/session/timeline/quote.tsx` |
-| Боковой чат `/btw`: ввод, история, сохранение, ответы | `packages/gui-plugins/src/btw/` |
-| Список PR, кэш метаданных GitHub | `packages/gui-plugins/src/browser/` |
-| Локализация приложения и новых действий | `packages/app/src/runtime/i18n/` |
-| Сборка приложения Electron | `packages/desktop/` |
+[Карта пакетов и задач](../architecture.md#map) · [Действия над выделенным текстом](../../packages/app/src/session/timeline/quote.tsx)
 
 ## Установка зависимостей и проверка
 
-Версия Bun указана в `packageManager` корневого [package.json](../../package.json). Из корня:
-
-```sh
-bun install --frozen-lockfile
-bun run check
-```
-
-Для изменений GUI дополнительно запусти `bun run lint:changed <base-commit>`, где `<base-commit>` — коммит публичного `main` Codeberth, от которого начата работа. В ранних записях ниже `v2.5.0` использовался для сравнения всего форка с OpenCode; в чистом клоне Codeberth этого тега нет. Актуальные правила — в [AGENTS.md](../../AGENTS.md#checks).
+[Зависимости и запуск](../build.md#dev) · [Общие проверки и линтер GUI](../build.md#tests)
 
 Фокусные проверки:
 
@@ -47,11 +31,7 @@ bun run check
 
 ## Локальная сборка macOS arm64
 
-Для Codeberth собери штатный CLI из [активных исходников](PLAN.md#активная-рабочая-версия). Укажи в `OPENCODE_CODEBERTH_CLI_DIR` абсолютный путь к каталогу с `opencode-cli` и `opencode-cli.version`. Без него упаковщик берёт файлы из `packages/desktop/resources/`, где могут остаться старые бинарники.
-
-Для CLI из `packages/cli` задай `OPENCODE_VERSION` целевой версии и выполни `OPENCODE_CHANNEL=latest bun script/build.ts --single --skip-install --outdir=<новый-каталог>`. Для общей службы нужен `service.json`; канал CLI `local` пишет `service-local.json` и годится только для изолированных проверок с соответствующим окружением.
-
-Для сборки Desktop из `packages/desktop` с той же `OPENCODE_VERSION` выполни `OPENCODE_CHANNEL=local OPENCODE_CODEBERTH_PREVIEW=1 bunx --no-install electron-vite build`. Затем [подготовь штатный Quota GUI и упакуй приложение](../../script/quota-gui-staging/README.md) в новый каталог. Проверяй в отдельном профиле.
+[Сборка с комплектным CLI и Quota GUI](../build.md#mac) · [Запуск в отдельном профиле](../build.md#isolated). Для общей службы нужен `service.json`; канал CLI `local` использует `service-local.json`.
 
 ## Локальная приёмка (21)
 

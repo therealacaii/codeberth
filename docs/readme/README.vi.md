@@ -10,7 +10,7 @@ Codeberth là phiên bản độc lập của OpenCode Desktop. Làm việc vớ
 
 Khi hết hạn mức, một mô hình tương thích có thể tiếp tục. Bạn chọn lúc chuyển, thời gian chờ và có cho dùng thẻ đặt lại hạn mức hay không.
 
-**[Tải xuống · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[Tải xuống · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[Cài đặt và khởi chạy lần đầu](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Tiếng Việt · [Tất cả ngôn ngữ](README.md)
 

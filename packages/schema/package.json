@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@opencode/schema",
+  "description": "Shared data types and validation schemas for API payloads and persisted data.",
   "version": "2.5.0",
   "type": "module",
   "license": "MIT",

@@ -10,7 +10,7 @@ Codeberth は OpenCode Desktop の独立した派生版です。AI と並行し�
 
 利用上限に達した場合、互換性のあるモデルで続行できます。切り替えの順序、待ち時間、リセットカードの使用許可を事前に設定します。
 
-**[ダウンロード · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS)
+**[ダウンロード · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/Codeberth-2.5.0-21-arm64.dmg)** · [Codeberth 2.5.0 (21)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.21) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.21/SHA256SUMS) · **[インストールと初回起動](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · 日本語 · [すべての言語](README.md)
 

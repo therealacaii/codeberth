@@ -567,7 +567,7 @@ A built-in always runs, whatever setting is saved under its id, so Extensions â€
 | Graph matrix            | `packages/app/component-tests/plugin-graph.spec.ts`                                                                                             | A built-in that fails when another built-in is disabled                                                                                                |
 | Keeper suites           | `packages/app/e2e/regression/`                                                                                                                  | What the user sees, per product area                                                                                                                   |
 | Unit tests              | `*.test.ts` beside the code                                                                                                                     | Pure logic with a contract: paths, migrations, protocols                                                                                               |
-| Lint gate               | `bun run lint` (oxlint, ast-grep, `script/sdk-docs.ts`); `bun run lint:changed`                                                                 | Raw effects, app imports, module state, undocumented SDK, a guide block that differs from its shipping source                                          |
+| Lint gate               | `bun run lint` (oxlint, ast-grep, `script/sdk-docs.ts`); [GUI lint with the Codeberth base](../../docs/build.md#tests)                                                                 | Raw effects, app imports, module state, undocumented SDK, a guide block that differs from its shipping source                                          |
 
 - Test a main entry through its `Ipc` contract with real inputs, not Electron mocks.
 - The hosts own their contracts: main storage in `packages/desktop/src/main/plugin/storage.test.ts`, the real window host in `packages/app/component-tests/plugin-host.spec.ts`. A plugin does not test them again.
@@ -927,4 +927,4 @@ Your own plugin takes the same steps:
 6. **Declare your state.** Use `Store.global` or `Store.session` in the window and `ctx.storage.store` in main, with a `from` for every older home of the value.
 7. **Register both entries** in `src/renderer.ts` and `src/main.ts`, as above. The graph matrix then boots the app with your plugin disabled.
 8. **Test it.** Unit-test pure logic beside the code. Prove what the user sees with a case in the area's keeper suite in `packages/app/e2e/regression/`.
-9. **Check it.** Run `bun run lint`, which includes `script/sdk-docs.ts`, then `bun run lint:changed`, and `bun typecheck` in `packages/gui-plugins` and `packages/plugin`.
+9. **Check it.** Run `bun run lint`, which includes `script/sdk-docs.ts`, then [GUI lint with an explicit base](../../docs/build.md#tests), and `bun typecheck` in `packages/gui-plugins` and `packages/plugin`.

@@ -1,19 +1,21 @@
-# OpenCode Desktop
+# Codeberth Desktop
 
-The OpenCode Desktop app, built with Electron.
+This Electron shell hosts the [shared interface](../app/README.md), manages native windows and connects to the service. Start with [Codeberth development and packaging](../../docs/build.md#english). The Apple silicon DMG bundles its own CLI and Quota GUI. [Updates](../../docs/guide.en.md#updating-the-app) come from Codeberth releases.
 
-## Development
+## Development from the repository root
 
 ```bash
-bun install
-bun dev
+bun install --frozen-lockfile
+OPENCODE_CODEBERTH_PREVIEW=1 bun run dev:desktop
 ```
 
-## Build
+## Upstream OpenCode build scripts
+
+These are the inherited packaging targets. For a Codeberth `.app`, use the [macOS instructions](../../docs/build.md#mac) instead.
 
 `bun run build` prepares `resources/` (icons, metainfo and the bundled CLI) and builds the app into `out/`.
 `bun run pack` then packages it, unsigned, into `dist/desktop/` at the repository root: a `.app` tarball on macOS,
-the unpacked app on Windows, and AppImage/deb/rpm on Linux. The release workflow signs and notarizes afterwards.
+the unpacked app on Windows, and AppImage/deb/rpm on Linux. Codeberth has no automated signing or notarization workflow.
 
 ```bash
 bun run build && bun run pack
@@ -34,7 +36,7 @@ downloads the published dev CLI, `beta` downloads the beta CLI, and `prod`/`late
 `bun dev` is separate from packaging: it uses local renderer/server mode, the dev app identity, and the CLI source by
 default. `bun dev --download-server <version>` instead downloads that CLI version for local development.
 
-## Beta channel
+## Beta channel (upstream OpenCode only)
 
 Every push to the `beta` branch publishes OpenCode Beta (`ai.opencode.desktop.beta`) as version `0.0.0-beta-<run>` to
 the `beta` update channel. Beta publishes only the desktop app; the CLI and SDK packages ship
