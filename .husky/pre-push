@@ -15,6 +15,7 @@ while read -r local_ref local_oid remote_ref remote_oid; do
       version=${tag%-codeberth.*}
       build=${tag##*.}
       title="Codeberth $version ($build)"
+      echo "Codeberth: приложите только Codeberth-$version-$build-arm64.dmg и SHA256SUMS с одной строкой." >&2
       latest=$(gh api repos/therealacaii/codeberth/releases/latest --jq .tag_name)
       if [ -z "$latest" ] || [ "$latest" = "$tag" ] || [ "${CODEBERTH_UPGRADE_VERIFIED:-}" != "$latest:$commit" ]; then
         echo "Codeberth: проверьте обновление с последнего публичного выпуска ($latest) до $title в отдельном профиле, включая историю и настройки." >&2
