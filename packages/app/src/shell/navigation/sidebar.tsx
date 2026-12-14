@@ -404,7 +404,7 @@ export function NavigationSessions(props: {
               <span class="truncate">{language.t("sidebar.inbox.section.recent")}</span>
             </Button>
           </div>
-          <div class="flex items-center justify-between gap-1">
+          <div class="flex items-center gap-1">
             <Show
               when={filter() === undefined}
               fallback={
@@ -430,7 +430,7 @@ export function NavigationSessions(props: {
             >
               <Button
                 size="small"
-                class="min-w-0"
+                class="me-auto min-w-0"
                 variant={requestsOnly() ? "neutral" : "ghost-muted"}
                 aria-pressed={requestsOnly()}
                 onClick={() => setRequestsOnly((value) => !value)}
