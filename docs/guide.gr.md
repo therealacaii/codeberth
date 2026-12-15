@@ -2,6 +2,10 @@
 
 **[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
+<a id="mobile"></a>
+
+Το Codeberth είναι συμβατό με την εφαρμογή OpenCode για κινητά. Στο Mac, ανοίξτε τις ρυθμίσεις ζεύξης συσκευών του Codeberth και σαρώστε τον κωδικό QR με το OpenCode στο κινητό σας.
+
 Χωρίς Developer ID ή επικύρωση Apple. Η υπηρεσία νέφους ενδέχεται να απαιτεί λογαριασμό, κλειδί και πληρωμή. Δεν απαιτείται GitHub. Το ιστορικό αποθηκεύεται τοπικά. Η υπηρεσία νέφους λαμβάνει το αίτημα και τα συμφραζόμενα. Οι κανόνες πρόσβασης μπορεί να απαιτούν επιβεβαίωση.
 
 1. Από την έκδοση που επιλέξατε, κατεβάστε το αρχείο της μορφής `Codeberth-2.5.0-22-arm64.dmg`. Τα συμπιεσμένα αρχεία *Πηγαίου κώδικα* δεν είναι αρχεία εγκατάστασης.

@@ -2,6 +2,10 @@
 
 Codeberth 2.5.0 (22) is available for **Macs with Apple silicon**. You do not need Git, Bun or a separate installation of the OpenCode command-line interface (CLI) for a first chat. [Русский](guide.md) · [Subscriptions and limits](subscriptions.en.md) · [Folders](#folders)
 
+<a id="mobile"></a>
+
+Codeberth works with the OpenCode mobile app. On your Mac, open **Settings → Pairing** in Codeberth and select **Pair device**. Scan the QR code with the OpenCode app on your phone.
+
 <a name="sha"></a>
 
 1. Download `Codeberth-2.5.0-22-arm64.dmg` and `SHA256SUMS` from the [release](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22). Codeberth 2.5.0 (18) and Codeberth 2.5.0 (19) require a manual download. In Terminal run `shasum -a 256 ~/Downloads/Codeberth-2.5.0-22-arm64.dmg`. Compare all 64 characters with the checksum in `SHA256SUMS`. Do not open a mismatched file.

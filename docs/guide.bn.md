@@ -2,6 +2,10 @@
 
 **[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
+<a id="mobile"></a>
+
+Codeberth মোবাইলের OpenCode অ্যাপের সঙ্গে কাজ করে। Mac-এ Codeberth-এর ডিভাইস পেয়ারিং সেটিংসে দেখানো QR কোডটি ফোনের OpenCode অ্যাপ দিয়ে স্ক্যান করুন।
+
 Apple Developer ID স্বাক্ষর ও নোটারাইজেশন নেই। ক্লাউড সেবায় অ্যাকাউন্ট, কী ও অর্থ লাগতে পারে। GitHub জরুরি নয়। ইতিহাস স্থানীয়ভাবে থাকে। ক্লাউড সেবা অনুরোধ ও প্রসঙ্গ পায়। অনুমতির নিয়মে নিশ্চিতকরণ লাগতে পারে।
 
 1. নির্বাচিত রিলিজ থেকে `Codeberth-2.5.0-22-arm64.dmg` ধরনের ফাইলটি ডাউনলোড করুন। *Source code* আর্কাইভগুলো ইনস্টলার নয়।

@@ -12,6 +12,8 @@
 
 Codeberth — независимая версия OpenCode Desktop для Mac с Apple Silicon. Прямо в чате видно, сколько квоты осталось. Заранее выберите, что делать при исчерпании лимита: продолжить на другой доступной модели или дождаться обновления квоты.
 
+[Codeberth совместим с мобильным приложением OpenCode.](docs/guide.md#mobile)
+
 **[Скачать для macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Установка и первый чат](#start)**
 
 Русский · [English](docs/readme/README.en.md) · [Все языки](docs/readme/README.md) · [Перенести чаты](#migration) · [Документация](docs/README.md) · [Запустить из исходников](docs/build.md#dev)

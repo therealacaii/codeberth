@@ -8,6 +8,8 @@
 
 Codeberth는 OpenCode Desktop의 독립 포크입니다. 두 채팅에 초안을 따로 두고 AI와 작업하면서 진행을 멈추지 않고 옆에서 질문하세요.
 
+[Codeberth는 OpenCode 모바일 앱과 호환됩니다.](../guide.ko.md#mobile)
+
 사용량 한도에 도달하면 호환되는 모델이 이어서 작업할 수 있습니다. 전환 순서, 대기 시간, 초기화 카드 사용 권한을 미리 정하세요.
 
 **[다운로드 · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[설치 및 첫 실행](#start)**

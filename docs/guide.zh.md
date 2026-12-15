@@ -2,6 +2,10 @@
 
 **[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
+<a id="mobile"></a>
+
+Codeberth 兼容 OpenCode 移动应用。在 Mac 上打开 Codeberth 的设备配对设置，用手机上的 OpenCode 扫描二维码。
+
 未使用 Developer ID 签名，也未经 Apple 公证。云服务可能需要账号、密钥或付费。无需 GitHub。 历史保存在本机。云服务会收到请求和上下文。权限规则可能要求确认。
 
 1. 在选定的发行版本中，下载形如 `Codeberth-2.5.0-22-arm64.dmg` 的文件。*源代码*压缩包不是安装程序。

@@ -2,6 +2,10 @@
 
 **[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
+<a id="mobile"></a>
+
+Codeberth сумісний із мобільним застосунком OpenCode. На Mac відкрийте налаштування підключення пристроїв у Codeberth і відскануйте QR-код у застосунку OpenCode на телефоні.
+
 Без Developer ID і нотаризації Apple. Хмарні сервіси можуть потребувати облікового запису, ключа й оплати. GitHub не обов’язковий. Історія зберігається локально. Хмарний сервіс отримує запит і контекст. Правила доступу можуть вимагати підтвердження.
 
 1. У вибраному випуску завантажте файл на зразок `Codeberth-2.5.0-22-arm64.dmg`. Архіви *Source code* — не інсталятори.

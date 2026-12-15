@@ -2,6 +2,10 @@
 
 **[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
+<a id="mobile"></a>
+
+Codeberth는 OpenCode 모바일 앱과 호환됩니다. Mac의 Codeberth에서 기기 페어링 설정을 열고 휴대폰의 OpenCode 앱으로 QR 코드를 스캔하세요.
+
 Developer ID 서명과 Apple 공증이 없습니다. 클라우드 서비스에는 계정, 키, 비용이 필요할 수 있습니다. GitHub는 필요 없습니다. 기록은 로컬에 저장됩니다. 클라우드에는 요청과 문맥이 전송됩니다. 권한 설정에 따라 승인이 필요할 수 있습니다.
 
 1. 원하는 릴리스에서 `Codeberth-2.5.0-22-arm64.dmg` 형식의 파일을 다운로드하세요. *소스 코드* 압축 파일은 설치 파일이 아닙니다.

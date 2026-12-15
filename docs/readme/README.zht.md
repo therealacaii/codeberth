@@ -8,6 +8,8 @@
 
 Codeberth 是 OpenCode Desktop 的獨立分支。在同一視窗與 AI 同時處理兩項工作，各自保留草稿，隨時在側邊追問，不中斷主要工作。
 
+[Codeberth 與 OpenCode 行動版相容。](../guide.zht.md#mobile)
+
 額度用完時，可由相容的模型繼續處理。你可以預先決定何時切換、等候多久，以及是否允許使用重設卡。
 
 **[下載 · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[安裝與首次啟動](#start)**

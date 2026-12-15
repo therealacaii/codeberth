@@ -5,6 +5,7 @@
 | Задача | С чего начать |
 |---|---|
 | Открыть два чата и задать вопрос по цитате | [Пример с «Атласом»](../README.md#tasks) |
+| Подключить мобильное приложение OpenCode | [Подключение по QR-коду](guide.md#mobile) |
 | Перенести переписку и выбрать правила | [Импорт](guide.md#import) |
 | Разложить чаты по папкам | [Папки и наследование](guide.md#folders) |
 | Разделить изменения в файлах | [Рабочие копии Git](guide.md#git) |
@@ -17,6 +18,6 @@
 
 ## English
 
-[Install and connect a model](guide.en.md) · [Import chats](guide.en.md#import) · [Organize chats](guide.en.md#folders) · [Subscriptions and limits](subscriptions.en.md) · [Update the app](guide.en.md#updating-the-app)
+[Install and connect a model](guide.en.md) · [Connect the OpenCode mobile app](guide.en.md#mobile) · [Import chats](guide.en.md#import) · [Organize chats](guide.en.md#folders) · [Subscriptions and limits](subscriptions.en.md) · [Update the app](guide.en.md#updating-the-app)
 
 [Run from source](build.md#english) · [Find the code](architecture.en.md#map) · [Contribute](../CONTRIBUTING.md) · [Report a vulnerability privately](../SECURITY.md)

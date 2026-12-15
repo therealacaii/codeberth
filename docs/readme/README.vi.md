@@ -8,6 +8,8 @@
 
 Codeberth là phiên bản độc lập của OpenCode Desktop. Làm việc với AI trong hai cuộc trò chuyện có bản nháp riêng và hỏi thêm ở bên cạnh mà không ngắt công việc.
 
+[Codeberth tương thích với ứng dụng OpenCode trên điện thoại.](../guide.vi.md#mobile)
+
 Khi hết hạn mức, một mô hình tương thích có thể tiếp tục. Bạn chọn lúc chuyển, thời gian chờ và có cho dùng thẻ đặt lại hạn mức hay không.
 
 **[Tải xuống · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Cài đặt và khởi chạy lần đầu](#start)**

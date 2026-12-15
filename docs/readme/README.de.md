@@ -8,6 +8,8 @@
 
 Codeberth ist ein unabhängiger Fork von OpenCode Desktop. Arbeite mit KI in zwei Chats mit eigenen Entwürfen und frage nebenbei nach, ohne die Aufgabe zu unterbrechen.
 
+[Codeberth ist mit der mobilen OpenCode-App kompatibel.](../guide.de.md#mobile)
+
 Bei erschöpftem Kontingent kann ein passendes Modell übernehmen. Du bestimmst Wechsel, Wartezeit und die Nutzung gespeicherter Reset-Karten.
 
 **[Herunterladen · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Installation und erster Start](#start)**

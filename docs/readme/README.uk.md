@@ -8,6 +8,8 @@
 
 Codeberth — незалежна версія OpenCode Desktop. Працюйте з ШІ у двох чатах з окремими чернетками й уточнюйте деталі збоку, не перериваючи завдання.
 
+[Codeberth сумісний із мобільним застосунком OpenCode.](../guide.uk.md#mobile)
+
 Якщо ліміт вичерпано, роботу може продовжити сумісна модель. Виберіть, коли перемикатися, скільки чекати й чи дозволяти картки скидання.
 
 **[Завантажити · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Встановлення й перший запуск](#start)**

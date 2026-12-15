@@ -8,6 +8,8 @@
 
 Codeberth は OpenCode Desktop の独立した派生版です。AI と並行して進める二つの作業にそれぞれ下書きを残し、作業を止めずに横から質問できます。
 
+[Codeberth は OpenCode のモバイルアプリに対応しています。](../guide.ja.md#mobile)
+
 利用上限に達した場合、互換性のあるモデルで続行できます。切り替えの順序、待ち時間、リセットカードの使用許可を事前に設定します。
 
 **[ダウンロード · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[インストールと初回起動](#start)**

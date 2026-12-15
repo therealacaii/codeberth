@@ -8,6 +8,8 @@
 
 Codeberth, OpenCode Desktop’ın bağımsız bir sürümüdür. Yapay zekâyla iki ayrı sohbette çalışın, taslakları koruyun ve işi durdurmadan yan tarafta soru sorun.
 
+[Codeberth, OpenCode mobil uygulamasıyla uyumludur.](../guide.tr.md#mobile)
+
 Kota biterse uyumlu bir model devam edebilir. Ne zaman geçiş yapılacağını, bekleme süresini ve sıfırlama kartlarını kullanma iznini siz belirleyin.
 
 **[İndir · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Kurulum ve ilk çalıştırma](#start)**

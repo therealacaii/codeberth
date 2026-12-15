@@ -8,6 +8,8 @@
 
 Codeberth est une version indépendante d’OpenCode Desktop. Menez deux tâches avec l’IA, chacune avec son brouillon, et posez une question à part sans interrompre le travail.
 
+[Codeberth est compatible avec l’application mobile OpenCode.](../guide.fr.md#mobile)
+
 Si le quota est épuisé, un modèle compatible peut prendre le relais. Choisissez quand changer, combien de temps attendre et si vous autorisez les cartes de réinitialisation.
 
 **[Télécharger · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Installation et premier lancement](#start)**

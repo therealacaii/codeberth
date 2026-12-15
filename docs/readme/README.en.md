@@ -12,6 +12,8 @@ While your AI agent fixes search, open a second chat beside it to find gaps in t
 
 Codeberth is an independent fork of OpenCode Desktop for Apple silicon Macs. See your remaining quota in the chat and choose what happens when you hit a limit. Switch to an available model or wait for the quota to renew.
 
+[Codeberth works with the OpenCode mobile app.](../guide.en.md#mobile)
+
 **[Download for macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Install and start a chat](#start)**
 
 [Русский](../../README.md) · English · [All languages](README.md) · [Import chats](#migration) · [Documentation](../README.md#english) · [Run from source](../build.md#english)

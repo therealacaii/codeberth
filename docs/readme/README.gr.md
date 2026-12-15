@@ -8,6 +8,8 @@
 
 Το Codeberth είναι ανεξάρτητη έκδοση του OpenCode Desktop. Δουλέψτε με την ΤΝ σε δύο συνομιλίες με ξεχωριστά πρόχειρα και ρωτήστε στο πλάι χωρίς να διακόψετε την εργασία.
 
+[Το Codeberth είναι συμβατό με την εφαρμογή OpenCode για κινητά.](../guide.gr.md#mobile)
+
 Αν εξαντληθεί το όριο, μπορεί να συνεχίσει ένα συμβατό μοντέλο. Ορίστε πότε θα αλλάξει, πόσο θα περιμένει και αν επιτρέπονται κάρτες επαναφοράς.
 
 **[Λήψη · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Εγκατάσταση και πρώτη εκκίνηση](#start)**

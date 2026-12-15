@@ -2,6 +2,10 @@
 
 **[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
 
+<a id="mobile"></a>
+
+يتوافق Codeberth مع تطبيق OpenCode للهواتف المحمولة. للاتصال، استخدم تطبيق OpenCode على هاتفك لمسح رمز QR المعروض في إعدادات إقران الأجهزة في Codeberth على جهاز Mac.
+
 لا يحمل التطبيق توقيع Developer ID أو توثيق Apple. قد تتطلب الخدمة السحابية حسابًا ومفتاحًا ورسومًا. لا يلزم GitHub. يُحفظ السجل محليًا. تتلقى الخدمة السحابية الطلب والسياق. قد تتطلب قواعد الوصول تأكيدًا.
 
 1. نزّل من الإصدار الذي اخترته ملفًا بالصيغة `Codeberth-2.5.0-22-arm64.dmg`. أرشيفات *الشيفرة المصدرية* ليست برامج تثبيت.

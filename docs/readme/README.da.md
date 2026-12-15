@@ -8,6 +8,8 @@
 
 Codeberth er en uafhængig udgave af OpenCode Desktop. Arbejd med AI i to chats med hvert sit udkast, og stil spørgsmål ved siden af uden at afbryde opgaven.
 
+[Codeberth fungerer sammen med OpenCode-appen til mobilen.](../guide.da.md#mobile)
+
 Når kvoten er brugt, kan en kompatibel model tage over. Vælg, hvornår der skal skiftes, hvor længe der skal ventes, og om nulstillingskort må bruges.
 
 **[Hent · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Installation og første opstart](#start)**

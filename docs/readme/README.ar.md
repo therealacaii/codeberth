@@ -8,6 +8,8 @@
 
 Codeberth إصدار مستقل من OpenCode Desktop. اعمل مع مساعد الذكاء الاصطناعي في محادثتين لكل منهما مسودتها، واسأل عن التفاصيل جانبًا دون مقاطعة العمل.
 
+[يتوافق Codeberth مع تطبيق OpenCode للهواتف المحمولة.](../guide.ar.md#mobile)
+
 عند نفاد الحصة يمكن لنموذج متوافق متابعة المهمة. حدّد متى يتغير النموذج ومدة الانتظار وما إذا كنت تسمح باستخدام بطاقات إعادة الضبط.
 
 **[تنزيل · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[التثبيت والتشغيل الأول](#start)**
