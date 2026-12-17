@@ -25,7 +25,7 @@
 
 1. Open **Apple menu → About This Mac**. Look for an Apple M1 or newer chip. The installer does not run on Intel Macs.
 2. [Download the DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg) and [verify SHA-256](../guide.en.md#sha). Open the disk image and drag Codeberth to Applications.
-3. Open Codeberth from Applications. The app has no Developer ID signature or Apple notarization. If macOS blocks the first launch, go to **System Settings → Privacy & Security** and allow Codeberth to open.
+3. Open Codeberth from Applications. The app has no Developer ID signature or Apple notarization. If macOS blocks the first launch, go to **System Settings → Privacy & Security**. Click **Open Anyway** only if the message names **Codeberth** as the blocked app.
 
 <a name="first-chat"></a>
 
