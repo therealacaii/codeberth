@@ -5,19 +5,53 @@
 
 [Русский](../../README.md) · English · [User guide](../guide.en.md) · [Build from source](../build.md#english)
 
-**Codeberth** lets you work with AI agents on several tasks in one Mac window. While one agent fixes search, open a second chat to plan tests. Inspect a failed GitHub Actions run, send the relevant lines to the agent and try the fix in the browser beside your chat.
+**Codeberth** is an OpenCode Desktop fork for **Macs with Apple silicon (arm64)**. Keep several chats open in one window. While an agent fixes search, plan tests in another chat or try the site in the built-in browser.
 
 ## [Download for macOS · Apple silicon ↓](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)
 
 [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Install and start a chat](#start)**
 
-Pick a folder and connect a model to start. You can run a local model through Ollama or connect a cloud provider.
+## Contents
 
-[Split view](#tasks) · [GitHub](#github) · [Browser](#review) · [Subscriptions](#limits) · [Usage](#quota) · [Folders](#folders) · [Import](#migration) · [FAQ](#faq)
+- **Getting started:** [Installation](#start) · [First chat](#first-chat) · [Pair your phone](#mobile) · [Import chats](#migration)
+- **Working with agents:** [Multiple chats and shared files](#tasks) · [Side questions with `/btw`](#btw) · [Folders and search](#folders) · [Plans and notifications](#more)
+- **Checking changes:** [GitHub and Actions](#github) · [Built-in browser](#review)
+- **Subscriptions and limits:** [Strategies](#limits) · [Quota and token usage](#quota) · [Interrupted replies](#recovery)
+- **Reference:** [What Codeberth adds](#compare) · [FAQ](#faq) · [Documentation](#dev)
+
+<a name="start"></a>
+
+## Install on your Mac
+
+1. Open **Apple menu → About This Mac**. Look for an Apple M1 or newer chip. The installer does not run on Intel Macs.
+2. [Download the DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg) and [verify SHA-256](../guide.en.md#sha). Open the disk image and drag Codeberth to Applications.
+3. Open Codeberth from Applications. The app has no Developer ID signature or Apple notarization. If macOS blocks the first launch, go to **System Settings → Privacy & Security** and allow Codeberth to open.
+
+<a name="first-chat"></a>
+
+## Your first chat
+
+1. You can skip permissions and import for now. Open a folder with a few familiar files.
+2. Choose a model in the chat. If the list is empty, go to **Settings → Providers** and [connect a model](../guide.en.md#provider). Use a local model through Ollama or a cloud provider. Codeberth requires no subscription, but your provider may charge for requests.
+3. Ask **“Explain what’s in this folder and which file to start with. Don’t change anything.”** Compare the answer with the file list.
+
+You don’t need GitHub, a terminal or a separate OpenCode installation to start chatting.
+
+<a name="mobile"></a>
+
+## Continue a chat on your phone
+
+The OpenCode mobile app connects to the server on your Mac. You work with the same chats and project files without copying the repository or importing your history on the phone.
+
+1. On your Mac, open **Codeberth → Settings → Pairing** and click **Pair device**.
+2. Scan the QR code with the OpenCode app on your phone. If the code expires, click **Refresh** on your Mac.
+3. Open the same project on your phone and look for the reply about your files in your first chat.
+
+The devices can use different networks. For remote access over the internet, keep your Mac online and the OpenCode server running. Wake your Mac if it goes to sleep. Turning off **Remote access** disconnects paired devices. You’ll need to pair them again after turning it back on.
 
 <a name="tasks"></a>
 
-## Keep two drafts open side by side
+## Multiple chats in one window
 
 A reader searches for “ocean” in Atlas, opens a book and goes back. The search is gone. Ask one agent to keep the query in the URL. **Option-click the Filters chat** to open it on the right. You can work out how to test genres and dates while the agent works on search.
 
@@ -26,7 +60,10 @@ A reader searches for “ocean” in Atlas, opens a book and goes back. The sear
   <img width="100%" src="../images/split.gif" alt="Atlas with separate drafts for catalog search and filter tests">
 </picture>
 
-Closed a tab too soon? **⇧⌘T** brings back the draft and its attachments. If both agents need to edit the same files, [give each task its own Git working copy](../guide.en.md#git).
+> [!IMPORTANT]
+> **Each chat has its own draft, but chats in the same folder share files.** If several agents edit the same line, a later write can overwrite an earlier change. The order of replies doesn’t tell you which edit is on disk. [Give independent tasks separate Git working copies](../guide.en.md#git) or ask one agent to edit and the others to review only.
+
+Closed a tab too soon? **⇧⌘T** brings back the draft and its attachments.
 
 <details>
 <summary>Navigate chats from the keyboard</summary>
@@ -41,7 +78,9 @@ In split view, use **⌘⌥↑** or **⌘⌥↓** to focus the other editor. **�
 
 </details>
 
-### Ask a side question without stopping the task
+<a name="btw"></a>
+
+### Ask a side question with `/btw`
 
 Type `/btw What if the query is just spaces?` The side chat has its own queue and stop button. Select the useful part of the answer and quote it in your main draft. Click the quote later to jump back to its source.
 
@@ -86,7 +125,7 @@ Pick a phone preset, rotate the screen or set an exact width. If a button slips 
 
 <a name="limits"></a>
 
-## Decide what happens when quota runs out
+## Subscriptions and limits: choose a strategy
 
 An overnight test run can wait. For a review that needs a particular model, you might prefer to decide each time. Set the order of your connections in **Settings → Subscriptions and limits**. A project, folder or chat can inherit your strategy or use its own.
 
@@ -137,7 +176,7 @@ Look for a pending question or permission request. If you hit a limit, check the
 
 <a name="folders"></a>
 
-## Pick up a task a week later
+## Chat folders and search
 
 Choose **New chat folder** in the project menu. Drag Search guide into Documentation. The writers can now use a different subscription strategy from the developers working on search.
 
@@ -170,17 +209,6 @@ The screenshots show Atlas, a fictional project in Codeberth 2.5.0 (23). GitHub 
 
 **[Full release notes in Russian](../releases/2.5.0-codeberth.23.md)** · This build supports Gemini via API key. Google AI subscription sign-in through Google Desktop OAuth is unavailable. API usage may incur separate charges.
 
-<a name="start"></a>
-
-## Install and try it
-
-1. Check Apple menu → About This Mac. The installer is for **macOS on Apple silicon (arm64)** only. [Download the DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg) and [verify SHA-256](../guide.en.md#sha).
-2. Drag Codeberth to Applications and open it there. The app has no Developer ID signature or Apple notarization. If blocked after the first launch attempt, allow Codeberth specifically in System Settings → Privacy & Security.
-3. Skip import and open a test folder with a few files. If the model list is empty, [connect a service](../guide.en.md#provider) in **Settings → Providers**, then return to the chat. Choose a model. Codeberth requires no subscription. Cloud providers may require an account, API key or payment.
-4. Ask **“Explain what’s in this folder and which file to start with. Don’t change anything.”** Compare the answer with the file list.
-
-Chatting requires no GitHub account, terminal or separate OpenCode installation. The guide uses Terminal to verify the download checksum.
-
 <a name="compare"></a>
 
 ## What Codeberth adds to OpenCode
@@ -195,7 +223,7 @@ Chatting requires no GitHub account, terminal or separate OpenCode installation.
 
 **How do I bring my workflow over?** Put project rules in `AGENTS.md`, write a Skill for recurring tasks and connect external tools through MCP. For example, put the test command in your project rules and use a Skill to describe how to check the catalog before each release.
 
-**Can two chats edit the same file?** Yes. Use separate Git working copies to isolate changes.
+**What if several agents already edited the same file?** Stop the tasks writing to that file and save a copy. Click **View changes** to compare the result with the last commit. Codeberth doesn’t automatically roll back overlapping edits. Choose which lines to keep manually. Reverting the entire file can discard your own uncommitted changes too.
 
 **What leaves my Mac?** With the local service, history stays on your Mac. A cloud model receives the request and its context, including supplied files, instructions and tool results. Permission rules can allow edits and commands immediately, ask you first or block them.
 
