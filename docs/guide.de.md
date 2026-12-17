@@ -17,11 +17,11 @@ Ohne Apple Developer ID und Beglaubigung. Für Cloud-Modelle können Konto, Schl
 
 Öffnen Sie neben dem Chat das Simulator-Panel. Falls Xcode noch nicht installiert ist, klicken Sie auf „Xcode aus dem App Store installieren“, starten Sie anschließend Xcode und schließen Sie die Einrichtung ab. Falls nur die Command Line Tools ausgewählt sind, wählen Sie unter Xcode → Settings → Locations die vollständige Xcode-Installation aus. Klicken Sie in Codeberth auf „Geräteliste aktualisieren“ und anschließend auf „Simulator-Tools installieren“. Laden Sie bei Bedarf über das Panel die iOS-Laufzeitumgebung herunter und wählen Sie ein Gerät aus.
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abos und Limits](readme/README.de.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abos und Limits](readme/README.en.md#limits)
 
 ## Arbeitsfenster
 
-[Chatordner](readme/README.de.md#folders) · `/btw` — Dateien anhängen, nach einem Netzfehler erneut versuchen oder in einem eigenen Chat fortfahren. Der Entwurf bleibt im Seitenchat.
+[Chatordner](readme/README.en.md#folders) · `/btw` — Dateien anhängen, nach einem Netzfehler erneut versuchen oder in einem eigenen Chat fortfahren. Der Entwurf bleibt im Seitenchat.
 
 Wählen Sie in der Navigation ein Projekt aus und formulieren Sie die Aufgabe. Wenn sich eine Frage auf einen bestimmten Ausschnitt einer Antwort bezieht, markieren Sie ihn und stellen Sie eine Nebenfrage. Um parallel an einer anderen Aufgabe zu arbeiten, wählen Sie für deren Sitzung „Daneben öffnen“. Das ist eine separate Unterhaltung, aber beide Aufgaben können auf dieselben Dateien zugreifen: Prüfen Sie vor Änderungen den Branch und das Verzeichnis.
 
@@ -45,4 +45,4 @@ In der lokalen Implementierung prüft Codeberth beim Start und danach alle 10 Mi
 
 Wenn eine neuere Version mit einem passenden Abbild veröffentlicht wurde, wählen Sie **„Update herunterladen“**. Beenden Sie nach dem Download Codeberth und ersetzen Sie die App im Ordner „Programme“. Die erste Version bietet keine automatische Installation mit Neustart. Auch ein Update des ursprünglichen OpenCode aktualisiert Codeberth.app nicht: Für die App ist eine eigene Veröffentlichung des Forks erforderlich.
 
-[Zur Codeberth-Übersicht](readme/README.de.md)
+[Zur Codeberth-Übersicht](readme/README.en.md)

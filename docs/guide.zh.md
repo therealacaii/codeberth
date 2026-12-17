@@ -17,11 +17,11 @@ Codeberth 兼容 OpenCode 移动应用。在 Mac 上打开 Codeberth 的设备�
 
 打开聊天旁的模拟器面板。如果尚未安装 Xcode，请点击“从 App Store 安装 Xcode”，然后启动 Xcode 并完成设置。如果当前仅选用了 Command Line Tools，请在 Xcode → 设置 → 位置中选择完整的 Xcode。在 Codeberth 中点击“刷新设备列表”，再点击“安装模拟器工具”。如有需要，可在面板中下载 iOS 运行时并选择设备。
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [订阅与限额](readme/README.zh.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [订阅与限额](readme/README.en.md#limits)
 
 ## 工作窗口
 
-[聊天文件夹](readme/README.zh.md#folders) · `/btw` — 可添加附件、在网络出错后重试或转为独立会话。草稿保留在侧边聊天中。
+[聊天文件夹](readme/README.en.md#folders) · `/btw` — 可添加附件、在网络出错后重试或转为独立会话。草稿保留在侧边聊天中。
 
 在导航栏中选择项目，然后描述任务。如果你只想针对回复中的某一段提问，请选中该片段并发起侧边提问。要并行处理另一项任务，请在对应会话中选择“并排打开”。这会打开一个独立的对话，但两个任务可能会操作同一批文件：修改前请确认分支和目录。
 
@@ -45,4 +45,4 @@ Codeberth 兼容 OpenCode 移动应用。在 Mac 上打开 Codeberth 的设备�
 
 如果有提供适用磁盘映像的新版本发布，请选择**“下载更新”**。下载完成后，退出 Codeberth，并替换“应用程序”文件夹中的旧版应用。首个版本不支持自动安装并重启。更新原版 OpenCode 也不会更新 Codeberth.app：此应用需要使用该分支项目单独发布的版本。
 
-[返回 Codeberth 概览](readme/README.zh.md)
+[返回 Codeberth 概览](readme/README.en.md)

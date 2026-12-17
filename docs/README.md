@@ -1,6 +1,6 @@
 # Codeberth · Документация
 
-**Впервые здесь?** [Установите Codeberth и задайте первый вопрос](guide.md). Для готового приложения нужен Mac с Apple Silicon. [Другие языки](readme/README.md) · [English](#english)
+**Впервые здесь?** [Установите Codeberth и задайте первый вопрос](guide.md). Для готового приложения нужен Mac с Apple Silicon. [Обзор Codeberth](../README.md) · [English](#english)
 
 | Задача | С чего начать |
 |---|---|

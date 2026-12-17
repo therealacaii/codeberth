@@ -17,11 +17,11 @@ Developer ID 서명과 Apple 공증이 없습니다. 클라우드 서비스에�
 
 채팅 옆의 시뮬레이터 패널을 여세요. Xcode가 아직 없다면 ‘App Store에서 Xcode 설치’를 클릭한 뒤, Xcode를 실행해 설정을 완료하세요. Command Line Tools만 선택되어 있다면 Xcode → Settings → Locations에서 전체 Xcode를 선택하세요. Codeberth에서 ‘기기 목록 새로 고침’을 클릭한 다음 ‘시뮬레이터 도구 설치’를 클릭하세요. 필요한 경우 패널에서 iOS 런타임을 다운로드하고 기기를 선택하세요.
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [구독 및 한도](readme/README.ko.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [구독 및 한도](readme/README.en.md#limits)
 
 ## 작업 창
 
-[채팅 폴더](readme/README.ko.md#folders) · `/btw` — 파일을 첨부하거나 네트워크 오류 후 재시도하거나 별도 채팅에서 이어가세요. 초안은 옆 채팅에 남습니다.
+[채팅 폴더](readme/README.en.md#folders) · `/btw` — 파일을 첨부하거나 네트워크 오류 후 재시도하거나 별도 채팅에서 이어가세요. 초안은 옆 채팅에 남습니다.
 
 탐색 영역에서 프로젝트를 선택하고 작업 내용을 입력하세요. 답변의 특정 부분에 관해 궁금한 점이 있다면 해당 부분을 선택해 사이드 채팅에서 질문하세요. 다른 작업을 병행하려면 해당 세션에서 ‘옆에 열기’를 선택하세요. 대화는 별개지만 두 작업이 같은 파일을 다룰 수 있으므로, 수정하기 전에 브랜치와 디렉터리를 확인하세요.
 
@@ -45,4 +45,4 @@ Developer ID 서명과 Apple 공증이 없습니다. 클라우드 서비스에�
 
 호환되는 디스크 이미지가 포함된 새 릴리스가 게시되면 **‘업데이트 다운로드’**를 선택하세요. 다운로드가 완료되면 Codeberth를 종료하고 ‘응용 프로그램’ 폴더에 있는 앱을 교체하세요. 자동 설치 및 재시작은 첫 릴리스에 포함되지 않습니다. 원본 OpenCode를 업데이트해도 Codeberth.app은 업데이트되지 않습니다. 앱을 업데이트하려면 포크에서 별도로 배포한 릴리스가 필요합니다.
 
-[Codeberth 개요로 돌아가기](readme/README.ko.md)
+[Codeberth 개요로 돌아가기](readme/README.en.md)

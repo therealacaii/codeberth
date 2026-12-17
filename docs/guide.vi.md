@@ -17,11 +17,11 @@ Không có chữ ký Developer ID hay chứng thực của Apple. Dịch vụ đ
 
 Mở bảng trình mô phỏng bên cạnh cuộc trò chuyện. Nếu chưa có Xcode, nhấn «Cài đặt Xcode từ App Store», sau đó mở Xcode và hoàn tất thiết lập. Nếu mới chỉ chọn Command Line Tools, hãy chọn bản Xcode đầy đủ trong Xcode → Settings → Locations. Trong Codeberth, nhấn «Làm mới danh sách thiết bị» rồi nhấn «Cài đặt công cụ mô phỏng». Nếu cần, hãy tải môi trường chạy iOS ngay trong bảng này rồi chọn thiết bị.
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Gói đăng ký và hạn mức](readme/README.vi.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Gói đăng ký và hạn mức](readme/README.en.md#limits)
 
 ## Cửa sổ làm việc
 
-[Thư mục trò chuyện](readme/README.vi.md#folders) · `/btw` — Đính kèm tệp, thử lại sau lỗi mạng hoặc tiếp tục trong cuộc trò chuyện riêng. Bản nháp vẫn ở bên cạnh.
+[Thư mục trò chuyện](readme/README.en.md#folders) · `/btw` — Đính kèm tệp, thử lại sau lỗi mạng hoặc tiếp tục trong cuộc trò chuyện riêng. Bản nháp vẫn ở bên cạnh.
 
 Chọn dự án trong thanh điều hướng rồi mô tả nhiệm vụ. Nếu câu hỏi chỉ liên quan đến một đoạn trong câu trả lời, hãy bôi chọn đoạn đó rồi đặt câu hỏi trong khung chat phụ. Để làm song song một nhiệm vụ khác, chọn «Mở bên cạnh» cho phiên tương ứng. Đây là một cuộc trò chuyện riêng, nhưng cả hai nhiệm vụ có thể thao tác trên cùng các tệp: hãy kiểm tra nhánh và thư mục trước khi chỉnh sửa.
 
@@ -45,4 +45,4 @@ Nếu bật kiểm tra tự động, bản Codeberth chạy cục bộ sẽ ki�
 
 Khi có bản phát hành mới hơn kèm ảnh đĩa phù hợp, hãy chọn **«Tải bản cập nhật»**. Sau khi tải xong, hãy thoát Codeberth rồi thay thế ứng dụng trong thư mục «Ứng dụng». Bản phát hành đầu tiên chưa hỗ trợ tự động cài đặt và khởi động lại. Cập nhật OpenCode gốc cũng không cập nhật Codeberth.app: ứng dụng cần bản phát hành riêng của bản fork.
 
-[Về trang tổng quan Codeberth](readme/README.vi.md)
+[Về trang tổng quan Codeberth](readme/README.en.md)

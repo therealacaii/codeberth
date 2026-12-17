@@ -17,11 +17,11 @@ Senza Developer ID né autenticazione notarile Apple. Il servizio cloud può ric
 
 Apri il pannello del simulatore accanto alla chat. Se non hai ancora Xcode, fai clic su «Installa Xcode dall’App Store», quindi avvia Xcode e completa la configurazione. Se sono selezionati solo i Command Line Tools, seleziona l’installazione completa di Xcode in Xcode → Settings → Locations. In Codeberth, fai clic su «Aggiorna elenco dispositivi», poi su «Installa strumenti del simulatore». Se necessario, scarica il runtime iOS dal pannello e seleziona un dispositivo.
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abbonamenti e limiti](readme/README.it.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abbonamenti e limiti](readme/README.en.md#limits)
 
 ## Finestra di lavoro
 
-[Cartelle delle chat](readme/README.it.md#folders) · `/btw` — Allega file, riprova dopo un errore di rete o continua in una chat separata. La bozza resta nel pannello laterale.
+[Cartelle delle chat](readme/README.en.md#folders) · `/btw` — Allega file, riprova dopo un errore di rete o continua in una chat separata. La bozza resta nel pannello laterale.
 
 Seleziona un progetto nel pannello di navigazione e descrivi l’attività da svolgere. Se hai una domanda su un frammento della risposta, selezionalo e poni la domanda nella chat laterale. Per lavorare in parallelo su un’altra attività, scegli «Apri a fianco» nella relativa sessione. Si tratta di una conversazione separata, ma entrambe le attività possono intervenire sugli stessi file: controlla il branch e la directory prima di apportare modifiche.
 
@@ -45,4 +45,4 @@ Nell’implementazione locale, Codeberth controlla le proprie versioni pubblicat
 
 Quando viene pubblicata una versione più recente con un’immagine disco compatibile, seleziona **«Scarica aggiornamento»**. Al termine del download, chiudi Codeberth e sostituisci l’app in «Applicazioni». La prima versione non prevede l’installazione automatica con riavvio. Aggiornare OpenCode originale non aggiorna Codeberth.app: per l’applicazione serve una versione separata del fork.
 
-[Torna alla panoramica di Codeberth](readme/README.it.md)
+[Torna alla panoramica di Codeberth](readme/README.en.md)

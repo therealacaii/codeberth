@@ -17,11 +17,11 @@ Apple Developer ID imzası ve noter onayı yoktur. Bulut hizmeti hesap, anahtar 
 
 Sohbetin yanındaki simülatör panelini açın. Xcode henüz kurulu değilse “Xcode’u App Store’dan yükle” seçeneğine tıklayın, ardından Xcode’u başlatıp kurulumu tamamlayın. Yalnızca Command Line Tools seçiliyse Xcode → Settings → Locations bölümünde tam Xcode kurulumunu seçin. Codeberth’te önce “Aygıt listesini yenile”, ardından “Simülatör araçlarını yükle” seçeneğine tıklayın. Gerekirse panelden iOS çalışma ortamını indirin ve bir aygıt seçin.
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abonelikler ve sınırlar](readme/README.tr.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abonelikler ve sınırlar](readme/README.en.md#limits)
 
 ## Çalışma penceresi
 
-[Sohbet klasörleri](readme/README.tr.md#folders) · `/btw` — Dosya ekleyin, ağ hatasından sonra yeniden deneyin veya ayrı sohbette devam edin. Taslak yan panelde kalır.
+[Sohbet klasörleri](readme/README.en.md#folders) · `/btw` — Dosya ekleyin, ağ hatasından sonra yeniden deneyin veya ayrı sohbette devam edin. Taslak yan panelde kalır.
 
 Gezinme bölümünden projeyi seçin ve görevi tanımlayın. Sorunuz yanıtın yalnızca bir bölümüyle ilgiliyse o bölümü seçip yan sohbette sorun. Başka bir görev üzerinde eşzamanlı çalışmak için o görevin oturumunda “Yan yana aç” seçeneğini seçin. Bu ayrı bir konuşmadır ancak iki görev de aynı dosyalar üzerinde çalışabilir: Düzenleme yapmadan önce dalı ve dizini kontrol edin.
 
@@ -45,4 +45,4 @@ Otomatik denetim etkinse Codeberth’ün yerel uygulaması, başlangıçta ve ar
 
 Uygun bir disk imajı içeren daha yeni bir sürüm yayımlandığında **“Güncellemeyi indir”** seçeneğini seçin. İndirme tamamlanınca Codeberth’ü kapatıp “Uygulamalar” klasöründeki uygulamayı yenisiyle değiştirin. Uygulamayı yeniden başlatarak otomatik kurulum ilk sürümde yer almaz. Orijinal OpenCode’u güncellemek de Codeberth.app’i güncellemez: Uygulama için fork’un ayrı bir sürümü gerekir.
 
-[Codeberth’e genel bakış](readme/README.tr.md)
+[Codeberth’e genel bakış](readme/README.en.md)

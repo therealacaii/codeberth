@@ -17,11 +17,11 @@ Developer ID 署名と Apple の公証はありません。クラウドサービ
 
 チャットの横にあるシミュレータパネルを開きます。Xcode がまだインストールされていない場合は、「App Store から Xcode をインストール」をクリックし、Xcode を起動して初期設定を完了します。Command Line Tools のみが選択されている場合は、Xcode → Settings → Locations で Xcode 本体を選択します。Codeberth で「デバイス一覧を更新」、続いて「シミュレータツールをインストール」をクリックします。必要に応じてパネルから iOS ランタイムをダウンロードし、デバイスを選択します。
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [サブスクリプションと上限](readme/README.ja.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [サブスクリプションと上限](readme/README.en.md#limits)
 
 ## 作業ウインドウ
 
-[チャットフォルダー](readme/README.ja.md#folders) · `/btw` — ファイルの添付、通信障害後の再試行、別のチャットでの続行が可能です。下書きはサイドチャットに残ります。
+[チャットフォルダー](readme/README.en.md#folders) · `/btw` — ファイルの添付、通信障害後の再試行、別のチャットでの続行が可能です。下書きはサイドチャットに残ります。
 
 ナビゲーションでプロジェクトを選び、依頼内容を入力します。回答の一部分について質問したい場合は、その箇所を選択してサイドチャットで質問します。別のタスクを並行して進めるには、そのセッションで「横に開く」を選択します。会話は別々ですが、両方のタスクが同じファイルを扱うことがあります。編集前にブランチとディレクトリを確認してください。
 
@@ -45,4 +45,4 @@ Codeberth のローカル実装では、自動チェックが有効な場合、�
 
 対応するディスクイメージを含む新しいリリースが公開されたら、**「アップデートをダウンロード」**を選択します。ダウンロード後、Codeberth を終了し、「アプリケーション」フォルダ内のアプリを置き換えます。自動インストールと再起動は初回リリースには含まれません。フォーク元の OpenCode を更新しても、Codeberth.app は更新されません。アプリの更新には、フォーク側のリリースが別途必要です。
 
-[Codeberth の概要へ](readme/README.ja.md)
+[Codeberth の概要へ](readme/README.en.md)

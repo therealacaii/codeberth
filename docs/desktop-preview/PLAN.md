@@ -2,7 +2,7 @@
 
 ## Активная рабочая версия
 
-Продолжать в `~/Developer/codeberth-release-23`, ветка `main`, публичная база `5aceab9ac`. В коммит выпуска входят изменения `build-23`, документация из публичной базы и обновлённый обзор на 14 языках. Рабочие копии `~/Developer/codeberth-23` и `~/Developer/codeberth-context-b` сохранены отдельно. Последняя сверка OpenCode: `853d4fed0`.
+Продолжать в `~/Developer/codeberth-release-23`, ветка `main`. Codeberth 2.5.0 (23) опубликован из `126ff4d0`, расширенные заметки вошли в `ab78988a` (база обновления README). Все изменения приложения из `build-23` и плана Б вошли в публичную `main`. Рабочие копии `~/Developer/codeberth-23` и `~/Developer/codeberth-context-b` сохранены отдельно. Последняя сверка OpenCode: `853d4fed0`.
 
 Сборка «План и задачи» включает обновлённые списки, сочетания и статусы. В исходниках после неё добавлено повторное использование описаний подписок в `packages/core/src/usage/{routing,service}.ts`. [План Б](23/CONTEXT-B-PLAN.md) · [Решения](23/CONTEXT-B-DECISIONS.md).
 

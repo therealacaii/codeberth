@@ -17,11 +17,11 @@ Bez Developer ID potpisa i Appleove ovjere. Usluga u oblaku može tražiti raču
 
 Otvorite panel simulatora pored razgovora. Ako Xcode još nije instaliran, kliknite na „Instaliraj Xcode iz App Storea“, zatim pokrenite Xcode i dovršite postavljanje. Ako su odabrani samo Command Line Tools, odaberite puni Xcode pod Xcode → Settings → Locations. U Codeberthu kliknite na „Osvježi listu uređaja“, a zatim na „Instaliraj alate za simulator“. Po potrebi preuzmite iOS okruženje iz panela i odaberite uređaj.
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Pretplate i ograničenja](readme/README.bs.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Pretplate i ograničenja](readme/README.en.md#limits)
 
 ## Radni prozor
 
-[Mape razgovora](readme/README.bs.md#folders) · `/btw` — Priložite datoteke, pokušajte ponovo nakon mrežne greške ili nastavite u zasebnom razgovoru. Nacrt ostaje sa strane.
+[Mape razgovora](readme/README.en.md#folders) · `/btw` — Priložite datoteke, pokušajte ponovo nakon mrežne greške ili nastavite u zasebnom razgovoru. Nacrt ostaje sa strane.
 
 Odaberite projekt u navigaciji i opišite zadatak. Ako se pitanje odnosi na dio odgovora, označite taj dio i postavite pitanje u bočnom razgovoru. Da biste istovremeno radili na drugom zadatku, u njegovoj sesiji odaberite „Otvori jedan pored drugog“. To je zaseban razgovor, ali oba zadatka mogu raditi s istim datotekama: prije izmjena provjerite granu i direktorij.
 
@@ -45,4 +45,4 @@ U lokalnoj implementaciji Codeberth pri pokretanju provjerava vlastita izdanja n
 
 Kada bude objavljeno novije izdanje s odgovarajućom slikom diska, odaberite **„Preuzmi ažuriranje“**. Nakon preuzimanja zatvorite Codeberth i zamijenite aplikaciju u mapi „Aplikacije“. Prvo izdanje ne uključuje automatsku instalaciju s ponovnim pokretanjem. Ažuriranjem izvornog OpenCodea ne ažurira se ni Codeberth.app: za aplikaciju je potrebno zasebno izdanje forka.
 
-[Na pregled Codebertha](readme/README.bs.md)
+[Na pregled Codebertha](readme/README.en.md)

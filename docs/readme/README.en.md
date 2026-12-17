@@ -1,92 +1,104 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="../images/codeberth-wordmark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="../images/codeberth-wordmark-dark.gif">
-    <img src="../images/codeberth-wordmark-light.gif" width="254" alt="Codeberth">
-  </picture>
-</p>
-
-**Two tasks, one window. Each chat keeps its own draft.**
-
-While your AI agent fixes search, open a second chat beside it to find gaps in the tests. Curious about one line of the reply? Highlight it and ask in a side chat. Bring just the quote you need back to your draft without interrupting the agent.
-
-Codeberth is an independent fork of OpenCode Desktop for Apple silicon Macs. See your remaining quota in the chat and choose what happens when you hit a limit. Switch to an available model or wait for the quota to renew.
-
-[Codeberth works with the OpenCode mobile app.](../guide.en.md#mobile)
-
-**[Download for macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Install and start a chat](#start)**
-
-[Русский](../../README.md) · English · [All languages](README.md) · [Import chats](#migration) · [Documentation](../README.md#english) · [Run from source](../build.md#english)
-
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/split.gif">
-  <img src="../images/split.png" alt="Two chats in Atlas, each with a separate draft for search and routing">
+  <source media="(prefers-reduced-motion: reduce)" srcset="../images/cover.png">
+  <img width="100%" src="../images/cover.gif" alt="Codeberth. Many chats. One window. An OpenCode Desktop fork for Apple silicon Macs.">
 </picture>
 
-*Atlas is a sample project. Try this in any folder with two chats.*
+[Русский](../../README.md) · English · [User guide](../guide.en.md) · [Build from source](../build.md#english)
 
-[Two tasks](#tasks) · [Review](#review) · [Strategies](#limits) · [Quota charts](#quota) · [Resets](#resets) · [Recovery](#recovery) · [Chat folders](#folders) · [More tools](#more) · [Comparison](#compare) · [FAQ](#faq)
+**Codeberth** lets you work with AI agents on several tasks in one Mac window. While one agent fixes search, open a second chat to plan tests. Inspect a failed GitHub Actions run, send the relevant lines to the agent and try the fix in the browser beside your chat.
+
+## [Download for macOS · Apple silicon ↓](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)
+
+[Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Install and start a chat](#start)**
+
+Pick a folder and connect a model to start. You can run a local model through Ollama or connect a cloud provider.
+
+[Split view](#tasks) · [GitHub](#github) · [Browser](#review) · [Subscriptions](#limits) · [Usage](#quota) · [Folders](#folders) · [Import](#migration) · [FAQ](#faq)
 
 <a name="tasks"></a>
 
-## Ask a question while your agent works
+## Keep two drafts open side by side
 
-1. **Open two tasks side by side.** In Catalog search, type “Add a test for an empty query.” From the Catalog routes chat menu, choose “Open beside” and type “Check the link in a new tab.” Check the recipient above each editor. Drag the divider or switch between chats in a narrow window. The layout returns when you reopen the window. Each chat keeps its own browser tabs.
-2. **Ask about one line.** Select “Keep the query in the page URL”, choose “Ask about selection” and type “What if it’s just spaces?” In the side reply, select “Show the full catalog” and choose “Add to main chat draft”. The quote appears above your test request. Nothing is sent until you send it. Use `/btw` to ask a side question without quoting a passage.
+A reader searches for “ocean” in Atlas, opens a book and goes back. The search is gone. Ask one agent to keep the query in the URL. **Option-click the Filters chat** to open it on the right. You can work out how to test genres and dates while the agent works on search.
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/side-chat.gif">
-  <img src="../images/side-chat.png" alt="Side conversation about an empty query next to the original search task">
+  <source media="(prefers-reduced-motion: reduce)" srcset="../images/split.png">
+  <img width="100%" src="../images/split.gif" alt="Atlas with separate drafts for catalog search and filter tests">
 </picture>
 
-3. **Find a task that needs you.** Check the work list for active jobs and unread results. Filter for pending decisions to find permission requests, including those from agents working on subtasks.
-4. **Verify the fix.** Check the actual test command and result below the reply. View changes shows the branch, comparison base and changes across the working copy (the project folder on disk), including your own edits. Open the other chat’s GitHub pull request (PR) card from the sidebar. A merged PR does not tell you whether GitHub’s automated checks passed.
-
-[Separate working copies](../guide.en.md#git) · [Attachments and side chat history](../guide.en.md#btw)
-
-<a name="review"></a>
-
-## Check a fix against what a reader sees
-
-Suppose search works until you open a book and go back. The catalog then forgets your query. Ask the agent in the first chat to fix it. Give the second chat a separate task:
-
-> Don’t change any files. Find the search tests and check what happens when I return from a book page. Show me the command, the actual result and any cases the tests miss.
-
-Compare the report with a few examples. Here’s what we expect in Atlas:
-
-1. Search for “ocean”, open a book and go back. The field still says “ocean” and the list contains only matching books.
-2. Open the results link in a new tab. You get the same search without relying on browser history.
-3. Replace the query with spaces. All books appear and the URL no longer contains the old query.
-
-If the tests pass but the second case fails, share the URL and describe which books appear. In the [session browser](../guide.en.md#browser), leave a comment on the search field. That helps distinguish a broken link from a filtering bug.
-
-![Atlas review showing the branch and changes to the search file alongside the chat](../images/review.png)
-
-**Before committing**, check the branch and changed files. If the diff includes your unfinished edits to the help page, ask the agent to exclude them. Use separate Git working copies when two tasks need to edit code concurrently. A chat reviewing the fix needs access to the copy containing it.
+Closed a tab too soon? **⇧⌘T** brings back the draft and its attachments. If both agents need to edit the same files, [give each task its own Git working copy](../guide.en.md#git).
 
 <details>
-<summary>Check a pull request from another chat without switching tasks</summary>
+<summary>Navigate chats from the keyboard</summary>
 
-Open the PR card next to the session in the list. Check the repository and PR number, then follow the GitHub link for checks and review comments. Local edits you haven’t pushed won’t appear in the PR.
+| In the project session list | Shortcut |
+|---|---|
+| Open the selected chat | Enter |
+| Open it alongside the current chat | ⌥Enter |
+| Start a chat in this project | ⌘Enter |
 
-![A pull request card for a different session in the chat list](../images/pull-requests.png)
+In split view, use **⌘⌥↑** or **⌘⌥↓** to focus the other editor. **⌘W** closes the active tab and keeps the neighboring chat on screen.
 
 </details>
 
-<a name="limits"></a>
+### Ask a side question without stopping the task
 
-## What if a model hits its limit mid-task?
-
-The tests ran, but the model refuses the next request before starting its answer. For a recognized quota refusal, Codeberth can send the history and test result to a compatible model without rerunning the tests. The next request starts with your primary model again. If another provider must not receive the context, select Manual and choose to wait.
-
-Open **Settings → Subscriptions and limits → Subscription strategies**. Start with Balanced for all projects. Switch to Economy to try a free model first, or Manual to decide each time a request hits a limit. Changes save immediately. The example returns to Balanced with resets still off.
+Type `/btw What if the query is just spaces?` The side chat has its own queue and stop button. Select the useful part of the answer and quote it in your main draft. Click the quote later to jump back to its source.
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/subscription-strategies.gif">
-  <img width="545" src="../images/subscription-strategies.png" alt="Switching between Balanced, Economy and Manual strategies with automatic resets off.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="../images/side-chat.png">
+  <img width="100%" src="../images/side-chat.gif" alt="A side question about whitespace and a draft test request in the main chat">
 </picture>
 
-The table shows the full order after the primary model refuses a request. Codeberth skips unavailable or disabled actions.
+<a name="github"></a>
+
+## GitHub: from a failed check to a pull request review
+
+Press **⌘G** to see which repository needs attention. In Atlas, `catalog` has a failing check. Pin it to the top or add it to Favorites. Each group keeps its own pin order. Mark the result as seen to hide it until a new result arrives.
+
+![Repository checks with shortcuts to Issues, pull requests and Actions](../images/github.png)
+
+1. Open **Actions**, choose the branch and workflow run, then inspect the failed step in the job log.
+2. Select the error lines and choose **Send to agent**. Pick a chat. The excerpt and link go into your draft for you to review and send.
+3. Click **View changes** below the reply. Here the search function trims whitespace and returns the full catalog for an empty query.
+4. Push your branch and create a pull request from the chat. Open the review queue to comment on a line, request changes or approve a PR.
+
+![Local changes to search.ts against HEAD beside the chat](../images/review.png)
+
+<details>
+<summary>What works without signing in? How do I connect GitHub?</summary>
+
+Open public pull requests and checks from chat links without signing in. For the repository catalog and actions under your own account, install [GitHub CLI](https://cli.github.com/) and use macOS Keychain. Turn on **Settings → Integrations → GitHub → Advanced integration** and choose an account.
+
+Link an issue to a chat to get back to the fix from the discussion. You can pass along a single comment or a selection of code. Rerunning failed jobs and merging require the corresponding permissions. Check the account, branches and CI result before merging.
+
+</details>
+
+<a name="review"></a>
+
+## Try the fix as a reader
+
+When the agent starts a local server, click **Open server** in the chat. Search for “ocean”, open a book and go back. Are the query and results still there?
+
+![The Atlas catalog open in the built-in browser beside the test steps](../images/browser.png)
+
+Pick a phone preset, rotate the screen or set an exact width. If a button slips out of place, mark it on the screenshot. The agent gets the viewport size and orientation with your note. [Using the browser](../guide.en.md#browser)
+
+<a name="limits"></a>
+
+## Decide what happens when quota runs out
+
+An overnight test run can wait. For a review that needs a particular model, you might prefer to decide each time. Set the order of your connections in **Settings → Subscriptions and limits**. A project, folder or chat can inherit your strategy or use its own.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="../images/subscription-strategies.png">
+  <img width="100%" src="../images/subscription-strategies.gif" alt="Manual, Economy and Balanced strategies">
+</picture>
+
+<details>
+<summary>Compare the five strategies and reset options</summary>
+
+<a name="resets"></a>
 
 | Strategy | Order of actions | Choose it to… |
 |---|---|---|
@@ -98,122 +110,65 @@ The table shows the full order after the primary model refuses a request. Codebe
 
 Scheduled renewal happens over time. A saved reset card can restore access sooner on supported plans. **Automatic resets start off for each strategy separately.** Without them, Balanced and Continuous behave alike. Switching models uses no card but the new request may cost money.
 
-<a name="quota"></a>
-
-## Quota & Usage: reading the charts
-
-Hover over a ring in the chat header or focus it with the keyboard. In this example, Codex has exhausted its five-hour allowance but still has 58% of its weekly quota. Claude has separate limits. Each percentage belongs to a specific plan and time window, so they don’t add up to a shared balance.
-
-<img width="455" src="../images/quota-limits.png" alt="Codex has 0% left for five hours and 58% for the week. Claude has 72% and 43% respectively.">
-
-In the side panel, choose **+ → Quota & Usage**, then **Analytics → 7 days**. Models process text in small pieces called tokens. Each bar shows daily token usage: blue for cache reads, purple for input and green for output. Read the yellow cache hit rate line against the right axis. In this example, December 12 had the highest usage and the lowest cache hit rate.
-
-![Sample week with 772,600 tokens and an API-equivalent estimate of about $2.60](../images/quota-usage.png)
-
-<details>
-<summary>Compare remaining quotas and usage by provider</summary>
-
-**Quota.** Compare rows for the same time window. The OpenAI card also shows two available resets.
-
-![OpenAI and Anthropic quota cards showing five-hour and weekly balances](../images/quota-overview.png)
-
-**Models.** Group usage by provider or model. Colors now identify providers and the yellow line estimates the dollar cost at API rates. This isn’t a subscription bill. Two providers can process the same number of tokens at different prices.
-
-![OpenAI and Anthropic each processed about 386,000 tokens over seven days](../images/quota-models.png)
-
 </details>
 
-<a name="resets"></a>
+**Paid fallback is off by default.** With a compatible OpenAI key, you can require confirmation or set a budget for automatic fallback. Requests return to Codex when the subscription recovers. [Fallback and resets](../subscriptions.en.md)
 
-### Review a reset before confirming
+<a name="quota"></a>
 
-Click the sliders in the chat header and expand **Quota & Usage**. Find the saved resets and select **Codex resets** for your account. Verify the window and expiry date. The fictional Atlas account has two resets available. You can close the dialog without spending one. We stopped before selecting “Use one reset” in this demo.
+## Check remaining quota and trace token usage
 
-<img width="510" src="../images/quota-reset.png" alt="Codex confirmation for Atlas showing a five-hour window, two available resets and the expiry date.">
+Each ring above the chats tracks a separate limit. One subscription might have both a five-hour window and a weekly one. Click a ring to see when that limit renews.
 
-You can use the last card manually. Automatic and agent-triggered resets each require at least two eligible free cards so one stays in reserve. These actions have separate permissions. Across all methods, the service allows one reset per account in any 24-hour period. [Verify the outcome](../subscriptions.en.md#cards)
+Open **⇧⌘U → Analytics**. In Atlas, most input came from the cache. Compare days on the chart, then open Models to see which models handled the requests.
 
-[How fallback works](../subscriptions.en.md#fallback) · [Providers and cards](../subscriptions.en.md#providers) · [Settings and alerts](../subscriptions.en.md)
+<img width="472" src="../images/quota-usage.png" alt="Seven days of token usage in the demo project">
+
+Local models appear in analytics without cloud quota indicators. Token counts, API-equivalent estimates and subscription usage measure different things. If there’s no price, the estimate stays unknown.
 
 <a name="recovery"></a>
 
-## A reply stopped. What should I check first?
-
-**The window disconnected.** Check the last step after reconnecting. The local service runs tasks in the background on your Mac. It may have finished the command while the window was offline. If the output is already in the chat, ask the agent to interpret it. If the request was interrupted and you see Continue, use it instead of sending the message again.
-
-**A `/btw` question went unanswered.** Choose Continue in the side chat to retry with the attachments. The question appears only once in the history. If the discussion needs its own task, choose Continue as a separate session. Sent messages and files are copied to a new tab. Your draft stays in the side chat, and subsequent replies stay in their respective chats.
-
-**The provider returned HTTP 429.** A temporary rate limit can also cause this response. Normal retries apply unless the provider indicates quota exhaustion. If the provider rejected your key, check the connection and active account. A quota reset won’t fix a sign-in error.
-
-**One indicator says 58% left and another says 0%.** Check both renewal times. You may have weekly quota left but no allowance for the current five-hour window. If your strategy allows a five-minute wait and the provider reports ten minutes until renewal, Codeberth moves to the next permitted action. [Configure waiting and check reset usage](../subscriptions.en.md)
-
-<a name="folders"></a>
-
-## Organize project chats into folders
-
-Folders group chats without moving files or changing Git branches. Use [separate working copies](../guide.en.md#git) to isolate code changes.
-
-In Atlas, the search guide sits alongside interface tasks. Move it into a new folder and give that folder its own subscription strategy.
-
-1. In Projects, open the Atlas menu → **New chat folder**. Enter “Documentation” and choose Save.
-2. Drag Search guide from Interface onto Documentation. Alternatively, open the chat menu → **Move to folder** → Documentation.
-3. In the Documentation menu, open **Folder settings**. Expand “Model · Agent · Strategy”, choose Economy and save. Interface still inherits the project strategy.
-
-<picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="../images/chat-folders.gif" width="760">
-  <img width="295" src="../images/chat-folders.png" alt="Create Documentation, move Search guide from Interface and choose Economy for the new folder.">
-</picture>
-
-Folders only group chats until you opt in. In folder settings, set a goal like “Update search help”, add a rule like “Use sentence case” and pin a glossary path. Select “Empty searches show all books” in a reply and save it to folder memory. Enabled instructions and notes accompany subsequent requests. Ask the agent to read the glossary when needed. Conversations keep separate histories.
-
-To use the project strategy again, select the inherited setting and save. Individual chats can override the folder strategy. Agent and model defaults apply only to new chats created from the folder menu. [Inheritance, moves and deletion](../guide.en.md#folders)
-
-<a name="migration"></a>
-
-## Bring over conversations and choose which rules to keep
-
-Open the folder containing your code and select it as the import destination. The wizard brings over conversations. Obtain the repository itself separately if it isn’t on your Mac yet.
-
-1. Open the import wizard at first launch or find the import command in the command palette later. Choose Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor, Antigravity or portable JSON.
-2. Check the destination project and select the conversations you need. For Atlas, start with the search discussion and the decision about empty queries. Open an imported chat and check its latest messages. The wizard skips conversations it recognizes on a repeat import.
-3. Review rules and notes separately. Remove obsolete commands and references to the old working copy. Saving a note doesn’t automatically enable sending it to the model.
-
-![Import wizard showing the destination folder and two conversations selected for import](../images/chat-import.png)
-
-### Where to put a decision
-
-- **One request:** keep “Just check the tests for now” in the message.
-- **Help writers:** save “An empty query shows all books” in the Documentation folder’s memory.
-- **The whole team:** use the project editor to add the test command to `AGENTS.md`. Review the file before committing it.
-- **Personal preferences:** save “Start with a short summary” in Personalization. Personal and project memory require the experimental `personal_memory` flag. Folder memory works independently.
-
-[More about importing data and managing memory](../guide.en.md#import)
-
-<a name="more"></a>
-
-## More tools
-
-- [Track a goal](../guide.en.md#agents). Inspect plans, tasks, background jobs and output files. Schedule a recurring check.
-- [Point out a problem on a website](../guide.en.md#browser). Comment on a page or element and return to the source.
-
 <details>
-<summary>Test an iPhone gesture beside a chat</summary>
+<summary>What should I check if a reply stops?</summary>
 
-Run the app in the simulator, tap a book and swipe up. To have the agent repeat the check, grant control of the selected device separately. Open the resulting screenshot in chat. The experimental pane needs macOS, full Xcode, an iOS runtime and simulator tools. [Set up iOS Simulator](../guide.en.md#setting-up-the-ios-simulator)
-
-![The Atlas reading app running beside a chat about testing gestures](../images/ios-simulator.png)
+Look for a pending question or permission request. If you hit a limit, check the renewal time and available connections. After a network failure, check whether the command already ran before retrying the last failed request in the chat.
 
 </details>
 
-### What’s new in Codeberth 2.5.0 (23)
+<a name="folders"></a>
 
-Open the list at the top of a chat to see the plan, tasks and shared files. Go to **Settings → Permissions** to check macOS access and test notifications. [Release notes in Russian](../releases/2.5.0-codeberth.23.md)
+## Pick up a task a week later
 
-### In the previous release
+Choose **New chat folder** in the project menu. Drag Search guide into Documentation. The writers can now use a different subscription strategy from the developers working on search.
 
-Drag project and folder headings to reorder the sidebar. The order survives a restart. You can also color folders and find side chats in search.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="../images/chat-folders.png">
+  <img width="100%" src="../images/chat-folders.gif" alt="Moving Search guide into Documentation">
+</picture>
 
-Mark up screenshots in the browser or iOS Simulator, start a chat from a GitHub issue or PR, and add CI failures or review comments to a draft. [Release notes in Russian](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)
+Forgot the chat title? Search for a phrase from the conversation. Choosing a match expands the folder and highlights the message. Include archived chats to read an old decision without restoring the chat.
+
+<a name="migration"></a>
+
+## Bring your history with you
+
+At first launch or via **⇧⌘P → Bring your chats over**, choose a project folder and select the conversations you want. Codeberth supports Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor and Antigravity. You can also add export files. The original chats stay where they are.
+
+![Three OpenCode chats selected in the import dialog](../images/chat-import.png)
+
+Import memory and instructions separately. Review the rules first: a convention from one project may get in the way of another. [Sources and formats](../guide.en.md#import)
+
+<a name="more"></a>
+
+## While your agent works
+
+- Open the list in the chat header to approve the plan, see which test is running and pick up the report from Artifacts. Compare versions and save a copy.
+- Enable reply notifications in **Settings → Permissions** before switching chats. A test notification checks delivery to macOS Notification Center.
+- For a native app, open the [iOS simulator](../guide.en.md#setting-up-the-ios-simulator). The experimental panel needs Xcode with an iOS runtime.
+
+The screenshots show Atlas, a fictional project in Codeberth 2.5.0 (23). GitHub data, replies and usage figures are simulated.
+
+**[Full release notes in Russian](../releases/2.5.0-codeberth.23.md)** · This build supports Gemini via API key. Google AI subscription sign-in through Google Desktop OAuth is unavailable. API usage may incur separate charges.
 
 <a name="start"></a>
 
@@ -235,6 +190,10 @@ Chatting requires no GitHub account, terminal or separate OpenCode installation.
 <a name="faq"></a>
 
 ## FAQ
+
+**Can I work without a cloud subscription?** Yes. Connect a local model and select it in the chat. Download the model ahead of time to work offline. Tools such as GitHub and web search still need an internet connection.
+
+**How do I bring my workflow over?** Put project rules in `AGENTS.md`, write a Skill for recurring tasks and connect external tools through MCP. For example, put the test command in your project rules and use a Skill to describe how to check the catalog before each release.
 
 **Can two chats edit the same file?** Yes. Use separate Git working copies to isolate changes.
 

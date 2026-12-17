@@ -17,11 +17,11 @@ Sem Developer ID nem notarização da Apple. Serviços na nuvem podem exigir con
 
 Abra o painel do simulador ao lado do chat. Se ainda não tiver o Xcode, clique em “Instalar o Xcode pela App Store”, depois abra o Xcode e conclua a configuração. Se apenas as Command Line Tools estiverem selecionadas, selecione a instalação completa do Xcode em Xcode → Settings → Locations. No Codeberth, clique em “Atualizar lista de dispositivos” e depois em “Instalar ferramentas do simulador”. Se necessário, baixe o ambiente de execução do iOS pelo painel e selecione um dispositivo.
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Assinaturas e limites](readme/README.br.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Assinaturas e limites](readme/README.en.md#limits)
 
 ## Janela de trabalho
 
-[Pastas de chats](readme/README.br.md#folders) · `/btw` — Anexe arquivos, tente de novo após uma falha de rede ou continue em outro chat. O rascunho fica na lateral.
+[Pastas de chats](readme/README.en.md#folders) · `/btw` — Anexe arquivos, tente de novo após uma falha de rede ou continue em outro chat. O rascunho fica na lateral.
 
 Selecione um projeto na navegação e descreva a tarefa. Se a sua dúvida for sobre um trecho da resposta, selecione-o e faça uma pergunta no chat lateral. Para trabalhar em outra tarefa em paralelo, selecione “Abrir ao lado” na sessão correspondente. A conversa é separada, mas as duas tarefas podem trabalhar nos mesmos arquivos: confira a branch e o diretório antes de fazer alterações.
 
@@ -45,4 +45,4 @@ Na implementação local, o Codeberth verifica se há novas versões na própria
 
 Quando houver uma versão mais recente com uma imagem de disco compatível, selecione **“Baixar atualização”**. Após o download, feche o Codeberth e substitua o aplicativo na pasta “Aplicativos”. A primeira versão não inclui instalação automática com reinicialização. Atualizar o OpenCode original também não atualiza o Codeberth.app: o aplicativo precisa de uma versão própria do fork.
 
-[Voltar à visão geral do Codeberth](readme/README.br.md)
+[Voltar à visão geral do Codeberth](readme/README.en.md)

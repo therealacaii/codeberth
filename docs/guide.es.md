@@ -17,11 +17,11 @@ Sin Developer ID ni notarización de Apple. Un servicio en la nube puede exigir 
 
 Abre el panel del simulador junto al chat. Si aún no tienes Xcode, haz clic en «Instalar Xcode desde App Store», abre Xcode y completa la configuración. Si solo están seleccionadas las Command Line Tools, selecciona la instalación completa de Xcode en Xcode → Settings → Locations. En Codeberth, haz clic en «Actualizar lista de dispositivos» y luego en «Instalar herramientas del simulador». Si es necesario, descarga el entorno de ejecución de iOS desde el panel y selecciona un dispositivo.
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Suscripciones y límites](readme/README.es.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Suscripciones y límites](readme/README.en.md#limits)
 
 ## Ventana de trabajo
 
-[Carpetas de chats](readme/README.es.md#folders) · `/btw` — Adjunta archivos, reintenta tras un fallo de red o continúa en otro chat. El borrador queda en el panel lateral.
+[Carpetas de chats](readme/README.en.md#folders) · `/btw` — Adjunta archivos, reintenta tras un fallo de red o continúa en otro chat. El borrador queda en el panel lateral.
 
 Selecciona un proyecto en el panel de navegación y describe la tarea. Si tienes una pregunta sobre un fragmento de la respuesta, selecciónalo y haz la pregunta en el chat lateral. Para trabajar en otra tarea en paralelo, selecciona «Abrir al lado» en la sesión correspondiente. Es una conversación independiente, pero ambas tareas pueden trabajar con los mismos archivos: comprueba la rama y el directorio antes de editar.
 
@@ -45,4 +45,4 @@ En la implementación local, Codeberth consulta sus propias versiones en GitHub 
 
 Cuando se publique una versión más reciente con una imagen compatible, selecciona **«Descargar actualización»**. Una vez descargada, cierra Codeberth y reemplaza la aplicación en «Aplicaciones». La primera versión no incluye la instalación automática con reinicio. Actualizar el OpenCode original tampoco actualiza Codeberth.app: la aplicación requiere una versión independiente del fork.
 
-[Volver a la descripción general de Codeberth](readme/README.es.md)
+[Volver a la descripción general de Codeberth](readme/README.en.md)

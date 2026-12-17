@@ -17,11 +17,11 @@ Bez Developer ID i notaryzacji Apple. Usługa w chmurze może wymagać konta, kl
 
 Otwórz panel symulatora obok czatu. Jeśli Xcode nie jest jeszcze zainstalowany, kliknij „Zainstaluj Xcode z App Store”, a następnie uruchom Xcode i dokończ konfigurację. Jeśli wybrano tylko Command Line Tools, wybierz pełną instalację Xcode w Xcode → Settings → Locations. W Codeberth kliknij „Odśwież listę urządzeń”, a następnie „Zainstaluj narzędzia symulatora”. W razie potrzeby pobierz środowisko iOS z panelu i wybierz urządzenie.
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Subskrypcje i limity](readme/README.pl.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Subskrypcje i limity](readme/README.en.md#limits)
 
 ## Okno robocze
 
-[Foldery czatów](readme/README.pl.md#folders) · `/btw` — Dodaj pliki, ponów po błędzie sieci lub kontynuuj w osobnym czacie. Szkic zostaje w panelu bocznym.
+[Foldery czatów](readme/README.en.md#folders) · `/btw` — Dodaj pliki, ponów po błędzie sieci lub kontynuuj w osobnym czacie. Szkic zostaje w panelu bocznym.
 
 Wybierz projekt w panelu nawigacji i opisz zadanie. Jeśli pytanie dotyczy jednego fragmentu odpowiedzi, zaznacz go i zadaj pytanie na czacie bocznym. Aby równolegle pracować nad innym zadaniem, wybierz dla jego sesji opcję „Otwórz obok”. To osobna rozmowa, ale oba zadania mogą korzystać z tych samych plików: przed wprowadzeniem zmian sprawdź gałąź i katalog.
 
@@ -45,4 +45,4 @@ W lokalnej implementacji Codeberth sprawdza własne wydania w GitHub Releases pr
 
 Jeśli opublikowano nowsze wydanie z odpowiednim obrazem, wybierz **„Pobierz aktualizację”**. Po pobraniu zamknij Codeberth i zastąp aplikację w folderze „Aplikacje”. Pierwsze wydanie nie obejmuje automatycznej instalacji z ponownym uruchomieniem. Aktualizacja oryginalnego OpenCode również nie aktualizuje Codeberth.app: aplikacja wymaga osobnego wydania forka.
 
-[Przejdź do opisu Codeberth](readme/README.pl.md)
+[Przejdź do opisu Codeberth](readme/README.en.md)

@@ -17,11 +17,11 @@ Sans Developer ID ni notarisation Apple. Un service distant peut demander un com
 
 Ouvrez le panneau du simulateur à côté de la conversation. Si Xcode n’est pas encore installé, cliquez sur « Installer Xcode depuis l’App Store », puis lancez Xcode et terminez sa configuration. Si seuls les Command Line Tools sont sélectionnés, choisissez l’installation complète de Xcode dans Xcode → Settings → Locations. Dans Codeberth, cliquez sur « Actualiser la liste des appareils », puis sur « Installer les outils du simulateur ». Si nécessaire, téléchargez l’environnement d’exécution iOS depuis le panneau, puis sélectionnez un appareil.
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abonnements et limites](readme/README.fr.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abonnements et limites](readme/README.en.md#limits)
 
 ## Fenêtre de travail
 
-[Dossiers de discussions](readme/README.fr.md#folders) · `/btw` — Joignez des fichiers, réessayez après une coupure ou poursuivez dans une discussion distincte. Le brouillon reste dans le volet latéral.
+[Dossiers de discussions](readme/README.en.md#folders) · `/btw` — Joignez des fichiers, réessayez après une coupure ou poursuivez dans une discussion distincte. Le brouillon reste dans le volet latéral.
 
 Sélectionnez un projet dans la navigation et décrivez la tâche. Si votre question porte sur un passage précis d’une réponse, sélectionnez-le pour poser une question dans la conversation latérale. Pour travailler sur une autre tâche en parallèle, choisissez « Ouvrir à côté » dans la session correspondante. Il s’agit d’une conversation distincte, mais les deux tâches peuvent travailler sur les mêmes fichiers : vérifiez la branche et le répertoire avant de modifier quoi que ce soit.
 
@@ -45,4 +45,4 @@ Dans son implémentation locale, Codeberth vérifie ses propres versions publié
 
 Lorsqu’une version plus récente est publiée avec une image disque compatible, choisissez **« Télécharger la mise à jour »**. Une fois le téléchargement terminé, quittez Codeberth et remplacez l’application dans « Applications ». La première version ne prévoit pas d’installation automatique suivie d’un redémarrage. Mettre à jour la version d’origine d’OpenCode ne met pas non plus à jour Codeberth.app : l’application nécessite une version publiée séparément par le fork.
 
-[Retour à la présentation de Codeberth](readme/README.fr.md)
+[Retour à la présentation de Codeberth](readme/README.en.md)

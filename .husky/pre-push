@@ -30,8 +30,7 @@ while read -r local_ref local_oid remote_ref remote_oid; do
         exit 1
       fi
       base="https://github.com/therealacaii/codeberth/releases"
-      # docs/readme/README.ru.md redirects to the root Russian README.
-      for file in README.md $(git ls-tree -r --name-only "$commit" -- docs/readme | grep '/README\..*\.md$' | grep -v '/README.ru.md$'); do
+      for file in README.md docs/readme/README.en.md; do
         text=$(git show "$commit:$file")
         for link in "$base/tag/$tag" "$base/download/$tag/Codeberth-$version-$build-arm64.dmg" "$base/download/$tag/SHA256SUMS"; do
           case "$text" in

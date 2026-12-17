@@ -17,11 +17,11 @@ Uden Developer ID og Apple-notarisering. En skytjeneste kan kræve konto, nøgle
 
 Åbn simulatorpanelet ved siden af chatten. Hvis Xcode ikke er installeret endnu, skal du klikke på »Installer Xcode fra App Store«, derefter starte Xcode og fuldføre opsætningen. Hvis kun Command Line Tools er valgt, skal du vælge den fulde Xcode-installation under Xcode → Settings → Locations. Klik på »Opdater enhedslisten« i Codeberth og derefter på »Installer simulatorværktøjer«. Download om nødvendigt iOS-kørselsmiljøet fra panelet, og vælg en enhed.
 
-[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abonnementer og grænser](readme/README.da.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abonnementer og grænser](readme/README.en.md#limits)
 
 ## Arbejdsvinduet
 
-[Chatmapper](readme/README.da.md#folders) · `/btw` — Vedhæft filer, prøv igen efter en netværksfejl eller fortsæt i en separat chat. Udkastet bliver i sidepanelet.
+[Chatmapper](readme/README.en.md#folders) · `/btw` — Vedhæft filer, prøv igen efter en netværksfejl eller fortsæt i en separat chat. Udkastet bliver i sidepanelet.
 
 Vælg et projekt i navigationen, og beskriv opgaven. Hvis dit spørgsmål handler om en bestemt del af et svar, kan du markere den og stille et spørgsmål i sidechatten. Hvis du vil arbejde parallelt på en anden opgave, skal du vælge »Åbn ved siden af« for den pågældende session. Det er en separat samtale, men begge opgaver kan arbejde med de samme filer: kontrollér grenen og mappen, inden du foretager ændringer.
 
@@ -45,4 +45,4 @@ I den lokale implementering tjekker Codeberth sine egne GitHub Releases ved opst
 
 Når der udkommer en nyere version med et passende diskbillede, skal du vælge **»Download opdatering«**. Luk Codeberth efter download, og erstat appen i »Programmer«. Automatisk installation med genstart er ikke med i den første udgivelse. En opdatering af det oprindelige OpenCode opdaterer heller ikke Codeberth.app: Appen kræver en separat udgivelse af forken.
 
-[Tilbage til oversigten over Codeberth](readme/README.da.md)
+[Tilbage til oversigten over Codeberth](readme/README.en.md)
