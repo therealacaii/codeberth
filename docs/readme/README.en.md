@@ -5,7 +5,9 @@
 
 [Русский](../../README.md) · English · [User guide](../guide.en.md) · [Build from source](../build.md#english)
 
-**Codeberth** is an OpenCode Desktop fork for **Macs with Apple silicon (arm64)**. Keep several chats open in one window. While an agent fixes search, plan tests in another chat or try the site in the built-in browser.
+**Codeberth** is an OpenCode Desktop fork for **Macs with Apple silicon (arm64)**.<br>
+Keep several AI chats in one window and review changes beside the replies.<br>
+For your [first chat](#first-chat), open a folder, choose a model and ask it to explain the project.
 
 ## [Download for macOS · Apple silicon ↓](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)
 
@@ -16,8 +18,8 @@
 - **Getting started:** [Installation](#start) · [First chat](#first-chat) · [Pair your phone](#mobile) · [Import chats](#migration)
 - **Working with agents:** [Multiple chats and shared files](#tasks) · [Side questions with `/btw`](#btw) · [Folders and search](#folders) · [Plans and notifications](#more)
 - **Checking changes:** [GitHub and Actions](#github) · [Built-in browser](#review)
-- **Subscriptions and limits:** [Strategies](#limits) · [Quota and token usage](#quota) · [Interrupted replies](#recovery)
-- **Reference:** [What Codeberth adds](#compare) · [FAQ](#faq) · [Documentation](#dev)
+- **Subscriptions and limits:** [Setup](#limits) · [Compare five strategies](#resets) · [Token usage](#quota) · [Interrupted replies](#recovery)
+- **Reference:** [Differences from OpenCode](#compare) · [FAQ](#faq) · [Documentation](#dev)
 
 <a name="start"></a>
 
@@ -53,7 +55,9 @@ The devices can use different networks. For remote access over the internet, kee
 
 ## Multiple chats in one window
 
-A reader searches for “ocean” in Atlas, opens a book and goes back. The search is gone. Ask one agent to keep the query in the URL. **Option-click the Filters chat** to open it on the right. You can work out how to test genres and dates while the agent works on search.
+Atlas is the fictional book catalog in the screenshots and GIFs. Its `atlas-demo/catalog` repository, GitHub checks, agent replies and usage figures are examples. You’ll see your own project data instead.
+
+A reader searches for “ocean”, opens a book and goes back. The search is gone. Ask one agent to keep the query in the URL. **Option-click the Filters chat** to open it on the right. You can work out how to test genres and dates while the agent works on search.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="../images/split.png">
@@ -93,7 +97,7 @@ Type `/btw What if the query is just spaces?` The side chat has its own queue an
 
 ## GitHub: from a failed check to a pull request review
 
-Press **⌘G** to see which repository needs attention. In Atlas, `catalog` has a failing check. Pin it to the top or add it to Favorites. Each group keeps its own pin order. Mark the result as seen to hide it until a new result arrives.
+Press **⌘G** and look for the red status in Repositories. In the screenshot, `atlas-demo/catalog` has a failing check. Pin frequently used repositories or add them to Favorites. Each group keeps its own pin order. Mark a result as seen to hide it until a new result arrives.
 
 ![Repository checks with shortcuts to Issues, pull requests and Actions](../images/github.png)
 
@@ -134,10 +138,11 @@ An overnight test run can wait. For a review that needs a particular model, you 
   <img width="100%" src="../images/subscription-strategies.gif" alt="Manual, Economy and Balanced strategies">
 </picture>
 
-<details>
-<summary>Compare the five strategies and reset options</summary>
-
 <a name="resets"></a>
+
+### Compare the five strategies
+
+**Balanced** is the default. Automatic resets are off. Until you enable them, Codeberth skips the reset step, so Balanced and Continuous follow the same order.
 
 | Strategy | Order of actions | Choose it to… |
 |---|---|---|
@@ -147,9 +152,7 @@ An overnight test run can wait. For a review that needs a particular model, you 
 | Manual | Pick an available model, reset, wait or cancel | Decide each time |
 | Custom | Example: wait → subscription → free model → reset | Wait up to five minutes before switching |
 
-Scheduled renewal happens over time. A saved reset card can restore access sooner on supported plans. **Automatic resets start off for each strategy separately.** Without them, Balanced and Continuous behave alike. Switching models uses no card but the new request may cost money.
-
-</details>
+A reset card can restore access before the scheduled renewal on supported plans. You can enable automatic resets separately for each strategy. Switching models uses no card, but the new request may cost money.
 
 **Paid fallback is off by default.** With a compatible OpenAI key, you can require confirmation or set a budget for automatic fallback. Requests return to Codex when the subscription recovers. [Fallback and resets](../subscriptions.en.md)
 
@@ -205,15 +208,20 @@ Import memory and instructions separately. Review the rules first: a convention 
 - Enable reply notifications in **Settings → Permissions** before switching chats. A test notification checks delivery to macOS Notification Center.
 - For a native app, open the [iOS simulator](../guide.en.md#setting-up-the-ios-simulator). The experimental panel needs Xcode with an iOS runtime.
 
-The screenshots show Atlas, a fictional project in Codeberth 2.5.0 (23). GitHub data, replies and usage figures are simulated.
-
-**[Full release notes in Russian](../releases/2.5.0-codeberth.23.md)** · This build supports Gemini via API key. Google AI subscription sign-in through Google Desktop OAuth is unavailable. API usage may incur separate charges.
-
 <a name="compare"></a>
 
-## What Codeberth adds to OpenCode
+## How Codeberth differs from OpenCode Desktop
 
-[OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0) provides agents, models, tools, permissions and MCP, a protocol for connecting external tools. Codeberth adds side-by-side editors, extends side questions, ties context to folders and handles quota refusals according to your strategy. The Codeberth service tracks usage and applies your recovery strategy.
+Codeberth builds on [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0) and keeps its models, agents, tools, permissions, Skills and MCP support.
+
+| Area | In Codeberth |
+|---|---|
+| Chats | Multiple editors in one window, a separate queue for `/btw` and subscription strategies for individual folders. |
+| GitHub | Send an error from an Actions log to a chat draft, then open a PR review from the chat. |
+| Limits | Rings show remaining quota. You choose what happens when it runs out. |
+| Build limitations | The installer is for Apple silicon Macs only. Gemini requires an API key. Google AI subscription sign-in through Google Desktop OAuth is unavailable. API usage may incur separate charges. |
+
+[Codeberth 2.5.0 (23) release notes in Russian](../releases/2.5.0-codeberth.23.md)
 
 <a name="faq"></a>
 
