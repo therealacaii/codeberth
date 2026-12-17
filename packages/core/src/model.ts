@@ -327,7 +327,23 @@ const layer = Layer.effect(
       transform: (update) => prepare.pipe(Effect.andThen(state.transform(update))),
       reload,
       get: Effect.fn("Model.get")((providerID, modelID) =>
-        read().pipe(Effect.map((value) => value.byProvider.get(providerID)?.get(modelID))),
+        read().pipe(
+          Effect.map((value) => {
+            const models = value.byProvider.get(providerID)
+            const selected = models?.get(modelID)
+            // Saved Developer API chats can still name Argon after it leaves the picker.
+            if (selected || providerID !== Provider.ID.google || modelID !== "gemini-4-argon") return selected
+            const carbon = models?.get(ID.make("gemini-4-carbon"))
+            if (
+              !carbon?.enabled ||
+              carbon.modelID !== "gemini-4-carbon" ||
+              carbon.package !== "@opencode/ai/providers/google/interactions" ||
+              carbon.settings?.baseURL !== "https://generativelanguage.googleapis.com/v1beta"
+            )
+              return
+            return { ...carbon, id: modelID }
+          }),
+        ),
       ),
       all: Effect.fn("Model.all")(() => read().pipe(Effect.map((value) => value.all))),
       available: Effect.fn("Model.available")((types?: readonly Model.Type[]) =>
@@ -389,11 +405,7 @@ export const node = makeLocationNode({
 
 // Signed out, only free OpenCode models are enabled. Clients default to the first available model, so keep
 // these free models ahead of each new free launch instead of letting release order pick the default.
-const PREFERRED_FREE = [
-  "big-pickle",
-  "deepseek-v4.1-flash-free",
-  "muse-spark-1.3-contributor-free",
-]
+const PREFERRED_FREE = ["big-pickle", "deepseek-v4.1-flash-free", "muse-spark-1.3-contributor-free"]
 
 function preferFree(models: Info[]) {
   const freeOnly = models.every(

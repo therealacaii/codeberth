@@ -26,6 +26,7 @@ import { useCommand } from "@/shell/commands/command"
 import { SessionTabAvatarView } from "@/shell/layout/session-tab-avatar"
 import { GroupSquare } from "@/shell/titlebar/pinned-area"
 import { adjacentTabKey } from "@/shell/titlebar/tab-order"
+import { resetPreviewOnScroll } from "@/shell/titlebar/tab-popover"
 import { createSessionRowNavigation } from "@/shell/titlebar/tab-strip"
 import {
   GROUP_COLORS,
@@ -95,6 +96,7 @@ export type NavigationGroupActions = {
   onNewProjectSession?: (server: ServerConnection.Key, projectID: string) => void
   onPinProject?: (server: ServerConnection.Key, projectID: string, pinned: boolean) => void
   onEditProject?: (server: ServerConnection.Key, projectID: string) => void
+  onProjectArchive?: (server: ServerConnection.Key, projectID: string) => void
   onCloseProject?: (server: ServerConnection.Key, projectID: string) => void
 }
 
@@ -362,6 +364,7 @@ export function NavigationList(props: NavigationListProps) {
       <div
         ref={scroller}
         data-slot="navigation-scroll"
+        onScroll={resetPreviewOnScroll}
         data-scrollable
         data-focus-scope
         tabIndex={-1}
@@ -440,7 +443,7 @@ function SectionView(props: {
   const project = () => {
     const heading = props.section.heading
 
-    return heading?.type === "project" && heading.projectID
+    return heading?.type === "project" && !heading.continuation && heading.projectID
       ? { server: heading.server, projectID: heading.projectID, pinned: heading.pinned === true }
       : undefined
   }
@@ -474,7 +477,7 @@ function SectionView(props: {
   const label = () => {
     const heading = props.section.heading
 
-    if (heading?.type === "project" && heading.continuation) return
+    if (heading?.type === "project" && heading.continuation) return language.t("folders.ungrouped")
 
     if (heading?.type !== "folder") return headingLabel(heading, (key) => language.t(key))
 
@@ -511,6 +514,12 @@ function SectionView(props: {
     return (heading?.type === "folder" || heading?.type === "project") && heading.projectID ? heading : undefined
   }
 
+  const actionTarget = () => {
+    const target = destination()
+
+    return target?.type === "project" && target.continuation ? undefined : target
+  }
+
   const leading = () => {
     const heading = props.section.heading
 
@@ -538,7 +547,7 @@ function SectionView(props: {
         </span>
       )
 
-    if (heading?.type === "project") return projectLeading(heading)
+    if (heading?.type === "project" && !heading.continuation) return projectLeading(heading)
 
     if (heading?.type === "server") return <Icon name="server" class="shrink-0 text-v2-icon-icon-muted" />
   }
@@ -572,7 +581,7 @@ function SectionView(props: {
       aria-label={label() === undefined ? language.t("sidebar.sessions") : undefined}
       aria-labelledby={label() === undefined ? undefined : headerId}
       class="flex shrink-0 flex-col"
-      classList={{ "pl-4": props.section.heading?.type === "folder" }}
+      classList={{ "pl-4": props.section.heading?.type === "folder" || (props.section.heading?.type === "project" && !!props.section.heading.continuation) }}
     >
       <Show when={label()}>
         {(text) => (
@@ -605,9 +614,9 @@ function SectionView(props: {
                 props.section.heading?.type === "folder" ? props.section.heading.folder.pinned : project()?.pinned
               }
               quickActions={
-                <Show when={destination()}>{(target) => <SectionActions target={target()} actions={actions()} />}</Show>
+                <Show when={actionTarget()}>{(target) => <SectionActions target={target()} actions={actions()} />}</Show>
               }
-              project={props.section.heading?.type === "project"}
+              project={!!project()}
               count={
                 ["status", "pinned", "group", "server", "folder"].includes(props.section.heading?.type ?? "")
                   ? undefined
@@ -796,7 +805,7 @@ function SectionHeader(props: {
     if (props.folder && props.reorder) return "application/x-codeberth-folder"
 
     if (props.projectKey && props.projectReorder)
-      return props.pinned ? "application/x-codeberth-pinned-project" : "application/x-codeberth-project"
+      return "application/x-codeberth-project"
 
     return ""
   }
@@ -1038,6 +1047,14 @@ function ProjectMenuItems(props: {
           <Menu.Item onSelect={() => pin()(props.server, props.projectID, !props.pinned)}>
             <Icon name="pin" />
             {language.t(props.pinned ? "sidebar.recent.unpin" : "sidebar.recent.pin")}
+          </Menu.Item>
+        )}
+      </Show>
+      <Show when={props.actions.onProjectArchive}>
+        {(open) => (
+          <Menu.Item onSelect={() => open()(props.server, props.projectID)}>
+            <Icon name="archive" />
+            {language.t("library.projectArchive")}
           </Menu.Item>
         )}
       </Show>

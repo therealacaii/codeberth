@@ -21,6 +21,9 @@ import { FileSystemSearch } from "./filesystem/search.js"
 import { Generate } from "./generate.js"
 import { Voice } from "./voice.js"
 import { UsageLimits } from "./usage-limits.js"
+import { UsageMonitor } from "./usage/service.js"
+import { UsageRecovery } from "./usage/recovery.js"
+import { UsageImport } from "./usage/import.js"
 import { Quota } from "./quota.js"
 import { Form } from "./form.js"
 import { Image } from "./image.js"
@@ -113,6 +116,9 @@ const nodes = [
   Generate.node,
   Voice.node,
   UsageLimits.node,
+  UsageMonitor.node,
+  UsageRecovery.node,
+  UsageImport.node,
   Quota.node,
   McpTool.node,
   SessionInstructions.node,

@@ -17,6 +17,8 @@ export type NamespaceDriver = {
 }
 
 export type NamespaceStorage = AsyncStorage & {
+  /** Follow committed changes from other windows, after ordering them against local writes. */
+  onRemote(key: string, receive: (value: string | null) => void): () => void
   /** Write every queued change now. Resolves when the driver has accepted it. */
   flush(): Promise<void>
   /** Apply a change another window made at `revision`, unless this window already holds something newer. */
@@ -33,11 +35,23 @@ export function createNamespaceStorage(driver: NamespaceDriver, name: string): N
   let timer: ReturnType<typeof setTimeout> | undefined
   let load = Promise.resolve()
   const requests = new Set<Promise<void>>()
+  const listeners = new Set<{ key: string; receive: (value: string | null) => void }>()
 
   const dispatch = (event: NamespaceEvent) => {
+    const previous = state
     const next = transitionNamespace(state, event)
     state = next.state
     next.effects.forEach(execute)
+
+    if (event.type !== "remote" && event.type !== "batch.succeeded") return
+
+    for (const listener of listeners) {
+      const before = previous.entries.get(listener.key)
+      const entry = next.state.entries.get(listener.key)
+
+      // A newer remote write may have waited for an in-flight local write to settle.
+      if (entry?.status === "synced" && entry.value !== before?.value) listener.receive(entry.value)
+    }
   }
 
   const execute = (effect: NamespaceEffect) => {
@@ -90,6 +104,13 @@ export function createNamespaceStorage(driver: NamespaceDriver, name: string): N
   }
 
   const storage: NamespaceStorage = {
+    onRemote: (key, receive) => {
+      const listener = { key, receive }
+
+      listeners.add(listener)
+
+      return () => listeners.delete(listener)
+    },
     getItem: async (key) => {
       await loaded()
 

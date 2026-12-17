@@ -24,6 +24,21 @@ const replay = (events: TabPreviewEvent[], state: TabPreviewState = INITIAL_TAB_
   )
 
 describe("tab preview", () => {
+  test("scrolling closes a preview and prevents instant previews on passing rows", () => {
+    const row = owner()
+    const open = replay([{ type: "preview.opened", owner: row }]).state
+    const scroll = transitionTabPreview(open, { type: "list.scrolled" })
+    expect(scroll.effects).toEqual([{ type: "owner.close", owner: row }])
+    const closed = transitionTabPreview(scroll.state, { type: "preview.closed", owner: row })
+    expect(selectTabPreviewOpenDelay(closed.state)).toBe(TAB_PREVIEW_OPEN_DELAY_MS)
+    expect(transitionTabPreview(closed.state, { type: "list.scrolled" }).state).toBe(closed.state)
+
+    const warm = transitionTabPreview(open, { type: "preview.closed", owner: row })
+    const reset = transitionTabPreview(warm.state, { type: "list.scrolled" })
+    expect(reset.effects).toEqual([{ type: "warm.clear" }])
+    expect(selectTabPreviewOpenDelay(reset.state)).toBe(TAB_PREVIEW_OPEN_DELAY_MS)
+  })
+
   test("a neighbouring tab takes over at once and closes the previous preview", () => {
     const a = owner()
     const b = owner()

@@ -49,7 +49,7 @@ export type MenuAction =
         | "selectAll"
         | "spellcheck"
     }
-  | { type: "open" | "external" | "address" | "saveImage"; raw: string }
+  | { type: "open" | "external" | "address" | "saveImage" | "save"; raw: string }
   | { type: "replace" | "language" | "dictionary"; value: string }
 
 export function pageMenu(
@@ -78,6 +78,11 @@ export function pageMenu(
   const image = params.mediaType === "image" && menuAddress(params.srcURL, frame, options.policy)
   const flags = params.editFlags
 
+  const save = (raw: string): MenuItemConstructorOptions[] =>
+    /^https?:\/\//i.test(raw) && menuAddress(raw, frame, options.policy)
+      ? [{ label: options.t("session.fileMenu.saveAs"), enabled: true, click: () => options.run({ type: "save", raw }) }]
+      : []
+
   const navigation = [
     item("back", { type: "back" }, options.back),
     item("forward", { type: "forward" }, options.forward),
@@ -92,6 +97,7 @@ export function pageMenu(
           ? [item("external", { type: "external", raw: params.linkURL })]
           : []),
         item("copyLink", { type: "address", raw: params.linkURL }),
+        ...save(params.linkURL),
       ]
     : []
 
@@ -152,7 +158,9 @@ export function pageMenu(
 
   const handoff = [options.openPage ? item("openPage", { type: "openPage" }) : { label: options.t("menu.pageUnavailable"), enabled: false }]
 
-  return [navigation, handoff, links, images, spelling, edit, spell, options.extensions]
+  const media = params.mediaType === "audio" || params.mediaType === "video" ? save(params.srcURL) : []
+
+  return [navigation, handoff, links, images, media, spelling, edit, spell, options.extensions]
     .filter((group) => group.length)
     .flatMap((group, index) => (index ? [{ type: "separator" }, ...group] : group))
 }

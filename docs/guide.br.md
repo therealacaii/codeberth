@@ -1,6 +1,6 @@
 # Instalação e primeira execução
 
-**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
+**[Codeberth 2.5.0 (23) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS)
 
 <a id="mobile"></a>
 
@@ -8,7 +8,7 @@ O Codeberth é compatível com o aplicativo móvel do OpenCode. No Mac, abra as 
 
 Sem Developer ID nem notarização da Apple. Serviços na nuvem podem exigir conta, chave e pagamento. GitHub é opcional. O histórico fica no dispositivo. A nuvem recebe o pedido e o contexto. As regras de acesso podem exigir confirmação.
 
-1. Na versão escolhida, baixe o arquivo no formato `Codeberth-2.5.0-22-arm64.dmg`. Os arquivos *Source code* não são instaladores.
+1. Na versão escolhida, baixe o arquivo no formato `Codeberth-2.5.0-23-arm64.dmg`. Os arquivos *Source code* não são instaladores.
 2. Abra a imagem de disco e arraste o Codeberth para a pasta “Aplicativos”. Ejete a imagem e abra o aplicativo pela pasta “Aplicativos”.
 3. Se o macOS bloquear a primeira execução, verifique a origem do download. Para permitir a abertura desse aplicativo específico, acesse “Ajustes do Sistema → Privacidade e Segurança”.
 4. Abra a pasta do projeto e escolha um provedor disponível e um modelo. Você pode começar com um chat vazio ou importar conversas existentes.
@@ -17,7 +17,7 @@ Sem Developer ID nem notarização da Apple. Serviços na nuvem podem exigir con
 
 Abra o painel do simulador ao lado do chat. Se ainda não tiver o Xcode, clique em “Instalar o Xcode pela App Store”, depois abra o Xcode e conclua a configuração. Se apenas as Command Line Tools estiverem selecionadas, selecione a instalação completa do Xcode em Xcode → Settings → Locations. No Codeberth, clique em “Atualizar lista de dispositivos” e depois em “Instalar ferramentas do simulador”. Se necessário, baixe o ambiente de execução do iOS pelo painel e selecione um dispositivo.
 
-[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [Assinaturas e limites](readme/README.br.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Assinaturas e limites](readme/README.br.md#limits)
 
 ## Janela de trabalho
 

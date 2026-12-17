@@ -103,6 +103,7 @@ import { ToolOutput } from "../tool-output.js"
 import { WebFetchTool } from "../tool/plugin/webfetch.js"
 import { WebSearchTool } from "../tool/plugin/websearch.js"
 import { QuotaTool } from "../tool/plugin/quota.js"
+import { UsageMonitor } from "../usage/service.js"
 import { Quota } from "../quota.js"
 import { WellKnown } from "../wellknown.js"
 import { WriteTool } from "../tool/plugin/write.js"
@@ -177,6 +178,7 @@ const nodes = [
   Reference.node,
   WebSearch.node,
   Quota.node,
+  UsageMonitor.node,
   Ripgrep.node,
   RipgrepBinary.node,
   Automation.node,

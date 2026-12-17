@@ -47,7 +47,7 @@ export function autoArchiveCandidates(
 
     const idle = family(root, children).every(
       (session) =>
-        session.activity < cutoff &&
+        Math.max(session.activity, session.updated ?? 0) < cutoff &&
         session.status !== "approval" &&
         session.status !== "question" &&
         session.status !== "working" &&
@@ -247,7 +247,9 @@ export function createAutoArchive(input: {
       return entry ? [entry] : []
     })
 
-    const count = (await Promise.all(entries.map((entry) => input.source.inbox.archive(entry)))).filter(Boolean).length
+    const count = (await Promise.all(entries.map((entry) => input.source.inbox.archive(entry, "silent")))).filter(
+      Boolean,
+    ).length
 
     if (count > 0)
       input.announce(
@@ -270,11 +272,7 @@ export function createAutoArchive(input: {
   createEffect(
     on(
       [
-        () =>
-          settings.general.newNavigation() &&
-          settings.navigation.get().mode === "sessions" &&
-          !input.source.inbox.loading() &&
-          open.ready(),
+        () => settings.general.newNavigation() && !input.source.inbox.loading() && open.ready(),
         () => settings.navigation.get().autoArchive,
         tick,
       ],

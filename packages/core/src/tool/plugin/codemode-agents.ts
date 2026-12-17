@@ -8,6 +8,7 @@ import type { SessionHooks } from "@opencode/plugin/effect/session"
 import { Cause, Effect, Exit, Result, type Schema, Scope } from "effect"
 import { Agent } from "../../agent.js"
 import { CodeModeAgents } from "../../codemode/agents.js"
+import { CurrentGeneration } from "../../usage/generation.js"
 import { CodeModeRepl } from "../../codemode/repl.js"
 import { CodeModeJob } from "../../codemode/job.js"
 import { Config } from "../../config.js"
@@ -518,18 +519,28 @@ export const Plugin = {
         ...(model === undefined ? {} : { model }),
       }
       const output = input.output
-      if (output === undefined) return (yield* sessions.generate({ ...request, prompt: input.prompt })).text
+      const generationID = crypto.randomUUID()
+      const track = (retry: boolean) =>
+        Effect.provideService(CurrentGeneration, {
+          generateReason: "programmatic",
+          generationID,
+          generationRetry: retry ? "schema" : undefined,
+        })
+      if (output === undefined)
+        return (yield* sessions.generate({ ...request, prompt: input.prompt }).pipe(track(false))).text
       // Each attempt tells the model what was wrong with the last answer.
       const attempt = (issues: string | undefined, remaining: number): Effect.Effect<unknown, unknown> =>
         Effect.gen(function* () {
-          const result = yield* sessions.generate({
-            ...request,
-            output: output.json,
-            prompt:
-              issues === undefined
-                ? input.prompt
-                : `${input.prompt}\n\nYour previous answer did not match the required schema:\n${issues}\nAnswer again, fixing these.`,
-          })
+          const result = yield* sessions
+            .generate({
+              ...request,
+              output: output.json,
+              prompt:
+                issues === undefined
+                  ? input.prompt
+                  : `${input.prompt}\n\nYour previous answer did not match the required schema:\n${issues}\nAnswer again, fixing these.`,
+            })
+            .pipe(track(issues !== undefined))
           const checked =
             result.output === undefined
               ? Result.fail("- the answer did not use the required output tool")

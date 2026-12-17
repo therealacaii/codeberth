@@ -11,6 +11,10 @@
     color: var(--v2-state-fg-warning);
   }
 
+  &[data-status="failed"] {
+    color: var(--v2-state-fg-danger);
+  }
+
   &[data-status="completed"] {
     color: var(--v2-icon-icon-muted);
   }

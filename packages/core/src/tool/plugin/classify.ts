@@ -19,6 +19,7 @@ import { Model } from "@opencode/schema/model"
 import { Effect, Schema, SchemaGetter, Stream, Struct } from "effect"
 import { toolFailure, withoutDescriptions } from "../runtime.js"
 import { SessionSchema } from "../../session/schema.js"
+import { UsageLedger } from "../../usage/ledger.js"
 
 export const name = "classify"
 
@@ -157,11 +158,13 @@ export const Plugin = {
             Effect.gen(function* () {
               const model = yield* resolveModel(input.model, context.sessionID)
               const ref = `${model.providerID}/${model.id}`
-              const result = yield* ctx.experimental.generate.decisions({
-                model: Model.Ref.make({ providerID: model.providerID, id: model.id }),
-                input: input.input,
-                questions: input.questions,
-              })
+              const result = yield* ctx.experimental.generate
+                .decisions({
+                  model: Model.Ref.make({ providerID: model.providerID, id: model.id }),
+                  input: input.input,
+                  questions: input.questions,
+                })
+                .pipe(UsageLedger.invocation(context))
               return {
                 output: Object.fromEntries(result.answers.map(({ name, ...answer }) => [name, answer])),
                 // Code Mode scripts get the structured output; a direct call shows the model this text instead.

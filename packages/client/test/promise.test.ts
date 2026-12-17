@@ -69,6 +69,8 @@ test("exposes every standard HTTP API group", () => {
     "job",
     "machine",
     "push",
+    "projectInstructions",
+    "memory",
     "space",
     "migration",
     "usage",
@@ -83,13 +85,31 @@ test("exposes every standard HTTP API group", () => {
     "export",
     "skill",
     "wait",
+    "resume",
     "contextUsage",
     "contextRaw",
     "instructions",
+    "question",
     "log",
   ])
   expect(Object.keys(client.experimental.voice)).toEqual(["models", "session"])
-  expect(Object.keys(client.experimental.usage)).toEqual(["limits"])
+  expect(Object.keys(client.experimental.usage)).toEqual([
+    "migration",
+    "recovery",
+    "privacy",
+    "budget",
+    "price",
+    "route",
+    "snapshot",
+    "analysis",
+    "refresh",
+    "manualLimit",
+    "glmInventory",
+    "strategies",
+    "reset",
+    "subscriptions",
+    "limits",
+  ])
   expect(Object.keys(client.experimental.mcp)).toEqual(["add", "remove", "connect", "disconnect", "app", "client"])
   expect(Object.keys(client.experimental.integration.wellknown)).toEqual(["add"])
   expect(Object.keys(client.experimental.file)).toEqual(["write", "watch", "unwatch"])

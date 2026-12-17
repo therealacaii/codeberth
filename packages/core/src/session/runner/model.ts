@@ -8,6 +8,7 @@ import { Context, Effect, Layer, Schema } from "effect"
 import type { SessionRequestKind } from "@opencode/plugin/effect/session"
 import { Agent } from "../../agent.js"
 import { ModelResolver } from "../../model-resolver.js"
+import { UsageRouting } from "../../usage/routing.js"
 import { PluginHooks } from "../../plugin/hooks.js"
 import { SessionSchema } from "../schema.js"
 import { SessionStore } from "../store.js"
@@ -128,9 +129,16 @@ const layer = Layer.effect(
           model: ref,
         })).model
         if (model.providerID === ref.providerID && model.id === ref.id && model.variant === ref.variant)
-          return yield* resolver.resolveModel(selected.info, selected.variant)
+          return yield* resolver
+            .resolveModel(selected.info, selected.variant, request.kind === "primary")
+            .pipe(Effect.provideService(UsageRouting.Chat, session.id))
         // Same provider only: the model may be hidden from the picker, and its credentials and hooks stay the selection's.
-        const resolved = model.providerID === ref.providerID ? yield* resolver.resolve(model) : undefined
+        const resolved =
+          model.providerID === ref.providerID
+            ? yield* resolver
+                .resolve(model, request.kind === "primary" ? ref : undefined)
+                .pipe(Effect.provideService(UsageRouting.Chat, session.id))
+            : undefined
         if (resolved) return resolved
         return yield* new ModelUnavailableError({ providerID: model.providerID, modelID: model.id })
       }),

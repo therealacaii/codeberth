@@ -43,6 +43,40 @@ function retried(saved?: BtwSavedChat): BtwEvent {
 }
 
 describe("bug replays", () => {
+  test("stopping one side chat preserves history and ignores its late answer after retry", () => {
+    const active = play(
+      createBtwState(),
+      asked,
+      succeeded(1, "First answer"),
+      {
+        type: "chat.continued",
+        sessionKey: "s1",
+        id: "c1",
+        question: "Next?",
+        created: 1500,
+      },
+      { ...asked, id: "other" },
+    )
+
+    const stopped = transitionBtw(active.state, { type: "chat.stopped", sessionKey: "s1", id: "c1" })
+
+    expect(stopped.effects).toEqual([
+      { type: "abort", attempt: 2 },
+      { type: "persist-stop", id: "c1", stopped: true },
+    ])
+    expect(btwChatView(stopped.state, [], "s1", "other").phase).toBe("running")
+    const retry = play(stopped.state, retried(), succeeded(2, "stale"))
+
+    expect(btwChatView(retry.state, [], "s1", "c1")).toMatchObject({
+      phase: "running",
+      history: [{ answer: "First answer" }],
+    })
+    expect(btwChatView(createBtwState(), [{ id: "c1", question: "Why?", stopped: true }], "s1", "c1")).toMatchObject({
+      phase: "failed",
+      failure: { reason: "stopped" },
+    })
+  })
+
   test.each(["   \n\t  ", ""])(
     "a reply without visible text (%j) fails with Retry instead of a blank panel",
     (text) => {

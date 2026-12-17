@@ -44,6 +44,7 @@ import { AISDKNative } from "./aisdk-native.js"
 import { Provider } from "./provider.js"
 import { State } from "./state.js"
 import { stringify } from "./tool/runtime.js"
+import { UsageTransport } from "./usage/transport.js"
 
 type SDK = any
 type UserContent = Extract<LanguageModelV3Message, { role: "user" }>["content"]
@@ -721,23 +722,45 @@ function metadataProviderOptions(input: NativeMetadata | undefined): SharedV3Pro
   return Object.fromEntries(Object.entries(input).map(([key, value]) => [key, jsonObject(value)]))
 }
 
-function streamLanguage(language: LanguageModelV3, options: LanguageModelV3CallOptions, http?: HttpMiddleware) {
+function streamLanguage(language: LanguageModelV3, options: LanguageModelV3CallOptions, hook?: HttpMiddleware) {
   const state: StreamState = { toolNames: {}, open: {} }
   return Stream.unwrap(
     Effect.gen(function* () {
       const context = yield* Effect.context<never>()
-      return yield* Effect.tryPromise({
-        try: () =>
-          http ? httpMiddleware.run({ http, context }, () => language.doStream(options)) : language.doStream(options),
+      const observer = yield* UsageTransport.Current
+      const http: HttpMiddleware | undefined =
+        hook && observer
+          ? (request, next) => hook(request, (sent) => observer.http(sent, next))
+          : (hook ?? observer?.http)
+      const start = () =>
+        http ? httpMiddleware.run({ http, context }, () => language.doStream(options)) : language.doStream(options)
+      const result = yield* Effect.tryPromise({
+        try: () => {
+          const claim = observer?.accounts
+          if (!claim) return start()
+          return UsageTransport.accounts.run(() => {
+            const accounts = claim()
+            return {
+              select: (folder) => Effect.provide(accounts.select(folder), context),
+              rejected: (info, status) => Effect.provide(accounts.rejected(info, status), context),
+            }
+          }, start)
+        },
         catch: (error) => llmError(error, "request"),
       })
+      if (observer) yield* observer.opened(result.response?.headers)
+      return { result, observer }
     }).pipe(
-      Effect.map((result) =>
+      Effect.map(({ result, observer }) =>
         Stream.fromReadableStream({
           evaluate: () => result.stream,
           onError: (error) => llmError(error, "read"),
         }).pipe(
-          Stream.mapEffect((event) => streamPartEvents(state, event)),
+          Stream.mapEffect((event) => {
+            const part = streamPartEvents(state, event)
+            if (!observer || event.type !== "finish") return part
+            return observer.sdk(event.providerMetadata?.[Provider.ID.claudeAgent]?.rateLimit).pipe(Effect.andThen(part))
+          }),
           Stream.flatMap((events) => Stream.fromIterable(events)),
         ),
       ),

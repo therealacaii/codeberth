@@ -23,12 +23,12 @@ type PersistedWithReady<T> = [
   Store<T>,
   SetStoreFunction<T>,
   InitType,
-  Accessor<boolean> & { promise: undefined | Promise<unknown> },
+  Accessor<boolean> & { promise: undefined | Promise<unknown>; flush?: () => void },
 ]
 
 type PersistTarget = {
   draft?: boolean
-  sync?: boolean
+  sync?: boolean | "committed"
   storage?: string
   scope?: "window"
   workspaceStorageAliases?: string[]
@@ -675,8 +675,11 @@ export function persisted<S extends Schema.ConstraintCodec<object, unknown>>(
     return api
   })()
 
+  const subscribe =
+    config.sync === "committed" && currentStorage && "onRemote" in currentStorage ? currentStorage.onRemote : undefined
+
   const channel =
-    config.sync && typeof BroadcastChannel !== "undefined"
+    config.sync && !subscribe && typeof BroadcastChannel !== "undefined"
       ? new BroadcastChannel(`opencode.persist:${config.storage ?? "default"}:${config.key}`)
       : undefined
 
@@ -698,10 +701,20 @@ export function persisted<S extends Schema.ConstraintCodec<object, unknown>>(
       : undefined,
   })
 
+  if (subscribe)
+    onCleanup(subscribe(config.key, (raw) => persist.receive((raw && normalize(raw)) || serialize(initial))))
+
   return [
     store[0],
     persist.setStore,
     persist.init,
-    Object.assign(persist.ready, { promise: persist.init instanceof Promise ? persist.init : undefined }),
+    Object.assign(persist.ready, {
+      promise: persist.init instanceof Promise ? persist.init : undefined,
+      flush() {
+        persist.flush()
+
+        if (currentStorage && "flush" in currentStorage) void currentStorage.flush?.()
+      },
+    }),
   ]
 }

@@ -15,6 +15,9 @@ import {
   type ParentProps,
 } from "solid-js"
 import { Portal, render } from "solid-js/web"
+import { useLocation, useNavigate } from "@solidjs/router"
+import { repositoryLink } from "@/repositories/forge"
+import { useGlobal } from "@/runtime/server/runtime"
 import { makeEventListener } from "@solid-primitives/event-listener"
 import {
   MarkdownProvider,
@@ -177,23 +180,45 @@ export function PluginLinks(props: ParentProps<{ session: MountedSession; active
     return props.active !== false && target?.session === props.session ? target : undefined
   }
 
+  const localPath = (path: string) => {
+    if (/^[a-z]:[\\/]/i.test(path)) return platform.os === "windows" ? path : undefined
+
+    if (/^[a-z][a-z\d+.-]*:|^[\\/]{2}/i.test(path)) return
+    const home = server.ctx.sync.data.path.home
+    const directory = props.session.directory
+
+    return path.startsWith("/")
+      ? path
+      : /^~(?:\/|$)/.test(path)
+        ? home && `${home.replace(/\/+$/, "")}${path.slice(1)}`
+        : directory && `${directory.replace(/\/+$/, "")}/${path}`
+  }
+
+  const openLocalFile = async (href: string) => {
+    const session = props.session
+    const active = () => props.session === session && props.active !== false
+    const hash = href.lastIndexOf("#")
+
+    if (!active()) return
+
+    if (session.server.local && platform.openDirectory && !(hash >= 0 && isLineRangeHash(href.slice(hash)))) {
+      const path = localPath(href)
+
+      if (path && (await platform.openDirectory(path).catch(() => false))) return
+    }
+
+    if (active()) void host.links.open({ href, session })
+  }
+
   const openFileMenu: MarkdownLocalFileMenu = (target) => {
     const session = props.session
 
     if (!platform.revealPath || platform.os !== "macos" || !session.server.local || props.active === false) return false
-
-    // Machine paths and other schemes are not addresses on the Mac running Finder.
-    if (/^[a-z][a-z\d+.-]*:/i.test(target.path)) return false
-
     const hash = target.path.lastIndexOf("#")
-    const path = hash >= 0 && isLineRangeHash(target.path.slice(hash)) ? target.path.slice(0, hash) : target.path
-    const home = server.ctx.sync.data.path.home
 
-    const absolute = path.startsWith("/")
-      ? path
-      : /^~(?:\/|$)/.test(path)
-        ? home && `${home.replace(/\/+$/, "")}${path.slice(1)}`
-        : session.directory && `${session.directory.replace(/\/+$/, "")}/${path}`
+    const absolute = localPath(
+      hash >= 0 && isLineRangeHash(target.path.slice(hash)) ? target.path.slice(0, hash) : target.path,
+    )
 
     if (!absolute) return false
     setFileMenu({ ...target, path: absolute, session })
@@ -211,7 +236,7 @@ export function PluginLinks(props: ParentProps<{ session: MountedSession; active
     <MarkdownProvider
       appLinks={desktop}
       readImage={markdown?.readImage}
-      openLocalFile={(href) => void host.links.open({ href, session: props.session })}
+      openLocalFile={openLocalFile}
       localFileMenu={desktop ? openFileMenu : undefined}
       localFileExists={localFileExists}
       codeBlocks={inner.codeBlocks}
@@ -244,37 +269,60 @@ export function PluginLinks(props: ParentProps<{ session: MountedSession; active
  * the link's own behavior: the system browser.
  */
 export function createWebLinks(session: () => MountedSession) {
+  const repositories = useGlobal().repositories
+  const navigate = useNavigate()
+  const location = useLocation()
   const host = usePluginHost()
   const language = useLanguage()
   const platform = usePlatform()
   const pane = useSessionPane()
 
   if (platform.platform === "desktop")
-    createAppLinks(
-      (href) => {
-        const handler = host.items(BuiltinAppLink)[0]
-        const route = appLinkRoute(href, !!handler)
+    createAppLinks((href) => {
+      const handler = host.items(BuiltinAppLink)[0]
+      const route = appLinkRoute(href, !!handler)
 
-        if (route === "mail") return platform.openExternal(href)
+      if (route === "mail") return platform.openExternal(href)
 
-        if (route === "review") return handler?.value.review(href)
-        void navigator.clipboard.writeText(href).then(
-          () => showToast({ title: language.t("common.copied") }),
-          () => showToast({ title: language.t("common.requestFailed") }),
-        )
-      },
-      pane?.contains,
-    )
+      if (route === "review") return handler?.value.review(href)
+      void navigator.clipboard.writeText(href).then(
+        () => showToast({ title: language.t("common.copied") }),
+        () => showToast({ title: language.t("common.requestFailed") }),
+      )
+    }, pane?.contains)
 
   makeEventListener(document, "click", (event) => {
     if (pane && !pane.contains(event.target)) return
 
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
       return
 
     const link = webLink(event, session)
 
-    if (link && host.links.open({ href: link.href, session: session() })) event.preventDefault()
+    if (!link) return
+    const view = session()
+
+    const target =
+      view.server.builtin &&
+      repositories.active(`${view.server.id}\0${view.project?.id}`) &&
+      repositoryLink(link.href)
+
+    if (target) {
+      event.preventDefault()
+      repositories.visit(target)
+      navigate(`${location.pathname}?repositories=github`)
+
+      return
+    }
+
+    if (host.links.open({ href: link.href, session: view })) event.preventDefault()
   })
 
   if (platform.platform !== "desktop") return
@@ -286,11 +334,32 @@ export function createWebLinks(session: () => MountedSession) {
 
     if (!(event.target instanceof Element) || event.target.closest("img, [contenteditable=true]")) return
 
+    const path = event.target.closest<HTMLElement>("[data-context-path]")?.dataset.contextPath
+
+    if (path && platform.fileMenu) {
+      event.preventDefault()
+      const current = session()
+      const local = current.server.local && !path.includes("://")
+      const absolute = path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path) ? path : `${current.directory}/${path}`
+
+      void platform
+        .fileMenu({
+          kind: local ? "file" : "attachment",
+          path: absolute,
+          read: () =>
+            current.server.client.file.read({ path, location: current.location ?? { directory: current.directory } }),
+        })
+        .catch(() => showToast({ variant: "error", title: language.t("common.requestFailed") }))
+
+      return
+    }
+
     const link = webLink(event, session)
 
     if (!link) return
 
-    const point = event instanceof MouseEvent ? { left: event.clientX, bottom: event.clientY } : link.anchor.getBoundingClientRect()
+    const point =
+      event instanceof MouseEvent ? { left: event.clientX, bottom: event.clientY } : link.anchor.getBoundingClientRect()
 
     event.preventDefault()
     setMenu({

@@ -12,6 +12,7 @@ import type { ServerApi } from "@/runtime/server/api"
 import { useGlobal } from "@/runtime/server/runtime"
 import { showToast } from "@/shell/notifications/toast"
 import type { ChatFolder } from "./model"
+import { WorkSettings } from "@/settings/work"
 
 const profiles = ["economy", "balanced", "continuous", "manual", "custom"] as const
 
@@ -361,6 +362,10 @@ export function FolderDialog(props: {
             </Show>
           </Show>
         </details>
+        <WorkSettings
+          scope={{ project: props.folder.project, folder: draft.work }}
+          changeFolder={(value) => set("work", reconcile(value))}
+        />
       </div>
       <div class="px-5 py-1 text-12-regular" role="status" classList={{ "text-v2-state-fg-warning": full() }}>
         {language.t("folders.budget", { count: cost(), limit: folderBudget })}

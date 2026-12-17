@@ -893,9 +893,15 @@ function projectIdle(
   return Effect.gen(function* () {
     yield* run(db, event)
     if (event.type === SessionEvent.Execution.Interrupted.type && event.data.reason === "shutdown") return
-    yield* SessionFolder.clear(db, event.data.sessionID)
     const terminal = yield* latestTerminal(db, event.data.sessionID)
-    yield* setSession(db, event.data.sessionID, {
+    yield* setIdle(db, event.data.sessionID, terminal)
+  })
+}
+
+export function setIdle(db: DatabaseService, sessionID: SessionSchema.ID, terminal: Terminal | undefined) {
+  return Effect.gen(function* () {
+    yield* SessionFolder.clear(db, sessionID)
+    yield* setSession(db, sessionID, {
       ...terminalSummary(terminal, true),
       time_updated: sql`${SessionTable.time_updated}`,
     })

@@ -3,6 +3,8 @@ import context from "./context"
 import contextRenderer from "./context/renderer"
 import btw from "./btw"
 import btwRenderer from "./btw/renderer"
+import usage from "./usage"
+import usageRenderer from "./usage/renderer"
 import debug from "./debug"
 import debugRenderer from "./debug/renderer"
 import terminal from "./terminal"
@@ -43,6 +45,7 @@ const eager = (setup: Awaited<ReturnType<NonNullable<Entry["windowEntry"]>>>["de
 export const builtins = compose({
   context: { ...context, windowEntry: eager(contextRenderer) },
   btw: { ...btw, windowEntry: eager(btwRenderer) },
+  usage: { ...usage, windowEntry: eager(usageRenderer) },
   debug: { ...debug, windowEntry: eager(debugRenderer) },
   terminal: { ...terminal, windowEntry: eager(terminalRenderer) },
   file: { ...file, windowEntry: eager(fileRenderer) },

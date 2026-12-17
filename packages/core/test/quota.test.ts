@@ -1,10 +1,8 @@
-import { Quota } from "@opencode/core/quota"
+import { UsageSubscriptions } from "@opencode/core/usage/subscriptions"
 import { GlmQuota } from "@opencode/core/quota/glm"
 import { UsageLimits } from "@opencode/schema/usage-limits"
 import { expect, test } from "bun:test"
 import { Schema } from "effect"
-
-const card = { providerId: "openai", cardId: "opaque", errors: [], rows: [] }
 
 test("regional GLM inventory is read-only and never exports grant IDs or assumes a timezone", async () => {
   const now = Date.parse("2026-12-10T00:00:00Z")
@@ -96,74 +94,50 @@ test("GLM weekly cards cover both windows; expired, ambiguous and unavailable ca
   expect(GlmQuota.candidates({}, "WEEK", now)).toBeUndefined()
 })
 
-test("a missing plugin, an empty snapshot, omitted inventory and an explicit zero are different", () => {
-  expect(Quota.subscriptions(undefined)).toBeNull()
-  expect(Quota.subscriptions({ stale: false, providers: { cards: [] } })).toEqual([])
-  const result = Quota.subscriptions({
-    stale: true,
-    providers: {
-      cards: [
-        { invalid: true },
-        {
-          ...card,
-          rows: [
-            {
-              rowId: "credits",
-              resultType: "balance",
-              quantity: { decimal: "7", unit: { kind: "count", unit: "credit" } },
-            },
-          ],
-        },
-        {
-          ...card,
-          cardId: "second",
-          rows: [{ rowId: "saved", resultType: "status", bankedResets: { availableCount: 0, credits: [] } }],
-        },
-      ],
-    },
-  })
-  expect(result).toHaveLength(2)
-  expect(result?.[0]?.banked).toBeUndefined()
-  expect(result?.[0]?.windows[0]).toMatchObject({ kind: "balance", quantity: "7", unit: "credit" })
-  expect(result?.[1]).toMatchObject({ stale: true, banked: { count: 0 }, windows: [] })
+const weekly: UsageLimits.Measurement = {
+  resource: "quota",
+  scope: { type: "connection", id: "private" },
+  window: { type: "rolling", durationMs: 604800000 },
+  unit: "percent",
+  source: "official",
+  state: "known",
+  remaining: 0,
+  observedAt: 1,
+  resetsAt: 100,
+}
+
+test("absent inventory differs from zero and ordinary Claude windows remain available", () => {
+  const items = [weekly, { ...weekly, resource: "resets", unit: "credits" } satisfies UsageLimits.Measurement]
+  expect(UsageSubscriptions.card("openai", [weekly], false).banked).toBeUndefined()
+  expect(UsageSubscriptions.card("openai", items, false).banked?.count).toBe(0)
+  for (const id of ["anthropic", "claude-agent"]) {
+    const card = UsageSubscriptions.card(id, items, false)
+    expect(card.banked).toBeUndefined()
+    expect(card.windows).toMatchObject([{ remainingPercent: 0, resetsAt: 100, window: "week" }])
+  }
 })
 
-test("separates provider cooldown, scheduled recovery and partial banked expiry data on the wire", () => {
-  const iso = "2026-12-15T00:00:00Z"
-  const result = Quota.subscriptions({
+test("the wire separates cooldown, weekly recovery and partial credit expiry", () => {
+  const card = UsageSubscriptions.card(
+    "openai",
+    [
+      { ...weekly, retryAt: 42 },
+      {
+        ...weekly,
+        resource: "resets",
+        unit: "credits",
+        remaining: 4,
+        resetCredits: [{ expiresAt: null }, {}, { expiresAt: 120 }],
+      },
+    ],
+    false,
+  )
+  const wire = Schema.encodeSync(UsageLimits.Subscription)(card)
+  expect(wire).toMatchObject({
     stale: false,
-    providers: {
-      cards: [
-        {
-          ...card,
-          accountLabel: "private",
-          errors: [{ retryAtMs: 42, message: "private" }],
-          rows: [
-            {
-              rowId: "week",
-              resultType: "rate_limit",
-              metric: { kind: "window", window: "week" },
-              percentUsed: 100,
-              resetAtIso: iso,
-            },
-            {
-              rowId: "saved",
-              resultType: "status",
-              bankedResets: { availableCount: 4, credits: [{ expiresAtIso: null }, {}, { expiresAtIso: iso }] },
-            },
-          ],
-        },
-      ],
-    },
+    retryAt: 42,
+    windows: [{ remainingPercent: 0, resetsAt: 100 }],
+    banked: { count: 4, credits: [{ expiresAt: null }, {}, { expiresAt: 120 }] },
   })
-  expect(Schema.encodeSync(Schema.Array(UsageLimits.Subscription))(result ?? [])).toEqual([
-    {
-      providerID: "openai",
-      cardID: "opaque",
-      stale: false,
-      retryAt: 42,
-      windows: [{ rowID: "week", kind: "rate_limit", window: "week", remainingPercent: 0, resetsAt: Date.parse(iso) }],
-      banked: { count: 4, credits: [{ expiresAt: null }, {}, { expiresAt: Date.parse(iso) }] },
-    },
-  ])
+  expect(JSON.stringify(wire)).not.toContain("private")
 })

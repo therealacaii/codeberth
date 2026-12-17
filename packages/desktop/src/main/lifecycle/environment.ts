@@ -1,6 +1,4 @@
 import { access, unlink } from "node:fs/promises"
-import { existsSync } from "node:fs"
-import path from "node:path"
 import http from "node:http"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
 import { app, shell } from "electron"
@@ -20,10 +18,27 @@ export const installContextMenu = Effect.gen(function* () {
   const { default: contextMenu } = yield* Effect.promise(() => import("electron-context-menu"))
   contextMenu({
     showSaveImageAs: true,
+    showSaveLinkAs: true,
+    showSaveVideoAs: true,
     showLookUpSelection: false,
     showSearchWithGoogle: false,
     // Getters, because electron-context-menu reads the labels each time the menu opens.
     labels: {
+      get saveImageAs() {
+        return nativeT("desktop.menu.saveImage")
+      },
+      get copyImage() {
+        return nativeT("desktop.menu.copyImage")
+      },
+      get saveLinkAs() {
+        return nativeT("session.fileMenu.saveAs")
+      },
+      get saveVideoAs() {
+        return nativeT("session.fileMenu.saveAs")
+      },
+      get copyLink() {
+        return nativeT("session.linkMenu.copy")
+      },
       get cut() {
         return nativeT("desktop.menu.cut")
       },
@@ -65,10 +80,6 @@ export const preferApplicationEnvironment = Effect.gen(function* () {
         XDG_STATE_HOME: `${isolated}/state`,
       }),
     })
-    const quota = path.join(process.resourcesPath, "quota-gui", "node_modules", "opencode-quota-gui")
-
-    if (CODEBERTH_PREVIEW && existsSync(path.join(quota, "package.json"))) process.env.OPENCODE_CODEBERTH_QUOTA_PLUGIN = quota
-    else delete process.env.OPENCODE_CODEBERTH_QUOTA_PLUGIN
   })
 })
 

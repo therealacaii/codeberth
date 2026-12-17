@@ -163,14 +163,17 @@ describe("desktop notifications", () => {
     expect(created).toEqual([])
   })
 
-  test("on macos a tagged notification stays a page notification", async () => {
-    globalThis.Notification = FakeNotification
-
-    await createDesktopNotify(api, "macos").notify("Response ready", "Fix login", undefined, {
+  test("macOS posts through main without exposing request details and can retract the alert", async () => {
+    const desktop = createDesktopNotify(api, "macos")
+    await desktop.notify("Response ready", "Fix login", undefined, {
       tag: "server\0session:ses_1",
+      detail: "private command",
     })
-    createDesktopNotify(api, "macos").dismissNotification?.("server\0session:ses_1")
+    desktop.dismissNotification?.("server\0session:ses_1")
 
-    expect(events).toEqual(["created:Response ready:Fix login"])
+    expect(events).toEqual([
+      "api.showToast:server\0session:ses_1:Response ready:Fix login",
+      "api.dismissToast:server\0session:ses_1",
+    ])
   })
 })

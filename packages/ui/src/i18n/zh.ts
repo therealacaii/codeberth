@@ -318,6 +318,9 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "已达模型预算上限 · 此模型暂停至预算重置",
   "ui.sessionTurn.budgetLimit.useFreeModel": "使用免费模型",
   "ui.sessionTurn.budgetLimit.switchModel": "切换模型",
+  "ui.sessionTurn.budget": "已达到本地支出限额。请在“配额和用量”中调整预算或等待重置。",
+  "ui.sessionTurn.firstPrompt":
+    "首次请求超出上下文窗口。预计输入：{{estimate}} 个词元。输入上限：{{limit}}。请检查本地服务器的上下文窗口大小，选择窗口更大的模型，或缩短提示词、减少附件。",
   "ui.sessionTurn.ultra.burst": "Google 暂时限制了请求频率。",
   "ui.sessionTurn.ultra.unavailable":
     "Google AI Ultra 不支持此模型或功能。请选择其他 Gemini 模型或使用 Gemini API 密钥。",

@@ -10,6 +10,7 @@ Body:
 - `files?: PromptInput.FileAttachment[]`
 - `agents?: Prompt.AgentAttachment[]`
 - `skills?: PromptInput.SkillAttachment[]`
+- `experimental?: { folder: { projectID: string; instructions?: string; goal?: string; memory?: string; materials?: string; profile?: "economy" | "balanced" | "continuous" | "manual" | "custom" } }`
 - `metadata?: Record<string, unknown>` Stored on the message. The model doesn't see it.
 - `delivery?: "steer" | "queue"` steer delivers before the agent's next model call, even mid-work. queue waits until the agent finishes its current work, then delivers one queued item at a time. Sending defaults to steer.
 - `resume?: boolean` false adds the message to the inbox without starting the agent; it is delivered the next time the session runs.

@@ -24,6 +24,8 @@ import { IconButton } from "@opencode/ui/icon-button"
 import { Loader } from "@opencode/ui/loader"
 import { ProviderModelIcon } from "@/providers/models/provider-group"
 import { usePlatform } from "@/runtime/platform/platform"
+import { resolveBlobUrl } from "@/runtime/persistence/drafts"
+import { showToast } from "@/shell/notifications/toast"
 import { useI18n } from "@opencode/ui/context/i18n"
 import { Button } from "@opencode/ui/button"
 import { Keybind } from "@opencode/ui/keybind"
@@ -125,23 +127,24 @@ export function ComposerEditor(props: ComposerEditorProps) {
   const nextPromptID = createUniqueId()
   const nextPrompt = () => (props.disabled || props.readOnly ? undefined : props.nextPrompt?.text())
 
-  const continuation = () =>
+  const resume = () =>
     props.disabled || props.readOnly || mode() !== "normal" ? undefined : props.continueSession
+
+  const continuation = () => (props.controller.canSubmit() ? undefined : resume())
 
   // The next click in a double click must not send the draft or stop the resumed execution.
   let continued = Number.NEGATIVE_INFINITY
 
+  const runResume = () => {
+    const action = resume()
+
+    if (!action || action.pending) return
+    continued = performance.now()
+    action.run()
+  }
+
   const submit: ComposerEditorModel["submit"] = (options) => {
-    const action = continuation()
-
-    if (action) {
-      if (!action.pending) {
-        continued = performance.now()
-        action.run()
-      }
-
-      return
-    }
+    if (continuation()) return runResume()
 
     if (performance.now() - continued >= STOP_AFTER_SEND_MS) props.controller.submit(options)
   }
@@ -530,14 +533,10 @@ export function ComposerEditor(props: ComposerEditorProps) {
                   event.preventDefault()
 
                   if (event.repeat) return
+
                   // On touch, Cmd+Return is the touch bar's primary action, since plain Return cannot send.
-                  submit(
-                    !touch() && event.altKey && !mod
-                      ? { first: true }
-                      : mod && !touch()
-                        ? { alternate: true }
-                        : undefined,
-                  )
+                  if (event.altKey && !mod) return
+                  submit(mod && !touch() ? { alternate: true } : undefined)
                 }
               }}
               // The editor holds one flat run of text, mentions and <br>s. A touch keyboard's Return arrives as a
@@ -695,7 +694,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
                 <ComposerEditorAlternateDelivery
                   controller={props.controller}
                   keybind={props.alternateKeybind ?? ["Mod", "Enter"]}
-                  firstKeybind={props.queueFirstKeybind ?? ["Alt", "Enter"]}
+                  firstKeybind={props.queueFirstKeybind ?? ["Alt", "Shift", "Enter"]}
                   firstLabel={props.queueFirstLabel}
                 />
               </Show>
@@ -716,6 +715,11 @@ export function ComposerEditor(props: ComposerEditorProps) {
                   <span class="hidden sm:block">
                     <Keybind keys={props.exitShellKeybind ?? ["ESC"]} variant="neutral" />
                   </span>
+                </Button>
+              </Show>
+              <Show when={resume() && props.controller.canSubmit()}>
+                <Button type="button" size="small" variant="ghost" disabled={resume()?.pending} onClick={runResume}>
+                  {i18n.t("ui.promptInput.continue")}
                 </Button>
               </Show>
               <ComposerEditorSubmitButton
@@ -983,6 +987,7 @@ function ComposerAttachments(props: {
   searchPaths?: (query: string) => Promise<string[]>
 }) {
   const i18n = useI18n()
+  const platform = usePlatform()
   const percent = (upload: Upload) => (upload.size === 0 ? 100 : Math.floor((upload.loaded / upload.size) * 100))
   // A quote added with its editor open renders its chip in the same update, so the anchors are reactive.
   const [anchors, setAnchors] = createStore<Record<string, HTMLElement | undefined>>({})
@@ -1013,6 +1018,7 @@ function ComposerAttachments(props: {
       <div data-component="composer-attachments" data-slot="composer-attachments" data-focus-scope class="relative">
         <div
           data-slot="composer-attachments-scroll"
+          data-image-preview-group
           class="flex flex-nowrap gap-2 overflow-x-auto no-scrollbar px-2 pt-2 pb-1"
         >
           <For each={props.comments ?? []}>
@@ -1056,7 +1062,7 @@ function ComposerAttachments(props: {
           </For>
           <For each={props.files ?? []}>
             {(file) => (
-              <div class="relative group shrink-0" data-slot="composer-context-file">
+              <div class="relative group shrink-0" data-slot="composer-context-file" data-context-path={file.path}>
                 <Tooltip value={file.path} placement="top" contentClass="break-all">
                   <AttachmentCard title={file.name ?? getFilename(file.path)} surface="base">
                     <FileIcon node={{ path: file.path, type: "file" }} />
@@ -1103,6 +1109,26 @@ function ComposerAttachments(props: {
                 <div
                   ref={tile}
                   data-slot="composer-attachment"
+                  data-context-path={
+                    attachment.type === "path" && !image && platform.fileMenu ? attachment.path : undefined
+                  }
+                  onContextMenu={(event) => {
+                    if (image || attachment.type !== "image" || !platform.fileMenu) return
+                    event.preventDefault()
+                    void platform
+                      .fileMenu({
+                        kind: "attachment",
+                        path: attachment.filename,
+                        read: async () => {
+                          const url = await resolveBlobUrl(attachment.blob)
+
+                          if (!url || !/^(?:blob|data):/.test(url)) throw new Error("attachment")
+
+                          return new Uint8Array(await (await fetch(url)).arrayBuffer())
+                        },
+                      })
+                      .catch(() => showToast({ variant: "error", title: i18n.t("common.requestFailed") }))
+                  }}
                   data-active={active() ? "true" : undefined}
                   class="relative group shrink-0 self-start rounded-[6px] transition-[opacity,box-shadow] duration-150"
                   classList={{
@@ -1138,6 +1164,7 @@ function ComposerAttachments(props: {
                         {(value) => (
                           <img
                             src={value()}
+                            data-image-preview-item
                             alt={attachment.filename}
                             class="w-[78px] h-[52px] rounded-[6px] object-cover"
                             onMouseDown={(event) => {

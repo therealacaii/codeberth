@@ -24,6 +24,7 @@ const RESIZABLE_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/gif", "
 
 export type Input = {
   folder?: PromptInput.Folder
+  work?: PromptInput.Work
   inheritFolder?: boolean
   text: string
   files?: PromptInput.Prompt["files"]

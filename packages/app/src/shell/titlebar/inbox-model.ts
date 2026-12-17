@@ -22,6 +22,8 @@ import {
 import { notifySessionTabsRemoved } from "./session-events"
 import { errorMessage } from "@/shell/layout/helpers"
 import { showToast } from "@/shell/notifications/toast"
+import { useArchiveNotice } from "@/shell/navigation/archive-notice"
+import { sessionLabel } from "@/session/title"
 import { createSessionRenamer } from "@/session/commands/rename-session"
 import { workingSince } from "./inbox-working"
 import { moveInboxSession } from "./inbox-archive"
@@ -66,7 +68,7 @@ export type InboxEntry = {
  * finished and unread, or read. Home and the experimental Inbox sidebar list them; only the sidebar loads archived
  * sessions.
  */
-export function createSessionInbox(options: { archived?: boolean; allSessions?: boolean } = {}) {
+export function createSessionInbox(options: { archived?: boolean; allSessions?: boolean; library?: boolean } = {}) {
   const global = useGlobal()
   const servers = useServers()
   const settings = useSettings()
@@ -74,6 +76,10 @@ export function createSessionInbox(options: { archived?: boolean; allSessions?: 
   const tabs = useTabs()
   const language = useLanguage()
   const queryClient = useQueryClient()
+  const notifyArchive = useArchiveNotice()
+
+  const archiveKey = (conn: ServerConnection.Any) =>
+    [options.library ? "library-archived-sessions" : "inbox-archived-sessions", conn] as const
 
   const indexKey = (conn: ServerConnection.Any) =>
     [options.allSessions ? "navigation-all-sessions" : "inbox-sessions", conn] as const
@@ -100,16 +106,14 @@ export function createSessionInbox(options: { archived?: boolean; allSessions?: 
     queryClient.setQueryData<SessionInfo[]>(indexKey(conn), (current) =>
       current?.filter((session) => session.id !== sessionID),
     )
-    queryClient.setQueryData<SessionInfo[]>(["inbox-archived-sessions", conn], (current) =>
+    queryClient.setQueryData<SessionInfo[]>(archiveKey(conn), (current) =>
       current?.filter((session) => session.id !== sessionID),
     )
   }
 
   const findSession = (conn: ServerConnection.Any, ctx: ServerCtx, sessionID: string) =>
     queryClient.getQueryData<SessionInfo[]>(indexKey(conn))?.find((session) => session.id === sessionID) ??
-    queryClient
-      .getQueryData<SessionInfo[]>(["inbox-archived-sessions", conn])
-      ?.find((session) => session.id === sessionID) ??
+    queryClient.getQueryData<SessionInfo[]>(archiveKey(conn))?.find((session) => session.id === sessionID) ??
     ctx.data.session.get(sessionID)
 
   // Move the session between the cached indexes so it changes section before either refetches.
@@ -120,13 +124,12 @@ export function createSessionInbox(options: { archived?: boolean; allSessions?: 
     known?: SessionInfo,
   ) => {
     const active = queryClient.getQueryData<SessionInfo[]>(indexKey(conn))
-    const archived = queryClient.getQueryData<SessionInfo[]>(["inbox-archived-sessions", conn])
+    const archived = queryClient.getQueryData<SessionInfo[]>(archiveKey(conn))
     const result = moveInboxSession({ active, archived, sessionID, archivedAt, known })
 
     if (result.active !== active) queryClient.setQueryData<SessionInfo[]>(indexKey(conn), result.active)
 
-    if (result.archived !== archived)
-      queryClient.setQueryData<SessionInfo[]>(["inbox-archived-sessions", conn], result.archived)
+    if (result.archived !== archived) queryClient.setQueryData<SessionInfo[]>(archiveKey(conn), result.archived)
 
     return result.found
   }
@@ -136,12 +139,7 @@ export function createSessionInbox(options: { archived?: boolean; allSessions?: 
       onCleanup(item.ctx.data.on("session.deleted", (event) => forget(item.conn, event.data.sessionID)))
       onCleanup(
         item.ctx.data.on("session.archived", (event) => {
-          moveSession(
-            item.conn,
-            event.data.sessionID,
-            event.created,
-            item.ctx.data.session.get(event.data.sessionID),
-          )
+          moveSession(item.conn, event.data.sessionID, event.created, item.ctx.data.session.get(event.data.sessionID))
         }),
       )
       onCleanup(
@@ -180,30 +178,33 @@ export function createSessionInbox(options: { archived?: boolean; allSessions?: 
     })
   })
 
+  const load = async (ctx: ServerCtx, archived: boolean, signal: AbortSignal) => {
+    const all = archived ? options.library : options.allSessions
+    const limit = all ? 200 : archived ? ARCHIVED_LIMIT : INDEX_LIMIT
+    const api = ctx.sdk.api.session
+    const first = await api.list({ limit, order: "desc", parentID: null, archived }, { signal })
+    const sessions = [...first.data]
+
+    if (all) {
+      let cursor = first.cursor.next
+
+      while (cursor) {
+        const page = await api.list({ limit, cursor }, { signal })
+
+        sessions.push(...page.data)
+        cursor = page.cursor.next
+      }
+    }
+
+    return archived ? sessions : parseHomeSessionIndex(sessions)
+  }
+
   // The Inbox only needs recent sessions; project navigation needs the full list and uses its own query key.
   const queries = useQueries(() => ({
     queries: connections().map((item) => ({
       queryKey: indexKey(item.conn),
       enabled: item.ctx.sdk.connection.status() === "connected",
-      queryFn: async ({ signal }: { signal: AbortSignal }) => {
-        const api = item.ctx.sdk.api.session
-        const limit = options.allSessions ? 200 : INDEX_LIMIT
-        const first = await api.list({ limit, order: "desc", parentID: null, archived: false }, { signal })
-        const sessions = [...first.data]
-
-        if (options.allSessions) {
-          let cursor = first.cursor.next
-
-          while (cursor) {
-            const page = await api.list({ limit, cursor }, { signal })
-
-            sessions.push(...page.data)
-            cursor = page.cursor.next
-          }
-        }
-
-        return parseHomeSessionIndex(sessions)
-      },
+      queryFn: ({ signal }: { signal: AbortSignal }) => load(item.ctx, false, signal),
       retry: false,
       staleTime: 30_000,
       refetchOnMount: true,
@@ -214,14 +215,11 @@ export function createSessionInbox(options: { archived?: boolean; allSessions?: 
 
   const archivedQueries = useQueries(() => ({
     queries: connections().map((item) => ({
-      queryKey: ["inbox-archived-sessions", item.conn] as const,
+      queryKey: archiveKey(item.conn),
       enabled: !!options.archived && item.ctx.sdk.connection.status() === "connected",
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        item.ctx.sdk.api.session
-          .list({ limit: ARCHIVED_LIMIT, order: "desc", parentID: null, archived: true }, { signal })
-          .then((response) => response.data),
+      queryFn: ({ signal }: { signal: AbortSignal }) => load(item.ctx, true, signal),
       retry: false,
-      staleTime: 30_000,
+      staleTime: options.library ? 0 : 30_000,
       refetchOnMount: true,
       refetchOnReconnect: true,
       select: selectSessions,
@@ -267,30 +265,25 @@ export function createSessionInbox(options: { archived?: boolean; allSessions?: 
 
         // Locally known sessions come last so live archive and unarchive events win over cached indexes.
         const sessions = mergeRootSessionIndex(
-          [
-            ...(queries[index]?.data?.() ?? []),
-            ...(options.archived ? (archivedQueries[index]?.data?.() ?? []) : []),
-          ],
+          [...(queries[index]?.data?.() ?? []), ...(options.archived ? (archivedQueries[index]?.data?.() ?? []) : [])],
           data.session.known(),
         )
 
-        return data.session
-          .apply(sessions)
-          .map((session): InboxEntry => {
-            const project = projectSettingsKey(item.ctx.sdk.scope, session.projectID)
-            const requests = sessionRequests(item.ctx, session.id, true, settings.permissions.autoApproves(project))
-            const value = status(session, requests)
+        return data.session.apply(sessions).map((session): InboxEntry => {
+          const project = projectSettingsKey(item.ctx.sdk.scope, session.projectID)
+          const requests = sessionRequests(item.ctx, session.id, true, settings.permissions.autoApproves(project))
+          const value = status(session, requests)
 
-            return {
-              key: `${server}\0${session.id}`,
-              conn: item.conn,
-              server,
-              ctx: item.ctx,
-              session,
-              status: value,
-              since: since(value, session, requests),
-            }
-          })
+          return {
+            key: `${server}\0${session.id}`,
+            conn: item.conn,
+            server,
+            ctx: item.ctx,
+            session,
+            status: value,
+            since: since(value, session, requests),
+          }
+        })
       })
       .toSorted((a, b) => b.session.time.updated - a.session.time.updated),
   )
@@ -485,6 +478,21 @@ export function createSessionInbox(options: { archived?: boolean; allSessions?: 
       description: errorMessage(cause, language.t("common.requestFailed")),
     })
 
+  const unarchive = (entry: InboxEntry) =>
+    entry.ctx.sdk.api.session
+      .update({ sessionID: entry.session.id, archived: false })
+      .then(() => {
+        moveSession(entry.conn, entry.session.id, undefined, entry.session)
+        global.sessionPreferences.showAgain(entry.server, entry.session.id)
+
+        return true
+      })
+      .catch((cause) => {
+        requestFailed(cause)
+
+        return false
+      })
+
   // The pending request anywhere in the session's family, for views that answer it inline.
   const family = (entry: InboxEntry) =>
     [...new Set([entry.session.id, ...entry.ctx.data.session.family(entry.session.id)])].flatMap((id) => {
@@ -527,7 +535,7 @@ export function createSessionInbox(options: { archived?: boolean; allSessions?: 
     },
     rename: (entry: InboxEntry, title: string) => rename(entry.server, entry.session, title),
     /** Resolves false after the failure toast. */
-    archive: (entry: InboxEntry) =>
+    archive: (entry: InboxEntry, mode: "manual" | "silent" = "manual") =>
       entry.ctx.sdk.api.session
         .update({ sessionID: entry.session.id, archived: true })
         .then(() => {
@@ -539,6 +547,8 @@ export function createSessionInbox(options: { archived?: boolean; allSessions?: 
             sessionIDs: [entry.session.id],
           })
 
+          if (mode === "manual") notifyArchive(sessionLabel(entry.session), () => void unarchive(entry))
+
           return true
         })
         .catch((cause) => {
@@ -547,19 +557,7 @@ export function createSessionInbox(options: { archived?: boolean; allSessions?: 
           return false
         }),
     /** Resolves false after the failure toast. */
-    unarchive: (entry: InboxEntry) =>
-      entry.ctx.sdk.api.session
-        .update({ sessionID: entry.session.id, archived: false })
-        .then(() => {
-          moveSession(entry.conn, entry.session.id, undefined, entry.session)
-
-          return true
-        })
-        .catch((cause) => {
-          requestFailed(cause)
-
-          return false
-        }),
+    unarchive,
     remove: (entry: InboxEntry) => {
       const ids = sessionTreeIDs(entry.ctx.data.session.list(), entry.session.id)
 

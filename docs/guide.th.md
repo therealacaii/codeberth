@@ -1,6 +1,6 @@
 # การติดตั้งและเปิดใช้งานครั้งแรก
 
-**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
+**[Codeberth 2.5.0 (23) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS)
 
 <a id="mobile"></a>
 
@@ -8,7 +8,7 @@ Codeberth ใช้งานร่วมกับแอป OpenCode บนมื
 
 ไม่มีลายเซ็น Developer ID หรือการรับรองจาก Apple บริการคลาวด์อาจต้องใช้บัญชี คีย์ และมีค่าใช้จ่าย ไม่จำเป็นต้องมี GitHub ประวัติอยู่ในเครื่อง บริการคลาวด์ได้รับคำขอและบริบท กฎสิทธิ์อาจกำหนดให้ยืนยัน
 
-1. ในรุ่นที่เลือก ให้ดาวน์โหลดไฟล์ชื่อในรูปแบบ `Codeberth-2.5.0-22-arm64.dmg` ไฟล์บีบอัด *Source code* ไม่ใช่ตัวติดตั้ง
+1. ในรุ่นที่เลือก ให้ดาวน์โหลดไฟล์ชื่อในรูปแบบ `Codeberth-2.5.0-23-arm64.dmg` ไฟล์บีบอัด *Source code* ไม่ใช่ตัวติดตั้ง
 2. เปิดดิสก์อิมเมจแล้วลาก Codeberth ไปไว้ในโฟลเดอร์ “แอปพลิเคชัน” จากนั้นนำดิสก์อิมเมจออกและเปิดแอปจากโฟลเดอร์ “แอปพลิเคชัน”
 3. หาก macOS บล็อกการเปิดแอปครั้งแรก ให้ตรวจสอบแหล่งที่ดาวน์โหลดมา คุณสามารถอนุญาตแอปนี้เป็นรายแอปได้ที่ “การตั้งค่าระบบ → ความเป็นส่วนตัวและความปลอดภัย”
 4. เปิดโฟลเดอร์โปรเจกต์ เลือกผู้ให้บริการและโมเดลที่พร้อมใช้งาน คุณจะเริ่มจากแชตเปล่าหรือย้ายบทสนทนาที่มีอยู่เข้ามาก็ได้
@@ -17,7 +17,7 @@ Codeberth ใช้งานร่วมกับแอป OpenCode บนมื
 
 เปิดแผงเครื่องจำลองข้างแชต หากยังไม่มี Xcode ให้คลิก “ติดตั้ง Xcode จาก App Store” จากนั้นเปิด Xcode และตั้งค่าให้เสร็จ หากเลือกไว้เฉพาะ Command Line Tools ให้เลือก Xcode เวอร์ชันเต็มที่ Xcode → Settings → Locations ใน Codeberth ให้คลิก “รีเฟรชรายการอุปกรณ์” แล้วคลิก “ติดตั้งเครื่องมือสำหรับเครื่องจำลอง” หากจำเป็น ให้ดาวน์โหลดรันไทม์ iOS จากแผงดังกล่าวแล้วเลือกอุปกรณ์
 
-[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [สมาชิกและขีดจำกัด](readme/README.th.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [สมาชิกและขีดจำกัด](readme/README.th.md#limits)
 
 ## หน้าต่างทำงาน
 

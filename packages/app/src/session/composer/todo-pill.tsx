@@ -151,6 +151,9 @@ function TodoGlyph(props: { status: TodoStatus }) {
         <Match when={props.status === "cancelled"}>
           <path d="M3.5 12.5 12.5 3.5" stroke="currentColor" />
         </Match>
+        <Match when={props.status === "failed"}>
+          <path d="M5 5l6 6m0-6-6 6" stroke="currentColor" class="text-v2-state-fg-danger" />
+        </Match>
       </Switch>
     </svg>
   )

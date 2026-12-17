@@ -4,10 +4,11 @@ import { SystemPart, ToolFailure } from "@opencode/ai/effect"
 import type { Context } from "@opencode/plugin/effect/plugin"
 import type { SessionHooks } from "@opencode/plugin/effect/session"
 import { Model } from "@opencode/schema/model"
+import { ChatFolder } from "@opencode/schema/chat-folder"
 import { AbsolutePath } from "@opencode/schema/schema"
 import { Session } from "@opencode/schema/session"
 import { FSUtil } from "@opencode/util/fs-util"
-import { Effect, Schema } from "effect"
+import { Deferred, Effect, Schema } from "effect"
 import { toolFailure } from "../runtime.js"
 import { Environment } from "../../environment/index.js"
 import { FileAccess } from "../../file-access.js"
@@ -102,6 +103,28 @@ export const Plugin = {
     const access = yield* FileAccess.Service
     const permission = yield* Permission.Service
     const environment = yield* Environment.Service
+    const requests = new Map<
+      string,
+      {
+        status: "waiting" | "claimed"
+        result: Deferred.Deferred<typeof ChatFolder.Result.Type>
+      }
+    >()
+    const folders = yield* ctx.rpc
+      .register(ChatFolder.Definition, {
+        claim: ({ requestID }) =>
+          Effect.sync(() => {
+            const request = requests.get(requestID)
+            if (request?.status !== "waiting") return false
+            request.status = "claimed"
+            return true
+          }),
+        complete: ({ requestID, result }) => {
+          const request = requests.get(requestID)
+          return request?.status === "claimed" ? Deferred.succeed(request.result, result) : Effect.succeed(false)
+        },
+      })
+      .pipe(Effect.orDie)
     const hook = (event: SessionHooks["context"]) =>
       Effect.sync(() => {
         if (!environment.local) return
@@ -146,6 +169,75 @@ export const Plugin = {
         // Worktrees and directory-based session moves require the server's local host filesystem,
         // so non-local environments (workspace sandboxes and bare runtimes) never register them.
         if (environment.local) {
+          draft.add({
+            name: "folder",
+            description:
+              "Create a new chat by title or move an existing session by ID in Codeberth Desktop. Omit folder to use the current chat's folder, or give an exact folder name in this project. Does not change the working directory. Only use when requested.",
+            input: Schema.Struct({
+              title: Schema.optionalKey(Schema.String),
+              sessionID: Schema.optionalKey(Session.ID),
+              folder: Schema.optionalKey(Schema.String),
+            }),
+            output: Schema.Struct({ sessionID: Schema.String, folder: Schema.String }),
+            options: { namespace: "opencode.session", codemode: true, permission: "edit" },
+            execute: (input, context) =>
+              Effect.gen(function* () {
+                const title = input.title?.trim()
+                if (!!title === !!input.sessionID || input.folder?.trim() === "")
+                  return yield* new ToolFailure({
+                    message: "Specify either a new title or an existing sessionID and a valid folder.",
+                  })
+                const source = yield* ctx.session.get({ sessionID: context.sessionID })
+                const target = input.sessionID ? yield* ctx.session.get({ sessionID: input.sessionID }) : source
+                if (target.projectID !== source.projectID || target.parentID || target.time.archived)
+                  return yield* new ToolFailure({ message: "Choose an unarchived top-level chat in this project." })
+                const resource = `chat-folders:${source.projectID}`
+                yield* permission.assert({
+                  action: "edit",
+                  resources: [resource],
+                  save: [resource],
+                  ...Permission.invocation(context),
+                })
+                const requestID = crypto.randomUUID()
+                const result = yield* Deferred.make<typeof ChatFolder.Result.Type>()
+                requests.set(requestID, { status: "waiting", result })
+                const reply = yield* folders.events
+                  .emit("requested", {
+                    requestID,
+                    directory: ctx.location.directory,
+                    projectID: source.projectID,
+                    source: source.id,
+                    ...(input.folder && { folder: input.folder.trim() }),
+                    action: input.sessionID
+                      ? { type: "move", sessionID: input.sessionID }
+                      : { type: "create", title: title! },
+                  })
+                  .pipe(
+                    Effect.andThen(Deferred.await(result)),
+                    Effect.timeout("15 seconds"),
+                    Effect.ensuring(Effect.sync(() => requests.delete(requestID))),
+                  )
+                if (reply.type !== "placed")
+                  return yield* new ToolFailure({
+                    message: reply.sessionID
+                      ? `Folder placement failed. Retry with sessionID ${reply.sessionID}, not a new title.`
+                      : `Chat folder ${reply.type}. Check the folder in Codeberth Desktop.`,
+                  })
+                return {
+                  output: { sessionID: reply.sessionID, folder: reply.folder },
+                  content: `Session ${reply.sessionID} is in ${reply.folder}.`,
+                }
+              }).pipe(
+                Effect.mapError((error) =>
+                  error instanceof ToolFailure
+                    ? error
+                    : new ToolFailure({
+                        message: "Unable to confirm chat placement. Check Desktop for the chat before retrying.",
+                        error,
+                      }),
+                ),
+              ),
+          })
           draft.add({
             name: "move",
             description:

@@ -19,11 +19,21 @@ export function MarkdownFileMenu(props: { target: MarkdownFileMenuTarget; onClos
   const language = useLanguage()
   const target = props.target
 
+  if (target.web && platform.fileMenu) {
+    void platform
+      .fileMenu({ kind: "link", path: target.path, selection: target.selection })
+      .catch(() => showToast({ variant: "error", title: language.t("common.requestFailed") }))
+      .finally(props.onClose)
+
+    return null
+  }
+
   const [actions] = createResource(() => platform.fileActions?.(target.path).catch(() => null) ?? null, {
     initialValue: null,
   })
 
-  const apps = () => actions.latest?.apps ?? []
+  const available = () => (actions.state === "ready" || actions.state === "refreshing" ? actions.latest : null)
+  const apps = () => available()?.apps ?? []
   const vscode = () => apps().find((app) => app.id === "com.microsoft.VSCode")
 
   const failed = () =>
@@ -82,7 +92,7 @@ export function MarkdownFileMenu(props: { target: MarkdownFileMenuTarget; onClos
             target.focus?.focus({ preventScroll: true })
           }}
         >
-          <Show when={target.web || (platform.openPath && actions.latest)}>
+          <Show when={target.web || (platform.openPath && available())}>
             <Menu.Item onSelect={() => open()}>
               {target.web ? language.t("session.linkMenu.open") : language.t("session.fileMenu.open")}
             </Menu.Item>
@@ -108,7 +118,7 @@ export function MarkdownFileMenu(props: { target: MarkdownFileMenuTarget; onClos
             </Show>
             <Menu.Separator />
           </Show>
-          <Show when={!target.web && actions.latest && platform.saveFileCopy}>
+          <Show when={!target.web && available() && platform.saveFileCopy}>
             {(save) => (
               <Menu.Item onSelect={() => void save()(target.path).catch(failed)}>
                 {language.t("session.fileMenu.saveAs")}
@@ -125,7 +135,7 @@ export function MarkdownFileMenu(props: { target: MarkdownFileMenuTarget; onClos
               </Menu.Item>
             )}
           </Show>
-          <Show when={!target.web && actions.latest?.text}>
+          <Show when={!target.web && available()?.text}>
             <Menu.Item onSelect={() => void copyContents().catch(failed)}>
               {language.t("session.fileMenu.copyContents")}
             </Menu.Item>

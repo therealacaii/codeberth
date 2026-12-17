@@ -1,5 +1,7 @@
 import { copyFile, mkdir, readdir, stat, writeFile } from "node:fs/promises"
-import { existsSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { createReadStream } from "node:fs"
+import { execFileSync } from "node:child_process"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -17,24 +19,6 @@ import { previewBinding, verifyPreviewBinding } from "./script/preview-binding"
 const packageDir = path.dirname(fileURLToPath(import.meta.url))
 
 const codeberthPreview = process.platform === "darwin" && process.env.OPENCODE_CODEBERTH_PREVIEW === "1"
-
-const quotaStage = process.env.OPENCODE_QUOTA_GUI_STAGE
-
-if (quotaStage && !codeberthPreview) throw new Error("Quota staging is only supported in Codeberth preview builds")
-
-if (quotaStage && !path.isAbsolute(quotaStage)) throw new Error("OPENCODE_QUOTA_GUI_STAGE must be an absolute path")
-
-if (quotaStage) {
-  for (const file of [
-    "package.json",
-    "package-lock.json",
-    "THIRD-PARTY-NOTICES.txt",
-    "node_modules/opencode-quota-gui/dist/index.js",
-    "node_modules/opencode-quota-gui/dist/gui-experimental.cjs",
-  ]) {
-    if (!existsSync(path.join(quotaStage, file))) throw new Error(`Incomplete quota staging: missing ${file}`)
-  }
-}
 
 const macIcon = codeberthPreview ? "icons/codeberth/icon.icns" : "resources/icons/icon.icns"
 
@@ -170,17 +154,6 @@ const getBase = (appId: string): Configuration => {
         to: "",
         filter: ["opencode-cli", "opencode-cli.exe", "opencode-cli.version"],
       },
-      ...(quotaStage
-        ? [{
-            from: quotaStage,
-            to: "quota-gui",
-            filter: ["package.json", "package-lock.json", "THIRD-PARTY-NOTICES.txt"],
-          }, {
-            from: path.join(quotaStage, "node_modules"),
-            to: "quota-gui/node_modules",
-            filter: ["**/*"],
-          }]
-        : []),
     ],
     // Electron stores cookies in plain text by default. The browser pane keeps sign-ins, so encrypt them with the OS
     // key store (Keychain, DPAPI, libsecret or kwallet). This is one-way: turning it off again loses every cookie.
@@ -217,6 +190,29 @@ const getBase = (appId: string): Configuration => {
       const version = path.join(path.dirname(cli), "opencode-cli.version")
 
       if ((await stat(version)).size === 0) throw new Error(`Bundled CLI version must be a non-empty file: ${version}`)
+
+      if (codeberthPreview) {
+        execFileSync("xcrun", [
+          "clang",
+          "-arch",
+          arch === "x64" ? "x86_64" : "arm64",
+          "-dynamiclib",
+          "-fobjc-arc",
+          "-framework",
+          "Foundation",
+          "-framework",
+          "CoreLocation",
+          "-framework",
+          "UserNotifications",
+          path.join(packageDir, "src/main/notifications/access.m"),
+          "-o",
+          path.join(resources, "access.dylib"),
+        ])
+        const hash = createHash("sha256")
+
+        for await (const chunk of createReadStream(cli)) hash.update(chunk)
+        await writeFile(`${cli}.sha256`, hash.digest("hex"))
+      }
 
       // With an Icon Composer mac.icon, electron-builder bundles the ICNS that actool generates as the pre-macOS 26
       // fallback. That one tops out at 256px and draws a light ring around the squircle, so ship ours instead.
@@ -318,7 +314,13 @@ export function getConfig() {
   if (codeberthPreview) {
     const appId = "dev.codeberth.preview"
 
-    return { ...getBase(appId), appId, productName: "Codeberth", artifactName: "Codeberth-${version}-${arch}.${ext}", protocols: [] }
+    return {
+      ...getBase(appId),
+      appId,
+      productName: "Codeberth",
+      artifactName: "Codeberth-${version}-${arch}.${ext}",
+      protocols: [],
+    }
   }
 
   const channel = resolveChannel()

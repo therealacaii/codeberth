@@ -21,6 +21,11 @@ const [previewState, setPreviewState] = createSignal<TabPreviewState>(INITIAL_TA
 
 let warmTimer: ReturnType<typeof setTimeout> | undefined
 
+// Scrolling moves rows under a stationary pointer. Only deliberate tab hopping should skip the delay.
+export function resetPreviewOnScroll() {
+  if (untrack(previewState).status !== "cold") dispatch({ type: "list.scrolled" })
+}
+
 function dispatch(event: TabPreviewEvent) {
   const previous = untrack(previewState)
   const next = transitionTabPreview(previous, event)

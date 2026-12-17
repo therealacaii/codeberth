@@ -59,13 +59,13 @@ it.effect("waiting takes priority and only a confirmed automatic reset can resum
     const paused = fixture("paused")
     expect(
       yield* Strategies.retry(settings(false), undefined, QuotaRecovery.recover(paused.open, "paused", policy)),
-    ).toBeUndefined()
+    ).toBe("stop")
     expect(paused.calls).toHaveLength(1)
     const lost = fixture("unknown")
     const transport = Effect.succeed({ ...lost.client, consume: () => Effect.fail("lost") })
     expect(
       yield* Strategies.retry(settings(true), undefined, QuotaRecovery.recover(transport, "unknown", policy)),
-    ).toBeUndefined()
+    ).toBe("stop")
     expect(yield* QuotaRecovery.history("unknown")).toMatchObject([{ outcome: "uncertain" }])
   }),
 )

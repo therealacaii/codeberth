@@ -1,4 +1,7 @@
 export default {
+  stop: "停止此回覆",
+  stopped: "你已停止此回覆",
+  queue: "加入佇列",
   separate: "在獨立工作階段中繼續",
   "separate.detail": "新分頁會顯示對話和已傳送檔案的副本。草稿和未傳送的檔案會保留在側邊對話中。",
   "files.limit": "附件總大小不得超過 20 MB。",

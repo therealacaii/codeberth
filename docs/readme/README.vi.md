@@ -12,7 +12,7 @@ Codeberth là phiên bản độc lập của OpenCode Desktop. Làm việc vớ
 
 Khi hết hạn mức, một mô hình tương thích có thể tiếp tục. Bạn chọn lúc chuyển, thời gian chờ và có cho dùng thẻ đặt lại hạn mức hay không.
 
-**[Tải xuống · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Cài đặt và khởi chạy lần đầu](#start)**
+**[Tải xuống · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Cài đặt và khởi chạy lần đầu](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Tiếng Việt · [Tất cả ngôn ngữ](README.md)
 
@@ -53,7 +53,7 @@ Mặc định là Cân bằng. Từng chiến lược đều tắt sử dụng t
 
 Chọn chiến lược cho ứng dụng, dự án, thư mục hoặc cuộc trò chuyện. Thư mục không cấp quyền đặt lại tự động. Yêu cầu tiếp theo trở về mô hình chính.
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

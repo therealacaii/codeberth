@@ -1,4 +1,3 @@
-import type { App } from "@opencode/plugin/gui"
 import type { Browser } from "@opencode/plugin-browser/rpc"
 import type { PageEvent } from "./connection"
 
@@ -23,11 +22,6 @@ type Transition = { state: ViewportToolbarState; effect?: Effect }
 
 export const initialViewportToolbar: ViewportToolbarState = { status: "following", attempt: 0 }
 
-/** Device previews are unreleased: only local and dev builds offer the toolbar. */
-export function viewportToolbarAvailable(channel: App["channel"]) {
-  return channel === "local" || channel === "dev"
-}
-
 export function viewportToolbarView(state: ViewportToolbarState, context: Context) {
   if (state.status === "disposed") return { visible: false, notice: undefined }
   const fixed = context.page?.viewport.mode === "fixed"
@@ -36,7 +30,7 @@ export function viewportToolbarView(state: ViewportToolbarState, context: Contex
     state.status !== "following" && state.target.sessionKey === context.target?.sessionKey ? state : undefined
 
   // A close hides the controls immediately, while the page still reports its old fixed size.
-  const open = selected && selected.target.tabID === context.target?.tabID ? selected.open : fixed || !!selected?.open
+  const open = selected && selected.target.tabID === context.target?.tabID ? selected.open : fixed
 
   const notice = state.dismissed !== context.page ? context.page?.viewportNotice : undefined
 

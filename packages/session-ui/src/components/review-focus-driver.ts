@@ -29,7 +29,7 @@ type ReviewFocusDriverInput = {
   scrollTo: (target: HTMLElement) => void
   onOpenComment: (file: string, commentId: string) => void
   onExpandFile?: (file: string) => void
-  onAcknowledge: VoidFunction
+  onAcknowledge: (found: boolean) => void
 }
 
 // Reveals a parent's focused comment: waits for it to render (DOM mutations, `poke`), scrolls to it, and clears
@@ -87,7 +87,7 @@ export function createReviewFocusDriver(input: ReviewFocusDriverInput) {
     const current = untrack(focusState)
 
     if (current.status !== "settled" || current.attempt !== attempt) return
-    input.onAcknowledge()
+    input.onAcknowledge(current.outcome === "revealed")
   }
 
   const schedule = () => {

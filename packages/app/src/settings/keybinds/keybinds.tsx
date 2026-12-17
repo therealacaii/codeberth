@@ -17,6 +17,8 @@ import {
 } from "@/shell/commands/command"
 import { chordStrokes } from "@/shell/commands/keymap"
 import { useLanguage } from "@/runtime/i18n/language"
+import { usePlatform } from "@/runtime/platform/platform"
+import { projectShortcuts } from "@/home/projects/shortcuts"
 import { usePluginHost } from "@/runtime/plugin/host"
 import { useSettings } from "@/settings/model"
 import { SettingsList } from "@/settings/list"
@@ -514,6 +516,7 @@ function SettingsKeybindsView(props: {
 }) {
   const language = useLanguage()
   const [store, setStore] = createStore({ filter: "" })
+  const platform = usePlatform()
   const filtered = createMemo(() => props.filtered(store.filter))
   const hasResults = createMemo(() => props.groups.some((group) => (filtered().get(group)?.length ?? 0) > 0))
 
@@ -547,7 +550,23 @@ function SettingsKeybindsView(props: {
                     <For each={filtered().get(group) ?? []}>
                       {(id) => (
                         <div class="flex items-center justify-between gap-4 py-3 border-b border-v2-border-border-base last:border-none">
-                          <span>{props.title(id)}</span>
+                          <div class="flex min-w-0 flex-col gap-1">
+                            <span>{props.title(id)}</span>
+                            <Show when={platform.os === "macos" && id === "session.split.previous" && props.keybind(id)?.includes("ctrl+home,ctrl+pageup")}>
+                              <span class="text-12-regular text-v2-text-text-muted" dir="ltr">fn ⌃← · fn ⌃↑</span>
+                            </Show>
+                            <Show when={platform.os === "macos" && id === "session.split.next" && props.keybind(id)?.includes("ctrl+end,ctrl+pagedown")}>
+                              <span class="text-12-regular text-v2-text-text-muted" dir="ltr">fn ⌃→ · fn ⌃↓</span>
+                            </Show>
+                            <Show when={id === "project.browse" && platform.platform === "desktop" && platform.os === "macos"}>
+                              <span class="text-12-regular text-v2-text-text-muted">
+                                {language.t("project.browse.newSession")} · {formatKeybind(projectShortcuts.create, language.t)}
+                              </span>
+                              <span class="text-12-regular text-v2-text-text-muted">
+                                {language.t("session.split.openBeside")} · {formatKeybind(projectShortcuts.beside, language.t)}
+                              </span>
+                            </Show>
+                          </div>
                           <div class="flex items-center gap-1">
                             <ShortcutButton
                               id={id}

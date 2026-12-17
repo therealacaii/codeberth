@@ -3,6 +3,7 @@ export * as SessionRunCoordinator from "./run-coordinator.js"
 import { withoutParentSpan } from "@opencode/util/observability/tracing"
 import { Deferred, Effect, Exit, Fiber, FiberSet, Scope } from "effect"
 import type { Promotable } from "./inbox.js"
+import type { UsageLedger } from "../usage/ledger.js"
 
 /** Serializes execution for each key while allowing different keys to run concurrently. */
 export interface Coordinator<Key, E, Reason = never> {
@@ -34,6 +35,7 @@ export interface Coordinator<Key, E, Reason = never> {
 
 export type RunOptions = {
   readonly continued?: boolean
+  readonly expected?: UsageLedger.Expected
   /** Start only if idle and return without waiting for the execution. */
   readonly startIfIdle?: boolean
 }
@@ -67,9 +69,15 @@ type Execution<E, Reason> = {
  * ```
  */
 export const make = <Key, E, Reason = never>(options: {
-  readonly drain: (key: Key, force: boolean, scope: Promotable, continued: boolean) => Effect.Effect<void, E>
+  readonly drain: (
+    key: Key,
+    force: boolean,
+    scope: Promotable,
+    continued: boolean,
+    expected?: UsageLedger.Expected,
+  ) => Effect.Effect<void, E>
   /** Runs once when a process-local busy period begins, before its first drain. */
-  readonly started?: (key: Key) => Effect.Effect<void>
+  readonly started?: (key: Key, expected?: UsageLedger.Expected) => Effect.Effect<void>
   /**
    * Runs in the execution fiber for every exit, including interruption, after the final
    * drain and before the execution settles (waiters resolve after it completes).
@@ -85,8 +93,9 @@ export const make = <Key, E, Reason = never>(options: {
       execution: Execution<E, Reason>,
       force: boolean,
       continued: boolean,
+      expected?: UsageLedger.Expected,
     ): Effect.Effect<void, E> =>
-      Effect.suspend(() => options.drain(key, force, execution.scope, continued)).pipe(
+      Effect.suspend(() => options.drain(key, force, execution.scope, continued, expected)).pipe(
         Effect.andThen(
           Effect.suspend(() => {
             if (execution.stopping || execution.pendingWake === undefined) return Effect.void
@@ -98,7 +107,7 @@ export const make = <Key, E, Reason = never>(options: {
         ),
       )
 
-    const start = (key: Key, force: boolean, scope: Promotable, continued = false) => {
+    const start = (key: Key, force: boolean, scope: Promotable, continued = false, expected?: UsageLedger.Expected) => {
       const execution: Execution<E, Reason> = {
         done: Deferred.makeUnsafe<void, E>(),
         scope,
@@ -110,8 +119,8 @@ export const make = <Key, E, Reason = never>(options: {
       // Drains start one tick after wake; callers observe progress through events or run.
       execution.owner = fork(
         Effect.yieldNow.pipe(
-          Effect.andThen(Effect.uninterruptible(options.started?.(key) ?? Effect.void)),
-          Effect.andThen(loop(key, execution, force, continued)),
+          Effect.andThen(Effect.uninterruptible(options.started?.(key, expected) ?? Effect.void)),
+          Effect.andThen(loop(key, execution, force, continued, expected)),
           Effect.onExit((exit) =>
             Effect.sync(() => {
               execution.owner = undefined
@@ -139,7 +148,7 @@ export const make = <Key, E, Reason = never>(options: {
       Effect.suspend(() => {
         const execution = executions.get(key)
         if (runOptions?.startIfIdle) {
-          if (!execution) start(key, true, "steer", runOptions.continued)
+          if (!execution) start(key, true, "steer", runOptions.continued, runOptions.expected)
           return Effect.void
         }
         if (execution !== undefined) {

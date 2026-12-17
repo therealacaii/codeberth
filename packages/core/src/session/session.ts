@@ -5,7 +5,6 @@ import type { Agent } from "@opencode/schema/agent"
 import type { Model } from "@opencode/schema/model"
 import type { Permission } from "@opencode/schema/permission"
 import { Event } from "@opencode/schema/event"
-import { SessionError } from "@opencode/schema/session-error"
 import { FSUtil } from "@opencode/util/fs-util"
 import { Bus } from "../bus.js"
 import { CodeModeAgents } from "../codemode/agents.js"
@@ -191,13 +190,20 @@ export const make = Effect.fn("Session.make")(function* () {
                 input.inheritFolder && session.parentID
                   ? yield* SessionFolder.read(database.db, session.parentID)
                   : input.folder
-              if (folder) yield* SessionFolder.stage(database.db, session, messageID, folder)
+              if (input.work || folder) {
+                const context = folder?.projectID === session.projectID ? folder : { projectID: session.projectID }
+                yield* SessionFolder.stage(database.db, session, messageID, {
+                  ...context,
+                  work: input.work ?? context.work,
+                })
+              }
               // Commit a staged revert only after preparation succeeds, before admitting new work.
               if (session.revert) yield* SessionRevert.commit(bus, session)
               return yield* admission.admit({
                 id: messageID,
                 sessionID: session.id,
                 item,
+                wake: input.resume !== false && (yield* execution.isActive(sessionID)),
               })
             }).pipe(
               instances.provide(session),
@@ -321,11 +327,11 @@ export const make = Effect.fn("Session.make")(function* () {
   ) {
     const session = yield* get(sessionID)
     yield* requireOpen(session)
-    if (session.outcome !== "failed" || session.time.archived || session.revert) return
+    if (session.outcome !== "failed" && session.outcome !== "interrupted") return
+    if (session.time.archived || session.revert) return
 
     const [failure] = yield* store.messages({ sessionID, type: "idle", limit: 1 }).pipe(Effect.orDie)
-    if (failure?.id !== failureID || failure.type !== "idle" || !SessionError.canResumeAfterFailure(failure.error))
-      return
+    if (failure?.id !== failureID || failure.type !== "idle" || failure.outcome !== session.outcome) return
 
     yield* execution.resume(sessionID, { continued: true, startIfIdle: true }).pipe(Effect.orDie)
   })

@@ -6,6 +6,8 @@ import { useFileComponent } from "@opencode/ui/context/file"
 import { useI18n } from "@opencode/ui/context/i18n"
 import { mediaKindFromPath } from "../../pierre/media"
 import { previewSelectedLines } from "../../pierre/selection-bridge"
+import { getViewerRoot } from "../../pierre/file-runtime"
+import { findDiffSide } from "../../pierre/diff-selection"
 import type { FileDiffInfo } from "@opencode/client/promise"
 import type { PresentationFileContent, PresentationFileDiff } from "../../file-presentation"
 import { children, createMemo, Show, type JSX } from "solid-js"
@@ -31,6 +33,8 @@ import "./session-review-v2.css"
 type ReviewDiff = (PresentationFileDiff & { file: string }) | FileDiffInfo
 
 export type SessionReviewFilePreviewV2Props = {
+  source?: { file: string; range: { start: number; end: number; preview?: string; side?: SelectedLineRange["side"] } }
+  sourceDone?: (found: boolean) => void
   file: string
   diff: ReviewDiff
   diffStyle: SessionReviewDiffStyle
@@ -178,6 +182,45 @@ export function SessionReviewFilePreviewV2(props: SessionReviewFilePreviewV2Prop
     onAcknowledge: () => props.onFocusedCommentChange?.(null),
   })
 
+  const source = createMemo(() => {
+    const request = props.source
+
+    if (!request || request.file !== props.file) return
+    const range = request.range
+
+    const sides = (["additions", "deletions"] as const).filter(
+      (side) =>
+        (!range.side || range.side === side) &&
+        range.preview &&
+        selectionPreview(view(), { ...range, side }) === range.preview,
+    )
+
+    return { file: request.file, id: `${range.start}:${range.end}`, range, sides }
+  })
+
+  const reveal = createReviewFocusDriver({
+    focusedComment: source,
+    isAvailable: () => !!source()?.sides.length,
+    root: () => scrollRef,
+    findComment: () => {
+      const target = source()
+      const root = getViewerRoot(scrollRef)
+
+      if (!target || !root) return
+      const line = target.range.start
+
+      return Array.from(root.querySelectorAll<HTMLElement>(`[data-line="${line}"], [data-alt-line="${line}"]`)).find(
+        (node) => target.sides.includes(findDiffSide(node)) && node.getClientRects().length,
+      )
+    },
+    scrollTo: (node) => {
+      node.scrollIntoView({ block: "center" })
+      node.animate([{ backgroundColor: "var(--v2-border-border-base)" }, { backgroundColor: "transparent" }], 1800)
+    },
+    onOpenComment: () => {},
+    onAcknowledge: (found) => props.sourceDone?.(found),
+  })
+
   const expandUnchanged = () => props.expandMode === "expand"
   const placeholder = children(() => props.placeholder)
 
@@ -194,7 +237,10 @@ export function SessionReviewFilePreviewV2(props: SessionReviewFilePreviewV2Prop
         deletionLines: view().fileDiff.deletionLines.length,
       })}
       hunkSeparators={view().fileDiff.isPartial ? "simple" : "line-info-basic"}
-      onRendered={focus.poke}
+      onRendered={() => {
+        focus.poke()
+        reveal.poke()
+      }}
       enableLineSelection={lineCommentsEnabled()}
       enableGutterUtility={lineCommentsEnabled()}
       onLineSelected={(range: SelectedLineRange | null) => {

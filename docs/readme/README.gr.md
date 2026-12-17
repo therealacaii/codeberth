@@ -12,7 +12,7 @@
 
 Αν εξαντληθεί το όριο, μπορεί να συνεχίσει ένα συμβατό μοντέλο. Ορίστε πότε θα αλλάξει, πόσο θα περιμένει και αν επιτρέπονται κάρτες επαναφοράς.
 
-**[Λήψη · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Εγκατάσταση και πρώτη εκκίνηση](#start)**
+**[Λήψη · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Εγκατάσταση και πρώτη εκκίνηση](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Ελληνικά · [Όλες οι γλώσσες](README.md)
 
@@ -53,7 +53,7 @@
 
 Επιλέξτε στρατηγική για εφαρμογή, έργο, φάκελο ή συνομιλία. Ο φάκελος δεν επιτρέπει αυτόματη επαναφορά. Το επόμενο αίτημα ξεκινά πάλι με το κύριο μοντέλο.
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

@@ -54,13 +54,14 @@ import { useDirectoryPicker } from "@/workspaces/selection/picker"
 import { SessionRouteKey, SessionStateKey, type ServerScope } from "@/runtime/server/scope"
 import { findSessionTab, tabKey, useTabs, type Tab } from "@/shell/tabs/tabs"
 import { openNotificationSession } from "@/shell/notifications/notification"
-import { playSoundById } from "@/shell/notifications/sound"
+import { playNotificationSound } from "@/shell/notifications/sound"
 import { showToast } from "@/shell/notifications/toast"
 import { useCurrentRoute, useLayout } from "@/shell/state/layout"
 import { sessionPaneTab, sessionTabPane, type SessionPane } from "@/shell/state/session-tabs"
 import { terminalFontFamily, useSettings } from "@/settings/model"
 import { useSettingsSurface } from "@/settings/surface"
 import { fitsSidePane } from "@/session/session-panel-width"
+import { useAccounts } from "@/repositories/accounts"
 import { formatKeybindParts, useCommand } from "@/shell/commands/command"
 import { createMediaQuery } from "@solid-primitives/media"
 import { useIsRouting, useLocation } from "@solidjs/router"
@@ -115,6 +116,7 @@ type Attached = {
   /** Records a session-scoped store so layout pruning drops it with the session. */
   scoped: (name: string) => void
   layout: Omit<Layout, "narrow" | "settings" | "project" | "draft" | "command" | "stored" | "side" | "open"> & {
+    repositoryAccount?(server: string, session: string, name: string): Promise<string | undefined>
     open(key: string, session: SessionRef, options?: BuiltinOpenOptions): void
     stored(plugin: string, session: SessionRef): readonly string[]
     /** `width` and `resize` take the panel's host key, `${plugin}:${panel id}`. */
@@ -252,7 +254,11 @@ export function createHostApis() {
 
         // Persistence owns effects and resources; code after an await in setup has no owner.
         return runWithOwner(getOwner() ?? owner, () => {
-          if (!scope || scope === "global") return open(globalStoreTarget(plugin, key, options.from, builtin))
+          if (!scope || scope === "global")
+            return open({
+              ...globalStoreTarget(plugin, key, options.from, builtin),
+              sync: builtin && options.builtinShared ? "committed" : undefined,
+            })
 
           const scoped = (connected: Attached | undefined) =>
             connected && open(target(plugin, key, scope, options.from, builtin, connected))
@@ -334,6 +340,7 @@ export function createHostApis() {
             reveal: (path) => platform.revealPath?.(path) ?? Promise.resolve(false),
             installed: (app) => platform.checkAppExists?.(app) ?? Promise.resolve(false),
             forceFocus: (enabled) => platform.setForceFocus?.(enabled) ?? Promise.resolve(),
+            fileMenu: platform.fileMenu && ((path, read) => platform.fileMenu!({ kind: "file", path, read })),
             dragOut: (event, path) => startDragOut(platform, event, path),
             async pick(options) {
               if (options?.directory) {
@@ -468,6 +475,7 @@ export function createHostApis() {
     }),
     // Before the interface mounts, reads return what an empty layout holds and writes wait for it.
     layout: (plugin) => ({
+      repositoryAccount: async (server, session, name) => current()?.layout.repositoryAccount?.(server, session, name),
       narrow,
       fitsSide: () => {
         const row =
@@ -531,6 +539,7 @@ export { PluginAttachmentProvider, usePluginAttachment } from "./attachment"
 /** Builds the session and layout attachment before readiness; its `attach` connects HostApis as the routes render. */
 export function createPluginAttachment(apis: HostApis) {
   const global = useGlobal()
+  const accounts = useAccounts(true)
   const tabs = useTabs()
   const layout = useLayout()
   const route = useCurrentRoute()
@@ -740,7 +749,7 @@ export function createPluginAttachment(apis: HostApis) {
   const shellTab = (session: SessionRef) =>
     findSessionTab(tabs.store, ServerConnection.Key.make(session.server.id), session.id)
 
-  // Browser tabs belong to their session, even when review and file panes share an open state.
+  // Browser and side chat tabs belong to their session even when file panes share an open state.
   createComputed(() => {
     const local = new Set<string>()
 
@@ -750,7 +759,7 @@ export function createPluginAttachment(apis: HostApis) {
       if (!key) continue
       const panel = layout.panel.state(key)
 
-      if (sessionPaneTab(panel, "side")?.startsWith("browser:") || sessionPaneTab(panel, "split")?.startsWith("browser:"))
+      if ([sessionPaneTab(panel, "side"), sessionPaneTab(panel, "split")].some((id) => id?.startsWith("browser:") || id?.startsWith("btw:")))
         local.add(session.tab)
     }
 
@@ -1161,10 +1170,11 @@ export function createPluginAttachment(apis: HostApis) {
   // keyed notification once across windows, and only while none of them has focus.
   const notify = async (plugin: string, options: NotifyOptions): Promise<NotifyResult> => {
     const error = options.variant === "error"
+    const subscription = options.variant === "subscription"
 
     const allowed = untrack(() => ({
-      notification: error ? settings.notifications.errors() : settings.notifications.agent(),
-      sound: options.sound !== false && (error ? settings.sounds.errorsEnabled() : settings.sounds.agentEnabled()),
+      notification: subscription || (error ? settings.notifications.errors() : settings.notifications.agent()),
+      sound: !subscription && options.sound !== false && (error ? settings.sounds.errorsEnabled() : settings.sounds.agentEnabled()),
       id: error ? settings.sounds.errors() : settings.sounds.agent(),
     }))
 
@@ -1189,7 +1199,7 @@ export function createPluginAttachment(apis: HostApis) {
         global.notifications.sound(key, () => {
           result.sound = true
 
-          return playSoundById(allowed.id)
+          return playNotificationSound(allowed.id)
         }),
       allowed.notification &&
         global.notifications.system(key, () => {
@@ -1198,7 +1208,10 @@ export function createPluginAttachment(apis: HostApis) {
           return platform.notify(
             options.title,
             options.message,
-            session && (() => openSession(session, { focus: true })),
+            () => {
+              if (session) openNotificationSession(tabs, ServerConnection.Key.make(session.server), session.id)
+              options.onActivate?.()
+            },
           )
         }),
     ])
@@ -1234,6 +1247,13 @@ export function createPluginAttachment(apis: HostApis) {
     // SAFETY: a plugin names a page it contributed through `SettingsPage`, which settings lists as a plugin tab.
     settings: (page) => surface.open(page as Parameters<typeof surface.open>[0]),
     layout: {
+      async repositoryAccount(server, session, name) {
+        const info = global.serverCtx(ServerConnection.Key.make(server))?.data.session.get(session)
+
+        if (!info || !global.repositories.active(`${server}\0${info.projectID}`)) return
+
+        return accounts.resolve(name)
+      },
       ready: layout.ready,
       open,
       close,

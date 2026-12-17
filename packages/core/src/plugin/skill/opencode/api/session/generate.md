@@ -6,6 +6,7 @@ Generate transient text from the current session context without mutating sessio
 
 Body:
 - `prompt: string`
+- `experimental?: { folder: { projectID: string; instructions?: string; goal?: string; memory?: string; materials?: string; profile?: "economy" | "balanced" | "continuous" | "manual" | "custom" } }`
 
 Returns: `SessionGenerateResponse`
 

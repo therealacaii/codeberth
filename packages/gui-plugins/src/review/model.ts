@@ -10,6 +10,7 @@ import { createMemo, createSignal, on, onCleanup, untrack, type Accessor } from 
 import {
   createKeyed,
   type LineRange,
+  type Link,
   type MountedSession,
   type SessionScreen,
   type SetupContext,
@@ -82,7 +83,7 @@ import type { ReviewDetailStage, ReviewDetailTarget } from "./detail-machine"
 
 export type ChangeMode = "git" | "branch" | "turn"
 
-type FileSelection = { startLine: number; endLine: number; startChar: number; endChar: number }
+type FileSelection = { startLine: number; endLine: number; startChar: number; endChar: number; side?: LineRange["side"] }
 
 export type Demand = { tree: number; files: number; panel: number; details: number }
 
@@ -96,6 +97,7 @@ type RenderGate = { frame?: number; timer?: ReturnType<typeof setTimeout> }
 type DiffRequest = { controller?: AbortController; timer?: ReturnType<typeof setTimeout> }
 
 const selectionFromLines = (range: LineRange): FileSelection => ({
+  side: range.endSide ?? range.side ?? "additions",
   startLine: Math.min(range.start, range.end),
   endLine: Math.max(range.start, range.end),
   startChar: 0,
@@ -908,7 +910,10 @@ export function createReviewModel(input: {
     return true
   }
 
-  const focusFile = (path: string) => {
+  const [source, setSource] = createSignal<{ file: string; range: NonNullable<Link["review"]> }>()
+
+  const focusFile = (path: string, range?: Link["review"]) => {
+    setSource(range && { file: path, range })
     open()
     openPath(path)
     update((draft) => {
@@ -1044,6 +1049,12 @@ export function createReviewModel(input: {
     renderable,
     kinds,
     focusFile,
+    source,
+    sourceDone: (found: boolean) => {
+      setSource(undefined)
+
+      if (!found) ctx.toast.show({ title: ctx.t("session.source.unavailable"), description: ctx.t("session.source.unavailableDetail") })
+    },
     hasChanges,
     initializeGit,
     initializingGit: () => isInitializingGit(initGitState(), view().key),

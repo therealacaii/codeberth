@@ -22,6 +22,7 @@ describe("ConfigSessionSearchPlugin.Plugin", () => {
     const build = Layer.succeed(
       SessionSearchBuild.Service,
       SessionSearchBuild.Service.of({
+        ready: Effect.void,
         start: Effect.sync(() => starts.count++),
         run: Effect.void,
       }),
@@ -49,6 +50,7 @@ describe("ConfigSessionSearchPlugin.Plugin", () => {
     const build = Layer.succeed(
       SessionSearchBuild.Service,
       SessionSearchBuild.Service.of({
+        ready: Effect.void,
         start: Effect.sync(() => starts.count++),
         run: Effect.void,
       }),

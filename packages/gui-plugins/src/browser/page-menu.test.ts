@@ -70,7 +70,7 @@ const options = {
   spellcheck: true,
   dictionaries: ["en-US"],
   languages: ["en-US"],
-  t: (key: string) => key.slice(5),
+  t: (key: string) => key.replace(/^menu\./, ""),
   run() {},
   extensions: [{ label: "Extension" }],
 }
@@ -87,7 +87,9 @@ test.each([
 test.each([
   { name: "plain", params: {}, items: [] },
   { name: "selection", params: { selectionText: "word" }, items: ["copy"] },
-  { name: "link", params: { linkURL: "https://example.test/link" }, items: ["openLink", "external", "copyLink"] },
+  { name: "link", params: { linkURL: "https://example.test/link" }, items: ["openLink", "external", "copyLink", "session.fileMenu.saveAs"] },
+  { name: "audio", params: { mediaType: "audio", srcURL: "https://example.test/file.mp3" }, items: ["session.fileMenu.saveAs"] },
+  { name: "untrusted file link", params: { linkURL: "file:///private.txt" }, items: [] },
   {
     name: "preview image",
     params: { pageURL: preview, mediaType: "image", hasImageContents: true, srcURL: "oc-preview://binding/work/img" },

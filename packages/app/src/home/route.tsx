@@ -2,8 +2,8 @@ import { ScrollView } from "@opencode/ui/scroll-view"
 import { createMediaQuery } from "@solid-primitives/media"
 import { makeEventListener } from "@solid-primitives/event-listener"
 import { useDialog } from "@opencode/ui/context/dialog"
-import { useNavigate } from "@solidjs/router"
-import { createMemo, onMount, Show } from "solid-js"
+import { useLocation, useNavigate } from "@solidjs/router"
+import { createMemo, lazy, onMount, Show } from "solid-js"
 import { useLayout } from "@/shell/state/layout"
 import { useSettings } from "@/settings/model"
 import { useTabs } from "@/shell/tabs/tabs"
@@ -11,6 +11,8 @@ import { useProjectNavigation } from "@/shell/project-navigation"
 import { createProviderTip, ProviderTip } from "@/providers/connect/tip"
 import { ServerProvider } from "@/runtime/server/current"
 import { useServers } from "@/runtime/server/registry"
+import { useGlobal } from "@/runtime/server/runtime"
+import { Repositories } from "@/repositories/lazy"
 import { ProjectLanding } from "./projects/landing"
 import { createHomeController } from "./model"
 import { createHomeProjectsController } from "./projects/controller"
@@ -21,15 +23,23 @@ import { createHomeSessionSearchController } from "./sessions/search"
 import { createHomeSessionsController } from "./sessions/controller"
 import { HomeSessions } from "./sessions/region"
 
+const SessionLibrary = lazy(() => import("./sessions/library"))
+
 export function Home() {
+  const repositories = useGlobal().repositories
+  const location = useLocation()
   const settings = useSettings()
 
   const projectNavigation = useProjectNavigation()
 
   return (
     <Show when={settings.ready()}>
-      <Show when={projectNavigation()} fallback={<HomeOverview />}>
-        <ProjectLanding />
+      <Show when={!location.query.repositories || !repositories.state.enabled} fallback={<Repositories />}>
+        <Show when={!location.query.library} fallback={<SessionLibrary />}>
+          <Show when={projectNavigation()} fallback={<HomeOverview />}>
+            <ProjectLanding />
+          </Show>
+        </Show>
       </Show>
     </Show>
   )

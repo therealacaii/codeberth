@@ -66,6 +66,31 @@ export const FilesOpenPath = Rpc.make("FilesOpenPath", {
   success: Schema.NullOr(Schema.String),
 })
 
+export const LocalServerPorts = Rpc.make("LocalServerPorts", {
+  payload: { pid: Schema.Int },
+  success: Schema.Array(Schema.Struct({ host: Schema.String, port: Schema.Int })),
+})
+
+export const FilesMenu = Rpc.make("FilesMenu", {
+  payload: {
+    kind: Schema.Literals(["file", "link", "attachment", "image"]),
+    path: Schema.String,
+    selection: OptionalString,
+    readable: Schema.Boolean,
+  },
+  success: Schema.Literals(["closed", "save", "copy", "failed"]),
+})
+
+export const FilesExport = Rpc.make("FilesExport", {
+  payload: { name: Schema.String, bytes: Transferable.Uint8Array, copy: Schema.Boolean },
+  success: Schema.Boolean,
+})
+
+export const FilesOpenDirectory = Rpc.make("FilesOpenDirectory", {
+  payload: { path: Schema.String },
+  success: Schema.Boolean,
+})
+
 export const FilesRevealPath = Rpc.make("FilesRevealPath", {
   payload: { path: Schema.String },
   success: Schema.Boolean,
@@ -113,7 +138,11 @@ export const FileRpcs = RpcGroup.make(
   FilesOpenExternal,
   FilesOpenBrowser,
   FilesOpenPath,
+  FilesOpenDirectory,
   FilesRevealPath,
+  LocalServerPorts,
+  FilesMenu,
+  FilesExport,
   FilesActions,
   FilesSaveCopy,
   FilesStartDrag,

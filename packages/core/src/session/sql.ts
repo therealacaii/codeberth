@@ -71,6 +71,8 @@ export const SessionTable = sqliteTable(
     time_archived: integer(),
     /** The execution claim timestamp (historical column name; see SessionStore.claim). */
     time_suspended: integer(),
+    /** A quota-bound execution cannot be replayed without its process-local consent and route. */
+    quota_hold: integer({ mode: "boolean" }),
     resume_attempts: integer().notNull().default(0),
   },
   (table) => [

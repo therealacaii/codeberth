@@ -730,6 +730,17 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
 
   command.register("composer-editor", () => [
     {
+      id: "prompt.queueFirst",
+      title: language.t("session.queue.first"),
+      category: language.t("settings.shortcuts.group.prompt"),
+      keybind: "alt+shift+enter",
+      editable: true,
+      target: editorElement,
+      disabled: !adapter.working() || mode() !== "normal" || !!options?.queue?.editing(),
+      when: (event) => !event.repeat && !event.isComposing && event.keyCode !== 229,
+      onSelect: () => controller.submit({ first: true }),
+    },
+    {
       id: "file.attach",
       title: language.t("prompt.action.attachFile"),
       category: language.t("command.category.file"),

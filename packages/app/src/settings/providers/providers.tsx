@@ -20,6 +20,8 @@ import { SettingsList } from "@/settings/list"
 import { activeProviderAccount, providerAccounts, type ProviderAccount } from "./accounts"
 import { AccountNameInput } from "./account-name"
 import { SettingsGoUsage } from "./go-usage"
+import { createNativeUsage } from "@/usage/native"
+import type { LocationRef } from "@opencode/client/promise"
 import { DialogCodexReset } from "./reset"
 import { useProviderAccountActions } from "./account-actions"
 import {
@@ -50,6 +52,7 @@ const PROVIDER_NOTES = [
 
 export const SettingsProviders: Component<{
   directory: string | undefined
+  usageLocation?: LocationRef
   onSelectProvider?: (providerID: string) => void
   headerAction?: JSX.Element
 }> = (props) => {
@@ -61,6 +64,31 @@ export const SettingsProviders: Component<{
   const integrations = useIntegrations(() => props.directory)
   const providerConnect = useProviderConnectController()
   const accountActions = useProviderAccountActions(() => props.directory)
+  const native = createNativeUsage(() => props.usageLocation ?? (props.directory ? { directory: props.directory } : undefined))
+
+  function summary(provider: ProviderItem, account?: ProviderAccount) {
+    const entry = integration(provider)
+
+    if (account && !entry) return
+
+    const info = native(provider.id, undefined, account && entry ? { integration: entry, id: account.id } : undefined)
+
+    if (!info) return
+
+    const text = [info.label, info.resets && language.t("usage.footer.resets", { time: info.resets })]
+      .filter(Boolean)
+      .join(" · ")
+
+    return (
+      <span
+        data-native-usage={info.name}
+        title={text}
+        class="min-w-0 max-w-40 truncate text-12-regular text-v2-text-text-muted"
+      >
+        {text}
+      </span>
+    )
+  }
 
   const [pageState, setPageState] = createSignal(createSettingsProvidersState<ProviderItem>())
   const accountView = createMemo(() => providerAccountView(pageState()))
@@ -183,7 +211,20 @@ export const SettingsProviders: Component<{
   const connect = (provider?: string) => dispatch({ type: "dialog.opened", provider, catalog: untrack(available) })
 
   const liveAvailable = createMemo(() => {
-    const connected = providers.connected()
+    const connected = [...providers.connected()]
+    // The CLI contributes a removable connection without a provider in the model catalog.
+    const external = integrations.list().find((item) => item.id === "google-antigravity" && item.connections.length)
+
+    if (external && !connected.some((item) => item.id === external.id))
+      connected.push({
+        id: external.id,
+        integrationID: external.id,
+        name: external.name,
+        source: "custom",
+        env: [],
+        options: {},
+        models: {},
+      })
 
     const consoleConnected = integrations
       .list()
@@ -289,7 +330,8 @@ export const SettingsProviders: Component<{
     return currentSource !== "env" && currentSource !== "config"
   }
 
-  const canManageAccounts = (item: ProviderItem) => providerAccounts(integration(item)).length > 0
+  const canManageAccounts = (item: ProviderItem) =>
+    item.id !== "google-antigravity" && providerAccounts(integration(item)).length > 0
 
   const note = (id: string) => PROVIDER_NOTES.find((item) => item.match(id))?.key
 
@@ -427,6 +469,7 @@ export const SettingsProviders: Component<{
                     {(account) => (
                       <Menu.RadioItem value={account.id} closeOnSelect disabled={accountView().busy}>
                         <span class="settings-provider-account-label">{account.label}</span>
+                        {summary(menuProps.provider, account)}
                       </Menu.RadioItem>
                     )}
                   </For>
@@ -517,6 +560,7 @@ export const SettingsProviders: Component<{
                       <div class="settings-provider-main">
                         <span class="settings-provider-name truncate">{item.name}</span>
                         <Badge>{type(item)}</Badge>
+                        <Show when={item.id !== "opencode-go"}>{summary(item)}</Show>
                       </div>
                     </div>
                     <Show when={item.id === "opencode-go"}>

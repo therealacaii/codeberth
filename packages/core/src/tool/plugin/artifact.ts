@@ -187,6 +187,7 @@ export const Plugin = {
 
     // Publishing past this server needs an explicit allow: a blanket `"permission": "allow"` doesn't grant it.
     const publish = (context: FileAccess.Invocation, title: string) => ({
+      messageID: context.messageID,
       authorize: (target: Artifact.Target) =>
         permission.assert({
           action: "artifact_publish",

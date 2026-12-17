@@ -32,12 +32,14 @@ import { Tool } from "../tool.js"
 import { modelTools } from "../tool/model-policy.js"
 import { Quota } from "../quota.js"
 import type { UsageLimits } from "@opencode/schema/usage-limits"
+import type { PromptInput } from "@opencode/schema/prompt-input"
 import { Strategies } from "../quota/strategies.js"
 import { WebSearch } from "../websearch.js"
 import { SessionCwd } from "./cwd.js"
 import { SessionCwdInstructions } from "./cwd-instructions.js"
 import { AgentNotFoundError } from "./error.js"
 import { SessionHistory } from "./history.js"
+import { SessionFolder } from "./folder.js"
 import { InstructionEntry } from "./instruction-entry.js"
 import { SessionMessage } from "./message.js"
 import { SessionModelRequest } from "./model-request.js"
@@ -47,6 +49,7 @@ import { SessionStore } from "./store.js"
 import { ThinkingSignature } from "./thinking-signature.js"
 
 export interface Selection {
+  readonly work?: PromptInput.Work
   readonly session: SessionSchema.Info
   readonly agent: Agent.Selection & { readonly info: Agent.Info }
   readonly instructions: Instructions.List
@@ -210,7 +213,9 @@ const layer = Layer.effect(
       if (!Strategies.enabled(switches, "status")) available.hidden.add("quota_status")
       if (!Strategies.enabled(switches, "alternatives")) available.hidden.add("quota_alternatives")
       if (!Strategies.enabled(switches, "toolReset")) available.hidden.add("quota_reset")
+      const work = (yield* SessionFolder.read(db, sessionID))?.work
       const tools = yield* registry.snapshot(policy, {
+        work,
         mode,
         services,
         // `opencode://` reaches this server's own API, which a confined workspace environment must not.
@@ -228,16 +233,17 @@ const layer = Layer.effect(
           builtins: builtins.load({ cwd: cwd && SessionCwd.describe(cwd, environment.id) }),
           cwd: cwdInstructions.load(cwd, session.id),
           discovery: discovery.load(),
-          skills: skillInstructions.load(policy),
+          skills: skillInstructions.load(policy, yield* flags.enabled("compact_skills")),
           references: referenceInstructions.load(),
           mcp: mcpInstructions.load(tools),
           machines: machineInstructions.load(),
-          entries: entries.load(sessionID),
+          entries: entries.load(sessionID, yield* flags.enabled("compact_instructions")),
         },
         { concurrency: "unbounded" },
       )
       return {
         session,
+        work,
         agent: { ...agent, info: agent.info },
         // Ordered from most to least shared across sessions so the baseline stays a reusable
         // prompt-cache prefix: user-level catalog and guidance, then project instructions, then

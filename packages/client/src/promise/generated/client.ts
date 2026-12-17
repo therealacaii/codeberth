@@ -87,6 +87,8 @@ import type {
   SessionViewOutput,
   ExperimentalSessionStatsInput,
   ExperimentalSessionStatsOutput,
+  ExperimentalSessionSearchMessagesInput,
+  ExperimentalSessionSearchMessagesOutput,
   ExperimentalSessionImportInput,
   ExperimentalSessionImportOutput,
   ExperimentalSessionExportInput,
@@ -397,6 +399,26 @@ import type {
   WebsearchProvidersOutput,
   WebsearchQueryInput,
   WebsearchQueryOutput,
+  ExperimentalUsageMigrationInput,
+  ExperimentalUsageMigrationOutput,
+  ExperimentalUsageRecoveryInput,
+  ExperimentalUsageRecoveryOutput,
+  ExperimentalUsagePrivacyInput,
+  ExperimentalUsagePrivacyOutput,
+  ExperimentalUsageBudgetInput,
+  ExperimentalUsageBudgetOutput,
+  ExperimentalUsagePriceInput,
+  ExperimentalUsagePriceOutput,
+  ExperimentalUsageRouteInput,
+  ExperimentalUsageRouteOutput,
+  ExperimentalUsageSnapshotInput,
+  ExperimentalUsageSnapshotOutput,
+  ExperimentalUsageAnalysisInput,
+  ExperimentalUsageAnalysisOutput,
+  ExperimentalUsageRefreshInput,
+  ExperimentalUsageRefreshOutput,
+  ExperimentalUsageManualLimitInput,
+  ExperimentalUsageManualLimitOutput,
   ExperimentalUsageGlmInventoryInput,
   ExperimentalUsageGlmInventoryOutput,
   ExperimentalUsageStrategiesInput,
@@ -516,7 +538,10 @@ export function make(options: ClientOptions) {
         try {
           await response.body?.cancel()
         } catch {}
-        throw new ClientError("UnsupportedContentType", { detail: response.headers.get("content-type") })
+        throw new ClientError("UnsupportedContentType", {
+          cause: { status: response.status },
+          detail: response.headers.get("content-type"),
+        })
       }
       if (response.body === null) throw new ClientError("MalformedResponse")
       const reader = response.body.getReader()
@@ -1167,6 +1192,24 @@ export function make(options: ClientOptions) {
             },
             requestOptions,
           ).then((value) => value.data),
+        searchMessages: (input: ExperimentalSessionSearchMessagesInput, requestOptions?: RequestOptions) =>
+          request<{ readonly data: ExperimentalSessionSearchMessagesOutput }>(
+            {
+              method: "POST",
+              path: `/api/experimental/session/search-messages`,
+              body: {
+                query: input["query"],
+                includeArchived: input["includeArchived"],
+                archivedOnly: input["archivedOnly"],
+                projectID: input["projectID"],
+                sessionIDs: input["sessionIDs"],
+              },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ).then((value) => value.data),
         import: (input: ExperimentalSessionImportInput, requestOptions?: RequestOptions) =>
           request<{ readonly data: ExperimentalSessionImportOutput }>(
             {
@@ -1231,7 +1274,7 @@ export function make(options: ClientOptions) {
             {
               method: "GET",
               path: `/api/experimental/session/${encodeURIComponent(input.sessionID)}/context/usage`,
-              query: { topItems: input["topItems"], includeText: input["includeText"] },
+              query: { topItems: input["topItems"], aggregate: input["aggregate"], includeText: input["includeText"] },
               successStatus: 200,
               declaredStatuses: [400, 401, 404, 500],
               empty: false,
@@ -2400,6 +2443,161 @@ export function make(options: ClientOptions) {
         },
       },
       usage: {
+        migration: (input?: ExperimentalUsageMigrationInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsageMigrationOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/usage/migration`,
+              query: { location: input?.["location"] },
+              body: { revision: input?.["revision"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        recovery: (input: ExperimentalUsageRecoveryInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsageRecoveryOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/usage/recovery`,
+              query: { location: input["location"] },
+              body: { change: input["change"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        privacy: (input: ExperimentalUsagePrivacyInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsagePrivacyOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/usage/privacy`,
+              query: { location: input["location"] },
+              body: { change: input["change"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        budget: (input: ExperimentalUsageBudgetInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsageBudgetOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/usage/budget`,
+              query: { location: input["location"] },
+              body: {
+                scope: input["scope"],
+                connectionID: input["connectionID"],
+                period: input["period"],
+                change: input["change"],
+              },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        price: (input: ExperimentalUsagePriceInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsagePriceOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/usage/price`,
+              query: { location: input["location"] },
+              body: { price: input["price"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        route: (input: ExperimentalUsageRouteInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsageRouteOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/usage/route`,
+              query: { location: input["location"] },
+              body: { route: input["route"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        snapshot: (input?: ExperimentalUsageSnapshotInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsageSnapshotOutput>(
+            {
+              method: "GET",
+              path: `/api/experimental/usage/snapshot`,
+              query: { location: input?.["location"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        analysis: (input: ExperimentalUsageAnalysisInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsageAnalysisOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/usage/analysis`,
+              query: { location: input["location"] },
+              body: {
+                boundaries: input["boundaries"],
+                group: input["group"],
+                tree: input["tree"],
+                top: input["top"],
+                sort: input["sort"],
+                ascending: input["ascending"],
+                provider: input["provider"],
+                model: input["model"],
+                connection: input["connection"],
+                project: input["project"],
+                session: input["session"],
+                agent: input["agent"],
+                generation: input["generation"],
+                summary: input["summary"],
+                offset: input["offset"],
+              },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        refresh: (input: ExperimentalUsageRefreshInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsageRefreshOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/usage/refresh`,
+              query: { location: input["location"] },
+              body: { connectionID: input["connectionID"], manual: input["manual"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        manualLimit: (input: ExperimentalUsageManualLimitInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalUsageManualLimitOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/usage/manualLimit`,
+              query: { location: input["location"] },
+              body: {
+                connectionID: input["connectionID"],
+                rpm: input["rpm"],
+                kind: input["kind"],
+                limit: input["limit"],
+              },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
         glmInventory: (input: ExperimentalUsageGlmInventoryInput, requestOptions?: RequestOptions) =>
           request<ExperimentalUsageGlmInventoryOutput>(
             {
@@ -3571,7 +3769,10 @@ async function json(response: Response): Promise<unknown> {
     try {
       await response.body?.cancel()
     } catch {}
-    throw new ClientError("UnsupportedContentType", { detail: response.headers.get("content-type") })
+    throw new ClientError("UnsupportedContentType", {
+      cause: { status: response.status },
+      detail: response.headers.get("content-type"),
+    })
   }
   let text: string
   try {

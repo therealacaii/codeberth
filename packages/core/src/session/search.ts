@@ -1,6 +1,6 @@
 export * as SessionSearch from "./search.js"
 
-import { and, asc, desc, eq, gt, inArray, isNull, lt, sql, type SQL } from "drizzle-orm"
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, sql, type SQL } from "drizzle-orm"
 import { Context, DateTime, Effect, Layer, Schema } from "effect"
 import { makeGlobalNode } from "@opencode/util/effect/app-node"
 import { optional } from "@opencode/schema/schema"
@@ -80,6 +80,7 @@ export type Match = typeof Match.Type
 
 export const SearchResult = Schema.Struct({
   ...SessionSummary.fields,
+  archived: Schema.Number.pipe(optional),
   matches: Schema.Array(Match),
 })
 export type SearchResult = typeof SearchResult.Type
@@ -119,6 +120,10 @@ export const ReadOutput = Schema.Struct({
 export type ReadOutput = typeof ReadOutput.Type
 
 export interface SearchInput {
+  readonly messagesOnly?: boolean
+  readonly archivedOnly?: boolean
+  readonly sessionIDs?: readonly Session.ID[]
+  readonly includeArchived?: boolean
   readonly query?: string
   /** Only sessions in this project. Ignored when `sessionID` is set. */
   readonly projectID?: Project.ID
@@ -204,14 +209,19 @@ const searchSessions = Effect.fnUntraced(function* (
   const fallback = plainOrQuery(folded)
   if (!fallback) return { results: [] }
 
-  const limit = clamp(input.limit ?? 5, 1, 20)
-  const hitLimit = Math.min(400, Math.max(100, limit * 20))
+  const limit = input.messagesOnly ? 100 : clamp(input.limit ?? 5, 1, 20)
+  const hitLimit = input.messagesOnly ? 100 : Math.min(400, Math.max(100, limit * 20))
   const filters = sessionConditions({
     sessionID: input.sessionID,
     projectID: input.sessionID ? undefined : input.projectID,
     directory: input.directory,
     subagents: input.sessionID ? true : (input.subagents ?? true),
   })
+  if (input.archivedOnly) filters.push(isNotNull(SessionTable.time_archived))
+  else if (input.includeArchived === false) filters.push(isNull(SessionTable.time_archived))
+  if (input.sessionIDs)
+    filters.push(sql`${SessionTable.id} IN (SELECT value FROM json_each(${JSON.stringify(input.sessionIDs)}))`)
+  if (input.messagesOnly) filters.push(sql`d.source_id <> d.session_id`)
   const runMatch = (expression: string) =>
     db.all<{ source_id: string; session_id: string; score: number }>(sql`
       SELECT d.source_id AS source_id, d.session_id AS session_id,
@@ -245,7 +255,8 @@ const searchSessions = Effect.fnUntraced(function* (
     const sessionID = Session.ID.make(hit.session_id)
     const list = grouped.get(sessionID)
     if (list) {
-      if (list.length < MAX_MATCHES_PER_SESSION && !list.includes(hit.source_id)) list.push(hit.source_id)
+      if ((input.messagesOnly || list.length < MAX_MATCHES_PER_SESSION) && !list.includes(hit.source_id))
+        list.push(hit.source_id)
       continue
     }
     if (grouped.size >= limit) continue
@@ -305,7 +316,11 @@ const searchSessions = Effect.fnUntraced(function* (
     }
     if (matches.length === 0) continue
     const summary = toSummary(session)
-    results.push({ ...summary, matches })
+    results.push({
+      ...summary,
+      ...(input.messagesOnly && session.time_archived !== null && { archived: session.time_archived }),
+      matches,
+    })
   }
 
   return { results }

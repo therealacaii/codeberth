@@ -1,6 +1,6 @@
-import { createEffect, createMemo, createSignal, For, Match, on, onCleanup, Show, Switch, untrack } from "solid-js"
+import { createEffect, createMemo, createSignal, type JSX, Match, on, onCleanup, Show, Switch, untrack } from "solid-js"
 import { Portal } from "solid-js/web"
-import { useLocation } from "@solidjs/router"
+import { useLocation, useNavigate } from "@solidjs/router"
 import { uuid } from "@opencode/util/uuid"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { IconButton } from "@opencode/ui/icon-button"
@@ -14,12 +14,14 @@ import { usePlatform } from "@/runtime/platform/platform"
 import { useCommand } from "@/shell/commands/command"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useSettings } from "@/settings/model"
+import { ActionRail, SortableRail } from "./action-rail"
+import { navigationKey } from "../navigation/model"
 import { useProjectNavigation } from "@/shell/project-navigation"
 import { useProjectBrowser } from "@/home/projects/browse"
 import { useProjectStart } from "@/home/projects/start"
 import { WindowsAppMenu } from "./windows-menu"
 import { createTitlebarHistory } from "./history"
-import { TitlebarTabStrip } from "@/shell/titlebar/tab-strip"
+import { createNumberNavigation, ProjectNumbers, TitlebarTabStrip } from "@/shell/titlebar/tab-strip"
 import { createPinnedLeading, PinMenuItems, PinnedArea, PinsProvider, usePins } from "@/shell/titlebar/pinned-area"
 import { macTrafficLightsTopClearance, macVerticalTrafficLights, SidebarToggle } from "@/shell/sidebar-toggle"
 import { SidebarInbox } from "@/shell/titlebar/inbox"
@@ -40,6 +42,7 @@ import { readSessionTabsRemovedDetail, SESSION_TABS_REMOVED_EVENT } from "@/shel
 import { useGlobal } from "@/runtime/server/runtime"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { tabKey, useTabs, type Tab } from "@/shell/tabs/tabs"
+import { useSessionSplit } from "@/shell/routes/session-split"
 import type { ComposerState } from "@/composer/persistence"
 import "./titlebar.css"
 import { MobileDrawer, MobileDrawerContent, MobileDrawerLabel, MobileDrawerTrigger } from "@/shell/mobile-drawer"
@@ -91,10 +94,20 @@ const macTrafficLightsBaseWidth = 74
 // titlebar row stays 16px clear of it, as ChatGPT's phone header does. Without one, 8px matches the content gap below.
 const mobileTopClearance = "max(8px, min(16px, env(safe-area-inset-top, 0px) * 1000))"
 
-export function Titlebar(props: {
+type TitlebarProps = {
   verticalTabs?: { mount?: HTMLElement }
-  projectRail?: { actions?: HTMLElement; projects?: HTMLElement }
-}) {
+  projectRail?: { actions?: HTMLElement; projects?: HTMLElement; toggle: () => JSX.Element }
+}
+
+export function Titlebar(props: TitlebarProps) {
+  return (
+    <ProjectNumbers.Provider value={() => !!props.projectRail?.projects}>
+      <TitlebarContent {...props} />
+    </ProjectNumbers.Provider>
+  )
+}
+
+function TitlebarContent(props: TitlebarProps) {
   const platform = usePlatform()
   const command = useCommand()
   const language = useLanguage()
@@ -103,6 +116,7 @@ export function Titlebar(props: {
   const openSettings = useSettingsDialog()
   const dialog = useDialog()
   const location = useLocation()
+  const navigate = useNavigate()
   const desktop = useDesktopLayout()
   const mobile = () => !desktop()
   const bottom = createMemo(() => mobile() && settings.general.mobileTitlebarPosition() === "bottom")
@@ -244,9 +258,63 @@ export function Titlebar(props: {
 
             const browseProjects = useProjectBrowser()
 
+            const orderedProjects = (sessions?: readonly { server: string; projectID?: string }[]) => {
+              const pins = global.projectOrder.pins()
+              const positions = global.projectOrder.positions()
+
+              const active = new Set(
+                sessions?.flatMap((session) =>
+                  session.projectID ? [navigationKey(session.server, session.projectID)] : [],
+                ),
+              )
+
+              for (const folder of global.folders.store.folders) active.add(folder.project)
+
+              const items = servers.visible.flatMap((connection) => {
+                const server = ServerConnection.key(connection)
+                const projects = global.serverCtx(server)?.projects
+
+                if (!projects) return []
+                const closed = new Set(projects.closed())
+
+                return (sessions ? projects.list() : projects.used())
+                  .filter((project) => {
+                    if (!project.id || closed.has(project.id)) return false
+                    const key = navigationKey(server, project.id)
+
+                    return !sessions || active.has(key) || pins.has(key)
+                  })
+                  .map((project) => {
+                    const key = navigationKey(server, project.id)
+                    const id = `project:${key}`
+
+                    return {
+                      id,
+                      project,
+                      server,
+                      pinned: pins.has(key),
+                      position: positions.get(id) ?? Number.MAX_SAFE_INTEGER,
+                    }
+                  })
+              })
+
+              items.sort(
+                (a, b) =>
+                  Number(b.pinned) - Number(a.pinned) ||
+                  a.position - b.position ||
+                  displayName(a.project).localeCompare(displayName(b.project), undefined, {
+                    numeric: true,
+                    sensitivity: "base",
+                  }),
+              )
+
+              return new Map(items.map((item) => [item.id, item]))
+            }
+
             const projectStart = useProjectStart()
 
             const tabs = useTabs()
+            const split = useSessionSplit()
             const tabsStore = tabs.store
 
             createEffect(() => {
@@ -354,7 +422,38 @@ export function Titlebar(props: {
 
             const openNewTab = () => openDraft(uuid())
 
-            const toggleHome = () => tabs.toggleHome({ home: layout.route().type === "home", current: currentTab() })
+            const returnToChat = () => {
+              if (layout.route().type === "session" && inRepositories()) return navigate(-1)
+              const tab = tabs.restoreTab()
+
+              if (tab) return tabs.select(tab)
+              openNewTab()
+            }
+
+            makeEventListener(window, "keydown", (event) => {
+              if (event.key !== "Escape" || event.isComposing || event.repeat || dialog.active) return
+
+              if (event.target instanceof Element && event.target.closest(":is(select:open)")) return
+
+              if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || platform.settingsWindow) return
+
+              if (!inRepositories() && !["home", "settings", "automations"].includes(layout.route().type)) return
+
+              // A hovered rail tooltip consumes Escape even after its button opened a page.
+              if (
+                event.defaultPrevented &&
+                !(
+                  event.target instanceof Element &&
+                  event.target.closest('[data-slot="project-action-rail"]') &&
+                  document.querySelector('[role="tooltip"]')
+                )
+              )
+                return
+
+              event.preventDefault()
+              returnToChat()
+            })
+            const toggleHome = () => (location.query.library ? returnToChat() : navigate("/?library=active"))
 
             const verticalTabStrip = (
               highlightActive?: () => boolean,
@@ -392,13 +491,66 @@ export function Titlebar(props: {
             const toggleAutomations = () =>
               tabs.toggleAutomations({ automations: layout.route().type === "automations", current: currentTab() })
 
+            const inRepositories = () => location.query.repositories === "github" && global.repositories.state.enabled
+
+            const inHome = () => layout.route().type === "home" && !inRepositories()
+
+            const openRepositories = () => {
+              if (inRepositories()) return returnToChat()
+              navigate(`${layout.route().type === "session" ? location.pathname : "/"}?repositories=github`)
+            }
+
+            const repositoriesButton = (vertical = false) => (
+              <Show when={global.repositories.state.enabled}>
+                <Show
+                  when={vertical}
+                  fallback={
+                    <Tooltip
+                      placement="bottom"
+                      value={
+                        <>
+                          {language.t("repositories.title")}
+                          <Keybind keys={command.keybindParts("repositories.toggle")} variant="neutral" />
+                        </>
+                      }
+                    >
+                      <IconButton
+                        type="button"
+                        variant="ghost-muted"
+                        size="large"
+                        state={inRepositories() ? "pressed" : undefined}
+                        aria-pressed={inRepositories()}
+                        icon={<Icon name="branch" />}
+                        aria-label={language.t("repositories.title")}
+                        onClick={openRepositories}
+                      />
+                    </Tooltip>
+                  }
+                >
+                  <SidebarAction
+                    action="repositories"
+                    icon="branch"
+                    pressed={inRepositories()}
+                    label={language.t("repositories.title")}
+                    keybind={command.keybindParts("repositories.toggle")}
+                    onClick={openRepositories}
+                  />
+                </Show>
+              </Show>
+            )
+
             const railActions = [
               {
                 icon: "magnifying-glass",
                 label: "command.session.search",
                 run: () => command.trigger("sessions.search"),
               },
-              { icon: "sessions-stack", label: "navigation.allSessions", route: "home", run: toggleHome },
+              {
+                icon: "sessions-stack",
+                label: "navigation.allSessions",
+                route: "home",
+                run: toggleHome,
+              },
               { icon: "clock", label: "automations.title", route: "automations", run: toggleAutomations },
               { icon: "settings-gear", label: "sidebar.settings", route: "settings", run: openSettings },
             ] as const
@@ -423,10 +575,10 @@ export function Titlebar(props: {
                       size="large"
                       class="!w-9 shrink-0"
                       icon={<Icon name="sessions-stack" />}
-                      state={layout.route().type === "home" ? "pressed" : undefined}
+                      state={inHome() ? "pressed" : undefined}
                       onClick={toggleHome}
                       aria-label={homeLabel()}
-                      aria-pressed={layout.route().type === "home"}
+                      aria-pressed={inHome()}
                     />
                   </Tooltip>
                 }
@@ -436,7 +588,7 @@ export function Titlebar(props: {
                   icon="sessions-stack"
                   label={homeLabel()}
                   keybind={command.keybindParts("home.toggle")}
-                  pressed={layout.route().type === "home"}
+                  pressed={inHome()}
                   onClick={toggleHome}
                 />
               </Show>
@@ -534,18 +686,26 @@ export function Titlebar(props: {
             )
 
             command.register("titlebar-home", () => [
+              ...(global.repositories.state.enabled
+                ? [
+                    {
+                      id: "repositories.toggle",
+                      title: language.t("repositories.title"),
+                      category: language.t("command.category.view"),
+                      keybind: "mod+g",
+                      skip: (event: KeyboardEvent) =>
+                        event.target instanceof Element &&
+                        !!event.target.closest('[data-component="timeline-search-bar"]'),
+                      onSelect: openRepositories,
+                    },
+                  ]
+                : []),
               {
                 id: "home.toggle",
-                title: language.t(projectNavigation() ? "project.browse.title" : "home.title"),
+                title: language.t("navigation.allSessions"),
                 category: language.t("command.category.view"),
                 keybind: windows() ? "alt+home" : "mod+b",
-                hidden: true,
-                onSelect: () => {
-                  if (projectNavigation()) return browseProjects()
-
-                  if (layout.route().type !== "home") layout.home.searchFocus.request()
-                  toggleHome()
-                },
+                onSelect: toggleHome,
               },
               {
                 id: "automations.open",
@@ -554,18 +714,29 @@ export function Titlebar(props: {
                 onSelect: toggleAutomations,
               },
               {
+                id: "project.browse",
+                title: language.t("project.browse.title"),
+                category: language.t("command.category.project"),
+                keybind: "mod+alt+p",
+                editable: true,
+                onSelect: () => void browseProjects(),
+              },
+              {
+                id: "session.new",
+                title: language.t("command.session.new"),
+                category: language.t("command.category.session"),
+                slash: "new",
+                keybind: "alt+enter",
+                editable: true,
+                when: (event) => !event.repeat && !event.isComposing && event.keyCode !== 229,
+                onSelect: () => void openNewTab(),
+              },
+              {
                 id: "sessions.search",
                 title: language.t("command.session.search"),
                 category: language.t("command.category.session"),
-                keybind: "mod+shift+f",
+                keybind: "mod+k,mod+shift+f",
                 onSelect: async () => {
-                  // Without a search dialog, search is on Home, whose search field takes focus when it opens.
-                  if (settings.appearance.homeSearch()) {
-                    if (layout.route().type !== "home") return void toggleHome()
-
-                    return void command.trigger("session.search")
-                  }
-
                   const { DialogSessionSearch } = await import("@/shell/commands/session-search")
                   void dialog.show(() => <DialogSessionSearch />)
                 },
@@ -575,7 +746,7 @@ export function Titlebar(props: {
             command.register("tabs", () => {
               // The Inbox lists sessions in place of tabs, so the shortcuts that close or reopen tabs do nothing there.
               const tabbed = settings.appearance.tabLayout() !== "inbox"
-              const current = tabbed ? currentTab() : undefined
+              const current = tabbed || split?.showing() ? currentTab() : undefined
 
               const closeCurrent = () => {
                 if (current === tabs.preview()) {
@@ -584,7 +755,19 @@ export function Titlebar(props: {
                   return
                 }
 
-                tabsStoreActions.closeTab(tabsStore.findIndex((tab) => current === tab))
+                if (current && split?.showing() && split.activeKey() === tabKey(current)) {
+                  const panes = split.panes()
+                  const index = panes.findIndex((tab) => tabKey(tab) === tabKey(current))
+                  const neighbor = panes[index + 1] ?? panes[index - 1]
+
+                  if (index >= 0 && neighbor) {
+                    tabs.closeTabs([tabKey(current)], neighbor)
+
+                    return
+                  }
+                }
+
+                if (tabbed) tabsStoreActions.closeTab(tabsStore.findIndex((tab) => current === tab))
               }
 
               return [
@@ -725,6 +908,18 @@ export function Titlebar(props: {
                     // The Sessions list brings its own New session and Search rows in place of the sidebar actions.
                     const navigationSessions = () => newNavigation() && settings.navigation.get().mode === "sessions"
 
+                    const railProjects = createMemo(() =>
+                      props.projectRail?.projects ? orderedProjects(navigationWindow()?.source.sessions()) : undefined,
+                    )
+
+                    const railIDs = createMemo(() => [...(railProjects()?.keys() ?? [])])
+
+                    const browseRail = (id: string) => {
+                      const entry = railProjects()?.get(id)
+
+                      if (entry) browseProjects({ server: entry.server, directory: entry.project.worktree })
+                    }
+
                     const pinMenu = (tab: Tab) => {
                       const ref = pins.refOf(tab)
 
@@ -827,32 +1022,50 @@ export function Titlebar(props: {
                               mount={mount}
                               ref={(element) => (element.className = "flex min-h-0 flex-1 flex-col items-center gap-1")}
                             >
-                              <RecentlyClosedTabsMenu
-                                onNewTab={openNewTab}
-                                tooltip={language.t("command.session.new")}
-                              />
-                              <For each={railActions}>
-                                {(action) => (
-                                  <Tooltip value={language.t(action.label)} placement="bottom">
-                                    <IconButton
-                                      type="button"
-                                      variant="ghost-muted"
-                                      size="large"
-                                      aria-label={language.t(action.label)}
-                                      aria-pressed={
-                                        "route" in action ? layout.route().type === action.route : undefined
-                                      }
-                                      state={
-                                        "route" in action && layout.route().type === action.route
-                                          ? "pressed"
-                                          : undefined
-                                      }
-                                      icon={<Icon name={action.icon} />}
-                                      onClick={action.run}
+                              <ActionRail
+                                hidden={[
+                                  ...(props.verticalTabs ? [] : ["toggle"]),
+                                  ...(global.repositories.state.enabled ? [] : ["repositories"]),
+                                ]}
+                                actions={{
+                                  toggle: () => props.projectRail?.toggle(),
+                                  new: () => (
+                                    <RecentlyClosedTabsMenu
+                                      onNewTab={openNewTab}
+                                      tooltip={language.t("command.session.new")}
                                     />
-                                  </Tooltip>
-                                )}
-                              </For>
+                                  ),
+                                  repositories: () => repositoriesButton(),
+                                  ...Object.fromEntries(
+                                    railActions.map((action) => {
+                                      const pressed = () =>
+                                        "route" in action
+                                          ? action.route === "home"
+                                            ? inHome()
+                                            : layout.route().type === action.route
+                                          : undefined
+
+                                      return [
+                                        action.label,
+                                        () => (
+                                          <Tooltip value={language.t(action.label)} placement="bottom">
+                                            <IconButton
+                                              type="button"
+                                              variant="ghost-muted"
+                                              size="large"
+                                              aria-label={language.t(action.label)}
+                                              aria-pressed={pressed()}
+                                              state={pressed() ? "pressed" : undefined}
+                                              icon={<Icon name={action.icon} />}
+                                              onClick={action.run}
+                                            />
+                                          </Tooltip>
+                                        ),
+                                      ]
+                                    }),
+                                  ),
+                                }}
+                              />
                               <div class="mt-auto flex flex-col gap-1 pb-2">
                                 <TitlebarItems items={titlebarItems} vertical />
                               </div>
@@ -860,17 +1073,27 @@ export function Titlebar(props: {
                           )}
                         </Show>
                         <Show when={props.projectRail?.projects} keyed>
-                          {(mount) => (
-                            <Portal
-                              mount={mount}
-                              ref={(element) => (element.className = "flex flex-col items-center gap-1")}
-                            >
-                              <For each={servers.visible}>
-                                {(connection) => {
-                                  const server = ServerConnection.key(connection)
+                          {(mount) => {
+                            const hints = createNumberNavigation(railIDs, browseRail, "project")
 
-                                  return (
-                                    <For each={global.serverCtx(server)?.projects.used()}>
+                            return (
+                              <Portal
+                                mount={mount}
+                                ref={(element) => (element.className = "flex flex-col items-center gap-1")}
+                              >
+                                <SortableRail
+                                  ids={railIDs()}
+                                  move={(from, to) =>
+                                    global.projectOrder.move(
+                                      railIDs(),
+                                      from,
+                                      to,
+                                      railIDs().indexOf(from) < railIDs().indexOf(to),
+                                    )
+                                  }
+                                >
+                                  {(id) => (
+                                    <Show when={railProjects()?.get(id)?.project} keyed>
                                       {(project) => (
                                         <Tooltip value={displayName(project)} placement="bottom">
                                           <IconButton
@@ -878,17 +1101,29 @@ export function Titlebar(props: {
                                             variant="ghost-muted"
                                             size="large"
                                             aria-label={displayName(project)}
-                                            icon={<ProjectIcon project={project} class="size-5" />}
-                                            onClick={() => browseProjects({ server, directory: project.worktree })}
+                                            icon={
+                                              <span class="relative">
+                                                <ProjectIcon project={project} class="size-5" />
+                                                <Show when={hints() && railIDs().slice(0, 9).includes(id)}>
+                                                  <span
+                                                    aria-hidden="true"
+                                                    class="absolute -bottom-1.5 -end-2 flex size-4 items-center justify-center rounded border border-v2-border-border-base bg-v2-surface-surface-raised text-12-medium text-v2-text-text-base"
+                                                  >
+                                                    {railIDs().indexOf(id) + 1}
+                                                  </span>
+                                                </Show>
+                                              </span>
+                                            }
+                                            onClick={() => browseRail(id)}
                                           />
                                         </Tooltip>
                                       )}
-                                    </For>
-                                  )
-                                }}
-                              </For>
-                            </Portal>
-                          )}
+                                    </Show>
+                                  )}
+                                </SortableRail>
+                              </Portal>
+                            )
+                          }}
                         </Show>
                         <Show when={windows() && props.verticalTabs && !props.projectRail}>
                           <SidebarToggle />
@@ -898,6 +1133,7 @@ export function Titlebar(props: {
                           <div class="-me-0.5 flex shrink-0 items-center gap-0.5">
                             {homeButton()}
                             <Show when={!settings.appearance.navigationPrototype()}>{searchButton()}</Show>
+                            {repositoriesButton()}
                             {automationsButton()}
                           </div>
                         </Show>
@@ -1139,6 +1375,7 @@ export function Titlebar(props: {
                                       <Show when={!props.projectRail}>
                                         <div class="flex w-full shrink-0 flex-col gap-[3px]">
                                           <Show when={!actionInSidebarHeader()}>{firstSidebarAction()}</Show>
+                                          {repositoriesButton(true)}
                                           <Show
                                             when={settings.appearance.navigationPrototype()}
                                             fallback={
@@ -1178,6 +1415,7 @@ export function Titlebar(props: {
                                                   <>
                                                     {searchButton(true)}
                                                     {homeButton(true)}
+                                                    {repositoriesButton(true)}
                                                     {automationsButton(true)}
                                                   </>
                                                 )

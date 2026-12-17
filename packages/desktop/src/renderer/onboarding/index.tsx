@@ -83,18 +83,8 @@ export function DesktopFirstLaunchOnboarding(props: {
         console.info("[desktop-onboarding] starting first launch draft", { directory: effect.directory })
         const directory = effect.directory
 
-        // Load the initial provider/model state before the draft transition exposes the composer.
-        return void Promise.try(() => {
-          const ctx = global.serverCtx(sidecar)
-
-          if (!ctx) return
-
-          return Promise.all([
-            ctx.projects.add(directory),
-            ctx.data.location.provider.sync({ directory }),
-            ctx.data.location.model.sync({ directory }),
-          ])
-        }).then(
+        // The draft's catalog loads and retries independently. A slow model list must not block first launch.
+        return void Promise.try(() => global.serverCtx(sidecar)?.projects.add(directory)).then(
           () => dispatch({ type: "seed.succeeded", revealed: revealed(), canOpenDraft: canOpenDraft() }),
           (error) => dispatch({ type: "seed.failed", error, revealed: revealed() }),
         )

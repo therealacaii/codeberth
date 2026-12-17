@@ -141,10 +141,10 @@ export function navigationView(input: ViewInput, settings: NavigationSettings): 
   const projectGrouping = settings.groupBy === "project"
 
   const working =
-    settings.runningAtBottom || settings.groupBy !== "status" || input.requestsOnly
+    !input.requestsOnly && (settings.runningAtBottom || settings.groupBy !== "status")
       ? input.sessions.filter(
           (session) =>
-            session.parentID === undefined && !session.archived && !hidden(session) && staysInWork(status(session)),
+            session.parentID === undefined && !session.archived && !hidden(session) && status(session) !== "idle",
         )
       : []
 
@@ -365,10 +365,6 @@ const recent: Order = (a, b) => b.activity - a.activity || byKey(a, b)
 const started: Order = (a, b) =>
   (a.runSince ?? Number.MAX_SAFE_INTEGER) - (b.runSince ?? Number.MAX_SAFE_INTEGER) || recent(a, b)
 
-function staysInWork(status: Status) {
-  return status === "working" || status === "unread" || status === "failed"
-}
-
 const compareNames = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })
 
 function groupedSpecs(
@@ -386,7 +382,7 @@ function groupedSpecs(
     const sectionOf = (session: NavSession) => {
       if (request.has(session.key)) return "attention"
 
-      if (staysInWork(session.status)) return "running"
+      if (session.status !== "idle") return "running"
 
       return "recent"
     }
@@ -535,7 +531,7 @@ function projectBucket(server: NavSession["server"], projectID: string, name: st
 }
 
 function finish(item: Spec, input: ViewInput, settings: NavigationSettings): Section {
-  const collapsible = item.heading !== undefined && !(item.heading.type === "project" && item.heading.continuation)
+  const collapsible = item.heading !== undefined
 
   const collapsed = collapsible && input.view.collapsed[item.id] === true
 

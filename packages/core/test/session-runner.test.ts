@@ -108,7 +108,7 @@ import { TestDatabase } from "./lib/database"
 import { testEffect } from "./lib/effect"
 import { promptLocationNode } from "./fixture/prompt-location"
 import { Quota } from "@opencode/core/quota"
-import { Rpc } from "@opencode/core/rpc"
+import { UsageMonitor } from "@opencode/core/usage/service"
 import { QuotaRecovery } from "@opencode/core/quota/recovery"
 import { KV } from "@opencode/core/kv"
 import { LocationServiceMap } from "@opencode/core/location-service-map"
@@ -255,6 +255,7 @@ const makeRunnerState = (compaction?: SessionRunnerModel.Resolved["compaction"])
     currentModel: model,
     catalog: [] as Model.Info[],
     codexAccount: undefined as string | undefined,
+    routeGroup: undefined as string | undefined,
     compaction,
     modelResolveHook: resolvesModel,
     systemBaseline: "Initial context",
@@ -395,6 +396,7 @@ const layer = Layer.unwrap(
             const selected = session.model?.id === "replacement" ? replacementModel : state.currentModel
             return {
               codexAccount: state.codexAccount,
+              routeGroup: state.routeGroup,
               ...SessionRunnerModel.resolved(selected, {
                 capabilities: { tools: true, input: ["text", "image"], output: ["text"] },
                 cost: [],
@@ -579,7 +581,7 @@ const layer = Layer.unwrap(
         LayerNodePlatform.aiClient,
         SessionRunnerLLM.node,
         Quota.node,
-        Rpc.node,
+        UsageMonitor.node,
         SessionExecution.node,
         Session.node,
       ]),
@@ -3447,6 +3449,7 @@ describe("SessionRunnerLLM", () => {
   })
 
   scenario("restarts compaction drafts after transient failures and unsuccessful finishes", function* (s) {
+    const limited = yield* Deferred.make<void>()
     yield* s.llm.push(TestLLM.text("Earlier answer", "text-manual-failure-history"))
     yield* s.runPrompt("Earlier question")
     s.requests.length = 0
@@ -3456,7 +3459,11 @@ describe("SessionRunnerLLM", () => {
       Effect.sync(() => {
         retries.push({ ...event })
         event.decision = { retry: true, delay: 0 }
-      }),
+      }).pipe(
+        Effect.andThen(() =>
+          event.attempt === 5 ? Deferred.succeed(limited, undefined).pipe(Effect.asVoid) : Effect.void,
+        ),
+      ),
     )
     const draft = TestLLM.complete(
       {
@@ -3477,7 +3484,13 @@ describe("SessionRunnerLLM", () => {
       TestLLM.textWithUsage("## Objective\n- Accepted summary", "accepted", 30),
     )
     const compaction = yield* s.session.compact({ sessionID })
-    yield* s.resume
+    const run = yield* s.resume.pipe(Effect.forkChild)
+    yield* Deferred.await(limited)
+    yield* Effect.yieldNow
+    yield* TestClock.adjust(59_999)
+    expect(s.requests).toHaveLength(4)
+    yield* TestClock.adjust(1)
+    yield* Fiber.join(run)
 
     expect(s.requests).toHaveLength(5)
     for (const request of s.requests) expect(request).toEqual(s.requests[0])
@@ -4139,6 +4152,23 @@ describe("SessionRunnerLLM", () => {
         error: expect.objectContaining({ message: "Unsupported parameter: max_output_tokens" }),
       }),
     )
+  })
+
+  scenario("sends a first prompt above the estimate threshold without summarizing it", function* (s) {
+    s.currentModel = testModel("first-window", { context: 8192, output: 2048 })
+    const prompt = "original request ".repeat(2200)
+    yield* s.llm.push(TestLLM.text("Accepted", "accepted"))
+    yield* s.runPrompt(prompt)
+    expect(s.requests).toHaveLength(1)
+    expect(userTexts(s.requests[0]!)).toContain(prompt)
+  })
+
+  scenario("reports the input bound after a first prompt rejection without a second request", function* (s) {
+    s.currentModel = testModel("input-bound", { context: 32768, input: 8192, output: 2048 })
+    yield* s.llm.push(TestLLM.failAfter(providerRejected({ message: "too long", classification: "context-overflow" })))
+    const failure = yield* s.runPrompt("first question").pipe(Effect.flip)
+    expect(failure).toMatchObject({ error: { type: "context.first-prompt", message: expect.stringContaining("8192") } })
+    expect(s.requests).toHaveLength(1)
   })
 
   scenario("forces one compaction and retries after provider context overflow", function* (s) {
@@ -7234,29 +7264,16 @@ describe("SessionRunnerLLM", () => {
   })
 
   scenario("subscription fallback preserves a completed tool result and returns to the primary", function* (s) {
-    const rpc = yield* Rpc.Service
-    const dashboard = Rpc.define({
-      id: "opencode-quota-gui.dashboard",
-      methods: { quota: { input: Schema.Struct({ refresh: Schema.Boolean }), output: Schema.Unknown } },
-      events: {},
-    })
-    yield* rpc.register(dashboard, {
-      quota: ({ refresh }) =>
-        Effect.succeed({
+    const monitor = yield* UsageMonitor.Service
+    monitor.subscriptions = (mode) =>
+      Effect.succeed([
+        {
+          providerID: "zai-coding-plan",
           stale: false,
-          providers: {
-            cards: [
-              {
-                providerId: "zai",
-                cardId: "plan",
-                errors: [],
-                // The subscription renewed outside the app since the dashboard was cached.
-                rows: [{ rowId: "week", resultType: "quota", percentRemaining: refresh ? 64 : 0 }],
-              },
-            ],
-          },
-        }),
-    })
+          billing: "subscription",
+          windows: [{ rowID: "week", kind: "quota", remainingPercent: mode ? 64 : 0 }],
+        },
+      ])
     const zero = Money.USDPerMillionTokens.zero
     const plan = Model.Info.default(Provider.ID.make("zai-coding-plan"), Model.ID.make("plan-model"))
     s.catalog.push({
@@ -7418,20 +7435,31 @@ describe("SessionRunnerLLM", () => {
     expect(s.requests).toHaveLength(2)
   })
 
-  scenario("caps an excessive provider retry-after delay at fifteen minutes", function* (s) {
+  scenario("stops rather than replaying before an excessive provider retry-after expires", function* (s) {
     yield* s.admit("Retry capped rate limit")
     yield* s.llm.push(Stream.fail(rateLimited(3_600_000)))
     yield* s.llm.push(TestLLM.text("Recovered", "retry-cap-success"))
 
-    const scheduled = yield* subscribeRetries(s)
-    const run = yield* s.resume.pipe(Effect.forkChild)
-    yield* Queue.take(scheduled)
-    yield* TestClock.adjust("899999 millis")
+    expect(Exit.isFailure(yield* Effect.exit(s.resume))).toBe(true)
+    yield* TestClock.adjust("1 hour")
     expect(s.requests).toHaveLength(1)
-    yield* TestClock.adjust("1 millis")
-    yield* Fiber.join(run)
-    expect(s.requests).toHaveLength(2)
+    expect(yield* recordedEventTypes(sessionID)).not.toContain("session.retry.scheduled.1")
   })
+
+  for (const phase of ["text", "tool"] as const) {
+    scenario(`grouped routes never replay a partial ${phase} after a transport failure`, function* (s) {
+      s.routeGroup = "fixture"
+      yield* s.admit("Do once")
+      const events =
+        phase === "tool"
+          ? [StreamEvent.toolCall({ id: "once", name: "echo", input: { text: "once" } })]
+          : [StreamEvent.textStart({ id: "part" }), StreamEvent.textDelta({ id: "part", text: "Started" })]
+      yield* s.llm.push(TestLLM.failAfter(incompleteStream(), ...events))
+      expect(Exit.isFailure(yield* Effect.exit(s.resume))).toBe(true)
+      expect(s.requests).toHaveLength(1)
+      expect(yield* recordedEventTypes(sessionID)).not.toContain("session.retry.scheduled.1")
+    })
+  }
 
   for (const type of ["text", "reasoning"] as const) {
     scenario(`continues ${type} after an output token limit`, function* (s) {

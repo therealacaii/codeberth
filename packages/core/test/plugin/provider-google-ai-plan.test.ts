@@ -259,6 +259,7 @@ it.effect("rewrites plan errors and allowances into Google's copy, and keeps per
             Effect.promise(async () => ({
               status: event.response.status,
               retryAfter: event.response.headers.get("retry-after"),
+              allowance: event.response.headers.get("x-codeberth-google-allowance"),
               body: await event.response.text(),
             })),
           ),
@@ -289,6 +290,7 @@ it.effect("rewrites plan errors and allowances into Google's copy, and keeps per
       ),
     )
     expect(monthly.status).toBe(402)
+    expect(monthly.allowance).toBe("exhausted")
     expect(monthly.retryAfter).toBe("277200")
     expect(monthly.body).toContain("monthly Google AI Ultra allowance")
     expect(monthly.body).toContain("It resets in 3d 5h.")

@@ -44,6 +44,7 @@ export type CommandPaletteEntry = {
   path?: string
   directory?: string
   sessionID?: string
+  match?: { messageID: string; query: string }
   server?: ServerConnection.Key
   project?: LocalProject
   archived?: number

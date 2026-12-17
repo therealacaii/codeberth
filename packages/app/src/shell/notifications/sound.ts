@@ -1,13 +1,10 @@
 let files: Record<string, () => Promise<string>> | undefined
 
-let loads: Record<SoundID, () => Promise<string>> | undefined
+let loads: Record<string, () => Promise<string>> | undefined
 
 function getFiles() {
   if (files) return files
-  files = import.meta.glob("../../../../ui/src/assets/audio/*.aac", { import: "default" }) as Record<
-    string,
-    () => Promise<string>
-  >
+  files = import.meta.glob<string>("../../../../ui/src/assets/audio/*.aac", { import: "default" })
 
   return files
 }
@@ -60,10 +57,6 @@ export const SOUND_OPTIONS = [
   { id: "yup-06", label: "sound.option.yup06" },
 ] as const
 
-type SoundOption = (typeof SOUND_OPTIONS)[number]
-
-type SoundID = SoundOption["id"]
-
 function getLoads() {
   if (loads) return loads
   loads = Object.fromEntries(
@@ -74,23 +67,22 @@ function getLoads() {
 
       return [[file.replace(/\.aac$/, ""), load] as const]
     }),
-  ) as Record<SoundID, () => Promise<string>>
+  )
 
   return loads
 }
 
-const cache = new Map<SoundID, Promise<string | undefined>>()
+const cache = new Map<string, Promise<string | undefined>>()
 
 function soundSrc(id: string | undefined) {
   const loads = getLoads()
 
-  if (!id || !(id in loads)) return Promise.resolve(undefined)
-  const key = id as SoundID
-  const hit = cache.get(key)
+  if (!id || !Object.hasOwn(loads, id)) return Promise.resolve(undefined)
+  const hit = cache.get(id)
 
   if (hit) return hit
-  const next = loads[key]().catch(() => undefined)
-  cache.set(key, next)
+  const next = loads[id]().catch(() => undefined)
+  cache.set(id, next)
 
   return next
 }
@@ -110,4 +102,29 @@ export function playSound(src: string | undefined) {
 
 export function playSoundById(id: string | undefined) {
   return soundSrc(id).then((src) => playSound(src))
+}
+
+// Different events can request the same cue in a burst. Keep previews independent.
+const lastPlayed = new Map<string, number>()
+
+export async function playNotificationSound(id: string | undefined) {
+  const src = await soundSrc(id)
+
+  if (!src || !id) return
+
+  const key = `opencode:notification-cue:${id}`
+
+  const play = (shared: boolean) => {
+    const now = Date.now()
+    const previous = shared ? Number(localStorage.getItem(key)) : lastPlayed.get(id)
+
+    if (previous && now >= previous && now - previous < 600) return
+
+    if (shared) localStorage.setItem(key, String(now))
+    lastPlayed.set(id, now)
+    playSound(src)
+  }
+
+  if (!navigator.locks) return play(false)
+  await navigator.locks.request(key, () => play(true)).catch(() => play(false))
 }

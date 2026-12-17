@@ -155,7 +155,9 @@ export function persistStore<T extends object>(input: {
   // A memo, so readers rerun only when readiness changes, not on every edit and save.
   const ready = createMemo(() => isPersistReady(persistState()))
 
-  return { setStore, init, flush, state: persistState, ready }
+  const receive = (raw: string) => dispatch({ type: "remote.received", raw })
+
+  return { setStore, init, flush, state: persistState, ready, receive }
 }
 
 function sameOrigin(url: string | undefined) {

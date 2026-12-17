@@ -1,0 +1,19 @@
+{
+  // Only global declarations may authorize a quota read.
+  "quotaProviders": [
+    {"id":"local","providerId":"local","label":"Sandbox","mode":"local-estimate","modelIds":["selected"],"pricingModelMap":{"selected":"acme/model/id"},"windows":[
+      {"id":"daily","type":"utc-day","requestLimit":4,"usdBudget":5},
+      {"id":"minute","type":"rolling","durationMinutes":1,"requestLimit":3,"usdBudget":2}
+    ]},
+    {"id":"router","providerId":"router","label":"Router","mode":"remote-api","format":"openrouter-key-v1","url":"https://router.invalid/key"},
+    {"id":"mapped","providerId":"mapped","label":"Gateway","mode":"remote-api","format":"json-v1","url":"https://mapped.invalid/quota",
+      "adapter":{"rowsPath":["quotas"],"mappings":[
+        {"name":"Daily","resultType":"quota","unit":"requests","metric":{"type":"remaining-limit","remaining":{"path":["available"]},"limit":{"literal":100}}},
+        {"name":"Budget","resultType":"budget","unit":"USD","metric":{"type":"spend-budget","spend":{"path":["cents"],"divideBy":100},"budget":{"literal":12}}},
+        {"name":"Weekly","resultType":"quota","metric":{"type":"percentage","meaning":"used","percentage":{"path":["percent"]}},"resetTime":{"path":["reset"],"encoding":"unix-seconds"}},
+        {"name":"Plan","resultType":"status","metric":{"type":"status","value":{"path":["plan"]}}}
+      ]}},
+    {"id":"atlas","label":"Atlas","providerId":"atlas","mode":"remote-api","format":"quota-v1","url":"https://atlas.invalid/limits"},
+    {"id":"loop","label":"Local","providerId":"loop","mode":"remote-api","format":"accounting-v1","url":"http://127.0.0.1:8080/quota"},
+  ]
+}

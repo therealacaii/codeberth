@@ -42,6 +42,7 @@ import { useSessionFork } from "../fork"
 import { SessionComposerRegion } from "./session-composer-region"
 import { createSessionComposerController, type SessionComposerController } from "./controller"
 import { SessionQueuePanel } from "./queue-panel"
+import { DevelopmentServers } from "./development-servers"
 import { SessionGoLimitTray } from "./go-limit-tray"
 import { SessionFreeLimitPanel, useFreeLimit } from "./free-limit-panel"
 import {
@@ -385,6 +386,66 @@ export function createActiveSessionRegion(input: {
     ),
   )
 
+  const [resumeState, setResumeState] = createSignal<ResumeState>({ type: "idle" })
+  const resumeLifetime = new AbortController()
+  onCleanup(() => resumeLifetime.abort())
+
+  const failure = createMemo(() => {
+    const info = input.session.data.info()
+
+    if (
+      !info ||
+      info.time.archived ||
+      info.revert ||
+      input.session.data.working() ||
+      !active() ||
+      active()?.queue.editing() ||
+      server.connection.status() !== "connected"
+    )
+      return
+
+    const messages = input.session.history.messages()
+
+    const last = messages.findLast((message) => {
+      if (message.type === "idle" || message.type === "assistant") return true
+
+      return message.type === "user" && !data.session.input.has(info.id, message.id)
+    })
+
+    if (last?.type !== "idle" || last.outcome === "succeeded") return
+    const prompt = messages.findLast((message) => message.type === "user" && !data.session.input.has(info.id, message.id))
+
+    if (!prompt) return
+
+    return { sessionID: info.id, failureID: last.id, messageID: prompt.id, error: last.error }
+  })
+
+  const retryFailure = (messageID?: string) => {
+    const current = failure()
+
+    if (!current || (messageID ? current.messageID !== messageID : !SessionError.canResumeAfterFailure(current.error)))
+      return
+    const target = { sessionID: current.sessionID, failureID: current.failureID }
+
+    return {
+      pending: resumeState().type === "pending",
+      run: async () => {
+        if (failure()?.failureID !== target.failureID || failure()?.sessionID !== target.sessionID) return
+        const next = transitionResume(resumeState(), { type: "request", target })
+
+        if (next === resumeState()) return
+        setResumeState(next)
+        await server.api.experimental.session
+          .resume(target, { signal: AbortSignal.any([resumeLifetime.signal, AbortSignal.timeout(10_000)]) })
+          .catch(() => {
+            if (!resumeLifetime.signal.aborted && failure()?.failureID === target.failureID)
+              showToast({ title: language.t("session.resume.failed") })
+          })
+          .finally(() => setResumeState((state) => transitionResume(state, { type: "settled", target })))
+      },
+    }
+  }
+
   const focusPrompt = () => {
     if (!promptRef) return
     promptRef.focus()
@@ -393,6 +454,7 @@ export function createActiveSessionRegion(input: {
 
   return {
     active,
+    retryFailure,
     focused: () => !!promptRef?.contains(document.activeElement),
     drop: {
       active: () => active()?.drop.active() ?? false,
@@ -444,6 +506,7 @@ export function createActiveSessionRegion(input: {
 export type ActiveSessionRegionModel = ReturnType<typeof createActiveSessionRegion>
 
 export function ActiveSessionComposerRegion(props: {
+  continuation?: ReturnType<ActiveSessionRegionModel["retryFailure"]>
   session: SessionModel
   /** The routed session as plugins see it, for their composer pills. */
   view: Accessor<MountedSession>
@@ -638,65 +701,16 @@ export function ActiveSessionComposerRegion(props: {
 
   const freeLimit = useFreeLimit(() => props.model.composer.model.paid)
 
-  const [resumeState, setResumeState] = createSignal<ResumeState>({ type: "idle" })
-  const resumeLifetime = new AbortController()
-
-  onCleanup(() => resumeLifetime.abort())
-
-  const failureID = createMemo(() => {
-    const info = props.session.data.info()
-
-    if (
-      !info ||
-      info.time.archived ||
-      info.revert ||
-      props.session.data.working() ||
-      props.model.queue.editing() ||
-      server.connection.status() !== "connected"
-    )
-      return
-
-    const last = props.session.history.messages().findLast((message) => {
-      if (message.type === "idle" || message.type === "assistant") return true
-
-      return message.type === "user" && !data.session.input.has(info.id, message.id)
-    })
-
-    if (last?.type === "idle" && last.outcome === "failed" && SessionError.canResumeAfterFailure(last.error))
-      return last.id
-  })
-
-  const resume = async () => {
-    const sessionID = props.session.identity.sessionID()
-    const failure = failureID()
-
-    if (!sessionID || !failure) return
-
-    const target = { sessionID, failureID: failure }
-    const next = transitionResume(resumeState(), { type: "request", target })
-
-    if (next === resumeState()) return
-
-    setResumeState(next)
-    await server.api.experimental.session
-      .resume(target, { signal: AbortSignal.any([resumeLifetime.signal, AbortSignal.timeout(10_000)]) })
-      .catch(() => {
-        if (!resumeLifetime.signal.aborted && failureID() === failure) {
-          showToast({ title: language.t("session.resume.failed") })
-        }
-      })
-      .finally(() => setResumeState((state) => transitionResume(state, { type: "settled", target })))
-  }
-
   const nextPrompt = createSessionNextPrompt({
     session: props.session,
     composer: props.model.composer,
     available: () =>
       props.visible() &&
       props.model.region.showComposer() &&
+      !props.model.region.state.blocked() &&
       !props.model.region.child() &&
       !props.model.queue.undoing() &&
-      !failureID() &&
+      !props.continuation &&
       !missing() &&
       !freeLimit.active(),
   })
@@ -721,6 +735,9 @@ export function ActiveSessionComposerRegion(props: {
       above={
         <Show when={!missing() && !props.session.data.isChild()}>
           <SessionComposerLane>
+            <Show when={props.view().server.local && props.view().location?.directory && props.view().key} keyed>
+              {(_key) => <DevelopmentServers session={props.view()} visible={props.visible()} />}
+            </Show>
             <SessionActivityChips
               subagents={subagents()}
               shells={shells()}
@@ -778,9 +795,7 @@ export function ActiveSessionComposerRegion(props: {
                     suggestionBoundary={props.suggestionBoundary}
                     recipient={recipient()}
                     nextPrompt={nextPrompt}
-                    continueSession={
-                      failureID() ? { pending: resumeState().type === "pending", run: resume } : undefined
-                    }
+                    continueSession={props.continuation}
                   />
                 </VoiceComposer>
               </Show>

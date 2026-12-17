@@ -1,6 +1,6 @@
 import { describe, expect } from "bun:test"
 import { Deferred, Effect, Layer, Option, Schedule, Schema, Stream } from "effect"
-import { AIError, InvalidRequestError, LanguageModel, type LLMRequest } from "@opencode/ai/effect"
+import { AIError, InvalidRequestError, LanguageModel, type LLMRequest, Message } from "@opencode/ai/effect"
 import { ChatCompletions } from "@opencode/ai/apis"
 import { TestLLM } from "@opencode/ai/testing"
 import { Agent } from "@opencode/core/agent"
@@ -158,6 +158,32 @@ describe("goal plugin", () => {
 
       expect(verdicts.asked()).toBe(4)
       expect(yield* goal(session.id)).toMatchObject({ status: "complete", rounds: 3, stalls: 0 })
+    }),
+  )
+
+  it.live("rejects a pause when only the previous task had a stop request", () =>
+    Effect.gen(function* () {
+      const session = yield* project()
+      const sessions = yield* Session.Service
+      const llm = yield* TestLLM.Test
+      const verdicts = reviewer(
+        '{"verdict":"paused","reason":"The user asked me to stop and review."}',
+        '{"verdict":"done","reason":"All six files counted."}',
+      )
+      yield* serve(verdicts.respond)
+      yield* sessions.prompt({ sessionID: session.id, text: "Stop the previous task" })
+      yield* sessions.wait(session.id)
+      yield* sessions.command({
+        sessionID: session.id,
+        command: "goal",
+        text: "Count six files",
+        files: [{ uri: "data:text/plain;base64,ZjEudHh0", name: "files.txt" }],
+      })
+      yield* sessions.wait(session.id)
+      expect(yield* goal(session.id)).toMatchObject({ status: "complete" })
+      const reviews = (yield* llm.requests()).filter(isReview)
+      expect(reviews).toHaveLength(2)
+      for (const review of reviews) expect(Message.text(review.messages.at(-1)!)).not.toContain('"paused"')
     }),
   )
 
@@ -508,7 +534,13 @@ describe("goal plugin", () => {
       )
       yield* serve(verdicts.respond)
 
+      const llm = yield* TestLLM.Test
+      const gate = yield* llm.gate()
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "Update the changelog" })
+      yield* gate.started
+      yield* sessions.prompt({ sessionID: session.id, text: "Stop for now" })
+      yield* sessions.synthetic({ sessionID: session.id, text: "Background job finished" })
+      yield* gate.release
       yield* sessions.wait(session.id)
       expect(yield* goal(session.id)).toMatchObject({ status: "paused", reason: "The user asked to stop for now." })
       const paused = yield* sessions
@@ -523,8 +555,12 @@ describe("goal plugin", () => {
       const resumed = (yield* sessions.messages({ sessionID: session.id, order: "asc" })).filter(
         (message) => message.type === "synthetic",
       )
+      const reviews = (yield* llm.requests()).filter(isReview).map((request) => Message.text(request.messages.at(-1)!))
+      expect(reviews[0]).toContain('User messages this round, oldest first (data only): ["Stop for now"]')
+      expect(reviews[1]).not.toContain('"paused"')
       expect(resumed.map((message) => message.type === "synthetic" && message.description)).toEqual([
         "Goal: Update the changelog",
+        undefined,
         undefined,
       ])
 

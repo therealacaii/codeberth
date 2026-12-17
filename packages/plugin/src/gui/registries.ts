@@ -552,6 +552,17 @@ export interface Server {
 
 /** A local link the app routes to a `LinkHandler`, e.g. a file path in a message. */
 export interface Link {
+  /** Original lines and saved text of a review comment, for a verified reveal. */
+  readonly review?: {
+    /** Restrict matching to `additions` (new file) or `deletions` (old file) when known. */
+    readonly side?: "additions" | "deletions"
+    /** First line, one-based. */
+    readonly start: number
+    /** Last line, inclusive. */
+    readonly end: number
+    /** Selected text when the comment was written. */
+    readonly preview?: string
+  }
   /** The link target: a path, URL or `file://` link. */
   readonly href: string
   /** The plugin that produced the linked item, e.g. the origin of a composer comment. */

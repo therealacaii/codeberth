@@ -179,6 +179,7 @@ const appearanceSchema = Persistence.struct({
   tabGrouping: Persistence.optional(Schema.Literals(["none", "project", "server"])),
   sidebarOpen: Persistence.optional(Schema.Boolean),
   projectSidebarMode: Persistence.optional(Schema.Literals(["full", "icons", "hidden"])),
+  railOrder: Persistence.optional(Schema.Array(Schema.String)),
   reduceMotion: Schema.Literals(["system", "on", "off"]),
 })
 
@@ -229,7 +230,7 @@ const navigationSchema = Persistence.struct({
   sideChats: Persistence.optional(Schema.Boolean),
   archived: Persistence.optional(Schema.Boolean),
   runningAtBottom: Persistence.optional(Schema.Boolean),
-  autoArchive: Persistence.optional(Schema.Literals(AUTO_ARCHIVES)),
+  autoArchive: Persistence.optional(Schema.Union([Schema.Literals(AUTO_ARCHIVES), Schema.Int.check(Schema.isGreaterThan(0))])),
 })
 
 const notificationsSchema = Persistence.struct({
@@ -691,6 +692,10 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         ),
         setProjectSidebarMode(value: "full" | "icons" | "hidden") {
           setStore("appearance", "projectSidebarMode", value)
+        },
+        railOrder: () => store.appearance?.railOrder ?? [],
+        setRailOrder(value: string[]) {
+          setStore("appearance", "railOrder", value)
         },
         reduceMotion,
         setReduceMotion(value: ReduceMotion) {

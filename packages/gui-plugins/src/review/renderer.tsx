@@ -367,9 +367,13 @@ const setup: Plugin.Setup<typeof Review> = (ctx) => {
 
       const model = modelFor(session)
 
-      if (!link.background && (!session.project || (model?.diff().status === "ready" && !model.diffs().some((diff) => diff.file === link.href)))) {
+      if (
+        !link.background &&
+        (!session.project ||
+          !model ||
+          (model.diff().status === "ready" && !model.diffs().some((diff) => diff.file === link.href)))
+      ) {
         ctx.toast.show({ title: ctx.t("source.unavailable") })
-
 
         return
       }
@@ -377,7 +381,7 @@ const setup: Plugin.Setup<typeof Review> = (ctx) => {
       batch(() => {
         if (session.project && (!layout.narrow() || !link.background)) layout.open(KEY, session)
 
-        model?.focusFile(link.href)
+        model?.focusFile(link.href, link.review)
       })
     },
   })

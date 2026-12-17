@@ -56,6 +56,7 @@ type ObjectRoot = { dispose?: () => void }
  */
 /** What the session screen's composer view gives plugins' `Composer`. */
 export type ScreenPrompt = {
+  revealQuote: BuiltinComposer["revealQuote"]
   quotable: Accessor<boolean>
   focus: () => void
   focused: () => boolean
@@ -307,6 +308,7 @@ export function createMountedSession(session: SessionModel) {
       return true
     },
     attach: (part) => write((draft) => draft.context.add(part)),
+    revealQuote: (session, promptID, partID) => prompt()?.revealQuote(session, promptID, partID) ?? Promise.resolve(false),
     quotable: () => !!prompt()?.quotable(),
     focus(commentID, options) {
       if (commentID === undefined) return prompt()?.focus()

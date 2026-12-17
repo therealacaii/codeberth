@@ -940,6 +940,42 @@ describe("ModelsDevPlugin", () => {
     }),
   )
 
+  it.effect("discovers Vercel OIDC without a gateway API key only for the native gateway", () =>
+    withEnv({ AI_GATEWAY_API_KEY: undefined, VERCEL_OIDC_TOKEN: "fixture-oidc" }, () =>
+      Effect.gen(function* () {
+        const integrations = yield* Integration.Service
+        const providers = yield* Provider.Service
+        yield* ModelsDevPlugin.effect(
+          host({ provider: providerHost(providers), integration: integrationHost(integrations) }),
+        ).pipe(
+          Effect.provideService(
+            ModelsDev.Service,
+            ModelsDev.Service.of({
+              get: () =>
+                Effect.succeed(
+                  ["vercel", "custom"].map((id) => ({
+                    info: {
+                      id: Provider.ID.make(id),
+                      name: id,
+                      activation: "auto" as const,
+                      package: "@opencode/ai/providers/vercel-ai-gateway",
+                    },
+                    environment: ["AI_GATEWAY_API_KEY"],
+                    models: [],
+                  })),
+                ),
+              refresh: () => Effect.void,
+            }),
+          ),
+        )
+        expect((yield* integrations.get(Integration.ID.make("vercel")))?.connections).toMatchObject([
+          { type: "env", name: "VERCEL_OIDC_TOKEN" },
+        ])
+        expect((yield* integrations.get(Integration.ID.make("custom")))?.connections).toEqual([])
+      }),
+    ),
+  )
+
   it.effect("omits legacy provider aliases", () =>
     Effect.gen(function* () {
       const integrations = yield* Integration.Service

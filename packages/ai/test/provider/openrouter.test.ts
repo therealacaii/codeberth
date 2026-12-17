@@ -530,6 +530,31 @@ describe("OpenRouter", () => {
     }),
   )
 
+  it.effect("keeps OpenRouter continuation details after a reasoning_content tool call", () =>
+    Effect.gen(function* () {
+      const model = OpenRouter.openrouter({ apiKey: "test-key" }).model("deepseek/deepseek-v4-pro", {
+        compatibility: { reasoningField: "reasoning_content" },
+      })
+      const details = [{ type: "reasoning.encrypted", data: "opaque", index: 0 }]
+      const result = yield* compileRequest(
+        ai.request({
+          model,
+          messages: [
+            Message.assistant([
+              { type: "reasoning", text: "Think", native: { openrouter: { reasoningDetails: details } } },
+              { type: "tool-call", id: "call_1", name: "lookup", input: {} },
+            ]),
+            Message.tool({ id: "call_1", name: "lookup", result: "Done" }),
+          ],
+        }),
+      )
+      expect(result.body.messages).toMatchObject([
+        { role: "assistant", reasoning: "Think", reasoning_details: details },
+        { role: "tool", tool_call_id: "call_1" },
+      ])
+    }),
+  )
+
   it.effect("preserves manually supplied reasoning details", () =>
     Effect.gen(function* () {
       const details = [

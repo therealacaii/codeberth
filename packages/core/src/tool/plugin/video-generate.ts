@@ -400,6 +400,8 @@ export const Plugin = {
                 {
                   location: (yield* sessions.get(context.sessionID)).location,
                   sessionID: context.sessionID,
+                  agent: context.agent,
+                  assistantMessageID: context.messageID,
                   ...(target ? { name: target.environment.path.basename(target.absolute) } : {}),
                 },
               )

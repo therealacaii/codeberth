@@ -751,6 +751,7 @@ export function createModel(ctx: SetupContext<typeof definition>, githubPRs = cr
     sessionSupported(machine(), session.key) && !!session.id && session.server.compatible && !layout.narrow()
 
   const tab = (session: Session, tabID: string) => sessionTab(machine(), session.key, tabID)
+  const picks = new Map<string, { session: string; generation: number; ref: Browser.Ref }>()
 
   const registration = (session: Session) => registrations.get(session.key)?.registration
 
@@ -1181,6 +1182,14 @@ export function createModel(ctx: SetupContext<typeof definition>, githubPRs = cr
     highlight(session: Session, tabID: Browser.TabID, ref?: Browser.Ref) {
       registration(session)?.highlight(tabID, ref)
     },
+    rememberPick(session: Session, href: string, live: string, generation: number) {
+      const ref = readHref(live)?.ref
+
+      if (!ref) return
+      picks.set(href, { session: session.key, generation, ref })
+
+      if (picks.size > 256) picks.delete(picks.keys().next().value!)
+    },
     /** Shows the browser tab a comment names and flashes its element while the page still has it. */
     reveal(session: SessionRef, href: string) {
       const target = readHref(href)
@@ -1189,7 +1198,13 @@ export function createModel(ctx: SetupContext<typeof definition>, githubPRs = cr
       if (!item || target.url !== item.url || !target.url) return false
       layout.open(key(item.id), session, { tab: "select" })
 
-      if (target.ref) registration(session)?.highlight(item.id, target.ref)
+      const pick = picks.get(href)
+
+      if (href.split("?")[1]?.includes("&pick=") && (pick?.session !== session.key || pick.generation !== item.generation))
+        return false
+      const ref = pick?.ref ?? target.ref
+
+      if (ref) registration(session)?.highlight(item.id, ref)
 
       return true
     },

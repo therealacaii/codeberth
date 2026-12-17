@@ -38,6 +38,31 @@ const setup: Plugin.Setup<typeof Btw> = (ctx) => {
   const btw = createBtw(ctx)
   const [sidebarChat, setSidebarChat] = createSignal<{ key: string; id: string }>()
 
+  ctx.add(Command, (): Command | undefined => {
+    const current = sessions.current()
+
+    if (!current?.id) return
+    const origin = btw.origin(current.server.id, current.id)
+
+    if (!origin) return
+    const parent = sessions.list().find((item) => item.id === origin.parent && item.server.id === current.server.id)
+
+    if (!parent || !btw.stored(parent, origin.id)) return
+
+    return {
+      id: "return",
+      title: ctx.t("session.child.backToParent"),
+      hidden: true,
+      bind: "escape",
+      editable: true,
+      enabled: current.server.data.session.status(current.id) !== "running",
+      run: () => {
+        setSidebarChat({ key: parent.key, id: origin.id })
+        ctx.tabs.open({ server: current.server.id, id: origin.parent }, { focus: true })
+      },
+    }
+  })
+
   createKeyed(
     () => {
       const request = sidebarChat()
@@ -121,10 +146,32 @@ const setup: Plugin.Setup<typeof Btw> = (ctx) => {
   // Changes when a session mounts or unmounts, not on every switch between sessions.
   const mounted = createMemo(() => !!sessions.current()?.id)
 
-  const prompt = async (quote?: string) => {
+  const prompt = async (quote?: string, source?: { revealID: string; partID: string }) => {
     const session = sessions.current()
 
     if (!session?.id || ctx.signal.aborted) return
+
+    const chats = quote ? conversations(session) : []
+
+    if (quote && chats.length) {
+      const target = await ctx.dialogs.select({
+        title: ctx.t("session.quote.add"),
+        options: [
+          ...chats.map((chat) => ({ title: chat.title, value: chat.id })),
+          { title: ctx.t("session.sideQuestion"), value: "" },
+        ],
+      })
+
+      if (target === undefined || ctx.signal.aborted || sessions.current()?.visit !== session.visit) return
+
+      if (target) {
+        if (!btw.stored(session, target)) return void ctx.toast.show({ title: ctx.t("common.requestFailed") })
+        btw.quote(session, target, quote, source)
+        btw.open(session, target)
+
+        return
+      }
+    }
 
     const preview = quote && (quote.length > 200 ? `${quote.slice(0, 200)}…` : quote)
 
@@ -137,11 +184,20 @@ const setup: Plugin.Setup<typeof Btw> = (ctx) => {
 
     if (!question || ctx.signal.aborted || sessions.current()?.visit !== session.visit) return
 
-    btw.ask(question, quote)
+    btw.ask(question, quote, source)
   }
 
   ctx.add(BuiltinSideQuestion, {
     prompt,
+    reveal(session, anchor, text) {
+      const [id, part] = anchor.split("/")
+
+      if (!id || !part || !btw.stored(session, id)) return false
+      btw.setReveal({ key: session.key, id, part, text })
+      btw.open(session, id)
+
+      return true
+    },
     titles: (input) => conversations(reference(input)).map((chat) => chat.title),
   })
 

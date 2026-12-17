@@ -1,6 +1,6 @@
 # 安裝與首次啟動
 
-**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
+**[Codeberth 2.5.0 (23) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS)
 
 <a id="mobile"></a>
 
@@ -8,7 +8,7 @@ Codeberth 與 OpenCode 行動版相容。在 Mac 上開啟 Codeberth 的裝置�
 
 未使用 Developer ID 簽署，也未經 Apple 公證。雲端服務可能需要帳號、金鑰或付費。無須 GitHub。 歷史紀錄儲存在本機。雲端服務會收到請求與上下文。權限規則可能要求確認。
 
-1. 在選定的發行版本中，下載檔名格式為 `Codeberth-2.5.0-22-arm64.dmg` 的檔案。「*原始碼*」壓縮檔並不是安裝程式。
+1. 在選定的發行版本中，下載檔名格式為 `Codeberth-2.5.0-23-arm64.dmg` 的檔案。「*原始碼*」壓縮檔並不是安裝程式。
 2. 開啟磁碟映像檔，將 Codeberth 拖到「應用程式」資料夾。退出磁碟映像後，從「應用程式」資料夾啟動 Codeberth。
 3. 如果 macOS 阻擋首次啟動，請先確認下載來源。若要允許執行這個特定 App，請前往「系統設定 → 隱私權與安全性」。
 4. 開啟專案資料夾，選擇可用的服務供應商與模型。你可以開啟空白聊天，也可以移轉現有對話。
@@ -17,7 +17,7 @@ Codeberth 與 OpenCode 行動版相容。在 Mac 上開啟 Codeberth 的裝置�
 
 開啟聊天旁的模擬器面板。如果尚未安裝 Xcode，請按一下「從 App Store 安裝 Xcode」，接著啟動 Xcode 並完成設定。如果目前只選用了 Command Line Tools，請在「Xcode → Settings → Locations」選用完整版的 Xcode。在 Codeberth 中，先按一下「重新整理裝置清單」，再按一下「安裝模擬器工具」。如有需要，可從面板下載 iOS 執行環境並選擇裝置。
 
-[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [訂閱與用量限制](readme/README.zht.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [訂閱與用量限制](readme/README.zht.md#limits)
 
 ## 操作視窗
 

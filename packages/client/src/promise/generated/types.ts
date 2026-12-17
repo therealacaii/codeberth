@@ -182,6 +182,7 @@ export type SessionContextUsageBucketID =
   | "agents_local"
   | "mcp"
   | "cm_catalog"
+  | "direct_tools"
   | "baseline"
   | "reasoning"
   | "chat"
@@ -486,6 +487,79 @@ export type WebSearchID = string
 
 export type WebSearchResult = { url: string; title?: string; content?: string; time: { published?: number } }
 
+export type UsageLimitsPolling = {
+  providers?: Array<string>
+  intervalMs?: number
+  claudeIntervalMs?: number
+  timeoutMs?: number
+}
+
+export type UsageLimitsPrice = { input: number; output: number; read?: number; write?: number; reasoning?: number }
+
+export type UsageLimitsRouteGroup = {
+  backup?: { id: string; limit: number; period: "day" | "week" | "month"; ask: boolean }
+  mode: "manual" | "priority" | "maximum" | "reset" | "balanced" | "economy" | "reserve"
+  members: Array<string>
+  allowMetered: boolean
+  reserve: number
+}
+
+export type UsageLimitsWindow =
+  | { type: "rolling"; durationMs: number }
+  | { type: "period"; durationMs: number }
+  | { type: "fixed"; start: number; end: number }
+  | { type: "unknown" | "lifetime" | "instant" }
+
+export type UsageLimitsLocalBudget = {
+  scope: "total" | "project" | "provider" | "account"
+  connectionID?: string
+  period: "day" | "week" | "month"
+  limit: number
+  hard: boolean
+  start: number
+  resetAt: number
+  used: number
+  previous?: number
+  hourly?: number
+  daily?: number
+  exhaustedAt?: number
+  samples: number
+  unconfirmed: number
+}
+
+export type UsageLimitsAggregate = {
+  key: string | null
+  parent?: string | null
+  first?: number | null
+  imported?: number
+  missingTokens?: number
+  compactions?: number
+  last: number | null
+  attempts: number
+  steps: number
+  messages: number
+  retries: number
+  failures: number
+  limited: number
+  input: number | null
+  output: number | null
+  total: number | null
+  reasoning: number | null
+  read: number | null
+  write: number | null
+  cacheShare: number | null
+  reported: number | null
+  estimate: number | null
+  equivalent: number | null
+  planRequests: number
+  freeRequests: number
+  historical: number | null
+  unpriced: number
+  ttft: number | null
+  latency: number | null
+  speed: number | null
+}
+
 export type UsageLimitsGlmCard = { token?: string; free?: boolean; window: "five_hour" | "week"; expiresAt?: number }
 
 export type UsageLimitsProfile = "economy" | "balanced" | "continuous" | "manual" | "custom"
@@ -559,6 +633,14 @@ export type LocationPublicInfo = {
 
 export type ModelRef = { id: string; providerID: ProviderID; variant?: string }
 
+export type UsageLimitsTariffPeriod = {
+  providerID: ProviderID
+  modelID: string
+  peak: boolean
+  checkAt: number
+  changesAt?: number
+}
+
 export type ProviderCache = { ttl?: ProviderCacheTTL; warming?: ProviderCacheWarming }
 
 export type ModelVariantSettings = { compaction?: ProviderCompaction; encoding?: ProviderEncoding } & {
@@ -576,6 +658,12 @@ export type PluginInfo = { id?: PluginID; source: PluginSource; features: Plugin
 export type AutomationTarget =
   | { session: SessionID; subagent?: never; model?: never }
   | { subagent: AgentID; session?: never; model?: string }
+
+export type UsageLimitsRecovery = {
+  wait: boolean
+  resume: boolean
+  pending: Array<{ sessionID: SessionID; id: string; resumeAt?: number }>
+}
 
 export type SessionForkBoundary =
   | { type: "before"; messageID: SessionMessageID }
@@ -1011,6 +1099,19 @@ export type VoiceModel = {
 
 export type VoiceTransport = VoiceWebRTCTransport | VoiceWebSocketTransport
 
+export type UsageLimitsConnection = {
+  id: string
+  accountID?: string
+  modelIDs?: Array<string>
+  ordinal?: number
+  integrationID: IntegrationID
+  providerID?: ProviderID
+  name: string
+  method: "key" | "oauth" | "env" | "external" | "config" | "keyless"
+  active: boolean
+  needsAuth: boolean
+}
+
 export type IntegrationCommandMethod = {
   id: IntegrationMethodID
   type: "command"
@@ -1271,6 +1372,8 @@ export type ArtifactProvider = {
 
 export type ArtifactInfo = {
   id: ArtifactID
+  messageID?: string
+  localPath?: string
   provider: string
   sessionID?: SessionID
   title: string
@@ -1309,13 +1412,204 @@ export type VcsInfo = { provider?: string; branch: VcsBranch }
 
 export type WebSearchProvider = { id: WebSearchID; name: string }
 
+export type UsageLimitsMigration = {
+  status: "missing" | "invalid" | "preview" | "changed" | "applied" | "done" | "unavailable"
+  revision?: string
+  source?: "gui" | "legacy" | "inline"
+  skipped?: number
+  local?: number
+  remote?: number
+  polling?: UsageLimitsPolling
+  wait?: boolean
+  resume?: boolean
+  preferences?: {
+    used?: boolean
+    bare?: boolean
+    detailed?: boolean
+    projection?: boolean
+    single?: boolean
+    decimals?: number
+    spaced?: boolean
+    hidden?: Array<string>
+    order?: Array<string>
+    mutedRates?: Array<string>
+    hiddenRows?: Array<{ connection: string; kind: string }>
+    rowOrder?: Array<{ connection: string; kind: string }>
+    goWindows?: Array<string>
+    monthly?: number
+    alerts?: {
+      enabled: Array<"low" | "limited" | "reset" | "auth" | "refreshFailed" | "switched">
+      thresholds: Array<number>
+      minutes: number
+      windows: Array<"hourly" | "fiveHour" | "daily" | "weekly" | "monthly" | "yearly">
+    }
+  }
+}
+
+export type UsageLimitsPrivacy = {
+  remote: boolean
+  polling?: UsageLimitsPolling
+  metrics?: boolean
+  analytics: boolean
+  days: 31 | 90 | 365
+}
+
+export type UsageLimitsPriceSetting = { price: UsageLimitsPrice | null }
+
+export type UsageLimitsRoutePlan = {
+  ceiling?: number
+  spending?: Array<{ period: "day" | "week" | "month"; used: number; held: number; resetAt: number }>
+  chatOverride?: boolean
+  group: UsageLimitsRouteGroup | null
+  options: Array<{ id: string; included: boolean }>
+  next?: {
+    id: string
+    reason:
+      | "backup"
+      | "active"
+      | "manual"
+      | "priority"
+      | "maximum"
+      | "reset"
+      | "balanced"
+      | "economy"
+      | "reserve"
+      | "retry"
+  }
+  last?: {
+    id: string
+    reason:
+      | "backup"
+      | "active"
+      | "manual"
+      | "priority"
+      | "maximum"
+      | "reset"
+      | "balanced"
+      | "economy"
+      | "reserve"
+      | "retry"
+  }
+  rejected: boolean
+}
+
+export type UsageLimitsMeasurement = {
+  manualKind?:
+    | "rpm"
+    | "tpm"
+    | "dailyRequests"
+    | "dailyTokens"
+    | "weeklyRequests"
+    | "weeklyTokens"
+    | "monthlyRequests"
+    | "monthlyTokens"
+  resource:
+    | "requests"
+    | "tokens"
+    | "input"
+    | "output"
+    | "quota"
+    | "balance"
+    | "spend"
+    | "budget"
+    | "resets"
+    | "media"
+    | "access"
+  unit:
+    | "requests"
+    | "tokens"
+    | "percent"
+    | "credits"
+    | "count"
+    | "currency"
+    | "images"
+    | "seconds"
+    | "characters"
+    | "status"
+  currency?: string
+  plan?: string
+  slot?: "primary" | "secondary"
+  blocked?: boolean
+  autoRecharge?: boolean
+  tier?: "Priority Tier"
+  meter?:
+    | "chat"
+    | "completions"
+    | "premium"
+    | "session"
+    | "weekly"
+    | "overage"
+    | "key"
+    | "account"
+    | "effective"
+    | "freeModels"
+    | "granted"
+    | "toppedUp"
+    | "monthly"
+    | "modelShare"
+    | "cash"
+    | "frozen"
+    | "creditLine"
+    | "voucher"
+    | "uncachedInput"
+    | "adjustedInput"
+    | "totalTokens"
+    | "equivalent"
+    | "planRequests"
+    | "searchRequests"
+    | "freeRequests"
+  roundedRemaining?: boolean
+  scope: {
+    type: "connection" | "account" | "organization" | "workspace" | "project" | "model" | "group" | "pool"
+    id: string
+    family?: "Opus" | "Sonnet" | "Fable" | "Gemini" | "Claude / GPT"
+    modelID?: string
+  }
+  window: UsageLimitsWindow
+  source: "official" | "header" | "sdk" | "local" | "manual" | "estimate" | "forecast" | "custom"
+  custom?: { name: string; display?: string }
+  observedAt: number
+  successfulAt?: number
+  freshUntil?: number
+  resetsAt?: number
+  refill?: { at: number; percent?: number }
+  resetCredits?: Array<{ expiresAt?: number | null }>
+  retryAt?: number
+  state: "known" | "unknown" | "unlimited" | "stale" | "denied" | "unavailable"
+  error?:
+    | "auth"
+    | "permission"
+    | "payment"
+    | "spend"
+    | "limited"
+    | "overloaded"
+    | "unavailable"
+    | "offline"
+    | "timeout"
+    | "invalid"
+  used?: number
+  remaining?: number
+  limit?: number
+  conflict?: boolean
+}
+
+export type UsageLimitsAnalysis = {
+  rows: Array<UsageLimitsAggregate>
+  total: UsageLimitsAggregate
+  others?: UsageLimitsAggregate
+  more: boolean
+}
+
 export type UsageLimitsStrategySetting = {
   policy?: {
+    strategiesEnabled?: boolean
     profile: UsageLimitsProfile
     source: "global" | "project" | "folder" | "parent" | "session"
     resetSource: "global" | "project" | "folder" | "parent" | "session"
     order: Array<UsageLimitsRecoveryAction>
     orderInherited: boolean
+    providers?: Array<ProviderID>
+    providersSource?: "global" | "project" | "folder" | "parent" | "session"
   }
   strategy: UsageLimitsStrategy
   enabled: boolean
@@ -2195,6 +2489,31 @@ export type SessionCompactionDelta = {
   data: { sessionID: SessionID; text: string }
 }
 
+export type UsageUpdated = {
+  id: EventID
+  created: number
+  metadata?: { [x: string]: any }
+  type: "usage.updated"
+  location?: LocationRef
+  data: {
+    switched?: {
+      connectionID: string
+      reason?:
+        | "backup"
+        | "active"
+        | "manual"
+        | "priority"
+        | "maximum"
+        | "reset"
+        | "balanced"
+        | "economy"
+        | "reserve"
+        | "retry"
+      sessionID?: SessionID
+    }
+  }
+}
+
 export type FilesystemChanged = {
   id: EventID
   created: number
@@ -2750,6 +3069,16 @@ export type PushDevice = {
   time: { created: number; updated: number }
 }
 
+export type UsageLimitsActivity = {
+  connection: UsageLimitsConnection
+  remoteSource?: boolean
+  refreshAt?: number
+  requests: Array<number>
+  measurements: Array<UsageLimitsMeasurement>
+}
+
+export type UsageLimitsPool = { id: string; connections: Array<string>; measurements: Array<UsageLimitsMeasurement> }
+
 export type SessionInboxMove = {
   id: SessionMessageID
   sessionID: SessionID
@@ -3072,6 +3401,9 @@ export type ConfigEntry =
           portable_shell_scanner?: boolean
           codemode_vm?: boolean
           all_flags?: boolean
+          compact_skills?: boolean
+          compact_instructions?: boolean
+          native_usage?: boolean
           todo?: boolean
           media_blob?: boolean
           artifacts?: boolean
@@ -3231,6 +3563,19 @@ export type FormFields1 = [FormField1, ...Array<FormField1>]
 export type SpacePage = SpaceSnapshot | SpaceDelta
 
 export type PushInfo = { settings: PushSettings; devices: Array<PushDevice>; sessions: { [x: string]: PushBell } }
+
+export type UsageLimitsSnapshot = {
+  observedAt: number
+  contractVersion?: number
+  serverVersion?: string
+  metricsAvailable?: boolean
+  activity: Array<UsageLimitsActivity>
+  pools: Array<UsageLimitsPool>
+  budgets?: Array<UsageLimitsLocalBudget>
+  tariffs?: Array<UsageLimitsTariffPeriod>
+  privacy?: UsageLimitsPrivacy
+  recovery?: UsageLimitsRecovery
+}
 
 export type AgentInfo = {
   id: AgentID
@@ -3515,6 +3860,7 @@ export type V2Event =
   | SessionRevertStaged
   | SessionRevertCleared
   | SessionRevertCommitted
+  | UsageUpdated
   | FilesystemChanged
   | ReferenceUpdated
   | PermissionAsked
@@ -4067,13 +4413,25 @@ export type SessionPromptInput = {
     | undefined
   readonly experimental?:
     | {
-        readonly folder: {
+        readonly folder?: {
           readonly projectID: string
+          readonly work?: {
+            readonly plan: "off" | "auto" | "always"
+            readonly tasks: "off" | "auto" | "always"
+            readonly artifacts: "off" | "auto" | "always"
+            readonly approved?: string
+          }
           readonly instructions?: string
           readonly goal?: string
           readonly memory?: string
           readonly materials?: string
           readonly profile?: "economy" | "balanced" | "continuous" | "manual" | "custom"
+        }
+        readonly work?: {
+          readonly plan: "off" | "auto" | "always"
+          readonly tasks: "off" | "auto" | "always"
+          readonly artifacts: "off" | "auto" | "always"
+          readonly approved?: string
         }
       }
     | undefined
@@ -4194,6 +4552,12 @@ export type SessionGenerateInput = {
     | {
         readonly folder: {
           readonly projectID: string
+          readonly work?: {
+            readonly plan: "off" | "auto" | "always"
+            readonly tasks: "off" | "auto" | "always"
+            readonly artifacts: "off" | "auto" | "always"
+            readonly approved?: string
+          }
           readonly instructions?: string
           readonly goal?: string
           readonly memory?: string
@@ -4478,6 +4842,25 @@ export type ExperimentalSessionStatsInput = {
 
 export type ExperimentalSessionStatsOutput = { data: SessionStatsInfo }["data"]
 
+export type ExperimentalSessionSearchMessagesInput = {
+  readonly query: string
+  readonly includeArchived?: boolean | undefined
+  readonly archivedOnly?: boolean | undefined
+  readonly projectID?: string | undefined
+  readonly sessionIDs?: ReadonlyArray<string> | undefined
+}
+
+export type ExperimentalSessionSearchMessagesOutput = {
+  data: Array<{
+    sessionID: SessionID
+    messageID: SessionMessageID
+    directory: string
+    title: string
+    snippet: string
+    archived?: number | undefined
+  }>
+}["data"]
+
 export type ExperimentalSessionImportInput = {
   readonly info: {
     readonly id: string
@@ -4559,6 +4942,7 @@ export type ExperimentalSessionResumeOutput = void
 export type ExperimentalSessionContextUsageInput = {
   readonly sessionID: string
   readonly topItems?: number | undefined
+  readonly aggregate?: boolean | undefined
   readonly includeText?: boolean | undefined
 }
 
@@ -4602,6 +4986,12 @@ export type ExperimentalSessionQuestionInput = {
   readonly folder?:
     | {
         readonly projectID: string
+        readonly work?: {
+          readonly plan: "off" | "auto" | "always"
+          readonly tasks: "off" | "auto" | "always"
+          readonly artifacts: "off" | "auto" | "always"
+          readonly approved?: string
+        }
         readonly instructions?: string
         readonly goal?: string
         readonly memory?: string
@@ -5179,6 +5569,7 @@ export type EventSubscribeInput = {
         | "session.revert.staged"
         | "session.revert.cleared"
         | "session.revert.committed"
+        | "usage.updated"
         | "filesystem.changed"
         | "reference.updated"
         | "permission.asked"
@@ -5796,6 +6187,170 @@ export type WebsearchQueryOutput = {
   data: { providerID: WebSearchID; results: Array<WebSearchResult> }
 }
 
+export type ExperimentalUsageMigrationInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly revision?: string | undefined
+}
+
+export type ExperimentalUsageMigrationOutput = { location: LocationPublicRef; data: UsageLimitsMigration }
+
+export type ExperimentalUsageRecoveryInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly change:
+    | { readonly wait: boolean }
+    | { readonly resume: boolean }
+    | { readonly cancel: string; readonly sessionID: string }
+}
+
+export type ExperimentalUsageRecoveryOutput = { location: LocationPublicRef; data: boolean }
+
+export type ExperimentalUsagePrivacyInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly change:
+    | { readonly remote: boolean }
+    | {
+        readonly polling: {
+          readonly providers?: ReadonlyArray<string>
+          readonly intervalMs?: number
+          readonly claudeIntervalMs?: number
+          readonly timeoutMs?: number
+        }
+      }
+    | { readonly metrics: boolean }
+    | { readonly analytics: boolean }
+    | { readonly days: 31 | 90 | 365 }
+    | { readonly clear: true }
+}
+
+export type ExperimentalUsagePrivacyOutput = { location: LocationPublicRef; data: UsageLimitsPrivacy | null }
+
+export type ExperimentalUsageBudgetInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly scope: "total" | "project" | "provider" | "account"
+  readonly connectionID?: string | undefined
+  readonly period: "day" | "week" | "month"
+  readonly change: { readonly limit: number; readonly hard: boolean } | null
+}
+
+export type ExperimentalUsageBudgetOutput = { location: LocationPublicRef; data: boolean }
+
+export type ExperimentalUsagePriceInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly price: {
+    readonly providerID: string
+    readonly modelID: string
+    readonly change?: {
+      readonly input: number
+      readonly output: number
+      readonly read?: number
+      readonly write?: number
+      readonly reasoning?: number
+    } | null
+  }
+}
+
+export type ExperimentalUsagePriceOutput = { location: LocationPublicRef; data: UsageLimitsPriceSetting | null }
+
+export type ExperimentalUsageRouteInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly route: {
+    readonly chatOnly?: boolean
+    readonly sessionID?: string
+    readonly providerID: string
+    readonly modelID: string
+    readonly change?: {
+      readonly backup?: {
+        readonly id: string
+        readonly limit: number
+        readonly period: "day" | "week" | "month"
+        readonly ask: boolean
+      }
+      readonly mode: "manual" | "priority" | "maximum" | "reset" | "balanced" | "economy" | "reserve"
+      readonly members: ReadonlyArray<string>
+      readonly allowMetered: boolean
+      readonly reserve: number
+    } | null
+  }
+}
+
+export type ExperimentalUsageRouteOutput = { location: LocationPublicRef; data: UsageLimitsRoutePlan | null }
+
+export type ExperimentalUsageSnapshotInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+
+export type ExperimentalUsageSnapshotOutput = { location: LocationPublicRef; data: UsageLimitsSnapshot | null }
+
+export type ExperimentalUsageAnalysisInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly boundaries: ReadonlyArray<number>
+  readonly group:
+    | "time"
+    | "provider"
+    | "model"
+    | "connection"
+    | "project"
+    | "session"
+    | "agent"
+    | "generation"
+    | "summary"
+  readonly tree?: boolean | undefined
+  readonly top?: boolean | undefined
+  readonly sort?:
+    | "last"
+    | "reported"
+    | "estimate"
+    | "equivalent"
+    | "historical"
+    | "attempts"
+    | "steps"
+    | "total"
+    | "failures"
+    | "speed"
+    | "latency"
+    | "ttft"
+    | undefined
+  readonly ascending?: boolean | undefined
+  readonly provider?: string | undefined
+  readonly model?: string | undefined
+  readonly connection?: string | undefined
+  readonly project?: string | undefined
+  readonly session?: string | undefined
+  readonly agent?: string | undefined
+  readonly generation?: string | undefined
+  readonly summary?: string | undefined
+  readonly offset?: number | undefined
+}
+
+export type ExperimentalUsageAnalysisOutput = { location: LocationPublicRef; data: UsageLimitsAnalysis | null }
+
+export type ExperimentalUsageRefreshInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly connectionID?: string | undefined
+  readonly manual: boolean
+}
+
+export type ExperimentalUsageRefreshOutput = { location: LocationPublicRef; data: UsageLimitsSnapshot | null }
+
+export type ExperimentalUsageManualLimitInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly connectionID: string
+  readonly rpm?: number | null | undefined
+  readonly kind?:
+    | "rpm"
+    | "tpm"
+    | "dailyRequests"
+    | "dailyTokens"
+    | "weeklyRequests"
+    | "weeklyTokens"
+    | "monthlyRequests"
+    | "monthlyTokens"
+    | undefined
+  readonly limit?: number | null | undefined
+}
+
+export type ExperimentalUsageManualLimitOutput = { location: LocationPublicRef; data: boolean }
+
 export type ExperimentalUsageGlmInventoryInput = {
   readonly location?: { readonly directory?: string | undefined } | undefined
   readonly region: "zai" | "zhipu"
@@ -5813,8 +6368,10 @@ export type ExperimentalUsageStrategiesInput = {
   readonly scope: "global" | "project" | "session"
   readonly sessionID?: string | undefined
   readonly change?:
+    | { readonly strategiesEnabled: boolean }
     | { readonly profile: ("economy" | "balanced" | "continuous" | "manual" | "custom") | null }
     | { readonly order: ReadonlyArray<"subscription" | "free" | "reset" | "wait"> | null }
+    | { readonly providers: ReadonlyArray<string> | null }
     | {
         readonly strategy: "status" | "alternatives" | "wait" | "autoReset" | "resume" | "toolReset"
         readonly enabled: boolean | null

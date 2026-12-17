@@ -127,6 +127,12 @@ export function createDesktopData(input: { data: Data; remove: (sessionID: strin
       },
       // Index consumers merge the raw server snapshots before applying pending sends.
       known: input.data.session.list,
+      restoredAt(id: string) {
+        version.value
+        const override = archives.get(id)
+
+        if (override?.archived === undefined) return override?.at
+      },
       apply,
       remember(info: SessionInfo) {
         const raw = syntheticTimes.get(info.time)

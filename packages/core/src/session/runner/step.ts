@@ -12,6 +12,8 @@ import type { Agent } from "@opencode/schema/agent"
 import { Cause, Clock, Data, Deferred, Effect, Exit, Fiber, Option, Stream } from "effect"
 import { SessionError } from "@opencode/schema/session-error"
 import { Bus } from "../../bus.js"
+import { UsageMonitor } from "../../usage/service.js"
+import type { UsageLedger } from "../../usage/ledger.js"
 import { Permission } from "../../permission.js"
 import { Snapshot } from "../../snapshot.js"
 import { Tool } from "../../tool.js"
@@ -21,6 +23,7 @@ import { StepFailedError } from "../error.js"
 import { SessionEvent } from "../event.js"
 import { SessionMessage } from "../message.js"
 import { SessionModelRequest } from "../model-request.js"
+import { SessionCompaction } from "../compaction.js"
 import { SessionSchema } from "../schema.js"
 import { toSessionError } from "../to-session-error.js"
 import { SessionUsage } from "../usage.js"
@@ -52,6 +55,10 @@ interface Input {
   /** Whether a daemon ticket or, with `full_codemode`, a Code Mode handoff is in flight. */
   readonly handoffPrepared?: () => boolean
   readonly sessionID: SessionSchema.ID
+  readonly usageStep?: ReturnType<typeof UsageLedger.step>
+  readonly commitSuccess?: () => Effect.Effect<void>
+  readonly parentID?: SessionSchema.ID
+  readonly userMessageID?: SessionMessage.ID
   readonly assistantMessageID: SessionMessage.ID
   readonly agent: Agent.ID
   readonly model: SessionRunnerModel.Resolved
@@ -70,6 +77,7 @@ interface Input {
   readonly endsTurnTool?: string
   /** The runner owns compaction policy; the attempt invokes it only before durable output. */
   readonly recoverOverflow: Effect.Effect<boolean>
+  readonly firstPrompt?: boolean
   /** Tightens learned media bounds after a media-limit or payload-too-large rejection before durable output. */
   readonly recoverMedia?: (failure: AIError, request: LLMRequest) => Effect.Effect<boolean>
   /** Records that the route rejects empty thinking signatures, so the retry drops unsigned thinking. */
@@ -152,6 +160,18 @@ export const make = Effect.gen(function* () {
     // Read to the end, not just the finish event, so the next request can reuse this response.
     // The span covers only the provider stream, so model time separates from tools, which run in this consumer.
     const providerStream = llm.stream(input.prepared.request, input.prepared.options).pipe(
+      UsageMonitor.observe(
+        input.model,
+        {
+          operation: "chat",
+          sessionID: input.sessionID,
+          parentID: input.parentID,
+          agent: input.agent,
+          userMessageID: input.userMessageID,
+          assistantMessageID: input.assistantMessageID,
+        },
+        input.usageStep,
+      ),
       Stream.withSpan("LLM.stream", { attributes: modelAttributes }),
       Stream.runForEach((event) =>
         Effect.gen(function* () {
@@ -304,8 +324,10 @@ export const make = Effect.gen(function* () {
           : undefined
         const llmFailure =
           (streamFailure instanceof AIError ? streamFailure : undefined) ?? unknownFinish ?? contentFilterFailure
+        const overflow = input.firstPrompt && !recorded.outputStarted && llmFailure?.details.kind === "context-overflow"
         const llmError =
           contentFiltered ??
+          (overflow ? firstPromptError(input.prepared.request, input.model) : undefined) ??
           (llmFailure && !recorded.providerFailed ? toSessionError(llmFailure) : undefined) ??
           // The publisher dies on an invariant violation in provider data, such as a repeated tool call id.
           // Settle the assistant and its tools with that defect before the cause leaves the step.
@@ -324,16 +346,24 @@ export const make = Effect.gen(function* () {
             : { "gen_ai.usage.cache_creation.input_tokens": tokens.cacheWriteInputTokens }),
           ...(llmFailure === undefined ? {} : { "error.type": llmFailure.reason._tag }),
         })
+        const clean =
+          !recorded.outputStarted &&
+          !toolRuns.length &&
+          !streamInterrupted &&
+          !tools.interrupted &&
+          !tools.declines.length
         if (
           input.recoverContinuation &&
           llmFailure?.reason._tag === "Transport" &&
           (llmFailure.reason.recovery === "retry-full" || llmFailure.reason.recovery === "rotate-and-retry-full") &&
-          !recorded.outputStarted
+          clean
         )
           return Outcome.RecoverFull()
         const retry =
           llmFailure &&
           llmError &&
+          (clean ||
+            (!input.model.routeGroup && llmError.type !== "provider.quota" && llmError.type !== "provider.go-limit")) &&
           llmFailure.details.kind !== "context-overflow" &&
           llmFailure.details.kind !== "payload-too-large" &&
           llmFailure.details.kind !== "media-limit"
@@ -342,7 +372,7 @@ export const make = Effect.gen(function* () {
                   llmFailure,
                   llmError,
                   llmFailure.isRetryable || (recorded.outputStarted && isInterruptedStream(llmFailure)),
-                  !recorded.outputStarted && !toolRuns.length && !streamInterrupted && !tools.interrupted,
+                  clean,
                 ),
               )
             : undefined
@@ -397,21 +427,26 @@ export const make = Effect.gen(function* () {
           if (usage) yield* Effect.annotateCurrentSpan("opencode.usage.cost_usd", usage.cost)
           if (record.failure) yield* publisher.publishStepFailure({ ...usage, snapshot, files })
           if (record.finish && usage && !record.failure)
-            yield* bus.publish(SessionEvent.Step.Ended, {
-              sessionID: input.sessionID,
-              assistantMessageID: yield* publisher.startAssistant(),
-              finish: record.finish.finish,
-              rawFinish: record.finish.rawFinish,
-              native: record.finish.native,
-              ...usage,
-              snapshot,
-              files,
-            })
+            yield* bus.publish(
+              SessionEvent.Step.Ended,
+              {
+                sessionID: input.sessionID,
+                assistantMessageID: yield* publisher.startAssistant(),
+                finish: record.finish.finish,
+                rawFinish: record.finish.rawFinish,
+                native: record.finish.native,
+                ...usage,
+                snapshot,
+                files,
+              },
+              { commit: input.commitSuccess },
+            )
         }
 
         if (llmError && retry?.retry && tools.declines.length === 0 && !tools.interrupted)
           return Outcome.Retry({ error: llmError, decision: retry, freshAssistant: true })
 
+        if (overflow && llmError) return yield* new StepFailedError({ error: llmError })
         if (Exit.isFailure(stream)) return yield* Effect.failCause(stream.cause)
         if (tools.declines.length > 0) {
           if (input.isLocationClosed()) return Outcome.Completed({ needsContinuation: true })
@@ -434,6 +469,15 @@ export const make = Effect.gen(function* () {
 })
 
 // Thinking the route streamed with an empty signature goes back the same way unless config requires signatures.
+function firstPromptError(request: LLMRequest, model: Input["model"]) {
+  const limit = SessionCompaction.inputWindow(model.limit)
+  const estimate = SessionCompaction.estimateRequest(request)
+  return {
+    type: "context.first-prompt",
+    message: `First request exceeds the context window. Estimated input: ${estimate} tokens. Input limit: ${limit || "unknown"}. Check the local server context size, choose a larger window or shorten the prompt or attachments.`,
+  }
+}
+
 const sendsEmptySignature = (request: LLMRequest, key: string) =>
   request.model.compatibility?.requireSignature === undefined &&
   request.messages.some(

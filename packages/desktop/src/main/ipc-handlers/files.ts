@@ -7,6 +7,8 @@ import { discoverChats, loadChat } from "../files/chat-import"
 import { discoverProjectContext } from "../files/project-context"
 import { IpcPortHandoff } from "../ipc-transport"
 import { sender } from "./context"
+import { localServerPorts } from "../files/local-server-ports"
+import { exportBytes, fileMenu } from "../files/context-menu"
 
 export const fileHandlers = FileRpcs.toLayer(
   Effect.gen(function* () {
@@ -53,6 +55,36 @@ export const fileHandlers = FileRpcs.toLayer(
           Effect.orDie,
         ),
       FilesRevealPath: ({ path }) => files.revealPath(path),
+      FilesOpenDirectory: ({ path }) => files.openDirectory(path),
+      LocalServerPorts: ({ pid }) => Effect.promise(() => localServerPorts(pid).catch(() => [])),
+      FilesMenu: (target, context) =>
+        Effect.gen(function* () {
+          const contents = sender(handoff, context)
+
+          const actions =
+            target.kind === "file" || target.kind === "link" ? yield* files.fileActions(target.path) : null
+
+          const result = yield* Effect.promise(() => fileMenu(contents, target, actions))
+
+          if (Predicate.isObject(result)) {
+            if (target.kind === "link" && !result.application)
+              return (yield* openExternalURL(target.path)) ? ("closed" as const) : ("failed" as const)
+
+            return yield* files
+              .openPath(target.path, result.application)
+              .pipe(Effect.match({ onSuccess: () => "closed" as const, onFailure: () => "failed" as const }))
+          }
+
+          if (result === "save" && target.kind === "file") {
+            return yield* files
+              .saveFileCopy(target.path)
+              .pipe(Effect.match({ onSuccess: () => "closed" as const, onFailure: () => "failed" as const }))
+          }
+
+          return result
+        }),
+      FilesExport: (input, context) =>
+        Effect.promise(() => exportBytes(sender(handoff, context), input).catch(() => false)),
       FilesActions: ({ path }) => files.fileActions(path),
       FilesSaveCopy: ({ path }) => files.saveFileCopy(path).pipe(Effect.orDie),
       FilesStartDrag: ({ path }, context) => files.startDrag(sender(handoff, context), path),

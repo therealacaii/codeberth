@@ -5,9 +5,10 @@ import { Dialog, DialogBody } from "@opencode/ui/dialog"
 import { Keybind } from "@opencode/ui/keybind"
 import { Tooltip } from "@opencode/ui/tooltip"
 import { SearchHighlight, SearchList, type SearchListRow } from "@opencode/ui/search-list"
-import { createMemo, Match, Show, Switch } from "solid-js"
+import { createMemo, Match, Show, Switch, type JSX } from "solid-js"
+import { Icon } from "@opencode/ui/icon"
 import { createStore } from "solid-js/store"
-import { formatKeybindParts } from "@/shell/commands/command"
+import { formatKeybindParts, useCommand } from "@/shell/commands/command"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useTabs } from "@/shell/tabs/tabs"
 import { ActivityRing } from "@opencode/ui/activity-ring"
@@ -77,8 +78,11 @@ export function CommandPaletteView(props: {
   unhide?: (entry: CommandPaletteEntry) => (() => void) | undefined
   /** Drops the heading of a list that only ever has one category. */
   bare?: boolean
+  filters?: JSX.Element
+  accept?: (entry: CommandPaletteEntry) => boolean
 }) {
   const language = useLanguage()
+  const command = useCommand()
   const tabs = useTabs()
   const [store, setStore] = createStore({ query: "" })
 
@@ -89,12 +93,16 @@ export function CommandPaletteView(props: {
   const sessionOpen = (entry: CommandPaletteEntry) =>
     !!entry.server && !!entry.sessionID && openSessions().has(`${entry.server}\0${entry.sessionID}`)
 
-  const search = createCommandPaletteSearch({
-    query: () => store.query,
-    items: props.items,
-    sources: props.sources,
-    open: sessionOpen,
-  })
+  const search = createMemo(() =>
+    createCommandPaletteSearch({
+      query: () => store.query,
+      items: props.items,
+      sources: props.sources,
+      open: sessionOpen,
+    }),
+  )
+
+  const entries = createMemo(() => (props.accept ? search().items().filter(props.accept) : search().items()))
 
   return (
     <Dialog
@@ -108,19 +116,28 @@ export function CommandPaletteView(props: {
           query={store.query}
           onQuery={(query) => setStore("query", query)}
           placeholder={props.placeholder}
-          items={search.items()}
+          items={entries()}
+          footer={props.filters}
           key={(entry) => entry.id}
           section={groupKey}
           header={(entry) => entry.category || undefined}
           empty={
-            search.loading()
+            search().loading()
               ? language.t("common.loading")
-              : search.failed()
+              : search().failed()
                 ? language.t("common.requestFailed")
                 : language.t("palette.empty")
           }
           onActive={props.highlight}
           onSelect={props.select}
+          onKeyDown={(event) => {
+            if (event.isComposing || event.keyCode === 229 || !command.matches("session.new", event)) return
+            event.preventDefault()
+
+            if (event.repeat) return
+            props.close()
+            command.trigger("session.new", "keybind")
+          }}
           onClose={props.close}
         >
           {(item, row) => {
@@ -252,6 +269,14 @@ function PaletteSessionRow(props: {
             />
           </Show>
           {/* A busy session shows its activity ring instead of the unread dot, as session tabs do. */}
+          <Show when={props.item.archived}>
+            <span
+              class="absolute -end-1 -bottom-1 z-10 rounded bg-v2-background-bg-base"
+              title={props.language.t("navigation.section.archived")}
+            >
+              <Icon name="archive" size="small" />
+            </span>
+          </Show>
           <SessionTabAvatarView
             project={props.item.project}
             directory={props.directory}

@@ -4,6 +4,7 @@ import { define } from "@opencode/plugin/effect/plugin"
 import { FSUtil } from "@opencode/util/fs-util"
 import { Global } from "@opencode/util/global"
 import { Provider } from "../../provider.js"
+import { BedrockUsage } from "../../usage/bedrock.js"
 import { credentialSettings, metadataSettings } from "./credential-settings.js"
 
 // Ambient inputs the AWS default credential chain can turn into credentials
@@ -97,13 +98,14 @@ export const AmazonBedrockPlugin = define({
             ...provider.settings,
             ...((provider.integrationID ?? provider.id) === Provider.ID.amazonBedrock ? login.settings : {}),
           }
-          const chain = typeof settings.profile === "string" || CHAIN_ENV.some((name) => process.env[name])
+          const keys = BedrockUsage.staticCredentials(settings.credentials) ? settings.credentials : undefined
+          const chain = keys || typeof settings.profile === "string" || CHAIN_ENV.some((name) => process.env[name])
           // SigV4 authenticates through the AWS default chain rather than a key
           // credential, so ambient AWS configuration is what makes Bedrock usable.
           if (chain && provider.activation === "auto") provider.activation = "enabled"
           // Same default the native package uses, made explicit here so catalog
           // `${AWS_REGION}` URLs resolve without any region configured.
-          const region = process.env.AWS_REGION ?? process.env.AWS_DEFAULT_REGION ?? "us-east-1"
+          const region = keys?.region ?? process.env.AWS_REGION ?? process.env.AWS_DEFAULT_REGION ?? "us-east-1"
           provider.settings = {
             ...settings,
             ...(typeof settings.region !== "string" ? { region } : {}),

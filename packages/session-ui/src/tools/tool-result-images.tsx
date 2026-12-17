@@ -28,7 +28,7 @@ function Strip(props: { images: readonly ToolImage[]; onContentRendered?: () => 
   onMount(() => props.onContentRendered?.())
 
   return (
-    <div data-component="tool-result-images" data-focus-scope>
+    <div data-component="tool-result-images" data-focus-scope data-image-preview-group>
       <Index each={props.images}>{(image) => <Tile image={image()} />}</Index>
     </div>
   )

@@ -921,6 +921,24 @@ describe.concurrent("Vcs", () => {
     ),
   )
 
+  it.live("includes distant changes in a single full-file hunk", () =>
+    withGit((directory) =>
+      Effect.gen(function* () {
+        const body = Array.from({ length: 200 }, (_, index) => `line-${index}`).join("\n") + "\n"
+        yield* Effect.promise(async () => {
+          const file = path.join(directory, "file.txt")
+          await fs.writeFile(file, body)
+          await commitAll(directory, "initial")
+          await fs.writeFile(file, body.replace("line-20\n", "a\n").replace("line-180\n", "b\n"))
+        })
+        const vcs = yield* Vcs.Service
+        const diff = yield* vcs.diff("working")
+        expect(diff[0].patch.match(/^@@ /gm)).toHaveLength(1)
+        expect(diff[0]).toMatchObject({ additions: 2, deletions: 2 })
+      }),
+    ),
+  )
+
   it.live("diffs before the first commit", () =>
     withGit((directory) =>
       Effect.gen(function* () {

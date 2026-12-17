@@ -1,9 +1,10 @@
-import { app, BrowserWindow, systemPreferences } from "electron"
+import { app, BrowserWindow, shell, systemPreferences } from "electron"
 import { Effect } from "effect"
 import { WindowRpcs } from "../../shared/ipc-rpc"
 import { IpcPortHandoff } from "../ipc-transport"
 import { ApplicationLifecycle } from "../lifecycle"
 import { Toasts } from "../notifications"
+import { privacyStatus, testNotification } from "../notifications/access"
 import {
   getPinchZoomEnabled,
   setPinchZoomEnabled,
@@ -28,6 +29,36 @@ export const windowHandlers = WindowRpcs.toLayer(
     return WindowRpcs.of({
       WindowRequestAttention: (_args, context) =>
         Effect.promise(() => requestAttention(BrowserWindow.fromWebContents(sender(handoff, context)))),
+      WindowPrivacyAccess: () =>
+        Effect.promise(async () => ({
+          ...(await privacyStatus()),
+          microphone: systemPreferences.getMediaAccessStatus("microphone"),
+          camera: systemPreferences.getMediaAccessStatus("camera"),
+          accessibility: process.platform === "darwin" && systemPreferences.isTrustedAccessibilityClient(false),
+        })),
+      WindowTestNotification: ({ body }) => Effect.promise(() => testNotification(body).catch(() => false)),
+      WindowRequestCamera: () =>
+        Effect.promise(() => systemPreferences.askForMediaAccess("camera")),
+      WindowPrivacySettings: ({ pane }) =>
+        Effect.promise(async () => {
+          if (process.platform !== "darwin") return false
+
+          const target = {
+            disk: "com.apple.preference.security?Privacy_AllFiles",
+            apps: "com.apple.preference.security?Privacy_AppBundles",
+            accessibility: "com.apple.preference.security?Privacy_Accessibility",
+            notifications: "com.apple.Notifications-Settings.extension?id=dev.codeberth.preview",
+            microphone: "com.apple.preference.security?Privacy_Microphone",
+            camera: "com.apple.preference.security?Privacy_Camera",
+            network: "com.apple.preference.security?Privacy_LocalNetwork",
+            location: "com.apple.preference.security?Privacy_LocationServices",
+          }
+
+          return shell.openExternal(`x-apple.systempreferences:${target[pane]}`).then(
+            () => true,
+            () => false,
+          )
+        }),
       WindowRequestMicrophone: () =>
         Effect.promise(() =>
           process.platform === "darwin" ? systemPreferences.askForMediaAccess("microphone") : Promise.resolve(true),

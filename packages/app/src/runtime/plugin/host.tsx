@@ -955,6 +955,7 @@ function createHost(input: HostInput) {
             schema: declaration.schema,
             initial: declaration.initial,
             from: declaration.builtinFrom ?? declaration.from,
+            builtinShared: declaration.builtinShared,
           }
 
           if (declaration.scope === "global") {

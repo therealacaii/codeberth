@@ -202,6 +202,9 @@ export const GoogleAIPlanPlugin = define({
         const keep = copy === burst
         const monthly = status === 429 && !keep && copy !== unavailable
         const headers = new Headers()
+        // Distinguish a spent allowance from a payment error after the retry policy maps it to 402.
+        if (monthly) headers.set("x-codeberth-google-allowance", "exhausted")
+        if (copy === unavailable) headers.set("x-codeberth-google-allowance", "unsupported")
         // Google's guidance: without a Retry-After, wait 15 seconds (or the time the message gives).
         if (keep || (monthly && wait >= 300)) headers.set("retry-after", String(Math.ceil(wait) || 15))
         event.response = Response.json(

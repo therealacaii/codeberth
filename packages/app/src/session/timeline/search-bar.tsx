@@ -9,7 +9,7 @@ export function TimelineSearchBar(props: { controller: TimelineSearchController 
 
   return (
     <Show when={c.visible()}>
-      <div data-component="timeline-search-bar" class="h-7 w-[240px] max-w-[50vw] shrink-0">
+      <div data-component="timeline-search-bar" class="h-7 w-[284px] max-w-[50vw] shrink-0">
         <div data-component="text-input-v2" data-appearance="base" data-leading-icon class="!h-7 !w-full max-w-full">
           <div data-slot="text-input-v2-value">
             <span data-slot="text-input-v2-leading-icon">
@@ -27,6 +27,14 @@ export function TimelineSearchBar(props: { controller: TimelineSearchController 
                 if (event.key === "Escape") {
                   event.preventDefault()
                   c.query.close()
+
+                  return
+                }
+
+                if ((event.metaKey || event.ctrlKey) && !event.altKey && event.code === "KeyG" && !event.isComposing) {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  c.result.move(event.shiftKey ? -1 : 1)
 
                   return
                 }
@@ -59,9 +67,9 @@ export function TimelineSearchBar(props: { controller: TimelineSearchController 
           <Show when={c.result.showCount()}>
             <span
               data-slot="timeline-search-count"
-              class="shrink-0 self-center text-[11px] text-v2-text-text-muted [font-weight:440] tabular-nums"
+              class="shrink-0 self-center text-[11px] whitespace-nowrap text-v2-text-text-muted [font-weight:440] tabular-nums"
             >
-              {c.result.activeDisplay()}/{c.result.count()}
+              {c.result.position()}
             </span>
           </Show>
           <div class="flex shrink-0 self-center items-center">

@@ -513,10 +513,14 @@ export function CurrentUserMessageDisplay(props: {
 
   const renderAttachments = () => (
     <Show when={attachments().length > 0 || references().length > 0}>
-      <div data-slot="user-message-attachments">
+      <div data-slot="user-message-attachments" data-image-preview-group>
         <For each={references()}>
           {(file) => (
-            <AttachmentCard title={file.name} hover={file.path}>
+            <AttachmentCard
+              title={file.name}
+              hover={file.path}
+              onContextMenu={(event) => props.actions?.attachmentMenu?.(file, event)}
+            >
               {typeLabel(file.name, file.mime, i18n.t("ui.common.file"))}
             </AttachmentCard>
           )}
@@ -549,6 +553,7 @@ export function CurrentUserMessageDisplay(props: {
                 fallback={
                   <div
                     data-slot="user-message-attachment"
+                    data-image-preview-item
                     data-type="image"
                     data-clickable={media.view().clickable ? "true" : undefined}
                     data-placeholder={media.view().placeholder ? "true" : undefined}
@@ -593,6 +598,7 @@ export function CurrentUserMessageDisplay(props: {
                 <AttachmentCard
                   title={getFilename(name())}
                   hover={name()}
+                  onContextMenu={(event) => props.actions?.attachmentMenu?.(file(), event)}
                   clickable={!!props.actions?.openAttachment}
                   onClick={() => props.actions?.openAttachment?.(file())}
                 >
@@ -610,10 +616,22 @@ export function CurrentUserMessageDisplay(props: {
   const renderBody = () => (
     <>
       <Show when={props.text}>
-        <CurrentHighlightedText text={props.text} files={inlineFiles()} agents={agents()} references={references()} />
+        <CurrentHighlightedText
+          text={props.text}
+          files={inlineFiles()}
+          agents={agents()}
+          references={references()}
+          attachmentMenu={props.actions?.attachmentMenu}
+        />
       </Show>
       <Show when={comments().length > 0}>
-        <UserMessageQuotes comments={comments()} onOpenSource={props.actions?.openCommentSource} />
+        <UserMessageQuotes
+          comments={comments()}
+          onOpenSource={
+            props.actions?.openCommentSource &&
+            ((comment, target) => props.actions?.openCommentSource?.(comment, target, props.message.id))
+          }
+        />
       </Show>
     </>
   )
@@ -780,6 +798,7 @@ function scrollParent(element: HTMLElement) {
 }
 
 function CurrentHighlightedText(props: {
+  attachmentMenu?: SessionUserActions["attachmentMenu"]
   text: string
   files: PromptAttachment[]
   agents: PromptAgentAttachment[]
@@ -788,10 +807,15 @@ function CurrentHighlightedText(props: {
   const segments = createMemo(() => {
     const references = [
       ...props.files.flatMap((file) =>
-        file.mention ? [{ start: file.mention.start, end: file.mention.end, type: "file" as const }] : [],
+        file.mention ? [{ file, start: file.mention.start, end: file.mention.end, type: "file" as const }] : [],
       ),
       ...(props.references ?? []).flatMap((file) =>
-        (file.mentions ?? []).map((mention) => ({ start: mention.start, end: mention.end, type: "file" as const })),
+        (file.mentions ?? []).map((mention) => ({
+          file,
+          start: mention.start,
+          end: mention.end,
+          type: "file" as const,
+        })),
       ),
       ...props.agents.flatMap((agent) =>
         agent.mention ? [{ start: agent.mention.start, end: agent.mention.end, type: "agent" as const }] : [],
@@ -816,7 +840,11 @@ function CurrentHighlightedText(props: {
       if (reference.start < last) return
 
       if (reference.start > last) pushText(props.text.slice(last, reference.start))
-      result.push({ text: props.text.slice(reference.start, reference.end), type: reference.type })
+      result.push({
+        text: props.text.slice(reference.start, reference.end),
+        type: reference.type,
+        file: "file" in reference ? reference.file : undefined,
+      })
       last = reference.end
     })
 
@@ -831,7 +859,10 @@ function CurrentHighlightedText(props: {
         <Show
           when={segment.type === "link"}
           fallback={
-            <span data-highlight={segment.type}>
+            <span
+              data-highlight={segment.type}
+              onContextMenu={(event) => segment.file && props.attachmentMenu?.(segment.file, event)}
+            >
               <Show
                 when={segment.type && segment.text.startsWith("@")}
                 fallback={<SessionReferenceText text={segment.text} />}
@@ -851,7 +882,11 @@ function CurrentHighlightedText(props: {
   )
 }
 
-type HighlightSegment = { text: string; type?: "file" | "agent" | "link" }
+type HighlightSegment = {
+  text: string
+  type?: "file" | "agent" | "link"
+  file?: PromptAttachment | SessionUserAttachmentReference
+}
 
 function copySessionReferences(event: ClipboardEvent & { currentTarget: HTMLDivElement }) {
   const selection = window.getSelection()
@@ -1223,10 +1258,7 @@ export function AssistantTextContent(props: {
 
   function copyFooter() {
     return (
-      <div
-        data-slot="text-part-copy-wrapper"
-        data-keep-copy-visible={props.keepCopyVisible ? "" : undefined}
-      >
+      <div data-slot="text-part-copy-wrapper" data-keep-copy-visible={props.keepCopyVisible ? "" : undefined}>
         <MessageActionButton
           copied={copy.copied()}
           size="small"

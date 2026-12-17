@@ -42,7 +42,7 @@ export function SubagentBar(props: {
     // The timeline scrolls on underneath, so the line keeps its surface and fades the text passing into it.
     <div
       data-component="subagent-bar"
-      class="relative flex h-8 w-full min-w-0 items-center gap-2 bg-v2-background-bg-base ps-3 pe-1.5 text-[12px] font-[440] leading-4 tracking-[-0.04px] whitespace-nowrap tabular-nums text-v2-text-text-faint before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-[linear-gradient(to_top,var(--v2-background-bg-base),transparent)]"
+      class="relative flex min-h-8 w-full min-w-0 flex-wrap items-center gap-x-2 bg-v2-background-bg-base ps-3 pe-1.5 text-[12px] font-[440] leading-4 tracking-[-0.04px] whitespace-nowrap tabular-nums text-v2-text-text-faint before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-[linear-gradient(to_top,var(--v2-background-bg-base),transparent)]"
     >
       <Show when={props.status}>
         <span class="flex size-4 shrink-0 items-center justify-center text-v2-icon-icon-faint">
@@ -62,7 +62,7 @@ export function SubagentBar(props: {
           </Switch>
         </span>
       </Show>
-      <div class="flex min-w-0 flex-1 items-center gap-1.5">
+      <div class="flex h-8 min-w-0 grow basis-48 items-center gap-1.5 overflow-hidden">
         <For each={parts()}>
           {(part, index) => (
             <>
@@ -77,13 +77,13 @@ export function SubagentBar(props: {
                   <span class="shrink-0">{formatElapsed((props.ended ?? now()) - props.started, language.t)}</span>
                 </Match>
                 <Match when={part === "agent" && props.agent}>
-                  {(agent) => <span class="shrink-0 capitalize">{agent()}</span>}
+                  {(agent) => <span class="truncate capitalize">{agent()}</span>}
                 </Match>
                 <Match when={part === "model" && props.model}>
                   {(model) => (
-                    <span data-slot="subagent-model" class="flex min-w-0">
+                    <span data-slot="subagent-model" class="flex min-w-0 overflow-hidden">
                       <Show when={model().provider}>
-                        <span class="shrink-0">{model().provider}</span>
+                        <span class="truncate">{model().provider}</span>
                         <Slash gap={4} />
                         <span class="sr-only">{" / "}</span>
                       </Show>
@@ -92,7 +92,7 @@ export function SubagentBar(props: {
                       <Show when={model().variant !== "default" && model().variant}>
                         {(variant) => (
                           <>
-                            <span class="sr-only">{" "}</span>
+                            <span class="sr-only"> </span>
                             <span class="ms-1 shrink-0 capitalize opacity-[0.66]">{variant()}</span>
                           </>
                         )}
@@ -105,9 +105,15 @@ export function SubagentBar(props: {
           )}
         </For>
       </div>
-      <Button type="button" variant="ghost-faint" size="small" class="shrink-0 gap-1.5 px-1.5" onClick={props.onBack}>
-        {language.t("session.child.backToParent")}
-        <span class="hidden sm:block">
+      <Button
+        type="button"
+        variant="ghost-faint"
+        size="small"
+        class="ms-auto h-auto min-h-8 min-w-0 max-w-full gap-1.5 px-1.5"
+        onClick={props.onBack}
+      >
+        <span class="whitespace-normal [overflow-wrap:anywhere]">{language.t("session.child.backToParent")}</span>
+        <span class="shrink-0">
           <Keybind keys={[formatKeybind("esc", language.t)]} variant="neutral" />
         </span>
       </Button>

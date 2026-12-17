@@ -66,6 +66,8 @@ type ReviewPanelState = {
 }
 
 type ReviewPanelProps = {
+  source?: ReturnType<ReviewModel["source"]>
+  sourceDone: ReviewModel["sourceDone"]
   session: MountedSession
   /** The session screen, whose workspace the panel reads files from. */
   screen: SessionScreen
@@ -112,6 +114,8 @@ export default function ReviewPanelContent(props: {
       <ReviewComparison review={props.review} />
       <div class="min-h-0 flex-1">
         <ReviewPanel
+          source={props.review.source()}
+          sourceDone={props.review.sourceDone}
           session={props.session}
           screen={props.review.screen}
           title={<ReviewTitle review={props.review} />}
@@ -366,6 +370,8 @@ function ReviewPanel(props: ReviewPanelProps) {
             <Show when={activeItem()}>
               {(diff) => (
                 <SessionReviewFilePreviewV2
+                  source={props.source}
+                  sourceDone={props.sourceDone}
                   file={file}
                   diff={diff()}
                   placeholder={placeholder()}

@@ -12,7 +12,7 @@ Codeberth হলো OpenCode Desktop-এর একটি স্বতন্ত�
 
 কোটা শেষ হলে উপযুক্ত অন্য মডেল কাজ চালাতে পারে। কখন মডেল বদলাবে, কতক্ষণ অপেক্ষা করবে আর রিসেট কার্ড ব্যবহার করবে কি না ঠিক করুন।
 
-**[ডাউনলোড করুন · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[ইনস্টলেশন ও প্রথমবার চালু করা](#start)**
+**[ডাউনলোড করুন · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[ইনস্টলেশন ও প্রথমবার চালু করা](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · বাংলা · [সব ভাষা](README.md)
 
@@ -53,7 +53,7 @@ Codeberth হলো OpenCode Desktop-এর একটি স্বতন্ত�
 
 অ্যাপ, প্রকল্প, ফোল্ডার বা চ্যাটের কৌশল বাছুন। ফোল্ডার স্বয়ংক্রিয় রিসেটের অনুমতি দেয় না। পরের অনুরোধ আবার মূল মডেলে যায়।
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

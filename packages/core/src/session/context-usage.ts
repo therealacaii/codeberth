@@ -77,6 +77,7 @@ export interface Input {
   readonly sessionID: SessionSchema.ID
   readonly topItems?: number | undefined
   readonly includeText?: boolean | undefined
+  readonly aggregate?: boolean | undefined
 }
 export interface RawInput {
   readonly sessionID: SessionSchema.ID
@@ -626,7 +627,7 @@ function attributeEpoch(items: readonly EpochItem[], prompt: ResolvedPrompt, top
     const chars = toolsLen(prompt.tools)
     const tokens = estimateTokens(chars, 3.5)
     if (tokens > 0) {
-      const b = getB("cm_catalog")
+      const b = getB("direct_tools")
       b.tokens += tokens
       b.count += 1
       b.items.push({
@@ -764,11 +765,13 @@ function attributeEpoch(items: readonly EpochItem[], prompt: ResolvedPrompt, top
       items: b.items
         .toSorted((a, c) => c.tokens - a.tokens)
         .slice(0, topItems)
-        .map(({ inTok, outTok, ...r }): SCU.BucketItem => ({
-          ...r,
-          ...(id === "codemode" && inTok > 0 ? { inTok } : {}),
-          ...(id === "codemode" && outTok > 0 ? { outTok } : {}),
-        })),
+        .map(
+          ({ inTok, outTok, ...r }): SCU.BucketItem => ({
+            ...r,
+            ...(id === "codemode" && inTok > 0 ? { inTok } : {}),
+            ...(id === "codemode" && outTok > 0 ? { outTok } : {}),
+          }),
+        ),
     }))
     .toSorted((a, b) => b.tokens - a.tokens)
 
@@ -942,16 +945,18 @@ const loadAndPrepare = Effect.fnUntraced(function* (sessionID: SessionSchema.ID,
 export const get = Effect.fn("SessionContextUsage.get")(function* (
   input: Input,
 ): Effect.fn.Return<SCU.Info, SessionErrors.NotFoundError | SessionErrors.MessageDecodeError, Database.Service> {
-  const p = yield* loadAndPrepare(input.sessionID, input.includeText === true)
+  const p = yield* loadAndPrepare(input.sessionID, !input.aggregate && input.includeText === true)
   const limits = yield* resolveWindowLimits(p.model)
-  const attr = attributeEpoch(p.items, p.prompt, input.topItems ?? 12)
-  const system = p.prompt.system.map(({ label, source, chars, tokens, text }) => ({
-    label,
-    source,
-    chars,
-    tokens,
-    ...(text !== undefined ? { text } : {}),
-  }))
+  const attr = attributeEpoch(p.items, p.prompt, input.aggregate ? 0 : (input.topItems ?? 12))
+  const system = input.aggregate
+    ? []
+    : p.prompt.system.map(({ label, source, chars, tokens, text }) => ({
+        label,
+        source,
+        chars,
+        tokens,
+        ...(text !== undefined ? { text } : {}),
+      }))
   const window: SCU.Window = {
     measured: attr.lastStep?.prompt ?? 0,
     ...limits,
@@ -967,10 +972,10 @@ export const get = Effect.fn("SessionContextUsage.get")(function* (
     estimatedTotal: attr.estimatedTotal,
     window,
     cache: attr.cache,
-    media: attr.media,
-    prompt: { source: p.prompt.source, system, tools: p.prompt.tools },
+    media: input.aggregate ? { count: attr.media.count, bytes: attr.media.bytes } : attr.media,
+    prompt: { source: p.prompt.source, system, tools: input.aggregate ? [] : p.prompt.tools },
     buckets: attr.buckets,
-    steps: attr.steps,
+    steps: input.aggregate ? [] : attr.steps,
   }
 })
 
@@ -1012,7 +1017,7 @@ export const raw = Effect.fn("SessionContextUsage.raw")(function* (
       slot: "tools",
       wire: "tools.definitions[]",
       role: "tools",
-      category: "cm_catalog",
+      category: "direct_tools",
       title: `Tool definitions (${n})`,
       chars,
       tokens: estimateTokens(chars, 3.5),

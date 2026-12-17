@@ -70,7 +70,10 @@ export function ModelDetails(props: {
                 <dd class="shrink-0">{props.model.limit.context.toLocaleString(language.intl())}</dd>
               </div>
             </dl>
-            <Show when={props.usage}>
+            <Show when={props.usage?.detail}>
+              {(detail) => <p class="px-2 [overflow-wrap:anywhere]">{detail()}</p>}
+            </Show>
+            <Show when={!props.usage?.detail && props.usage}>
               {(usage) => (
                 <>
                   <div class="mx-2 border-t-[0.5px] border-v2-border-border-base" />

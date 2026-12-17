@@ -8,6 +8,7 @@ import {
   AIError,
   HttpContext,
   InvalidProviderOutputError,
+  InvalidRequestError,
   LanguageModel,
   TransportError,
 } from "../src/effect.js"
@@ -284,6 +285,12 @@ describe("RequestExecutor", () => {
       expect(error.message).toBe("plugin rejected request")
       expect(error.reason.cause).toBeInstanceOf(Error)
       expect(error.reason.http).toBeUndefined()
+      const local = new AIError({
+        reason: new InvalidRequestError({ message: "Local limit", parameter: "usage.budget" }),
+      })
+      const refused = yield* executor.execute(request, () => Effect.fail(local)).pipe(Effect.flip)
+      expect(refused).toBe(local)
+      expect(refused.isRetryable).toBe(false)
     }).pipe(Effect.provide(dynamicResponse(() => Effect.die(new Error("unexpected HTTP request"))))),
   )
 

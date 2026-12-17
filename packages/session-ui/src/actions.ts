@@ -1,4 +1,5 @@
 import type { PromptAttachment } from "@opencode/client/promise"
+import type { JSX } from "solid-js"
 
 export type SessionUserComment =
   | {
@@ -8,6 +9,7 @@ export type SessionUserComment =
       origin?: "review" | "file"
       preview?: string
       selection?: {
+        side?: "additions" | "deletions"
         startLine: number
         endLine: number
       }
@@ -28,7 +30,7 @@ export type SessionUserComment =
       type: "quote"
       text: string
       comment?: string
-      source?: { label: string; icon: string }
+      source?: { label: string; icon: string; panelAnchor?: string }
       messageSource?: { sessionID: string; promptID: string; partID: string }
     }
 
@@ -41,8 +43,11 @@ export type SessionUserAttachmentReference = {
 }
 
 export type SessionUserActions = {
-  openCommentSource?: (comment: SessionUserComment, target?: "review") => void
+  usageNotice?: (messageID: string) => JSX.Element
+  retryFailure?: (messageID: string) => { pending: boolean; run: () => void } | undefined
+  openCommentSource?: (comment: SessionUserComment, target?: "review", messageID?: string) => void
   openAttachment?: (file: PromptAttachment) => void
+  attachmentMenu?: (file: PromptAttachment | SessionUserAttachmentReference, event: MouseEvent) => void
   /** Opens the model picker, which a budget notice offers when a budget pauses the model in use. */
   chooseModel?: () => void
   revert?: (input: { sessionID: string; messageID: string }) => Promise<void> | void

@@ -46,6 +46,7 @@ import { Permission } from "@opencode/core/permission"
 import { Reference } from "@opencode/core/reference"
 import { Rpc } from "@opencode/core/rpc"
 import { Quota } from "@opencode/core/quota"
+import { UsageMonitor } from "@opencode/core/usage/service"
 import { Skill } from "@opencode/core/skill"
 import { SkillDiscovery } from "@opencode/core/skill/discovery"
 import { Watcher } from "@opencode/core/filesystem/watcher"
@@ -106,10 +107,11 @@ const permissionLayer = Layer.succeed(
   }),
 )
 
-export const makePluginTestLayer = (
+export const makePluginTestLayer = <const Extra extends readonly LayerNode.Graph<never, unknown>[]>(
   permission = permissionLayer,
   generate = generateLayer,
   replacements: LayerNode.Replacements = [],
+  ...extra: Extra
 ) =>
   AppNodeBuilder.build(
     LayerNode.group([
@@ -159,6 +161,7 @@ export const makePluginTestLayer = (
       Reference.node,
       Rpc.node,
       Quota.node,
+      UsageMonitor.node,
       Skill.node,
       SkillDiscovery.node,
       Tool.node,
@@ -168,6 +171,7 @@ export const makePluginTestLayer = (
       WebSearch.node,
       Worktree.node,
       WorktreeStrategies.node,
+      ...extra,
     ]),
     [
       Location.node.replace(tempLocationLayer),

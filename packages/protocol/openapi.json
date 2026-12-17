@@ -2212,6 +2212,42 @@
                       "$ref": "#/components/schemas/PromptInput.SkillAttachment"
                     }
                   },
+                  "experimental": {
+                    "type": "object",
+                    "properties": {
+                      "folder": {
+                        "type": "object",
+                        "properties": {
+                          "projectID": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string",
+                            "maxLength": 2000
+                          },
+                          "goal": {
+                            "type": "string",
+                            "maxLength": 600
+                          },
+                          "memory": {
+                            "type": "string",
+                            "maxLength": 3000
+                          },
+                          "materials": {
+                            "type": "string",
+                            "maxLength": 2000
+                          },
+                          "profile": {
+                            "$ref": "#/components/schemas/UsageLimits.Profile"
+                          }
+                        },
+                        "required": ["projectID"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": ["folder"],
+                    "additionalProperties": false
+                  },
                   "metadata": {
                     "type": "object",
                     "description": "Stored on the message. The model doesn't see it."
@@ -2966,7 +3002,7 @@
             }
           }
         },
-        "description": "Continue from the current session history without adding a prompt. Only the latest matching connection failure of an idle session can be resumed. Experimental: may change without compatibility guarantees.",
+        "description": "Retry the latest matching failure of an idle session from its current history without adding a prompt. Experimental: may change without compatibility guarantees.",
         "summary": "Continue after a session connection failure",
         "requestBody": {
           "content": {
@@ -4089,6 +4125,153 @@
         "summary": "Remove instruction entry"
       }
     },
+    "/api/experimental/session/{sessionID}/question": {
+      "post": {
+        "tags": ["session"],
+        "operationId": "experimental.session.question",
+        "parameters": [
+          {
+            "name": "sessionID",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/Session.ID"
+            },
+            "required": true
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["text"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SessionNotFoundError | LocationNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SessionNotFoundErrorEncoded"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Experimental: may change without compatibility guarantees. Does not enqueue a session prompt.",
+        "summary": "Ask a transient question with attachments",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "prompt": {
+                    "type": "string"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Prompt.FileAttachment"
+                    }
+                  },
+                  "history": {
+                    "type": "boolean"
+                  },
+                  "folder": {
+                    "type": "object",
+                    "properties": {
+                      "projectID": {
+                        "type": "string"
+                      },
+                      "instructions": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "goal": {
+                        "type": "string",
+                        "maxLength": 600
+                      },
+                      "memory": {
+                        "type": "string",
+                        "maxLength": 3000
+                      },
+                      "materials": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "profile": {
+                        "$ref": "#/components/schemas/UsageLimits.Profile"
+                      }
+                    },
+                    "required": ["projectID"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["prompt", "files"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
     "/api/session/{sessionID}/generate": {
       "post": {
         "tags": ["session"],
@@ -4173,6 +4356,42 @@
                 "properties": {
                   "prompt": {
                     "type": "string"
+                  },
+                  "experimental": {
+                    "type": "object",
+                    "properties": {
+                      "folder": {
+                        "type": "object",
+                        "properties": {
+                          "projectID": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string",
+                            "maxLength": 2000
+                          },
+                          "goal": {
+                            "type": "string",
+                            "maxLength": 600
+                          },
+                          "memory": {
+                            "type": "string",
+                            "maxLength": 3000
+                          },
+                          "materials": {
+                            "type": "string",
+                            "maxLength": 2000
+                          },
+                          "profile": {
+                            "$ref": "#/components/schemas/UsageLimits.Profile"
+                          }
+                        },
+                        "required": ["projectID"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": ["folder"],
+                    "additionalProperties": false
                   }
                 },
                 "required": ["prompt"],
@@ -11220,6 +11439,7 @@
                     "session.revert.staged",
                     "session.revert.cleared",
                     "session.revert.committed",
+                    "usage.updated",
                     "filesystem.changed",
                     "reference.updated",
                     "permission.asked",
@@ -11334,6 +11554,7 @@
                           "session.revert.staged",
                           "session.revert.cleared",
                           "session.revert.committed",
+                          "usage.updated",
                           "filesystem.changed",
                           "reference.updated",
                           "permission.asked",
@@ -16661,6 +16882,54 @@
         }
       }
     },
+    "/api/experimental/memory/status": {
+      "get": {
+        "tags": ["persistentPty"],
+        "operationId": "experimental.memory.status",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["available"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Check whether this server supports personal memory without reading entries. Experimental: may change without compatibility guarantees."
+      }
+    },
     "/api/experimental/memory": {
       "get": {
         "tags": ["persistentPty"],
@@ -19406,6 +19675,1053 @@
         }
       }
     },
+    "/api/experimental/usage/migration": {
+      "post": {
+        "tags": ["usage"],
+        "operationId": "experimental.usage.migration",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "directory": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Absolute path of the directory."
+                }
+              },
+              "additionalProperties": false
+            },
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Location to run the request in, sent as location[directory]. Omit to use the server's default location."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "$ref": "#/components/schemas/Location.PublicRef"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UsageLimits.Migration"
+                    }
+                  },
+                  "required": ["location", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "LocationNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Omit revision for a preview. Confirm with its revision to apply once to this location and merge global sources. Experimental: may change without compatibility guarantees.",
+        "summary": "Preview or apply quota settings from a previous installation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/experimental/usage/recovery": {
+      "post": {
+        "tags": ["usage"],
+        "operationId": "experimental.usage.recovery",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "directory": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Absolute path of the directory."
+                }
+              },
+              "additionalProperties": false
+            },
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Location to run the request in, sent as location[directory]. Omit to use the server's default location."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "$ref": "#/components/schemas/Location.PublicRef"
+                    },
+                    "data": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["location", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "LocationNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Apply the setting to this location. Cancelling requires the current session and wait identifiers. Experimental: may change without compatibility guarantees.",
+        "summary": "Change quota recovery settings or cancel a pending continuation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "change": {
+                    "$ref": "#/components/schemas/UsageLimits.RecoveryInput"
+                  }
+                },
+                "required": ["change"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/experimental/usage/privacy": {
+      "post": {
+        "tags": ["usage"],
+        "operationId": "experimental.usage.privacy",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "directory": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Absolute path of the directory."
+                }
+              },
+              "additionalProperties": false
+            },
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Location to run the request in, sent as location[directory]. Omit to use the server's default location."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "$ref": "#/components/schemas/Location.PublicRef"
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/UsageLimits.Privacy"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["location", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "LocationNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Update one setting or confirm erasure of usage history and cached readings. Session records and active budget totals are preserved. Experimental: may change without compatibility guarantees.",
+        "summary": "Change usage data settings for this location",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "change": {
+                    "$ref": "#/components/schemas/UsageLimits.PrivacyInput"
+                  }
+                },
+                "required": ["change"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/experimental/usage/budget": {
+      "post": {
+        "tags": ["usage"],
+        "operationId": "experimental.usage.budget",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "directory": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Absolute path of the directory."
+                }
+              },
+              "additionalProperties": false
+            },
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Location to run the request in, sent as location[directory]. Omit to use the server's default location."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "$ref": "#/components/schemas/Location.PublicRef"
+                    },
+                    "data": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["location", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "LocationNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Use provider-reported USD charges in UTC calendar periods. Only explicit hard limits stop requests. Experimental: may change without compatibility guarantees.",
+        "summary": "Set or remove a local spending limit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageLimits.BudgetInput"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/experimental/usage/price": {
+      "post": {
+        "tags": ["usage"],
+        "operationId": "experimental.usage.price",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "directory": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Absolute path of the directory."
+                }
+              },
+              "additionalProperties": false
+            },
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Location to run the request in, sent as location[directory]. Omit to use the server's default location."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "$ref": "#/components/schemas/Location.PublicRef"
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/UsageLimits.PriceSetting"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["location", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "LocationNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Prices are USD per million tokens. Pass null to restore the catalog. Only future requests in this location use the change. Experimental: may change without compatibility guarantees.",
+        "summary": "Read or change the model price for local estimates",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "price": {
+                    "$ref": "#/components/schemas/UsageLimits.PriceInput"
+                  }
+                },
+                "required": ["price"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/experimental/usage/route": {
+      "post": {
+        "tags": ["usage"],
+        "operationId": "experimental.usage.route",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "directory": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Absolute path of the directory."
+                }
+              },
+              "additionalProperties": false
+            },
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Location to run the request in, sent as location[directory]. Omit to use the server's default location."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "$ref": "#/components/schemas/Location.PublicRef"
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/UsageLimits.RoutePlan"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["location", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "LocationNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Preview routing without advancing the group. Experimental: may change without compatibility guarantees.",
+        "summary": "Review or change the allowed connections for a chat model",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "route": {
+                    "$ref": "#/components/schemas/UsageLimits.RouteInput"
+                  }
+                },
+                "required": ["route"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/experimental/usage/snapshot": {
+      "get": {
+        "tags": ["usage"],
+        "operationId": "experimental.usage.snapshot",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "directory": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Absolute path of the directory."
+                }
+              },
+              "additionalProperties": false
+            },
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Location to run the request in, sent as location[directory]. Omit to use the server's default location."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "$ref": "#/components/schemas/Location.PublicRef"
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/UsageLimits.Snapshot"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["location", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "LocationNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Read local attempts in the last 60 seconds, or null when disabled. Experimental: may change without compatibility guarantees.",
+        "summary": "List connections and recent request times"
+      }
+    },
+    "/api/experimental/usage/analysis": {
+      "post": {
+        "tags": ["usage"],
+        "operationId": "experimental.usage.analysis",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "directory": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Absolute path of the directory."
+                }
+              },
+              "additionalProperties": false
+            },
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Location to run the request in, sent as location[directory]. Omit to use the server's default location."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "$ref": "#/components/schemas/Location.PublicRef"
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/UsageLimits.Analysis"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["location", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "LocationNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Group local usage by dimension or half-open time intervals in epoch milliseconds. Experimental: may change without compatibility guarantees.",
+        "summary": "Aggregate usage in a location",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageLimits.AnalysisQuery"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/experimental/usage/refresh": {
+      "post": {
+        "tags": ["usage"],
+        "operationId": "experimental.usage.refresh",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "directory": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Absolute path of the directory."
+                }
+              },
+              "additionalProperties": false
+            },
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Location to run the request in, sent as location[directory]. Omit to use the server's default location."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "$ref": "#/components/schemas/Location.PublicRef"
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/UsageLimits.Snapshot"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["location", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "LocationNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Check one connection or all supported connections without calling a model. Manual checks respect Retry-After. Experimental: may change without compatibility guarantees.",
+        "summary": "Refresh quota readings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageLimits.Refresh"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/experimental/usage/manualLimit": {
+      "post": {
+        "tags": ["usage"],
+        "operationId": "experimental.usage.manualLimit",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "directory": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Absolute path of the directory."
+                }
+              },
+              "additionalProperties": false
+            },
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Location to run the request in, sent as location[directory]. Omit to use the server's default location."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "$ref": "#/components/schemas/Location.PublicRef"
+                    },
+                    "data": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["location", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "LocationNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Set kind and limit, or rpm alone. Pass null to clear that limit. Minutes roll, calendar days, Monday weeks and months reset at midnight UTC. Limits are advisory. Experimental: may change without compatibility guarantees.",
+        "summary": "Set a connection’s manual request or token limit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageLimits.ManualLimit"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
     "/api/experimental/usage/glmInventory": {
       "post": {
         "tags": ["usage"],
@@ -19707,7 +21023,7 @@
           }
         },
         "description": "Only confirm can consume a saved reset. Experimental: may change without compatibility guarantees.",
-        "summary": "Review, confirm or reconcile a manual Codex reset",
+        "summary": "Review, confirm or reconcile a saved Codex or GLM reset",
         "requestBody": {
           "content": {
             "application/json": {
@@ -19814,7 +21130,7 @@
             }
           }
         },
-        "description": "Read Quota GUI measurements, or null when unavailable. Experimental: may change without compatibility guarantees.",
+        "description": "Read subscription measurements from Usage, or null when unavailable. Experimental: may change without compatibility guarantees.",
         "summary": "Read subscription windows and saved resets"
       }
     },
@@ -21921,6 +23237,9 @@
                 "type": "boolean"
               },
               "all_flags": {
+                "type": "boolean"
+              },
+              "native_usage": {
                 "type": "boolean"
               },
               "todo": {
@@ -31749,6 +33068,401 @@
         "required": ["_tag", "providerID", "modelID", "capability", "message"],
         "additionalProperties": false
       },
+      "UsageLimits.Activity": {
+        "type": "object",
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/UsageLimits.Connection"
+          },
+          "remoteSource": {
+            "type": "boolean"
+          },
+          "refreshAt": {
+            "type": "number",
+            "description": "Milliseconds since the Unix epoch"
+          },
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "description": "Milliseconds since the Unix epoch"
+            }
+          },
+          "measurements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageLimits.Measurement"
+            }
+          }
+        },
+        "required": ["connection", "requests", "measurements"],
+        "additionalProperties": false
+      },
+      "UsageLimits.Aggregate": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "imported": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "missingTokens": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "compactions": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "last": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "messages": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "retries": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "failures": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "limited": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "input": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "output": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reasoning": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "read": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "write": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cacheShare": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reported": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "equivalent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planRequests": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "freeRequests": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "historical": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unpriced": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "ttft": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latency": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "last",
+          "attempts",
+          "steps",
+          "messages",
+          "retries",
+          "failures",
+          "limited",
+          "input",
+          "output",
+          "total",
+          "reasoning",
+          "read",
+          "write",
+          "cacheShare",
+          "reported",
+          "estimate",
+          "equivalent",
+          "planRequests",
+          "freeRequests",
+          "historical",
+          "unpriced",
+          "ttft",
+          "latency",
+          "speed"
+        ],
+        "additionalProperties": false
+      },
+      "UsageLimits.Analysis": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageLimits.Aggregate"
+            }
+          },
+          "total": {
+            "$ref": "#/components/schemas/UsageLimits.Aggregate"
+          },
+          "others": {
+            "$ref": "#/components/schemas/UsageLimits.Aggregate"
+          },
+          "more": {
+            "type": "boolean"
+          }
+        },
+        "required": ["rows", "total", "more"],
+        "additionalProperties": false
+      },
+      "UsageLimits.AnalysisQuery": {
+        "type": "object",
+        "properties": {
+          "boundaries": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8640000000000000
+            },
+            "minItems": 2,
+            "maxItems": 367
+          },
+          "group": {
+            "type": "string",
+            "enum": ["time", "provider", "model", "connection", "project", "session", "agent"]
+          },
+          "tree": {
+            "type": "boolean"
+          },
+          "top": {
+            "type": "boolean"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "last",
+              "reported",
+              "estimate",
+              "equivalent",
+              "historical",
+              "attempts",
+              "steps",
+              "total",
+              "failures",
+              "speed",
+              "latency",
+              "ttft"
+            ]
+          },
+          "ascending": {
+            "type": "boolean"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "session": {
+            "type": "string"
+          },
+          "agent": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["boundaries", "group"],
+        "additionalProperties": false
+      },
       "UsageLimits.Budget": {
         "type": "object",
         "properties": {
@@ -31814,6 +33528,34 @@
         ],
         "additionalProperties": false
       },
+      "UsageLimits.BudgetInput": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": ["total", "project", "provider", "account"]
+          },
+          "connectionID": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string",
+            "enum": ["day", "week", "month"]
+          },
+          "change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageLimits.BudgetRule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["scope", "period", "change"],
+        "additionalProperties": false
+      },
       "UsageLimits.BudgetModel": {
         "type": "object",
         "properties": {
@@ -31833,9 +33575,73 @@
         "required": ["providerID", "modelID", "name"],
         "additionalProperties": false
       },
+      "UsageLimits.BudgetRule": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "maximum": 1000000000,
+            "exclusiveMinimum": 0
+          },
+          "hard": {
+            "type": "boolean"
+          }
+        },
+        "required": ["limit", "hard"],
+        "additionalProperties": false
+      },
+      "UsageLimits.Connection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountID": {
+            "type": "string"
+          },
+          "modelIDs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ordinal": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "integrationID": {
+            "$ref": "#/components/schemas/Integration.ID"
+          },
+          "providerID": {
+            "$ref": "#/components/schemas/Provider.ID"
+          },
+          "name": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": ["key", "oauth", "env", "external", "config", "keyless"]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "needsAuth": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "integrationID", "name", "method", "active", "needsAuth"],
+        "additionalProperties": false
+      },
       "UsageLimits.GlmCard": {
         "type": "object",
         "properties": {
+          "token": {
+            "type": "string"
+          },
+          "free": {
+            "type": "boolean"
+          },
           "window": {
             "type": "string",
             "enum": ["five_hour", "week"]
@@ -31910,6 +33716,353 @@
         "required": ["workspace", "budgets"],
         "additionalProperties": false
       },
+      "UsageLimits.LocalBudget": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": ["total", "project", "provider", "account"]
+          },
+          "connectionID": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string",
+            "enum": ["day", "week", "month"]
+          },
+          "limit": {
+            "type": "number",
+            "maximum": 1000000000,
+            "exclusiveMinimum": 0
+          },
+          "hard": {
+            "type": "boolean"
+          },
+          "start": {
+            "type": "number",
+            "description": "Milliseconds since the Unix epoch"
+          },
+          "resetAt": {
+            "type": "number",
+            "description": "Milliseconds since the Unix epoch"
+          },
+          "used": {
+            "type": "number"
+          },
+          "previous": {
+            "type": "number"
+          },
+          "hourly": {
+            "type": "number"
+          },
+          "daily": {
+            "type": "number"
+          },
+          "exhaustedAt": {
+            "type": "number",
+            "description": "Milliseconds since the Unix epoch"
+          },
+          "samples": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["scope", "period", "limit", "hard", "start", "resetAt", "used", "samples", "unconfirmed"],
+        "additionalProperties": false
+      },
+      "UsageLimits.ManualLimit": {
+        "type": "object",
+        "properties": {
+          "connectionID": {
+            "type": "string"
+          },
+          "rpm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rpm",
+              "tpm",
+              "dailyRequests",
+              "dailyTokens",
+              "weeklyRequests",
+              "weeklyTokens",
+              "monthlyRequests",
+              "monthlyTokens"
+            ]
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["connectionID"],
+        "additionalProperties": false
+      },
+      "UsageLimits.Measurement": {
+        "type": "object",
+        "properties": {
+          "manualKind": {
+            "type": "string",
+            "enum": [
+              "rpm",
+              "tpm",
+              "dailyRequests",
+              "dailyTokens",
+              "weeklyRequests",
+              "weeklyTokens",
+              "monthlyRequests",
+              "monthlyTokens"
+            ]
+          },
+          "resource": {
+            "type": "string",
+            "enum": [
+              "requests",
+              "tokens",
+              "input",
+              "output",
+              "quota",
+              "balance",
+              "spend",
+              "budget",
+              "resets",
+              "media",
+              "access"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "requests",
+              "tokens",
+              "percent",
+              "credits",
+              "count",
+              "currency",
+              "images",
+              "seconds",
+              "characters",
+              "status"
+            ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string",
+            "minLength": 1
+          },
+          "slot": {
+            "type": "string",
+            "enum": ["primary", "secondary"]
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "autoRecharge": {
+            "type": "boolean"
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["Priority Tier"]
+          },
+          "meter": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "completions",
+              "premium",
+              "session",
+              "weekly",
+              "overage",
+              "key",
+              "account",
+              "effective",
+              "freeModels",
+              "granted",
+              "toppedUp",
+              "monthly",
+              "modelShare",
+              "cash",
+              "frozen",
+              "creditLine",
+              "voucher",
+              "uncachedInput",
+              "adjustedInput",
+              "totalTokens",
+              "equivalent",
+              "planRequests",
+              "searchRequests",
+              "freeRequests"
+            ]
+          },
+          "roundedRemaining": {
+            "type": "boolean"
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["connection", "account", "organization", "workspace", "project", "model", "group", "pool"]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "type": "string",
+                "enum": ["Opus", "Sonnet", "Fable", "Gemini", "Claude / GPT"]
+              },
+              "modelID": {
+                "type": "string"
+              }
+            },
+            "required": ["type", "id"],
+            "additionalProperties": false
+          },
+          "window": {
+            "$ref": "#/components/schemas/UsageLimits.Window"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["official", "header", "sdk", "local", "manual", "estimate", "forecast", "custom"]
+          },
+          "custom": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          },
+          "observedAt": {
+            "type": "number",
+            "description": "Milliseconds since the Unix epoch"
+          },
+          "successfulAt": {
+            "type": "number",
+            "description": "Milliseconds since the Unix epoch"
+          },
+          "freshUntil": {
+            "type": "number",
+            "description": "Milliseconds since the Unix epoch"
+          },
+          "resetsAt": {
+            "type": "number",
+            "description": "Milliseconds since the Unix epoch"
+          },
+          "refill": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "number",
+                "description": "Milliseconds since the Unix epoch"
+              },
+              "percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": ["at"],
+            "additionalProperties": false
+          },
+          "resetCredits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "expiresAt": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "description": "Milliseconds since the Unix epoch"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "retryAt": {
+            "type": "number",
+            "description": "Milliseconds since the Unix epoch"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["known", "unknown", "unlimited", "stale", "denied", "unavailable"]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "auth",
+              "permission",
+              "payment",
+              "spend",
+              "limited",
+              "overloaded",
+              "unavailable",
+              "offline",
+              "timeout",
+              "invalid"
+            ]
+          },
+          "used": {
+            "type": "number",
+            "minimum": 0
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "conflict": {
+            "type": "boolean"
+          }
+        },
+        "required": ["resource", "unit", "scope", "window", "source", "observedAt", "state"],
+        "additionalProperties": false
+      },
       "UsageLimits.Meter": {
         "type": "object",
         "properties": {
@@ -31929,13 +34082,474 @@
         "required": ["percent", "limited", "resetsAt"],
         "additionalProperties": false
       },
+      "UsageLimits.Migration": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["missing", "invalid", "preview", "changed", "applied", "done", "unavailable"]
+          },
+          "revision": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["gui", "legacy", "inline"]
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "local": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "remote": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "polling": {
+            "$ref": "#/components/schemas/UsageLimits.Polling"
+          },
+          "wait": {
+            "type": "boolean"
+          },
+          "resume": {
+            "type": "boolean"
+          },
+          "preferences": {
+            "type": "object",
+            "properties": {
+              "used": {
+                "type": "boolean"
+              },
+              "bare": {
+                "type": "boolean"
+              },
+              "detailed": {
+                "type": "boolean"
+              },
+              "projection": {
+                "type": "boolean"
+              },
+              "single": {
+                "type": "boolean"
+              },
+              "decimals": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "spaced": {
+                "type": "boolean"
+              },
+              "hidden": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "order": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "mutedRates": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "hiddenRows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "connection": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["connection", "kind"],
+                  "additionalProperties": false
+                }
+              },
+              "rowOrder": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "connection": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["connection", "kind"],
+                  "additionalProperties": false
+                }
+              },
+              "goWindows": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "monthly": {
+                "type": "number"
+              },
+              "alerts": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["low", "limited", "reset", "auth", "refreshFailed", "switched"]
+                    }
+                  },
+                  "thresholds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "windows": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["hourly", "fiveHour", "daily", "weekly", "monthly", "yearly"]
+                    }
+                  }
+                },
+                "required": ["enabled", "thresholds", "minutes", "windows"],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": ["status"],
+        "additionalProperties": false
+      },
+      "UsageLimits.Polling": {
+        "type": "object",
+        "properties": {
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "intervalMs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "claudeIntervalMs": {
+            "type": "integer",
+            "minimum": 60000,
+            "maximum": 2147483647
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "additionalProperties": false
+      },
+      "UsageLimits.Pool": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "measurements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageLimits.Measurement"
+            }
+          }
+        },
+        "required": ["id", "connections", "measurements"],
+        "additionalProperties": false
+      },
+      "UsageLimits.Price": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "output": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "read": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "write": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "reasoning": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "required": ["input", "output"],
+        "additionalProperties": false
+      },
+      "UsageLimits.PriceInput": {
+        "type": "object",
+        "properties": {
+          "providerID": {
+            "$ref": "#/components/schemas/Provider.ID"
+          },
+          "modelID": {
+            "type": "string"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageLimits.Price"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["providerID", "modelID"],
+        "additionalProperties": false
+      },
+      "UsageLimits.PriceSetting": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageLimits.Price"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["price"],
+        "additionalProperties": false
+      },
+      "UsageLimits.Privacy": {
+        "type": "object",
+        "properties": {
+          "remote": {
+            "type": "boolean"
+          },
+          "polling": {
+            "$ref": "#/components/schemas/UsageLimits.Polling"
+          },
+          "metrics": {
+            "type": "boolean"
+          },
+          "analytics": {
+            "type": "boolean"
+          },
+          "days": {
+            "type": "number",
+            "enum": [31, 90, 365]
+          }
+        },
+        "required": ["remote", "analytics", "days"],
+        "additionalProperties": false
+      },
+      "UsageLimits.PrivacyInput": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "remote": {
+                "type": "boolean"
+              }
+            },
+            "required": ["remote"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "polling": {
+                "$ref": "#/components/schemas/UsageLimits.Polling"
+              }
+            },
+            "required": ["polling"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "metrics": {
+                "type": "boolean"
+              }
+            },
+            "required": ["metrics"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "analytics": {
+                "type": "boolean"
+              }
+            },
+            "required": ["analytics"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "enum": [31, 90, 365]
+              }
+            },
+            "required": ["days"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "clear": {
+                "type": "boolean",
+                "enum": [true]
+              }
+            },
+            "required": ["clear"],
+            "additionalProperties": false
+          }
+        ]
+      },
       "UsageLimits.Profile": {
         "type": "string",
         "enum": ["economy", "balanced", "continuous", "manual", "custom"]
       },
+      "UsageLimits.Recovery": {
+        "type": "object",
+        "properties": {
+          "wait": {
+            "type": "boolean"
+          },
+          "resume": {
+            "type": "boolean"
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sessionID": {
+                  "$ref": "#/components/schemas/Session.ID"
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "resumeAt": {
+                  "type": "number",
+                  "description": "Milliseconds since the Unix epoch"
+                }
+              },
+              "required": ["sessionID", "id"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["wait", "resume", "pending"],
+        "additionalProperties": false
+      },
       "UsageLimits.RecoveryAction": {
         "type": "string",
         "enum": ["subscription", "free", "reset", "wait"]
+      },
+      "UsageLimits.RecoveryInput": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "wait": {
+                "type": "boolean"
+              }
+            },
+            "required": ["wait"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "resume": {
+                "type": "boolean"
+              }
+            },
+            "required": ["resume"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "cancel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sessionID": {
+                "$ref": "#/components/schemas/Session.ID"
+              }
+            },
+            "required": ["cancel", "sessionID"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "UsageLimits.Refresh": {
+        "type": "object",
+        "properties": {
+          "connectionID": {
+            "type": "string"
+          },
+          "manual": {
+            "type": "boolean"
+          }
+        },
+        "required": ["manual"],
+        "additionalProperties": false
       },
       "UsageLimits.ResetAction": {
         "type": "object",
@@ -31946,6 +34560,44 @@
           "action": {
             "type": "string",
             "enum": ["review", "confirm", "reconcile"]
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["token"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "expiresAt": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "Milliseconds since the Unix epoch"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "ordinal": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["expiresAt", "ordinal"],
+                "additionalProperties": false
+              }
+            ]
           },
           "confirmation": {
             "type": "string"
@@ -31984,10 +34636,17 @@
           "confirmation": {
             "type": "string"
           },
+          "free": {
+            "type": "boolean"
+          },
           "available": {
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "window": {
+            "type": "string",
+            "enum": ["five_hour", "week"]
           },
           "expiresAt": {
             "type": "number",
@@ -32014,6 +34673,177 @@
         "required": ["status", "history"],
         "additionalProperties": false
       },
+      "UsageLimits.RouteGroup": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": ["manual", "maximum", "reset", "balanced", "economy", "reserve"]
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 64
+          },
+          "allowMetered": {
+            "type": "boolean"
+          },
+          "reserve": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": ["mode", "members", "allowMetered", "reserve"],
+        "additionalProperties": false
+      },
+      "UsageLimits.RouteInput": {
+        "type": "object",
+        "properties": {
+          "sessionID": {
+            "$ref": "#/components/schemas/Session.ID"
+          },
+          "providerID": {
+            "$ref": "#/components/schemas/Provider.ID"
+          },
+          "modelID": {
+            "type": "string"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageLimits.RouteGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["providerID", "modelID"],
+        "additionalProperties": false
+      },
+      "UsageLimits.RoutePlan": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageLimits.RouteGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "included": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["id", "included"],
+              "additionalProperties": false
+            }
+          },
+          "next": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "enum": ["active", "manual", "maximum", "reset", "balanced", "economy", "reserve", "retry"]
+              }
+            },
+            "required": ["id", "reason"],
+            "additionalProperties": false
+          },
+          "last": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "enum": ["active", "manual", "maximum", "reset", "balanced", "economy", "reserve", "retry"]
+              }
+            },
+            "required": ["id", "reason"],
+            "additionalProperties": false
+          },
+          "rejected": {
+            "type": "boolean"
+          }
+        },
+        "required": ["group", "options", "rejected"],
+        "additionalProperties": false
+      },
+      "UsageLimits.Snapshot": {
+        "type": "object",
+        "properties": {
+          "observedAt": {
+            "type": "number",
+            "description": "Milliseconds since the Unix epoch"
+          },
+          "contractVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "serverVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "metricsAvailable": {
+            "type": "boolean"
+          },
+          "activity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageLimits.Activity"
+            }
+          },
+          "pools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageLimits.Pool"
+            }
+          },
+          "budgets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageLimits.LocalBudget"
+            }
+          },
+          "tariffs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageLimits.TariffPeriod"
+            }
+          },
+          "privacy": {
+            "$ref": "#/components/schemas/UsageLimits.Privacy"
+          },
+          "recovery": {
+            "$ref": "#/components/schemas/UsageLimits.Recovery"
+          }
+        },
+        "required": ["observedAt", "activity", "pools"],
+        "additionalProperties": false
+      },
       "UsageLimits.Strategy": {
         "type": "string",
         "enum": ["status", "alternatives", "wait", "autoReset", "resume", "toolReset"]
@@ -32021,6 +34851,16 @@
       "UsageLimits.StrategyInput": {
         "type": "object",
         "properties": {
+          "folderProfile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageLimits.Profile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "scope": {
             "type": "string",
             "enum": ["global", "project", "session"]
@@ -32129,11 +34969,11 @@
               },
               "source": {
                 "type": "string",
-                "enum": ["global", "project", "parent", "session"]
+                "enum": ["global", "project", "folder", "parent", "session"]
               },
               "resetSource": {
                 "type": "string",
-                "enum": ["global", "project", "parent", "session"]
+                "enum": ["global", "project", "folder", "parent", "session"]
               },
               "order": {
                 "type": "array",
@@ -32282,6 +35122,96 @@
         },
         "required": ["providerID", "stale", "windows"],
         "additionalProperties": false
+      },
+      "UsageLimits.TariffPeriod": {
+        "type": "object",
+        "properties": {
+          "providerID": {
+            "$ref": "#/components/schemas/Provider.ID"
+          },
+          "modelID": {
+            "type": "string"
+          },
+          "peak": {
+            "type": "boolean"
+          },
+          "checkAt": {
+            "type": "number",
+            "description": "Milliseconds since the Unix epoch"
+          },
+          "changesAt": {
+            "type": "number",
+            "description": "Milliseconds since the Unix epoch"
+          }
+        },
+        "required": ["providerID", "modelID", "peak", "checkAt"],
+        "additionalProperties": false
+      },
+      "UsageLimits.Window": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["rolling"]
+              },
+              "durationMs": {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": ["type", "durationMs"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["period"]
+              },
+              "durationMs": {
+                "type": "integer",
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": ["type", "durationMs"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["fixed"]
+              },
+              "start": {
+                "type": "number",
+                "description": "Milliseconds since the Unix epoch"
+              },
+              "end": {
+                "type": "number",
+                "description": "Milliseconds since the Unix epoch"
+              }
+            },
+            "required": ["type", "start", "end"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["unknown", "lifetime", "instant"]
+              }
+            },
+            "required": ["type"],
+            "additionalProperties": false
+          }
+        ]
       },
       "V2Event": {
         "anyOf": [
@@ -32467,6 +35397,9 @@
           },
           {
             "$ref": "#/components/schemas/session.revert.committed"
+          },
+          {
+            "$ref": "#/components/schemas/usage.updated"
           },
           {
             "$ref": "#/components/schemas/filesystem.changed"
@@ -37951,6 +40884,48 @@
               }
             },
             "required": ["message", "variant"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["id", "created", "type", "data"],
+        "additionalProperties": false
+      },
+      "usage.updated": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Event.ID"
+          },
+          "created": {
+            "type": "number"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["usage.updated"]
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location.Ref"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "switched": {
+                "type": "object",
+                "properties": {
+                  "connectionID": {
+                    "type": "string"
+                  },
+                  "sessionID": {
+                    "$ref": "#/components/schemas/Session.ID"
+                  }
+                },
+                "required": ["connectionID"],
+                "additionalProperties": false
+              }
+            },
             "additionalProperties": false
           }
         },

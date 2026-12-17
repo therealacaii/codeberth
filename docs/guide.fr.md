@@ -1,6 +1,6 @@
 # Installation et premier lancement
 
-**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
+**[Codeberth 2.5.0 (23) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS)
 
 <a id="mobile"></a>
 
@@ -8,7 +8,7 @@ Codeberth est compatible avec l’application mobile OpenCode. Sur le Mac, ouvre
 
 Sans Developer ID ni notarisation Apple. Un service distant peut demander un compte, une clé et un paiement. GitHub est facultatif. L’historique reste local. Le service distant reçoit la demande et son contexte. Les règles d’accès peuvent imposer une confirmation.
 
-1. Dans la version de votre choix, téléchargez le fichier de la forme `Codeberth-2.5.0-22-arm64.dmg`. Les archives *Code source* ne sont pas des programmes d’installation.
+1. Dans la version de votre choix, téléchargez le fichier de la forme `Codeberth-2.5.0-23-arm64.dmg`. Les archives *Code source* ne sont pas des programmes d’installation.
 2. Ouvrez l’image disque et faites glisser Codeberth dans le dossier « Applications ». Éjectez l’image disque, puis lancez l’application depuis « Applications ».
 3. Si macOS bloque le premier lancement, vérifiez la provenance du téléchargement. L’autorisation propre à l’application se trouve dans « Réglages Système → Confidentialité et sécurité ».
 4. Ouvrez le dossier du projet, puis choisissez un fournisseur disponible et un modèle. Vous pouvez démarrer une conversation vide ou importer des conversations existantes.
@@ -17,7 +17,7 @@ Sans Developer ID ni notarisation Apple. Un service distant peut demander un com
 
 Ouvrez le panneau du simulateur à côté de la conversation. Si Xcode n’est pas encore installé, cliquez sur « Installer Xcode depuis l’App Store », puis lancez Xcode et terminez sa configuration. Si seuls les Command Line Tools sont sélectionnés, choisissez l’installation complète de Xcode dans Xcode → Settings → Locations. Dans Codeberth, cliquez sur « Actualiser la liste des appareils », puis sur « Installer les outils du simulateur ». Si nécessaire, téléchargez l’environnement d’exécution iOS depuis le panneau, puis sélectionnez un appareil.
 
-[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [Abonnements et limites](readme/README.fr.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abonnements et limites](readme/README.fr.md#limits)
 
 ## Fenêtre de travail
 

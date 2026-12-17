@@ -20,7 +20,8 @@ Built-in features of the desktop and web app, each behind the GUI plugin SDK, `@
 - Fonts follow the Fonts section of `packages/app/AGENTS.md`. Terminal-rendered output uses `ctx.appearance.font("mono")` (the terminal font); other UI uses the code and UI font CSS variables. Never bundle font files or write literal families, except for documents that carry their own fonts (Office, font previews).
 - Never import `@opencode/app`, `@opencode/desktop`, or `@/` paths. Import CSS with `?inline` and contribute it through `ctx.add(Style, css)`. No module-level state: keep state inside `setup`. `bun run lint` enforces these rules.
 - Never call `crypto.randomUUID()` directly in window code; use `uuid()` from `@opencode/util/uuid` so plain HTTP LAN origins keep working (see the Insecure Origins section of `packages/app/AGENTS.md`).
-- `bun run lint:changed` must pass before you finish: every file you add or edit has no oxlint problem at all, including the warn-level anti-slop rules (`unknown` parameters and returns, unchecked type assertions, widened types, unsafe dictionaries, missing spacing). Touching a file means leaving the whole file clean, older warnings included. Fix the code; suppress only with a `SAFETY:` comment that states a real checked invariant.
+- Из корня запусти `bun run lint:changed <base-commit>`. Для Codeberth укажи базовый коммит публичной `main` по [правилам проверок GUI](../../AGENTS.md#checks).
+- Исправь все замечания oxlint в каждом изменённом файле, включая прежние предупреждения anti-slop: `unknown` в параметрах и возвращаемых значениях, непроверенные утверждения типов, расширенные типы, небезопасные словари и пропущенные отступы. Подавлять предупреждение можно только с комментарием `SAFETY:`, который объясняет, какое условие проверено и почему этого достаточно.
 
 ## SDK docs
 

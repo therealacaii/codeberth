@@ -70,7 +70,7 @@ export const SharedSide = Persistence.struct({
 })
 
 export const ClosedTab = Persistence.struct({
-  tab: SessionCodec,
+  tab: Schema.Union([SessionCodec, Draft]),
   index: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
   info: Persistence.optional(Info),
   closed: Persistence.optional(Schema.Finite),

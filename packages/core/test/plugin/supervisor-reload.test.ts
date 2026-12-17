@@ -29,7 +29,6 @@ import { tmpdirScoped } from "../fixture/tmpdir"
 import { advance } from "../lib/clock"
 import { testEffect } from "../lib/effect"
 import { makeLocationServiceMap } from "../fixture/location-service-map"
-import { withEnv } from "../fixture/env"
 
 // Real Location boot with plugin-directory discovery, so local plugin files are loaded and reloaded.
 setDefaultTimeout(30_000)
@@ -118,42 +117,52 @@ const failed = (plugins: Plugin.Interface) =>
   )
 
 describe("PluginSupervisor reload", () => {
-  it.live("loads the bundled quota plugin without overriding configuration or policy", () =>
+  it.live("native usage excludes manual quota hooks and leaves other plugins active", () =>
     Effect.gen(function* () {
       const directory = yield* tmpdirScoped()
-      const bundled = path.join(directory.path, "bundled")
+      const other = path.join(directory.path, "other")
       const external = path.join(directory.path, "external")
       yield* Effect.promise(async () => {
-        for (const [root, command] of [[bundled, "bundled-quota"], [external, "external-quota"]]) {
-          await Bun.write(path.join(root, "package.json"), JSON.stringify({
-            name: "opencode-quota-gui", exports: { "./server": "./server.js", "./gui-experimental": "./gui.cjs" },
-          }))
-          await Bun.write(path.join(root, "server.js"), greeter(command).replace('"greeter"', '"opencode-quota-gui"'))
+        for (const [root, command, name] of [
+          [other, "other-command", "greeter"],
+          [external, "external-quota", "opencode-quota-gui"],
+        ]) {
+          await Bun.write(
+            path.join(root, "package.json"),
+            JSON.stringify({
+              name,
+              exports: { "./server": "./server.js", "./gui-experimental": "./gui.cjs" },
+            }),
+          )
+          await Bun.write(path.join(root, "server.js"), greeter(command).replace('"greeter"', JSON.stringify(name)))
           await Bun.write(path.join(root, "gui.cjs"), "module.exports = {}")
         }
       })
       const locations = yield* LocationServiceMap.Service
-      yield* withEnv({ OPENCODE_CODEBERTH_QUOTA_PLUGIN: bundled }, () =>
-        Effect.gen(function* () {
-          for (const scenario of [
-            { config: {}, expected: "bundled-quota", gui: true },
-            { config: { plugins: [external] }, expected: "external-quota", gui: true },
-            { config: { plugins: ["-opencode-quota-gui"] }, expected: undefined, gui: false },
-            { config: { experimental: { policies: [{ action: "plugin.use", resource: "opencode-quota-gui", effect: "deny" }] } }, expected: undefined, gui: false },
-          ]) {
-            const project = path.join(directory.path, crypto.randomUUID())
-            yield* Effect.promise(() => Bun.write(path.join(project, ".opencode/opencode.json"), JSON.stringify(scenario.config)))
-            yield* Effect.gen(function* () {
-              const plugins = yield* Plugin.Service
-              const commands = yield* Command.Service
-              yield* plugins.awaitActivation
-              expect(!!(yield* commands.get("bundled-quota"))).toBe(scenario.expected === "bundled-quota")
-              expect(!!(yield* commands.get("external-quota"))).toBe(scenario.expected === "external-quota")
-              expect(!!(yield* plugins.gui(Plugin.ID.make("opencode-quota-gui")))).toBe(scenario.gui)
-            }).pipe(Effect.scoped, Effect.provide(locations.get(Location.Ref.make({ directory: AbsolutePath.make(project) }))))
-          }
-        }),
-      )
+      for (const scenario of [
+        {
+          config: { plugins: [other, external, "opencode-quota-gui@1.3.3", "legacy@npm:opencode-quota-gui"] },
+          gui: false,
+        },
+        { config: { experimental: { native_usage: false }, plugins: [other, external] }, gui: true },
+        { config: { experimental: { native_usage: false }, plugins: [other] }, gui: false },
+      ]) {
+        const project = path.join(directory.path, crypto.randomUUID())
+        yield* Effect.promise(() =>
+          Bun.write(path.join(project, ".opencode/opencode.json"), JSON.stringify(scenario.config)),
+        )
+        yield* Effect.gen(function* () {
+          const plugins = yield* Plugin.Service
+          const commands = yield* Command.Service
+          yield* plugins.awaitActivation
+          expect(yield* commands.get("other-command")).toBeDefined()
+          expect(!!(yield* commands.get("external-quota"))).toBe(scenario.gui)
+          expect(!!(yield* plugins.gui(Plugin.ID.make("opencode-quota-gui")))).toBe(scenario.gui)
+        }).pipe(
+          Effect.scoped,
+          Effect.provide(locations.get(Location.Ref.make({ directory: AbsolutePath.make(project) }))),
+        )
+      }
     }),
   )
   ;(

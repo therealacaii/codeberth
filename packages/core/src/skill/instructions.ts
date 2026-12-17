@@ -13,41 +13,61 @@ const Summary = Schema.Struct({
 })
 type Summary = typeof Summary.Type
 
-const entries = (skills: ReadonlyArray<Summary>) =>
-  skills.flatMap((skill) => [
-    "  <skill>",
-    `    <id>${skill.id}</id>`,
-    `    <name>${skill.name}</name>`,
-    `    <description>${skill.description}</description>`,
-    "  </skill>",
-  ])
+const catalog = (compact: boolean) => {
+  const entries = (skills: ReadonlyArray<Summary>) =>
+    compact
+      ? skills.map((skill) =>
+          JSON.stringify({
+            id: skill.id,
+            name: String(skill.id) === skill.name ? undefined : skill.name,
+            description: skill.description,
+          }),
+        )
+      : skills.flatMap((skill) => [
+          "  <skill>",
+          `    <id>${skill.id}</id>`,
+          `    <name>${skill.name}</name>`,
+          `    <description>${skill.description}</description>`,
+          "  </skill>",
+        ])
 
-const render = (skills: ReadonlyArray<Summary>) =>
-  [
-    "Skills provide specialized instructions and workflows for specific tasks.",
-    "Use the skill tool to load a skill when a task matches its description.",
-    "The user may also invoke a skill directly. When that happens, its instructions appear in the conversation as a <skill_content> block, the same shape the skill tool returns. A skill that is already present this way does not need to be invoked again.",
-    ...(skills.length === 0
-      ? ["No skills are currently available."]
-      : ["<available_skills>", ...entries(skills), "</available_skills>"]),
-  ].join("\n")
+  const render = (skills: ReadonlyArray<Summary>) =>
+    [
+      "Skills provide specialized instructions and workflows for specific tasks.",
+      compact
+        ? "Use the skill tool with the listed id when a task matches its description. An omitted name equals the id."
+        : "Use the skill tool to load a skill when a task matches its description.",
+      "The user may also invoke a skill directly. When that happens, its instructions appear in the conversation as a <skill_content> block, the same shape the skill tool returns. A skill that is already present this way does not need to be invoked again.",
+      ...(skills.length === 0
+        ? ["No skills are currently available."]
+        : ["<available_skills>", ...entries(skills), "</available_skills>"]),
+    ].join("\n")
 
-const update = Instructions.listUpdate<Summary>({
-  key: (skill) => skill.id,
-  changed: (before, after) => before.name !== after.name || before.description !== after.description,
-  entries,
-  render,
-  text: {
-    replaced: "The available skills have changed. This list supersedes the previous available skills list.",
-    added: "New skills are available in addition to those previously listed:",
-    changed: "The following skills have changed. Each entry replaces the previously listed skill with the same ID:",
-    removed: (ids) => `The following skill IDs are no longer available and must not be used: ${ids}.`,
-  },
-})
+  const update = Instructions.listUpdate<Summary>({
+    key: (skill) => skill.id,
+    changed: (before, after) => before.name !== after.name || before.description !== after.description,
+    entries,
+    render,
+    text: {
+      replaced: "The available skills have changed. This list supersedes the previous available skills list.",
+      added: "New skills are available in addition to those previously listed:",
+      changed: "The following skills have changed. Each entry replaces the previously listed skill with the same ID:",
+      removed: (ids) => `The following skill IDs are no longer available and must not be used: ${ids}.`,
+    },
+  })
+  return {
+    initial: render,
+    changed: update,
+    removed: () => "Skill guidance is no longer available. Do not use any previously listed skill.",
+  }
+}
+
+const standard = catalog(false)
+const concise = catalog(true)
 
 export interface Interface {
   /** Lists skills the given policy does not deny; callers pass the session's effective permission policy. */
-  readonly load: (policy: PermissionPolicy.Policy) => Effect.Effect<Instructions.List>
+  readonly load: (policy: PermissionPolicy.Policy, compact?: boolean) => Effect.Effect<Instructions.List>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/SkillInstructions") {}
@@ -58,7 +78,7 @@ const layer = Layer.effect(
     const skills = yield* Skill.Service
 
     return Service.of({
-      load: Effect.fn("SkillInstructions.load")(function* (policy) {
+      load: Effect.fn("SkillInstructions.load")(function* (policy, compact) {
         const available = Skill.available(yield* skills.list(), policy)
           .flatMap((skill) =>
             skill.description === undefined || skill.autoinvoke === false
@@ -70,11 +90,7 @@ const layer = Layer.effect(
           key: Instructions.Key.make("core/skill-guidance"),
           codec: Schema.toCodecJson(Schema.Array(Summary)),
           read: Effect.succeed(available.length === 0 ? Instructions.removed : available),
-          render: {
-            initial: render,
-            changed: update,
-            removed: () => "Skill guidance is no longer available. Do not use any previously listed skill.",
-          },
+          render: compact ? concise : standard,
         })
       }),
     })

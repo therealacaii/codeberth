@@ -1307,11 +1307,13 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
                             "text-v2-text-text-base": !value().reached,
                           }}
                         >
-                          {value().label}
+                          {value().detail ?? value().label}
                         </div>
-                        <div class="text-[12px] leading-5 text-v2-text-text-muted">
-                          {language.t("usage.footer.resets", { time: value().resets })}
-                        </div>
+                        <Show when={!value().detail && value().resets}>
+                          <div class="text-[12px] leading-5 text-v2-text-text-muted">
+                            {language.t("usage.footer.resets", { time: value().resets })}
+                          </div>
+                        </Show>
                       </div>
                       <div data-slot="menu-v2-separator" role="separator" />
                     </>

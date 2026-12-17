@@ -12,6 +12,8 @@ import { PromptInput } from "@opencode/schema/prompt-input"
 
 const profiles = Schema.is(UsageLimits.Profile)
 const ordered = Schema.is(UsageLimits.RecoveryOrder)
+const priorities = Schema.is(UsageLimits.ProviderOrder)
+export const enabledKey = "quota:settings:global:strategiesEnabled"
 const orders = {
   economy: ["free", "subscription", "wait", "reset"],
   balanced: ["subscription", "free", "reset", "wait"],
@@ -79,16 +81,22 @@ export const settings = Effect.fn("Strategies.settings")(function* (input: Usage
     return profiles(stored) ? stored : "balanced"
   }
   const change = input.change
-  if (change) {
+  if (change && "strategiesEnabled" in change) {
+    if (input.scope !== "global") return null
+    yield* kv.set(enabledKey, change.strategiesEnabled)
+    current.set("strategiesEnabled", change.strategiesEnabled)
+  } else if (change) {
     if ("forProfile" in change && change.forProfile !== selected()) return null
     const [key, value] =
       "profile" in change
         ? (["profile", change.profile] as const)
-        : "order" in change
-          ? (["order", change.order] as const)
-          : "minutes" in change
-            ? (["minutes", change.minutes] as const)
-            : ([setting(change.strategy, selected()), change.enabled] as const)
+        : "providers" in change
+          ? (["providers", change.providers] as const)
+          : "order" in change
+            ? (["order", change.order] as const)
+            : "minutes" in change
+              ? (["minutes", change.minutes] as const)
+              : ([setting(change.strategy, selected()), change.enabled] as const)
     const path = prefixes.at(-1)! + key
     if (value === null) {
       yield* kv.remove(path)
@@ -107,12 +115,15 @@ export const settings = Effect.fn("Strategies.settings")(function* (input: Usage
     return index === layers.length - 2 ? "project" : "parent"
   }
   const order = get("order")
+  const providers = get("providers")
   const policy = {
+    strategiesEnabled: layers.at(-1)?.get("strategiesEnabled") !== false,
     profile,
     source: source("profile"),
     resetSource: source(setting("autoReset", profile)),
     order: profile === "custom" && ordered(order) ? order : orders[profile],
     orderInherited: input.scope !== "global" && !current.has("order"),
+    ...(priorities(providers) ? ({ providers, providersSource: source("providers") } as const) : {}),
   } as const
   const minutes = layers.find((layer) => layer.has("minutes"))?.get("minutes")
   const wait = {
@@ -132,14 +143,17 @@ export const settings = Effect.fn("Strategies.settings")(function* (input: Usage
 })
 
 export function policy(settings: readonly UsageLimits.StrategySetting[] | null) {
-  return settings?.find((row) => row.policy)?.policy
+  const active = settings?.find((row) => row.policy)?.policy
+  return active?.strategiesEnabled === false ? undefined : active
 }
 
 export function enabled(settings: readonly UsageLimits.StrategySetting[] | null, strategy: UsageLimits.Strategy) {
+  if (settings?.some((row) => row.policy?.strategiesEnabled === false)) return false
   return settings?.some((item) => item.strategy === strategy && item.enabled) ?? false
 }
 
 export function wait(settings: readonly UsageLimits.StrategySetting[] | null, delay?: number) {
+  if (!enabled(settings, "wait")) return
   const limit = settings?.find((item) => item.strategy === "wait" && item.enabled)?.wait
   if (limit && delay !== undefined && delay > 0 && delay <= limit.minutes * 60_000) return Math.ceil(delay)
 }
@@ -157,7 +171,9 @@ export function candidates(
   cards: readonly UsageLimits.Subscription[],
   tokens: number,
   purpose: "continuation" | "delegation" | "text" = "continuation",
+  providers: readonly string[] = [],
 ) {
+  const rank = new Map(providers.map((id, i) => [id, i]))
   const available = alternatives(cards, current.providerID)
   const go = current.providerID === "opencode-go" || cards.some((card) => card.providerID === "opencode-go")
   const primary = models.find((item) => item.id === current.id && item.providerID === current.providerID)
@@ -178,6 +194,14 @@ export function candidates(
       const quota = available.find((item) => item.provider === model.providerID)
       // A dashboard card is not an account binding. Never route on a sibling account's allowance.
       if (cards.filter((card) => providerID(card.providerID) === model.providerID).length > 1) return []
+      if (
+        quota &&
+        model.providerID === "openai" &&
+        rank.has("openai") &&
+        model.cost.length === 0 &&
+        cards.some((card) => card.providerID === "openai" && card.cardID?.startsWith("openai:"))
+      )
+        return [{ ref, action: "subscription" as const, remaining: quota.remainingPercent }]
       // This separate OAuth-only integration explicitly publishes [] for plan models.
       if (quota && model.providerID === "google-ai-plan" && model.cost.length === 0)
         return [{ ref, action: "subscription" as const, remaining: quota.remainingPercent }]
@@ -191,7 +215,11 @@ export function candidates(
       }
       return []
     })
-    .sort((a, b) => b.remaining - a.remaining)
+    .sort(
+      (a, b) =>
+        (rank.get(a.ref.providerID) ?? providers.length) - (rank.get(b.ref.providerID) ?? providers.length) ||
+        b.remaining - a.remaining,
+    )
 }
 
 export const retry = Effect.fn("Strategies.retry")(function* <R>(
@@ -211,10 +239,10 @@ export const retry = Effect.fn("Strategies.retry")(function* <R>(
     if ((action === "free" || action === "subscription") && switchTo?.(action)) return 0
     if (action !== "reset" || !reset || !enabled(settings, "autoReset")) continue
     const result = yield* reset
-    if (result === "uncertain") return
+    if (result === "uncertain") return "stop" as const
     if (result !== "reset") continue
     if (active?.profile === "manual" || enabled(yield* read, "resume")) return 0
-    return
+    return "stop" as const
   }
 })
 
@@ -238,6 +266,8 @@ export function alternatives(cards: readonly UsageLimits.Subscription[], current
   return cards
     .flatMap((card) => {
       const provider = providerID(card.providerID)
+      // Antigravity is a separate ACP agent, not a model route for this session.
+      if (provider === "google-antigravity") return []
       if (provider === current || card.stale || card.billing === "metered" || card.retryAt !== undefined) return []
       if (card.windows.some((window) => window.kind === "rate_limit" && !window.remainingPercent)) return []
       const windows = card.windows.filter((window) => window.kind === "quota")

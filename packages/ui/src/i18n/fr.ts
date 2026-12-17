@@ -336,6 +336,10 @@ export const dict = {
     "Budget du modèle atteint · ce modèle est en pause jusqu’à la réinitialisation",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Utiliser un modèle gratuit",
   "ui.sessionTurn.budgetLimit.switchModel": "Changer de modèle",
+  "ui.sessionTurn.budget":
+    "Plafond de dépenses local atteint. Modifiez le budget dans Quota et utilisation ou attendez sa réinitialisation.",
+  "ui.sessionTurn.firstPrompt":
+    "La première requête est trop volumineuse. Entrée estimée : {{estimate}} jetons. Limite : {{limit}}. Vérifiez la fenêtre de contexte du serveur local, choisissez un modèle avec une fenêtre plus grande ou réduisez la requête ou les pièces jointes.",
   "ui.sessionTurn.ultra.burst": "Google limite temporairement la fréquence des requêtes.",
   "ui.sessionTurn.ultra.unavailable":
     "Ce modèle ou cette fonctionnalité n’est pas disponible avec Google AI Ultra. Choisissez un autre modèle Gemini ou utilisez une clé API Gemini.",

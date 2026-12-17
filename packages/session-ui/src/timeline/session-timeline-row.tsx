@@ -58,7 +58,7 @@ import {
 } from "../tools/tool-renderer"
 import { GenericTool } from "../components/basic-tool"
 import { SessionRetry } from "../components/session-retry"
-import { SessionError } from "../components/session-error"
+import { RetryFailure, SessionError } from "../components/session-error"
 import type { TimelineDetail } from "./detail"
 import { scriptFileFact, type FileFact } from "./facts"
 import { scriptOutputLayout } from "./script-output"
@@ -1433,6 +1433,13 @@ export function createSessionTimelineRowRenderer(input: {
       return value
     }
 
+    const retry = createMemo(() => {
+      const action = input.actions?.retryFailure?.(current().userMessageID)
+
+      if (action && input.projection.rows().findLast((row) => Predicate.isTagged(row, "Error")) === current())
+        return action
+    })
+
     const usageLimit = createMemo(() => {
       const kind = current().kind
 
@@ -1531,6 +1538,8 @@ export function createSessionTimelineRowRenderer(input: {
               )}
             </Match>
           </Switch>
+          <Show when={!current().kind}>{input.actions?.usageNotice?.(current().userMessageID)}</Show>
+          <RetryFailure action={retry()} />
         </div>
       </Frame>
     )

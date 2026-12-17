@@ -40,9 +40,9 @@ export type RowAction = (typeof ROW_ACTIONS)[number]
 
 /** Two actions still leave room for a title in a 280px sidebar. */
 
-export const AUTO_ARCHIVES = ["never", "7", "30"] as const
+export const AUTO_ARCHIVES = ["never", "7", "14", "30", "90"] as const
 
-export type AutoArchive = (typeof AUTO_ARCHIVES)[number]
+export type AutoArchive = (typeof AUTO_ARCHIVES)[number] | number
 
 /** What a Detailed or Custom row can show. Title is required; status is always a mark in the time slot, not an item. */
 export const ROW_ITEMS = [
@@ -176,11 +176,13 @@ export type NavSession = {
   created: number
   /** The last agent activity: a reply, a request or a new run. Reading does not move it. Lists sort by it. */
   activity: number
+  /** Restoring or editing a session restarts its archive period without changing list order. */
+  updated?: number
   archived: boolean
   status: Status
   /** When the pending request arrived, while `status` is approval or question. */
   requestSince?: number
-  /** When the current run started, while `status` is working. */
+  /** When the current run started, including time spent waiting for input. */
   runSince?: number
   muted: boolean
 }

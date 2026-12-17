@@ -46,6 +46,26 @@ const layer = (list: () => Skill.Info[]) =>
   ])
 
 describe("SkillInstructions", () => {
+  it.effect("compact rows preserve multiline descriptions and policy filtering across format changes", () => {
+    const skill = Skill.Info.make({
+      ...effect,
+      name: Skill.Name.make("effect"),
+      description: 'Проверить "пример"\nRun on C:\\src\n第二行',
+    })
+    return Effect.gen(function* () {
+      const instructions = yield* SkillInstructions.Service
+      const read = (compact: boolean) =>
+        instructions.load(PermissionPolicy.empty, compact).pipe(Effect.flatMap(readInitial))
+      const before = yield* read(false)
+      const initial = yield* read(true)
+      const rows = initial.text.split("\n").filter((line) => line.startsWith("{"))
+      expect(rows).toHaveLength(1)
+      expect(JSON.parse(rows[0]!)).toEqual({ id: skill.id, description: skill.description })
+      expect(initial.text).not.toContain(skill.content)
+      expect((yield* read(false)).text).toBe(before.text)
+    }).pipe(Effect.provide(layer(() => [skill, manual, hidden])))
+  })
+
   it.effect("renders described agent skills and updates the complete available list", () => {
     const agent = Agent.Info.make({
       ...Agent.Info.default(build),

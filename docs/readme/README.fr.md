@@ -12,7 +12,7 @@ Codeberth est une version indépendante d’OpenCode Desktop. Menez deux tâches
 
 Si le quota est épuisé, un modèle compatible peut prendre le relais. Choisissez quand changer, combien de temps attendre et si vous autorisez les cartes de réinitialisation.
 
-**[Télécharger · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Installation et premier lancement](#start)**
+**[Télécharger · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Installation et premier lancement](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Français · [Toutes les langues](README.md)
 
@@ -53,7 +53,7 @@ Par défaut : Équilibrée. Les cartes sont désactivées pour chaque stratégie
 
 La stratégie peut être définie pour l’application, le projet, le dossier ou la discussion. Le dossier n’autorise pas les réinitialisations automatiques. Après un changement, la demande suivante repart du modèle principal.
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

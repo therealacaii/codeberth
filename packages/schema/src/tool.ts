@@ -77,6 +77,8 @@ export interface Options<
 > {
   readonly namespace?: string
   readonly permission?: string
+  /** Only offer this tool when the client supplies per-session work preferences. */
+  readonly workOnly?: boolean
   readonly codemode?:
     | boolean
     | {

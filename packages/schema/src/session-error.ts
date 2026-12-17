@@ -14,9 +14,12 @@ export const Error = Schema.Struct({
 }).annotate({ identifier: "Session.StructuredError" })
 
 export function canResumeAfterFailure(error: Error | undefined) {
-  return (
-    error?.type === "provider.transport" ||
-    error?.type === "provider.timeout" ||
-    (error?.type === "provider.auth" && error.status === 403)
-  )
+  if (!error) return true
+  if (error.status === 402 || error.status === 429) return false
+  if (error.type === "usage.budget" || error.type === "provider.quota" || error.type.endsWith("-limit")) return false
+
+  // Some OpenAI-compatible endpoints return a generic 403 with the quota code only in the body.
+  const limited = /\b(?:insufficient_quota|quota[_ -](?:exceeded|exhausted)|(?:usage|rate|spending|credit)[_ -]limit|insufficient[_ -](?:credits|balance)|HTTP (?:402|429))\b/i
+
+  return !limited.test(error.message) && !limited.test(error.response?.body ?? "")
 }

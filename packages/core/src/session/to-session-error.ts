@@ -75,6 +75,7 @@ export function toSessionError(cause: unknown): SessionError.Error {
       case "InvalidProviderOutput":
         return providerError("provider.invalid-output", cause.reason)
       case "InvalidRequest":
+        if (ModelRetry.budgetReached(cause)) return { type: "usage.budget", message: cause.message }
         return providerError("provider.invalid-request", cause.reason)
       case "UnsupportedOperation":
         return providerError("provider.unsupported-operation", cause.reason)

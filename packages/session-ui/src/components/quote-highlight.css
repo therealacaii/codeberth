@@ -13,6 +13,7 @@
 @supports selector(:host-context(*)) {
   [data-slot="session-timeline-scroll"]::selection,
   :host::selection,
+  :root::highlight(btw-source),
   :root::highlight(timeline-quote-source),
   :host::highlight(timeline-quote-source) {
     background-color: var(--timeline-quote-background);
@@ -23,6 +24,7 @@
 @supports not selector(:host-context(*)) {
   [data-slot="session-timeline-scroll"] ::selection,
   :host ::selection,
+  ::highlight(btw-source),
   ::highlight(timeline-quote-source) {
     background-color: var(--timeline-quote-background);
     color: currentColor;

@@ -322,6 +322,10 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Model bütçesine ulaşıldı · bu model sıfırlanana kadar duraklatıldı",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Ücretsiz bir model kullan",
   "ui.sessionTurn.budgetLimit.switchModel": "Model değiştir",
+  "ui.sessionTurn.budget":
+    "Yerel harcama sınırına ulaştınız. Kota ve kullanım bölümünde bütçeyi değiştirin veya sıfırlanmasını bekleyin.",
+  "ui.sessionTurn.firstPrompt":
+    "İlk istek çok büyük. Tahmini girdi: {{estimate}} token. Girdi sınırı: {{limit}}. Yerel sunucunun bağlam penceresini kontrol edin, daha geniş pencereli bir model seçin veya isteği ya da ekleri küçültün.",
   "ui.sessionTurn.ultra.burst": "Google istek sıklığını geçici olarak sınırlıyor.",
   "ui.sessionTurn.ultra.unavailable":
     "Bu model veya özellik Google AI Ultra kapsamında değil. Başka bir Gemini modeli seçin veya Gemini API anahtarı kullanın.",

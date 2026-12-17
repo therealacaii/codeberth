@@ -36,11 +36,13 @@ import { usePluginAttachment } from "@/runtime/plugin/host-apis"
 import { usePluginHost } from "@/runtime/plugin/host"
 import { createMountedSession, type ScreenPrompt } from "@/runtime/plugin/mounted-session"
 import { useUsageExceededDialogs } from "./usage-exceeded-dialogs"
+import { UsageNotice } from "@/usage/notice"
 import { SessionErrorFallback } from "./route-error"
 import { createSessionScreenLayout } from "./screen-layout"
 import { PaneTabs, SideRegion } from "@/runtime/plugin/side-region"
 import { createPaneDrag } from "@/runtime/plugin/pane-drag"
 import { encodeFilePath } from "@opencode/util/path"
+import { decodeFilePath, stripFileProtocol, stripQueryAndHash } from "@/workspaces/files/path"
 import { previewSelectedLines } from "@opencode/session-ui/pierre/selection-bridge"
 import { showToast } from "@/shell/notifications/toast"
 import type { SessionUserActions } from "@opencode/session-ui/actions"
@@ -58,6 +60,7 @@ import { SessionIdentityHeader, SessionLocation } from "./session-identity-heade
 import { SessionHeaderDrag, windowDragEnabled } from "./header/drag-area"
 import { SessionWorkButton } from "./header/session-work"
 import { usePlatform } from "@/runtime/platform/platform"
+import { useServerSDK } from "@/runtime/server/client"
 import { useServer } from "@/runtime/server/current"
 import { isSessionNotFoundError } from "@/runtime/server/errors"
 import { reviewGlyphFill, SessionReviewToggle } from "./header/session-header-actions"
@@ -265,6 +268,8 @@ function SessionScreenContent(props: {
 
   props.bindBackground(composer.requests.background.tasks)
   props.bindPrompt({
+    revealQuote: (owner, promptID, partID) =>
+      timeline.actions.revealQuote(promptID, partID, () => owner.id === session.identity.sessionID()),
     quotable: composer.quote.available,
     focus: composer.quote.focus,
     focused: composer.focused,
@@ -317,6 +322,7 @@ function SessionScreenContent(props: {
   }
 
   const platform = usePlatform()
+  const media = useServerSDK().media
   const [headerGap, setHeaderGap] = createSignal<HTMLElement>()
 
   const registerHeaderGap = (gap: HTMLElement) => {
@@ -341,10 +347,84 @@ function SessionScreenContent(props: {
           sessionID: source.identity.sessionID,
           isChild: () => !!source.data.parentID(),
         }),
-        async openCommentSource(comment, target) {
+        retryFailure: (id) => (active() ? composer.retryFailure(id) : undefined),
+        usageNotice: (id) => <UsageNotice session={own()} id={id} choose={actions.chooseModel} />,
+        attachmentMenu(file, event) {
+          if (!active() || !platform.fileMenu) return
+          event.preventDefault()
+          const view = own()
+          const uri = "source" in file && file.source?.type === "uri" ? file.source.uri : undefined
+
+          const reference =
+            "path" in file
+              ? file.path
+              : uri?.startsWith("file://")
+                ? decodeFilePath(stripQueryAndHash(stripFileProtocol(uri))).replace(/^\/([A-Za-z]:)/, "$1")
+                : undefined
+
+          const path =
+            reference && !props.screen.file.absolute(reference)
+              ? `${view.directory.replace(/[\\/]$/, "")}/${reference}`
+              : (reference ?? file.name ?? "attachment")
+
+          void platform
+            .fileMenu({
+              kind: view.server.local && reference ? "file" : "attachment",
+              path,
+              read: async () => {
+                if ("path" in file || reference)
+                  return view.server.client.file.read({
+                    path,
+                    location: view.location ?? { directory: view.directory },
+                  })
+
+                const url =
+                  file.source?.type === "uri"
+                    ? file.source.uri
+                    : "data" in file
+                      ? `data:${file.mime};base64,${file.data}`
+                      : await media.load(file.uri, file.mime)
+
+                if (!url || !/^(?:blob|data):/.test(url)) throw new Error("attachment")
+
+                return new Uint8Array(await (await fetch(url)).arrayBuffer())
+              },
+            })
+            .catch(() => showToast({ variant: "error", title: language.t("common.requestFailed") }))
+        },
+        async openCommentSource(comment, target, messageID) {
           if (!active()) return
 
           const view = own()
+
+          const previous = region.pane("side").selected()?.key
+          const opened = sideVisible()
+
+          const back = (title: string) => {
+            if (!messageID || !active() || own() !== view) return
+            showToast({
+              title: title.slice(0, 100),
+              duration: 15000,
+              actions: [
+                {
+                  label: language.t("common.goBack"),
+                  onClick: () => {
+                    if (!active() || own() !== view) return
+
+                    if (!isDesktop()) attachment.mobile.select("session")
+
+                    if ((comment.type !== "quote" || comment.source?.panelAnchor) && isDesktop()) {
+                      if (previous && region.entries().some((entry) => entry.key === previous)) region.select(previous)
+
+                      if (!opened && sideVisible()) session.layout.view().side.toggle()
+                    }
+
+                    timeline.actions.jumpToMessage(messageID)
+                  },
+                },
+              ],
+            })
+          }
 
           const unavailable = () =>
             showToast({
@@ -353,13 +433,22 @@ function SessionScreenContent(props: {
             })
 
           if (comment.type === "quote") {
+            const anchor = comment.source?.panelAnchor
+
+            if (anchor) {
+              if (plugins.list(BuiltinSideQuestion)[0]?.reveal(view, anchor, comment.text)) return back(comment.text)
+
+              return unavailable()
+            }
+
             const origin = comment.messageSource
 
             if (
               origin?.sessionID === view.id &&
               (await timeline.actions.revealQuote(origin.promptID, origin.partID, active))
-            )
-              return
+            ) {
+              return back(comment.text)
+            }
 
             if (active() && own() === view) unavailable()
 
@@ -368,15 +457,30 @@ function SessionScreenContent(props: {
 
           if (comment.type === "note") {
             if (comment.href && plugins.links.open({ href: comment.href, origin: comment.origin, session: view }))
-              return
+              return back(comment.label)
 
             return unavailable()
           }
 
           if (target === "review") {
-            if (!plugins.links.open({ href: comment.path, origin: "review", session: view })) unavailable()
+            const range = comment.selection
 
-            return
+            if (
+              !plugins.links.open({
+                href: comment.path,
+                origin: "review",
+                session: view,
+                review: range && {
+                  start: range.startLine,
+                  end: range.endLine,
+                  preview: comment.preview,
+                  side: range.side,
+                },
+              })
+            )
+              return unavailable()
+
+            return back(comment.path)
           }
 
           const path = props.screen.file.resolve(comment.path)
@@ -406,7 +510,8 @@ function SessionScreenContent(props: {
           const absolute = props.screen.file.absolute(path) ? path : `${view.directory.replace(/[\\/]$/, "")}/${path}`
           const href = `file://${encodeFilePath(absolute)}${selection ? `#L${selection.startLine}-L${selection.endLine}` : ""}`
 
-          if (!plugins.links.open({ href, session: view })) unavailable()
+          if (!plugins.links.open({ href, session: view })) return unavailable()
+          back(comment.path)
         },
       }
 
@@ -610,6 +715,7 @@ function SessionScreenContent(props: {
         <Show when={composer.active()} keyed>
           {(model) => (
             <ActiveSessionComposerRegion
+              continuation={composer.retryFailure()}
               session={session}
               view={props.view}
               screen={props.screen}

@@ -12,7 +12,7 @@ Codeberth es una versión independiente de OpenCode Desktop. Trabaja con IA en d
 
 Si se agota la cuota, un modelo compatible puede continuar. Decide cuándo cambiar, cuánto esperar y si se pueden usar tarjetas de restablecimiento.
 
-**[Descargar · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Instalación y primer inicio](#start)**
+**[Descargar · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Instalación y primer inicio](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Español · [Todos los idiomas](README.md)
 
@@ -53,7 +53,7 @@ Por defecto: Equilibrada. Las tarjetas están desactivadas en cada estrategia. P
 
 Elige la estrategia por aplicación, proyecto, carpeta o chat. La carpeta no autoriza restablecimientos automáticos. Tras un cambio, la siguiente solicitud vuelve al modelo principal.
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

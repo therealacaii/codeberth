@@ -5,11 +5,7 @@ export type ClosedTab = typeof TabStorage.ClosedTab.Type
 
 const CLOSED_TAB_LIMIT = 100
 
-// Only session tabs are recorded; closing a draft tab deletes its persisted
-// state, so a reopened draft would come back empty anyway.
 export function pushClosedTab(stack: ClosedTab[], tab: Tab, index: number, info?: TabInfo): ClosedTab[] {
-  if (tab.type !== "session") return stack
-
   const entry: ClosedTab = { tab: { ...tab }, index, closed: Date.now() }
 
   if (info) entry.info = { ...info }
@@ -21,7 +17,8 @@ export function listClosedTabs(stack: ClosedTab[], tabs: Tab[]) {
   const seen = new Set<string>()
 
   return stack.toReversed().filter((entry) => {
-    const key = `${entry.tab.server}\n${entry.tab.sessionId}`
+    const key =
+      entry.tab.type === "draft" ? `draft:${entry.tab.draftID}` : `${entry.tab.server}\n${entry.tab.sessionId}`
 
     if (seen.has(key)) return false
     seen.add(key)
@@ -37,7 +34,7 @@ export type TakenClosedTab = { entry?: ClosedTab; stack: ClosedTab[] }
 export function takeClosedTab(
   stack: ClosedTab[],
   tabs: Tab[],
-  target?: SessionTab,
+  target?: Tab,
   skip?: (entry: ClosedTab) => boolean,
 ): TakenClosedTab {
   if (target) {
@@ -81,7 +78,9 @@ export function latestClosedTime(stack: ClosedTab[], tabs: Tab[], skip?: (entry:
 export function removeClosedTabs(stack: ClosedTab[], server: SessionTab["server"], sessionIDs: string[]) {
   const removed = new Set(sessionIDs)
 
-  return stack.filter((entry) => entry.tab.server !== server || !removed.has(entry.tab.sessionId))
+  return stack.filter(
+    (entry) => entry.tab.type === "draft" || entry.tab.server !== server || !removed.has(entry.tab.sessionId),
+  )
 }
 
 export function nextTabAfterClose(tabs: Tab[], index: number, active: boolean, skip?: (tab: Tab) => boolean) {
@@ -102,10 +101,12 @@ export function nextTabAfterClose(tabs: Tab[], index: number, active: boolean, s
   return null
 }
 
-function isOpen(tabs: Tab[], tab: SessionTab) {
-  return tabs.some((item) => item.type === "session" && sameTab(item, tab))
+function isOpen(tabs: Tab[], tab: Tab) {
+  return tabs.some((item) => sameTab(item, tab))
 }
 
-function sameTab(first: SessionTab, second: SessionTab) {
-  return first.server === second.server && first.sessionId === second.sessionId
+function sameTab(first: Tab, second: Tab) {
+  if (first.type === "draft") return second.type === "draft" && first.draftID === second.draftID
+
+  return second.type === "session" && first.server === second.server && first.sessionId === second.sessionId
 }

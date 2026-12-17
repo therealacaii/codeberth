@@ -541,6 +541,7 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
   const platform = usePlatform()
   const sdk = useServerSDK()
   const isConsole = props.provider === CONSOLE_INTEGRATION
+  const antigravity = props.provider === "google-antigravity"
   const onRemote = authServerName(sdk.server) !== undefined
   const view = props.controller.view
   const connect = () => view().connect ?? NO_CONNECT
@@ -877,9 +878,21 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
   function MethodSelection() {
     return (
       <div class="flex flex-col">
-        <p class="px-2 pb-3 text-[13px] font-[440] leading-5 tracking-[-0.04px] text-v2-text-text-muted">
-          {language.t("provider.connect.methods.description", { provider: name() })}
-        </p>
+        <div class="px-2 pb-3 text-[13px] font-[440] leading-5 tracking-[-0.04px] text-v2-text-text-muted">
+          <Show when={antigravity} fallback={language.t("provider.connect.methods.description", { provider: name() })}>
+            <p>{language.t("provider.connect.antigravity.description")}</p>
+            <code dir="ltr" class="block py-2 select-text">
+              agy acp --login
+            </code>
+            <Button
+              variant="ghost"
+              size="small"
+              onClick={() => platform.openExternal("https://antigravity.google/docs/install/")}
+            >
+              {language.t("common.learnMore")}
+            </Button>
+          </Show>
+        </div>
         <For each={connect().methods}>
           {(item, index) => (
             <button
@@ -890,7 +903,7 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
             >
               <Icon name={METHOD_ICON[item.type]} class="shrink-0 text-v2-icon-icon-muted" />
               <span class="min-w-0 flex-1 truncate font-[530] text-v2-text-text-base">
-                {methodLabel(language, item)}
+                {antigravity ? language.t("common.connect") : methodLabel(language, item)}
               </span>
               <Icon
                 name="chevron-right"
@@ -1370,18 +1383,20 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
             )}
           </For>
         </div>
-        <button
-          type="button"
-          data-action="provider-account-add"
-          class="flex h-8 w-full items-center gap-1.5 rounded-md ps-2 pe-2 text-start text-[13px] font-[440] leading-5 tracking-[-0.04px] text-v2-text-text-muted hover:bg-v2-overlay-simple-overlay-hover hover:text-v2-text-text-base focus-visible:-outline-offset-2 disabled:pointer-events-none"
-          disabled={!input.body.canAdd}
-          onClick={() => props.controller.dispatch({ type: "account.add" })}
-        >
-          <span class="flex size-4 shrink-0 items-center justify-center">
-            <Icon name="plus" class="text-v2-icon-icon-muted" />
-          </span>
-          {language.t("dialog.provider.accounts.add")}
-        </button>
+        <Show when={!antigravity}>
+          <button
+            type="button"
+            data-action="provider-account-add"
+            class="flex h-8 w-full items-center gap-1.5 rounded-md ps-2 pe-2 text-start text-[13px] font-[440] leading-5 tracking-[-0.04px] text-v2-text-text-muted hover:bg-v2-overlay-simple-overlay-hover hover:text-v2-text-text-base focus-visible:-outline-offset-2 disabled:pointer-events-none"
+            disabled={!input.body.canAdd}
+            onClick={() => props.controller.dispatch({ type: "account.add" })}
+          >
+            <span class="flex size-4 shrink-0 items-center justify-center">
+              <Icon name="plus" class="text-v2-icon-icon-muted" />
+            </span>
+            {language.t("dialog.provider.accounts.add")}
+          </button>
+        </Show>
       </div>
     )
   }

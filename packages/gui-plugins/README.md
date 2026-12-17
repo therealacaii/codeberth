@@ -370,7 +370,7 @@ to the displayed repository or worktree instead of adding a second menu item.
 | `ctx.dialogs`                | `Dialogs`                                                                          | `open`, `confirm`, `alert`, `prompt`, `select`; close with owner |
 | `ctx.toast`                  | `Toasts`                                                                           | Toasts that close when the plugin goes away                      |
 | `ctx.tabs`                   | `Tabs`                                                                             | The shell's tab strip: list, open, show, move and close tabs     |
-| `ctx.attention`              | `Attention`                                                                        | System notifications and sounds, per the user's settings         |
+| `ctx.attention`              | `Attention`                                                                        | System notifications and sounds. Use `variant: "subscription"` only for explicit per-topic opt-ins. `onActivate` runs after session selection. |
 | `ctx.commands`               | `Commands`                                                                         | Runs a published or app command, as the palette does             |
 | `ctx.links`                  | `Links`                                                                            | Opens a local link, or checks it exists, with the best handler   |
 | `ctx.embeds`                 | `Embeds`                                                                           | Shows a web page the main entry created                          |
@@ -417,7 +417,7 @@ when the agent uses the tab. `close` returns true only for a tab closed now; a p
 | `BuiltinAppLink`                                        | Review a person's activation of an application link in the desktop conversation                |
 | `BuiltinPromptGate`                                     | Work the host waits for, for at most one second, before it sends a prompt or a command         |
 | `BuiltinStore`, `BuiltinStoreFrom`                      | Window stores imported from parts of the app's own keys                                        |
-| `builtinContext(ctx)`                                   | `ctx.desktop.forceFocus`, `ctx.locale.setDirection`, `ctx.provideFor` for per-consumer contracts |
+| `builtinContext(ctx)`                                   | `ctx.desktop.forceFocus`, `ctx.desktop.fileMenu` for local files, `ctx.locale.setDirection`, `ctx.provideFor` for per-consumer contracts |
 | `builtinMainContext(ctx)`, `MainStoreFrom`, `Lifecycle` | Main stores imported from settings files or other namespaces, and `lifecycle.restart(handoff)` |
 | `builtinCatalog(catalog)`, `BuiltinCatalog`             | Locales other than English as loaders, loaded when the user picks the locale                   |
 
@@ -504,6 +504,8 @@ Desktop windows load storage over IPC; the web reads it synchronously. A read be
 | main `ctx.storage.store(key, options)`  | `value`: always defined                                         | Synchronously                 |
 
 A public `from` names older keys of the same storage. Built-ins also import parts of the app's own keys, which they replaced: `BuiltinStore.global` and `BuiltinStore.session` from `@opencode/plugin/gui/builtin` take `{ key, sessions?, pick }`, and `builtinMainContext(ctx).storage` takes main's older homes.
+
+Use `BuiltinStore.shared(schema, initial)` for settings that must update in other open windows, such as notification thresholds. Desktop applies committed revisions. Web uses `BroadcastChannel` when available.
 
 Review imports one session's slice of an app key that holds every session:
 
@@ -899,6 +901,7 @@ The window list adds each window entry, loaded with the app:
 export const builtins = compose({
   context: { ...context, windowEntry: eager(contextRenderer) },
   btw: { ...btw, windowEntry: eager(btwRenderer) },
+  usage: { ...usage, windowEntry: eager(usageRenderer) },
   debug: { ...debug, windowEntry: eager(debugRenderer) },
   terminal: { ...terminal, windowEntry: eager(terminalRenderer) },
   file: { ...file, windowEntry: eager(fileRenderer) },

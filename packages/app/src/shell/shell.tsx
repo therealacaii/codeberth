@@ -360,6 +360,21 @@ function MainShell(props: ParentProps) {
           projectRail
             ? {
                 actions: state.actionsMount,
+                toggle: () => (
+                  <Tooltip value={language.t("command.sidebar.toggle")} placement="bottom">
+                    <IconButton
+                      ref={projectToggle}
+                      type="button"
+                      variant="ghost-muted"
+                      size="large"
+                      aria-label={language.t("command.sidebar.toggle")}
+                      aria-controls="vertical-tabs-sidebar"
+                      aria-expanded={projectMode() !== "hidden"}
+                      onClick={toggleSidebar}
+                      icon={<Icon name={projectModeIcon[projectMode()]} />}
+                    />
+                  </Tooltip>
+                ),
                 projects: verticalTabs() && projectMode() === "icons" ? state.projectIconsMount : undefined,
               }
             : undefined
@@ -380,21 +395,6 @@ function MainShell(props: ParentProps) {
             data-slot="project-action-rail"
             class="relative z-20 flex w-11 shrink-0 flex-col items-center gap-1 pt-2"
           >
-            <Show when={verticalTabs()}>
-              <Tooltip value={language.t("command.sidebar.toggle")} placement="bottom">
-                <IconButton
-                  ref={projectToggle}
-                  type="button"
-                  variant="ghost-muted"
-                  size="large"
-                  aria-label={language.t("command.sidebar.toggle")}
-                  aria-controls="vertical-tabs-sidebar"
-                  aria-expanded={projectMode() !== "hidden"}
-                  onClick={toggleSidebar}
-                  icon={<Icon name={projectModeIcon[projectMode()]} />}
-                />
-              </Tooltip>
-            </Show>
             <div
               ref={(element) => setState("actionsMount", element)}
               class="flex min-h-0 flex-1 flex-col items-center"

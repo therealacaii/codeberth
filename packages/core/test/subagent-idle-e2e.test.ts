@@ -8,7 +8,7 @@ import { TestLLM } from "@opencode/ai/testing"
 import { Agent } from "@opencode/core/agent"
 import { Quota } from "@opencode/core/quota"
 import { QuotaRecovery } from "@opencode/core/quota/recovery"
-import { Rpc } from "@opencode/core/rpc"
+import { UsageMonitor } from "@opencode/core/usage/service"
 import { Bus } from "@opencode/core/bus"
 import { Database } from "@opencode/core/database/database"
 import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
@@ -71,6 +71,7 @@ const pluginSupervisor = makeLocationNode({
   deps: [
     Agent.node,
     Quota.node,
+    UsageMonitor.node,
     Config.node,
     Environment.node,
     FileAccess.node,
@@ -380,26 +381,21 @@ const waitForReports = Effect.fnUntraced(function* (
 })
 
 e2e.effect(
-  "one confirmed recovery resumes three sessions and a child in two projects and refreshes both dashboards",
+  "one confirmed recovery resumes three sessions and a child in two projects and refreshes both native quota snapshots",
   () =>
     Effect.gen(function* () {
       const base = yield* setup()
       const other = yield* tmpdirScoped()
       const locations = [base.location, Location.Ref.make({ directory: AbsolutePath.make(other.path) })]
       const account = "two-projects"
+      const refreshed: string[] = []
+      const done = yield* Deferred.make<void>()
       const app = yield* boot(yield* Effect.scope, {
         database: base.database,
         global: base.global,
         llm: base.llmContext,
         codexAccount: account,
       })
-      const dashboard = Rpc.define({
-        id: "opencode-quota-gui.dashboard",
-        methods: { quota: { input: Schema.Struct({ refresh: Schema.Boolean }), output: Schema.Unknown } },
-        events: {},
-      })
-      const refreshed: string[] = []
-      const done = yield* Deferred.make<void>()
       const calls: string[] = []
       for (const location of locations) {
         yield* Effect.promise(async () => {
@@ -407,35 +403,27 @@ e2e.effect(
           await $`git commit --allow-empty -m ${path.basename(location.directory)}`.cwd(location.directory).quiet()
         })
         yield* prepareLocation(app, location)
-        const rpc = yield* Rpc.Service.pipe(Effect.provide(app.locations.get(location)))
-        yield* rpc.register(dashboard, {
-          quota: (input) =>
-            Effect.gen(function* () {
-              if (input.refresh) {
-                refreshed.push(location.directory)
-                if (refreshed.length === 2) yield* Deferred.succeed(done, undefined)
-              }
-              return {
+        const monitor = yield* UsageMonitor.Service.pipe(Effect.provide(app.locations.get(location)))
+        monitor.subscriptions = (mode) =>
+          Effect.gen(function* () {
+            if (mode === "recovered") {
+              refreshed.push(location.directory)
+              if (refreshed.length === 2) yield* Deferred.succeed(done, undefined)
+            }
+            return [
+              {
+                providerID: "openai",
                 stale: false,
-                providers: {
-                  cards: [
-                    {
-                      providerId: "openai",
-                      cardId: "codex",
-                      rows: [
-                        {
-                          rowId: "5h",
-                          resultType: "quota",
-                          percentRemaining: refreshed.includes(location.directory) ? 100 : 0,
-                        },
-                      ],
-                      errors: [],
-                    },
-                  ],
-                },
-              }
-            }),
-        })
+                windows: [
+                  {
+                    rowID: "5h",
+                    kind: "quota" as const,
+                    remainingPercent: refreshed.includes(location.directory) ? 100 : 0,
+                  },
+                ],
+              },
+            ]
+          })
       }
       const first = yield* app.sessions.create({ location: base.location, title: "First" })
       const second = yield* app.sessions.create({ location: base.location, title: "Second" })

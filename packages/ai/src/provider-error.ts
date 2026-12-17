@@ -134,6 +134,7 @@ function quotaDelay(input: ProviderFailure) {
 // OpenCode Zen reports account caps as typed 429/402 errors that are not throttles.
 const QUOTA_CODES = new Set([
   "insufficient_quota",
+  "enforced_spend_limit_reached",
   "usage_not_included",
   "billing_error",
   "gousagelimiterror",
@@ -310,6 +311,8 @@ export function classifyProviderFailure(input: ProviderFailure): AIError["reason
     return new InvalidRequestError({ ...details, classification: "invalid-reasoning" })
   if (codes.some((code) => CONTENT_POLICY_CODES.has(code)) || (clientScoped && CONTENT_POLICY_TEXT.test(input.message)))
     return new ContentPolicyError(details)
+  if ((input.status === 402 || input.status === 429) && /you need a subscription to access this api\b/i.test(text))
+    return new AuthenticationError(details)
   if (input.status === 429 && (/plan does not yet include/i.test(text) || codes.includes("1311")))
     return new InvalidRequestError(details)
   if ((input.status === 429 || input.status === undefined) && codes.includes("usage_limit_reached"))

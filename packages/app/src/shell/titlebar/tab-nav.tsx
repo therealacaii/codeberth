@@ -91,7 +91,7 @@ export function TabNavItem(
     onMiddleClick?: () => void
     fallbackTitle?: string
     fallbackDirectory?: string
-    onNavigate: () => void
+    onNavigate: (event: MouseEvent) => void
     active?: boolean
     suppressNavigation?: boolean
     dragging?: boolean
@@ -503,7 +503,7 @@ export function TabNavItem(
           if (editing()) return
 
           if (props.suppressNavigation) return
-          props.onNavigate()
+          props.onNavigate(event)
         }}
         onClick={(event) => {
           event.preventDefault()
@@ -514,7 +514,7 @@ export function TabNavItem(
           if (editing()) return
 
           if (props.suppressNavigation) return
-          props.onNavigate()
+          props.onNavigate(event)
         }}
         class="flex h-full min-w-0 flex-1 flex-row items-center gap-1.5 text-[13px] font-medium text-v2-text-text-faint group-data-[active='true']:text-v2-text-text-base group-data-[editing='true']:text-v2-text-text-base [-webkit-user-drag:none]"
       >

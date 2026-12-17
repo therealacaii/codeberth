@@ -30,13 +30,16 @@ const document = (experimental?: ConstructorParameters<typeof ConfigExperimental
     info: new Info(experimental === undefined ? {} : { experimental: new ConfigExperimental.Info(experimental) }),
   })
 
-// todo is opt-in only, so build defaults and both wildcards leave it off.
+// Build defaults and both wildcards leave opt-in experiments off.
 const every = (
   state: Flag.State,
   local: Flag.State = { enabled: false, source: "default" },
 ): Record<Flag.Key, Flag.State> => ({
   ...Record.map(ConfigFlag.registry, () => state),
+  native_usage: { enabled: true, source: state.source },
   todo: { enabled: false, source: "default" },
+  compact_skills: { enabled: false, source: "default" },
+  compact_instructions: { enabled: false, source: "default" },
   opencode_api: local,
   google_ai_plan: local,
 })
@@ -53,20 +56,23 @@ describe("Flag.resolve", () => {
     )
   })
 
-  test.each(["todo"] as const)("%s is opt-in only: on only when named in OPENCODE_FLAGS or experimental.%s", (key) => {
-    expect(Flag.resolve({ entries: [], channel: "dev", overrides: "all" })[key]).toEqual({
-      enabled: false,
-      source: "default",
-    })
-    expect(Flag.resolve({ entries: [], channel: "latest", overrides: key })[key]).toEqual({
-      enabled: true,
-      source: "env",
-    })
-    expect(Flag.resolve({ entries: [document({ [key]: true })], channel: "latest" })[key]).toEqual({
-      enabled: true,
-      source: "config",
-    })
-  })
+  test.each(["todo", "compact_skills", "compact_instructions"] as const)(
+    "%s is opt-in only: on only when named in OPENCODE_FLAGS or experimental.%s",
+    (key) => {
+      expect(Flag.resolve({ entries: [], channel: "dev", overrides: "all" })[key]).toEqual({
+        enabled: false,
+        source: "default",
+      })
+      expect(Flag.resolve({ entries: [], channel: "latest", overrides: key })[key]).toEqual({
+        enabled: true,
+        source: "env",
+      })
+      expect(Flag.resolve({ entries: [document({ [key]: true })], channel: "latest" })[key]).toEqual({
+        enabled: true,
+        source: "config",
+      })
+    },
+  )
 
   test("opencode_api defaults to on in local and dev builds and stays unavailable in releases", () => {
     const resolve = (channel: string, overrides?: string, experimental?: { opencode_api?: boolean }) =>

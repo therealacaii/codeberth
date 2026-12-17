@@ -93,6 +93,8 @@ import type {
   SessionViewOutput,
   ExperimentalSessionStatsInput,
   ExperimentalSessionStatsOutput,
+  ExperimentalSessionSearchMessagesInput,
+  ExperimentalSessionSearchMessagesOutput,
   ExperimentalSessionImportInput,
   ExperimentalSessionImportOutput,
   ExperimentalSessionExportInput,
@@ -393,6 +395,26 @@ import type {
   WebsearchProvidersOutput,
   WebsearchQueryInput,
   WebsearchQueryOutput,
+  ExperimentalUsageMigrationInput,
+  ExperimentalUsageMigrationOutput,
+  ExperimentalUsageRecoveryInput,
+  ExperimentalUsageRecoveryOutput,
+  ExperimentalUsagePrivacyInput,
+  ExperimentalUsagePrivacyOutput,
+  ExperimentalUsageBudgetInput,
+  ExperimentalUsageBudgetOutput,
+  ExperimentalUsagePriceInput,
+  ExperimentalUsagePriceOutput,
+  ExperimentalUsageRouteInput,
+  ExperimentalUsageRouteOutput,
+  ExperimentalUsageSnapshotInput,
+  ExperimentalUsageSnapshotOutput,
+  ExperimentalUsageAnalysisInput,
+  ExperimentalUsageAnalysisOutput,
+  ExperimentalUsageRefreshInput,
+  ExperimentalUsageRefreshOutput,
+  ExperimentalUsageManualLimitInput,
+  ExperimentalUsageManualLimitOutput,
   ExperimentalUsageGlmInventoryInput,
   ExperimentalUsageGlmInventoryOutput,
   ExperimentalUsageStrategiesInput,
@@ -904,6 +926,23 @@ const EndpointExperimentalSessionStats =
       ),
     )
 
+const EndpointExperimentalSessionSearchMessages =
+  (raw: RawClient["server.session"]) => (input: ExperimentalSessionSearchMessagesInput) =>
+    preserveEffect<ExperimentalSessionSearchMessagesOutput>()(
+      raw["session.searchMessages"]({
+        payload: {
+          query: input["query"],
+          includeArchived: input["includeArchived"],
+          archivedOnly: input["archivedOnly"],
+          projectID: input["projectID"],
+          sessionIDs: input["sessionIDs"],
+        },
+      }).pipe(
+        Effect.mapError(mapClientError),
+        Effect.map((value) => value.data),
+      ),
+    )
+
 const EndpointExperimentalSessionImport =
   (raw: RawClient["server.session"]) => (input: ExperimentalSessionImportInput) =>
     preserveEffect<ExperimentalSessionImportOutput>()(
@@ -951,7 +990,7 @@ const EndpointExperimentalSessionContextUsage =
     preserveEffect<ExperimentalSessionContextUsageOutput>()(
       raw["session.contextUsage"]({
         params: { sessionID: input["sessionID"] },
-        query: { topItems: input["topItems"], includeText: input["includeText"] },
+        query: { topItems: input["topItems"], aggregate: input["aggregate"], includeText: input["includeText"] },
       }).pipe(
         Effect.mapError(mapClientError),
         Effect.map((value) => value.data),
@@ -1023,6 +1062,7 @@ const EndpointExperimentalSessionLog = (raw: RawClient["server.session"]) => (in
 
 const adaptGroupExperimentalSession = (raw: RawClient["server.session"]) => ({
   stats: EndpointExperimentalSessionStats(raw),
+  searchMessages: EndpointExperimentalSessionSearchMessages(raw),
   import: EndpointExperimentalSessionImport(raw),
   export: EndpointExperimentalSessionExport(raw),
   skill: EndpointExperimentalSessionSkill(raw),
@@ -2475,6 +2515,103 @@ const adaptGroupWebsearch = (raw: RawClient["server.websearch"]) => ({
   query: EndpointWebsearchQuery(raw),
 })
 
+const EndpointExperimentalUsageMigration =
+  (raw: RawClient["server.usage"]) => (input?: ExperimentalUsageMigrationInput) =>
+    preserveEffect<ExperimentalUsageMigrationOutput>()(
+      raw["usage.migration"]({
+        query: { location: input?.["location"] },
+        payload: { revision: input?.["revision"] },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalUsageRecovery = (raw: RawClient["server.usage"]) => (input: ExperimentalUsageRecoveryInput) =>
+  preserveEffect<ExperimentalUsageRecoveryOutput>()(
+    raw["usage.recovery"]({ query: { location: input["location"] }, payload: { change: input["change"] } }).pipe(
+      Effect.mapError(mapClientError),
+    ),
+  )
+
+const EndpointExperimentalUsagePrivacy = (raw: RawClient["server.usage"]) => (input: ExperimentalUsagePrivacyInput) =>
+  preserveEffect<ExperimentalUsagePrivacyOutput>()(
+    raw["usage.privacy"]({ query: { location: input["location"] }, payload: { change: input["change"] } }).pipe(
+      Effect.mapError(mapClientError),
+    ),
+  )
+
+const EndpointExperimentalUsageBudget = (raw: RawClient["server.usage"]) => (input: ExperimentalUsageBudgetInput) =>
+  preserveEffect<ExperimentalUsageBudgetOutput>()(
+    raw["usage.budget"]({
+      query: { location: input["location"] },
+      payload: {
+        scope: input["scope"],
+        connectionID: input["connectionID"],
+        period: input["period"],
+        change: input["change"],
+      },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointExperimentalUsagePrice = (raw: RawClient["server.usage"]) => (input: ExperimentalUsagePriceInput) =>
+  preserveEffect<ExperimentalUsagePriceOutput>()(
+    raw["usage.price"]({ query: { location: input["location"] }, payload: { price: input["price"] } }).pipe(
+      Effect.mapError(mapClientError),
+    ),
+  )
+
+const EndpointExperimentalUsageRoute = (raw: RawClient["server.usage"]) => (input: ExperimentalUsageRouteInput) =>
+  preserveEffect<ExperimentalUsageRouteOutput>()(
+    raw["usage.route"]({ query: { location: input["location"] }, payload: { route: input["route"] } }).pipe(
+      Effect.mapError(mapClientError),
+    ),
+  )
+
+const EndpointExperimentalUsageSnapshot =
+  (raw: RawClient["server.usage"]) => (input?: ExperimentalUsageSnapshotInput) =>
+    preserveEffect<ExperimentalUsageSnapshotOutput>()(
+      raw["usage.snapshot"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalUsageAnalysis = (raw: RawClient["server.usage"]) => (input: ExperimentalUsageAnalysisInput) =>
+  preserveEffect<ExperimentalUsageAnalysisOutput>()(
+    raw["usage.analysis"]({
+      query: { location: input["location"] },
+      payload: {
+        boundaries: input["boundaries"],
+        group: input["group"],
+        tree: input["tree"],
+        top: input["top"],
+        sort: input["sort"],
+        ascending: input["ascending"],
+        provider: input["provider"],
+        model: input["model"],
+        connection: input["connection"],
+        project: input["project"],
+        session: input["session"],
+        agent: input["agent"],
+        generation: input["generation"],
+        summary: input["summary"],
+        offset: input["offset"],
+      },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointExperimentalUsageRefresh = (raw: RawClient["server.usage"]) => (input: ExperimentalUsageRefreshInput) =>
+  preserveEffect<ExperimentalUsageRefreshOutput>()(
+    raw["usage.refresh"]({
+      query: { location: input["location"] },
+      payload: { connectionID: input["connectionID"], manual: input["manual"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointExperimentalUsageManualLimit =
+  (raw: RawClient["server.usage"]) => (input: ExperimentalUsageManualLimitInput) =>
+    preserveEffect<ExperimentalUsageManualLimitOutput>()(
+      raw["usage.manualLimit"]({
+        query: { location: input["location"] },
+        payload: { connectionID: input["connectionID"], rpm: input["rpm"], kind: input["kind"], limit: input["limit"] },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
 const EndpointExperimentalUsageGlmInventory =
   (raw: RawClient["server.usage"]) => (input: ExperimentalUsageGlmInventoryInput) =>
     preserveEffect<ExperimentalUsageGlmInventoryOutput>()(
@@ -2523,6 +2660,16 @@ const EndpointExperimentalUsageLimits = (raw: RawClient["server.usage"]) => (inp
   )
 
 const adaptGroupExperimentalUsage = (raw: RawClient["server.usage"]) => ({
+  migration: EndpointExperimentalUsageMigration(raw),
+  recovery: EndpointExperimentalUsageRecovery(raw),
+  privacy: EndpointExperimentalUsagePrivacy(raw),
+  budget: EndpointExperimentalUsageBudget(raw),
+  price: EndpointExperimentalUsagePrice(raw),
+  route: EndpointExperimentalUsageRoute(raw),
+  snapshot: EndpointExperimentalUsageSnapshot(raw),
+  analysis: EndpointExperimentalUsageAnalysis(raw),
+  refresh: EndpointExperimentalUsageRefresh(raw),
+  manualLimit: EndpointExperimentalUsageManualLimit(raw),
   glmInventory: EndpointExperimentalUsageGlmInventory(raw),
   strategies: EndpointExperimentalUsageStrategies(raw),
   reset: EndpointExperimentalUsageReset(raw),

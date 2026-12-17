@@ -14,7 +14,7 @@ Codeberth — независимая версия OpenCode Desktop для Mac с
 
 [Codeberth совместим с мобильным приложением OpenCode.](docs/guide.md#mobile)
 
-**[Скачать для macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Установка и первый чат](#start)**
+**[Скачать для macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Установка и первый чат](#start)**
 
 Русский · [English](docs/readme/README.en.md) · [Все языки](docs/readme/README.md) · [Перенести чаты](#migration) · [Документация](docs/README.md) · [Запустить из исходников](docs/build.md#dev)
 
@@ -205,7 +205,13 @@ Codeberth — независимая версия OpenCode Desktop для Mac с
 
 </details>
 
-### Что нового в Codeberth 2.5.0 (22)
+### Что нового в Codeberth 2.5.0 (23)
+
+Закрыли вкладку до отправки? Нажмите ⇧⌘T, чтобы вернуть текст и картинки. После переключения чата можно сразу печатать. В узком окне кольца лимитов и кнопки переходят под название чата.
+
+Чтобы найти задачу или готовый файл, нажмите на список в шапке чата. Для работы с GitHub откройте **Настройки → Интеграции → GitHub**. [Что изменилось и что требует подключения](docs/releases/2.5.0-codeberth.23.md).
+
+### В предыдущем выпуске
 
 Перетаскивайте проекты и папки за заголовок, чтобы настроить порядок в боковой панели. Он сохранится после перезапуска. У папок можно менять цвет, а поиск теперь находит и боковые чаты.
 
@@ -215,7 +221,7 @@ Codeberth — независимая версия OpenCode Desktop для Mac с
 
 ## Установка и первый запуск
 
-1. В меню Apple → «Об этом Mac» проверьте чип. Готовый установщик есть только для **macOS на Apple Silicon (arm64)**. [Скачайте DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg) и [сверьте SHA-256](docs/guide.md#sha).
+1. В меню Apple → «Об этом Mac» проверьте чип. Готовый установщик есть только для **macOS на Apple Silicon (arm64)**. [Скачайте DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg) и [сверьте SHA-256](docs/guide.md#sha).
 2. Перетащите Codeberth в «Программы» и откройте оттуда. Сборка без подписи Developer ID и нотариализации Apple. Если macOS блокирует запуск, после первой попытки разрешите открыть именно Codeberth в «Системных настройках → Конфиденциальность и безопасность».
 3. Пропустите импорт и откройте папку с несколькими тестовыми файлами. Если моделей нет, [подключите сервис](docs/guide.md#provider) в **Настройки → Провайдеры** и вернитесь в чат. Выберите модель. У Codeberth нет обязательной подписки. Облачный сервис может потребовать вход, API-ключ или оплату.
 4. Отправьте: **«Объясни, что находится в этой папке, и с какого файла лучше начать. Ничего не меняй».** Сравните ответ со списком файлов.
@@ -226,7 +232,7 @@ Codeberth — независимая версия OpenCode Desktop для Mac с
 
 ## Чем отличается от OpenCode
 
-В основе — [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0): модели, агенты, инструменты, разрешения, MCP — протокол подключения внешних инструментов. Codeberth добавляет работу в соседних чатах с отдельными редакторами, расширяет боковые вопросы, связывает папки с контекстом и выбирает действия при исчерпании лимита. За панель расхода отвечает встроенный сторонний плагин Quota GUI, за стратегию продолжения — служба Codeberth.
+В основе — [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0): модели, агенты, инструменты, разрешения, MCP — протокол подключения внешних инструментов. Codeberth добавляет работу в соседних чатах с отдельными редакторами, расширяет боковые вопросы, связывает папки с контекстом и выбирает действия при исчерпании лимита. Служба Codeberth ведёт учёт расхода и применяет выбранную стратегию продолжения.
 
 <a name="faq"></a>
 

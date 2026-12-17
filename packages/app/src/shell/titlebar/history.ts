@@ -1,5 +1,6 @@
 import { createEffect, createSignal, onCleanup, untrack } from "solid-js"
 import { useLocation, useNavigate } from "@solidjs/router"
+import { useGlobal } from "@/runtime/server/runtime"
 import { useSettingsSurface } from "@/settings/surface"
 import { useProjectNavigation } from "@/shell/project-navigation"
 import { tabHref, useTabs } from "@/shell/tabs/tabs"
@@ -14,6 +15,8 @@ import {
 export function createTitlebarHistory() {
   const navigate = useNavigate()
   const location = useLocation()
+  const repositories = useGlobal().repositories
+  const browsing = () => location.query.repositories === "github" && repositories.state.enabled
   const projectNavigation = useProjectNavigation()
 
   const settings = useSettingsSurface()
@@ -52,6 +55,8 @@ export function createTitlebarHistory() {
 
   return {
     back: () => {
+      if (browsing()) return repositories.move(-1)
+
       if (!projectNavigation() || !settings.active()) return dispatch({ type: "back" })
       const source = settings.route()
 
@@ -59,6 +64,6 @@ export function createTitlebarHistory() {
 
       dispatch({ type: "back", destination: tab ? { url: tabHref(tab) } : { url: "/", state: { source } } })
     },
-    forward: () => dispatch({ type: "forward" }),
+    forward: () => (browsing() ? repositories.move(1) : dispatch({ type: "forward" })),
   }
 }

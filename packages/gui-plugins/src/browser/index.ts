@@ -22,7 +22,21 @@ const Preferences = Schema.Struct({
 
 export default Plugin.define({
   stores: {
-    pullRequests: Store.global(Schema.Struct({ selected: Schema.Record(Schema.String, Schema.String) }), { selected: {} }),
+    watches: Store.global(
+      Schema.Record(
+        Schema.String,
+        Schema.Struct({
+          server: Schema.String,
+          session: Schema.String,
+          url: Schema.String,
+          status: Schema.String,
+        }),
+      ),
+      {},
+    ),
+    pullRequests: Store.global(Schema.Struct({ selected: Schema.Record(Schema.String, Schema.String) }), {
+      selected: {},
+    }),
     // The last pages the browser showed, for the new tab page and their icons. One list for every session and server,
     // kept on this device. The history the address field searches, with every page, is main's (`history/store.ts`).
     history: Store.global(History, { visits: [] }),

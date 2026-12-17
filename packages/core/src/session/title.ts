@@ -16,6 +16,9 @@ import { SessionHistory } from "./history.js"
 import type { SessionRunnerModel } from "./runner/model.js"
 import { SessionSchema } from "./schema.js"
 import { SessionUsage } from "./usage.js"
+import { UsageMonitor } from "../usage/service.js"
+import { ModelRetry } from "../model-retry.js"
+import { UsageLedger } from "../usage/ledger.js"
 import { SessionStore } from "./store.js"
 
 const MAX_LENGTH = 100
@@ -69,6 +72,7 @@ export const layer = Layer.effect(
     yield* Effect.addFinalizer(() => unproject)
 
     const attempt = Effect.fn("SessionTitle.attempt")(function* (input: {
+      readonly step: ReturnType<typeof UsageLedger.step>
       readonly session: SessionSchema.Info
       readonly agent: Agent.Info
       readonly text: string
@@ -76,7 +80,7 @@ export const layer = Layer.effect(
     }) {
       const chunks: Array<{ id: string; text: string }> = []
       const commentary = new Set<string>()
-      let failed = false
+      let failed: "blocked" | "failed" | undefined
       let usage: SessionUsage.Recorded | undefined
       const recordUsage = Effect.suspend(() =>
         usage
@@ -97,6 +101,16 @@ export const layer = Layer.effect(
       if (prepared.event.result !== undefined) return prepared.event.result
       const metadataKey = prepared.request.model.api.metadataKey ?? prepared.request.model.provider
       yield* llm.stream(prepared.request, prepared.options).pipe(
+        UsageMonitor.observe(
+          input.model,
+          {
+            operation: "title",
+            sessionID: input.session.id,
+            parentID: input.session.parentID,
+            agent: input.agent.id,
+          },
+          input.step,
+        ),
         Stream.runForEach((event) => {
           // Responses can classify a text block only when it ends; filter after the stream completes.
           if (event.type === "text-start" || event.type === "text-delta" || event.type === "text-end") {
@@ -111,15 +125,16 @@ export const layer = Layer.effect(
           }
           return Effect.void
         }),
-        Effect.catchTag("AI.Error", () =>
+        Effect.catchTag("AI.Error", (error) =>
           Effect.sync(() => {
-            failed = true
+            failed = ModelRetry.budgetReached(error) ? "blocked" : "failed"
           }),
         ),
         Effect.onInterrupt(() => recordUsage.pipe(Effect.asVoid)),
       )
       yield* recordUsage
-      if (failed) return
+      // Only undefined allows the primary model fallback.
+      if (failed) return failed === "blocked" ? "" : undefined
       return chunks
         .filter((chunk) => !commentary.has(chunk.id))
         .map((chunk) => chunk.text)
@@ -173,10 +188,11 @@ export const layer = Layer.effect(
         : messagePrompt(firstUser.text)
       const selection = yield* context.selectTitle(session)
       if (!selection) return
+      const step = UsageLedger.step()
       const title =
-        (yield* attempt({ session, agent: selection.agent, text, model: selection.selected })) ??
+        (yield* attempt({ session, agent: selection.agent, text, model: selection.selected, step })) ??
         (selection.primary && !isDeepStrictEqual(selection.selected.ref, selection.primary.ref)
-          ? yield* attempt({ session, agent: selection.agent, text, model: selection.primary })
+          ? yield* attempt({ session, agent: selection.agent, text, model: selection.primary, step })
           : undefined)
       if (!title) return
       const expectedSequence = (yield* Bus.latestSequence(db, sessionID)) + 1

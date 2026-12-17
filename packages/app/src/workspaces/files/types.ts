@@ -3,6 +3,7 @@ import { Schema } from "effect"
 import { Persistence } from "@/runtime/persistence/schema"
 
 export const FileSelection = Persistence.struct({
+  side: Persistence.optional(Schema.Literals(["additions", "deletions"])),
   startLine: Schema.Number,
   startChar: Schema.Number,
   endLine: Schema.Number,
@@ -77,6 +78,7 @@ export function selectionFromLines(range: SelectedLineRange): FileSelection {
   const endLine = Math.max(range.start, range.end)
 
   return {
+    side: range.endSide ?? range.side,
     startLine,
     endLine,
     startChar: 0,

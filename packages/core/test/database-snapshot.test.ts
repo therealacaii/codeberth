@@ -22,6 +22,8 @@ describe("TestDatabase", () => {
     Effect.sync(() => {
       const source = new Sqlite(":memory:")
       source.run("PRAGMA foreign_keys = ON")
+      // SQLite 3.39 serializes an untouched database to zero bytes, which Bun cannot deserialize.
+      source.run("CREATE TABLE probe (id INTEGER PRIMARY KEY)")
       const copy = Sqlite.deserialize(source.serialize())
       const pragmas = {
         foreign_keys: copy.query("PRAGMA foreign_keys").values()[0]?.[0],

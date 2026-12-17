@@ -198,7 +198,7 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
     const isHiddenServerTab = (tab: Tab) => servers.isHidden(tab.server)
     const isHiddenClosedTab = (entry: ClosedTab) => servers.isHidden(entry.tab.server)
 
-    function reopenClosedTabNow(target?: SessionTab, options?: { append?: boolean }) {
+    function reopenClosedTabNow(target?: Tab, options?: { append?: boolean }) {
       const result = takeClosedTab(closed, store, target, isHiddenClosedTab)
 
       if (result.stack.length === closed.length) return
@@ -429,14 +429,44 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
       navigate(href)
     }
 
-    const disposeTab = (tab: Tab) => {
+    const rememberClosed = (tab: Tab, index: number) => {
+      const key = tabKey(tab)
+      const composer = memory.get<ComposerState>(key, "prompt")
+
+      if (
+        tab.type === "draft" &&
+        composer?.ready() &&
+        !composer.context.items().length &&
+        composer.current().every((part) => part.type === "text" && !part.content)
+      )
+        return false
+
+      composer?.ready.flush?.()
+      const snapshot = { ...tab }
+      const metadata = info[key]
+
+      updateClosed((stack) => {
+        const next = pushClosedTab(stack, snapshot, index, metadata)
+        const oldest = stack[0]?.tab
+
+        if (oldest?.type === "draft" && !next.some((entry) => tabKey(entry.tab) === tabKey(oldest))) {
+          removeDraftPersisted(oldest.draftID)
+        }
+
+        return next
+      })
+
+      return true
+    }
+
+    const disposeTab = (tab: Tab, retained = false) => {
       const key = tabKey(tab)
 
       memory.remove(key)
       removeInfo(key)
       removeRegions(key)
 
-      if (tab.type === "draft") removeDraftPersisted(tab.draftID)
+      if (!retained && tab.type === "draft") removeDraftPersisted(tab.draftID)
     }
 
     const preview = createSessionPreview({
@@ -468,17 +498,28 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
     }
 
     // `abandon` names pending sessions that go with the tab for good, rather than staying revisitable after a close.
-    const removeTab = (index: number, abandon: readonly string[] = []) => {
+    const removeTab = (
+      index: number,
+      abandon: readonly string[] = [],
+      close?: { retained: boolean; project?: boolean },
+    ) => {
       const tab = store[index]
 
       if (!tab) return
+
+      const directory =
+        tab.type === "draft"
+          ? tab.directory
+          : (info[tabKey(tab)]?.directory ??
+            (recent.target?.server === tab.server ? recent.target.directory : undefined))
 
       // Closing the tab the route shows always moves the route, so nothing re-adds the tab for it.
       const nextTab = nextTabAfterClose(
         store,
         index,
         !previewRoute() && tabMatchesRoute(tab, currentRoute()),
-        isHiddenServerTab,
+        (other) =>
+          isHiddenServerTab(other) || (!!close && !close.project && other.type === "session" && !!other.routeSessionId),
       )
 
       void commitPromotion(
@@ -492,13 +533,20 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
 
           if (nextTab === null) {
             setRecentKey(undefined)
+
+            if (close && !close.project && directory) {
+              void actions.newDraft({ server: tab.server, directory })
+
+              return
+            }
+
             navigate("/")
           }
 
           if (nextTab) navigateTab(nextTab)
         },
       )
-      disposeTab(tab)
+      disposeTab(tab, close?.retained)
     }
 
     // A sidebar that lists sessions in its own order, rather than as tabs, picks where the route goes when the session
@@ -742,13 +790,12 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
       // User-initiated close: records the tab so it can be reopened.
       // Cleanup paths (missing sessions, archive, server removal) go through
       // removeTab and friends directly and are not recorded.
-      closeTab(index: number) {
+      closeTab(index: number, options?: { project?: boolean }) {
         const tab = store[index]
 
         if (!tab) return
 
-        if (tab.type === "session") updateClosed((stack) => pushClosedTab(stack, tab, index, info[tabKey(tab)]))
-        removeTab(index)
+        removeTab(index, [], { retained: rememberClosed(tab, index), project: options?.project })
       },
       closeTabs(keys: string[], keep: Tab) {
         const removed = new Set(keys)
@@ -756,11 +803,7 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
         const entries = store.flatMap((tab, index) => (removed.has(tabKey(tab)) ? [{ tab, index }] : []))
 
         // Recording right-to-left lets successive reopens restore the original positions.
-        updateClosed((stack) =>
-          entries
-            .toReversed()
-            .reduce((stack, entry) => pushClosedTab(stack, entry.tab, entry.index, info[tabKey(entry.tab)]), stack),
-        )
+        const retained = new Set(entries.toReversed().filter((entry) => rememberClosed(entry.tab, entry.index)))
 
         const route = currentRoute()
         const shown = !previewRoute() && entries.some((entry) => tabMatchesRoute(entry.tab, route))
@@ -777,10 +820,10 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
 
           if (remembered && removed.has(remembered)) setRecentKey(tabKey(keep))
         })
-        entries.forEach((entry) => disposeTab(entry.tab))
+        entries.forEach((entry) => disposeTab(entry.tab, retained.has(entry)))
       },
       lastClosedTime: () => latestClosedTime(closed, store, isHiddenClosedTab),
-      reopenClosedTab(target?: SessionTab, options?: { append?: boolean }) {
+      reopenClosedTab(target?: Tab, options?: { append?: boolean }) {
         dispatchHydration({ type: "closed.op", op: { kind: "reopen", target, options } })
       },
       removeSessionTab(input: Omit<SessionTab, "type">) {

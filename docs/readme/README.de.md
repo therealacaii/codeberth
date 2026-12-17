@@ -12,7 +12,7 @@ Codeberth ist ein unabhängiger Fork von OpenCode Desktop. Arbeite mit KI in zwe
 
 Bei erschöpftem Kontingent kann ein passendes Modell übernehmen. Du bestimmst Wechsel, Wartezeit und die Nutzung gespeicherter Reset-Karten.
 
-**[Herunterladen · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Installation und erster Start](#start)**
+**[Herunterladen · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Installation und erster Start](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Deutsch · [Alle Sprachen](README.md)
 
@@ -53,7 +53,7 @@ Standard: Ausgewogen. Karten sind für jedes Profil zunächst gesperrt. Du kanns
 
 Die Strategie gilt für die App, das Projekt, den Ordner oder den Chat. Ein Ordner erlaubt keine automatischen Resets. Nach dem Wechsel startet die nächste Anfrage wieder mit dem Hauptmodell.
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

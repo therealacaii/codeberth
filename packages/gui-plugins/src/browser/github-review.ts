@@ -1,5 +1,5 @@
 import { Schema } from "effect"
-import { parseGitHubPR } from "./github-pr"
+import { parseGitHubPR, publicGitHub, type GitHubLimit } from "./github-pr"
 
 const nullable = Schema.NullOr(Schema.String)
 
@@ -65,20 +65,15 @@ export function link(item: Target) {
   return `https://github.com/${item.repo}/${item.kind}/${item.number}`
 }
 
-function request(repo: string, signal: AbortSignal) {
+function request(repo: string, signal: AbortSignal, limit: GitHubLimit) {
   if (!parseGitHubPR(`https://github.com/${repo}/pull/1`) || repo.split("/").length !== 2) throw new Error("repository")
 
   return async <T>(path: string, schema: Schema.Codec<T, unknown>) => {
-    const response = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
-      cache: "no-store",
-      credentials: "omit",
-      redirect: "error",
-      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
-      headers: { Accept: "application/vnd.github+json" },
-    })
+    const body = await limit.read?.(repo, path, signal)
 
-    if (response.status === 429 || (response.status === 403 && response.headers.get("x-ratelimit-remaining") === "0"))
-      throw new Error("limited")
+    if (body !== undefined) return Schema.decodeUnknownSync(Schema.fromJsonString(schema))(body)
+
+    const response = await publicGitHub(limit, `${repo}/${path}`, AbortSignal.any([signal, AbortSignal.timeout(15000)]))
 
     if ([401, 403, 404].includes(response.status)) throw new Error("denied")
 
@@ -96,14 +91,19 @@ export function problem(error: unknown): Problem {
     : "unavailable"
 }
 
-export async function candidates(repositories: readonly string[], branch: string, signal: AbortSignal) {
+export async function candidates(
+  repositories: readonly string[],
+  branch: string,
+  signal: AbortSignal,
+  limit: GitHubLimit,
+) {
   const found = new Map<string, string>()
   const owners = new Set(repositories.map((repo) => repo.split("/")[0]))
 
   const results = await Promise.allSettled(
     repositories.flatMap((repo) =>
       [...owners].map(async (owner) => {
-        const get = request(repo, signal)
+        const get = request(repo, signal, limit)
         const query = new URLSearchParams({ state: "open", head: `${owner}:${branch}`, per_page: "100" })
         const pulls = await get(`pulls?${query}`, Schema.Array(Pull))
 
@@ -124,8 +124,8 @@ export async function candidates(repositories: readonly string[], branch: string
   return { found, error: failed && problem(failed.reason) }
 }
 
-export async function details(item: Target, signal: AbortSignal) {
-  const get = request(item.repo, signal)
+export async function details(item: Target, signal: AbortSignal, limit: GitHubLimit) {
+  const get = request(item.repo, signal, limit)
 
   if (item.kind === "issues") return { item, info: await get(`issues/${item.number}`, Item) }
   const info = await get(`pulls/${item.number}`, Pull)
@@ -145,8 +145,8 @@ export function outcome(state: string | null) {
   return "failed"
 }
 
-export async function checks(detail: Details, signal: AbortSignal) {
-  const get = request(detail.item.repo, signal)
+export async function checks(detail: Details, signal: AbortSignal, limit: GitHubLimit) {
+  const get = request(detail.item.repo, signal, limit)
   const prefix = `commits/${encodeURIComponent(detail.head?.sha ?? "")}`
 
   const [runs, status] = await Promise.allSettled([
@@ -190,12 +190,12 @@ export async function checks(detail: Details, signal: AbortSignal) {
   return { rows, state, error, time: Date.now() } as const
 }
 
-export async function annotations(repo: string, id: number, signal: AbortSignal) {
-  return request(repo, signal)(`check-runs/${id}/annotations?per_page=100`, Schema.Array(Annotation))
+export async function annotations(repo: string, id: number, signal: AbortSignal, limit: GitHubLimit) {
+  return request(repo, signal, limit)(`check-runs/${id}/annotations?per_page=100`, Schema.Array(Annotation))
 }
 
-export async function reviews(detail: Details, signal: AbortSignal) {
-  const get = request(detail.item.repo, signal)
+export async function reviews(detail: Details, signal: AbortSignal, limit: GitHubLimit) {
+  const get = request(detail.item.repo, signal, limit)
 
   const rows = await Promise.all(
     ["comments", "reviews"].map((kind) =>

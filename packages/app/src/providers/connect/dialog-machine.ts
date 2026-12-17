@@ -796,7 +796,10 @@ function connected(
   // wait for the user.
   const input =
     event.event.type === "integration.loaded"
-      ? { ...event.event, manual: step.kind === "accounts" || step.kind === "claude" }
+      ? {
+          ...event.event,
+          manual: step.kind === "accounts" || step.kind === "claude" || state.provider === "google-antigravity",
+        }
       : event.event
 
   return connectTransition(state, step, transitionProviderConnect(step.connect, input), event.catalog)

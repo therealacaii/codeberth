@@ -194,15 +194,31 @@ export const make = Effect.fn("SessionInbox.make")(function* () {
     readonly id: SessionMessage.ID
     readonly sessionID: SessionSchema.ID
     readonly item: Item & { readonly type: Type }
+    readonly wake?: boolean
   }) {
     const existing = yield* reconcile({ ...request, type: request.item.type, delivery: request.item.delivery })
     if (existing !== undefined) return existing
+    // The in-flight request can enter a quota hold after this admission. Keep the
+    // new prompt's doorbell independent of that claim until delivery or stop.
+    const commit = request.wake
+      ? () =>
+          db
+            .update(SessionInboxTable)
+            .set({ wake_on_restart: true })
+            .where(eq(SessionInboxTable.id, request.id))
+            .run()
+            .pipe(Effect.orDie, Effect.asVoid)
+      : undefined
     const admitted = yield* bus
-      .publish(SessionEvent.InboxEnqueued, {
-        inboxID: request.id,
-        sessionID: request.sessionID,
-        item: request.item,
-      })
+      .publish(
+        SessionEvent.InboxEnqueued,
+        {
+          inboxID: request.id,
+          sessionID: request.sessionID,
+          item: request.item,
+        },
+        { commit },
+      )
       .pipe(
         Effect.map((event) =>
           Info.make({

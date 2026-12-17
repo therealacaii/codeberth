@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test"
-import { AIError, HttpContext, ProviderInternalError, TransportError } from "@opencode/ai/effect"
+import {
+  AIError,
+  HttpContext,
+  InvalidRequestError,
+  ProviderInternalError,
+  RateLimitError,
+  TransportError,
+} from "@opencode/ai/effect"
 import { ModelRetry } from "@opencode/core/model-retry"
 import { Agent } from "@opencode/schema/agent"
 import { Model } from "@opencode/schema/model"
@@ -52,6 +59,47 @@ const decisions = (cause: AIError, count: number) =>
   })
 
 describe("SessionRunnerRetry.policy", () => {
+  it.effect("a local budget refusal never reaches a retry hook or subscription switch", () =>
+    Effect.gen(function* () {
+      const policy = yield* SessionRunnerRetry.policy(SessionSchema.ID.make("ses_budget"))
+      const failure = input(
+        new AIError({ reason: new InvalidRequestError({ message: "Budget reached", parameter: "usage.budget" }) }),
+      )
+      expect(failure.error).toEqual({ type: "usage.budget", message: "Budget reached" })
+      expect(
+        yield* policy({
+          ...failure,
+          retry: true,
+          hook: () => Effect.die("unexpected retry"),
+          subscription: Effect.die("unexpected switch"),
+        }),
+      ).toEqual({ retry: false })
+    }),
+  )
+  it.effect("hooks cannot shorten Retry-After or override cancelled recovery", () =>
+    Effect.gen(function* () {
+      const policy = yield* SessionRunnerRetry.policy(SessionSchema.ID.make("ses_retry"))
+      const limited = input(new AIError({ reason: new RateLimitError({ message: "limited", retryAfterMs: 9000 }) }))
+      const decision = yield* policy({
+        ...limited,
+        hook: (event) =>
+          Effect.sync(() => {
+            event.decision = { retry: true, delay: 1 }
+          }),
+      })
+      expect(decision).toMatchObject({ retry: true, delay: 9000 })
+      expect(
+        yield* policy({ ...limited, subscription: Effect.succeed("stop"), hook: () => Effect.die("unexpected retry") }),
+      ).toEqual({ retry: false })
+      expect(yield* policy({ ...limited, subscription: Effect.succeed("switch") })).toMatchObject({
+        retry: true,
+        delay: 0,
+      })
+      expect(
+        yield* policy(input(new AIError({ reason: new RateLimitError({ message: "long", retryAfterMs: 3600000 }) }))),
+      ).toEqual({ retry: false })
+    }),
+  )
   it.effect("stops retrying transport timeouts after three attempts", () =>
     Effect.gen(function* () {
       expect(yield* decisions(timeout, 4)).toEqual([true, true, true, false])

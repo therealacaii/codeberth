@@ -11,6 +11,7 @@ export type ElementComment = {
   url: string
   element: Omit<PaneElement, "rect" | "ref"> & { ref?: Browser.Ref }
   subtitle?: string
+  viewport?: { width: number; height: number }
   comment: string
 }
 
@@ -51,6 +52,7 @@ export function pageNote(input: {
   url: string
   title: string
   label: string
+  viewport?: { width: number; height: number }
   comment: string
 }): ComposerNote {
   // Page-provided strings are quoted so they read as data, not as part of the user's request.
@@ -62,7 +64,7 @@ export function pageNote(input: {
     commentID: uuid(),
     label: input.label,
     icon: "globe",
-    subject: `the page in browser tab ${input.tabID} at ${input.url}${title}`,
+    subject: `the page in browser tab ${input.tabID} at ${input.url}${title}${dimensions(input.viewport)}`,
     comment: input.comment,
     href: noteHref(input.tabID, input.url),
   }
@@ -78,8 +80,14 @@ export function readHref(href: string): NoteHref | undefined {
   return { tabID, url: new URLSearchParams(query).get("url") ?? undefined, ref: isRef(ref) ? ref : undefined }
 }
 
-function noteHref(tabID: Browser.TabID, url: string) {
+export function noteHref(tabID: Browser.TabID, url: string) {
   return `${tabID}?${new URLSearchParams({ url })}`
+}
+
+function dimensions(size?: { width: number; height: number }) {
+  if (!size) return ""
+
+  return `, viewport ${size.width} × ${size.height} CSS px (${size.width > size.height ? "landscape" : "portrait"})`
 }
 
 function subject(input: ElementComment, ref?: string) {
@@ -99,5 +107,5 @@ function subject(input: ElementComment, ref?: string) {
       : undefined,
   ].filter((detail) => detail !== undefined)
 
-  return `the ${JSON.stringify(element.label)} element in browser tab ${input.tabID} at ${input.url}${details.length ? ` (${details.join("; ")})` : ""}`
+  return `the ${JSON.stringify(element.label)} element in browser tab ${input.tabID} at ${input.url}${details.length ? ` (${details.join("; ")})` : ""}${dimensions(input.viewport)}`
 }

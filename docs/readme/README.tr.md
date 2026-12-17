@@ -12,7 +12,7 @@ Codeberth, OpenCode Desktop’ın bağımsız bir sürümüdür. Yapay zekâyla 
 
 Kota biterse uyumlu bir model devam edebilir. Ne zaman geçiş yapılacağını, bekleme süresini ve sıfırlama kartlarını kullanma iznini siz belirleyin.
 
-**[İndir · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Kurulum ve ilk çalıştırma](#start)**
+**[İndir · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Kurulum ve ilk çalıştırma](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Türkçe · [Tüm diller](README.md)
 
@@ -53,7 +53,7 @@ Varsayılan strateji Dengeli’dir. Kartlar her stratejide başlangıçta kapal�
 
 Uygulama, proje, klasör veya sohbet için strateji seçin. Klasör otomatik sıfırlamaya izin vermez. Geçişten sonraki yeni istek ana modele döner.
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

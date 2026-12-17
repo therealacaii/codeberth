@@ -54,6 +54,7 @@ export interface Target {
 }
 
 export interface PublishOptions<E> {
+  readonly messageID?: string
   /** Runs before every publish that isn't local, once the provider has accepted what it publishes. */
   readonly authorize?: (target: Target) => Effect.Effect<void, E>
 }
@@ -444,7 +445,15 @@ const layer = Layer.effect(
           .orderBy(desc(ArtifactTable.time_updated), desc(ArtifactTable.id))
           .all()
           .pipe(Effect.orDie)
-        return rows.map(toInfo)
+        return rows.map((row) => {
+          const info = toInfo(row)
+          if (!filter?.sessionID) return info
+          return {
+            ...info,
+            messageID: row.manifest.messageID,
+            localPath: row.provider === LocalProviderID ? path.join(itemDir(row.id), snapshotEntry(row)) : undefined,
+          }
+        })
       }),
       create: <E = never>(input: Omit<CreateInput, "files"> & { readonly files: Files }, options?: PublishOptions<E>) =>
         Effect.gen(function* () {
@@ -477,7 +486,7 @@ const layer = Layer.effect(
             url: created.url ?? viewURL(id),
             visibility,
             destination,
-            manifest: bundle.input.manifest,
+            manifest: { ...bundle.input.manifest, messageID: options?.messageID },
             receipt: created.receipt ?? null,
             time_created: now,
             time_updated: now,
@@ -589,7 +598,7 @@ const layer = Layer.effect(
             url: updated.url ?? existing.url,
             visibility,
             destination,
-            manifest: bundle.input.manifest,
+            manifest: { ...bundle.input.manifest, messageID: options?.messageID ?? existing.manifest.messageID },
             receipt: updated.receipt ?? existing.receipt,
             time_updated: now,
           }

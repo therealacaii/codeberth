@@ -1,31 +1,58 @@
 import type { SessionInfo } from "@opencode/client/promise"
 import { Button } from "@opencode/ui/button"
+import { StatusMark } from "@/shell/navigation/status-mark"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Dialog, DialogBody, DialogFooter, DialogTitle } from "@opencode/ui/dialog"
 import { Icon } from "@opencode/ui/icon"
+import { Menu } from "@opencode/ui/menu"
 import { displayName } from "@opencode/ui/project-avatar"
 import { SearchHighlight, SearchList } from "@opencode/ui/search-list"
 import { useQuery } from "@tanstack/solid-query"
 import { createEffect, createMemo, on, onCleanup, Show } from "solid-js"
 import { createStore } from "solid-js/store"
 import { useLanguage } from "@/runtime/i18n/language"
+import { usePlatform } from "@/runtime/platform/platform"
+import { useSessionSplit } from "@/shell/routes/session-split"
 import { canUseServer } from "@/runtime/server/health-machine"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { useGlobal, useServerCtx } from "@/runtime/server/runtime"
 import { sessionLabel } from "@/session/title"
 import { compareSessionTime } from "@/shell/layout/helpers"
 import { SessionTabAvatarView } from "@/shell/layout/session-tab-avatar"
+import { useSessionTabAvatarState } from "@/shell/layout/project-avatar-state"
 import type { LocalProject } from "@/shell/state/layout"
 import { createProjectSessionActions } from "@/shell/tabs/project-sessions"
 import { pathKey } from "@/workspaces/path-key"
+import { formatKeybindParts, matchKeybind, parseKeybind, useCommand } from "@/shell/commands/command"
+import { Keybind } from "@opencode/ui/keybind"
 import { HOME_SESSION_LIMIT, mergeHomeSessionIndex } from "../sessions/index"
 import { projectSessionDirectories, projectSessionsQuery } from "../sessions/queries"
 import type { ProjectBrowserTarget } from "./browse"
+import { projectShortcuts } from "./shortcuts"
 import "@/shell/commands/dialog.css"
 import "@/shell/palette-menu.css"
 
+function useProjectShortcuts() {
+  const platform = usePlatform()
+  const mac = platform.platform === "desktop" && platform.os === "macos"
+  const command = useCommand()
+  const language = useLanguage()
+  const create = parseKeybind(projectShortcuts.create)
+  const beside = parseKeybind(projectShortcuts.beside)
+
+  return {
+    mac,
+    create: (event: KeyboardEvent) => (mac ? matchKeybind(create, event) : command.matches("session.new", event)),
+    beside: (event: KeyboardEvent) => mac && matchKeybind(beside, event),
+    createKeys: () => (mac ? formatKeybindParts(projectShortcuts.create, language.t) : command.keybindParts("session.new")),
+  }
+}
+
 export default function ProjectBrowserView(props: { initial?: ProjectBrowserTarget }) {
   const language = useLanguage()
+  const shortcuts = useProjectShortcuts()
+  const dialog = useDialog()
+  const actions = createProjectSessionActions()
 
   const servers = useServers()
 
@@ -83,6 +110,17 @@ export default function ProjectBrowserView(props: { initial?: ProjectBrowserTarg
                   </bdi>
                 )}
                 empty={language.t("settings.projects.empty")}
+                onKeyDown={(event, item) => {
+                  if (event.isComposing || event.keyCode === 229 || !shortcuts.create(event)) return
+                  event.preventDefault()
+
+                  if (event.repeat || !item || dialog.closing) return
+                  const conn = servers.visible.find((entry) => ServerConnection.key(entry) === item.server)
+
+                  if (!conn) return
+                  dialog.close()
+                  actions.openProjectNewSession(conn, item.directory)
+                }}
                 onSelect={(item) => setState("selected", { server: item.server, directory: item.directory })}
               >
                 {(item, row) => (
@@ -104,6 +142,7 @@ export default function ProjectBrowserView(props: { initial?: ProjectBrowserTarg
 }
 
 function ProjectSessions(props: { target: ProjectBrowserTarget; back: () => void }) {
+  const shortcuts = useProjectShortcuts()
   const language = useLanguage()
 
   const dialog = useDialog()
@@ -113,6 +152,31 @@ function ProjectSessions(props: { target: ProjectBrowserTarget; back: () => void
   const servers = useServers()
 
   const actions = createProjectSessionActions()
+  const split = useSessionSplit()
+
+  const canSplit = (session: SessionInfo) => {
+    const active = split?.active()
+
+    return (
+      active &&
+      split?.ready() &&
+      !unavailable() &&
+      (active.server !== props.target.server || active.sessionId !== session.id)
+    )
+  }
+
+  function beside(session: SessionInfo) {
+    const ctx = context()
+
+    if (!ctx || dialog.closing || !canSplit(session)) return
+    ctx.data.session.remember(ctx.data.session.get(session.id) ?? session)
+    const existing = split?.panes().find((tab) => tab.server === props.target.server && tab.sessionId === session.id)
+
+    if (existing) split?.select(existing)
+
+    if (!existing) split?.add({ type: "session", server: props.target.server, sessionId: session.id })
+    dialog.close()
+  }
 
   const connection = createMemo(() =>
     servers.visible.find((conn) => ServerConnection.key(conn) === props.target.server),
@@ -230,13 +294,80 @@ function ProjectSessions(props: { target: ProjectBrowserTarget; back: () => void
           </Show>
         }
         onSelect={open}
+        onKeyDown={(event, session) => {
+          if (event.isComposing || event.keyCode === 229) return
+
+          if (shortcuts.beside(event)) {
+            event.preventDefault()
+
+            if (session && !event.repeat) beside(session)
+
+            return
+          }
+
+          if (!shortcuts.create(event)) return
+          event.preventDefault()
+
+          if (!event.repeat) open()
+        }}
       >
-        {(session, row) => (
-          <button type="button" class="command-palette-row" data-size="compact" disabled={unavailable()} {...row}>
-            <SessionTabAvatarView project={project()} directory={session().location.directory} unread={false} />
-            <ResultLabel title={sessionLabel(session())} directory={session().location.directory} />
-          </button>
-        )}
+        {(session, row) => {
+          const state = useSessionTabAvatarState(() => props.target.server, () => session().id, () => true, session)
+
+          const button = () => (
+            <button
+              type="button"
+              class="command-palette-row"
+              data-size="compact"
+              disabled={unavailable()}
+              {...row}
+              onClick={(event) => {
+                if (shortcuts.mac && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && canSplit(session()))
+                  return beside(session())
+
+                row.onClick()
+              }}
+            >
+              <SessionTabAvatarView project={project()} directory={session().location.directory} unread={false} />
+              <ResultLabel title={sessionLabel(session())} directory={session().location.directory} />
+              <Show when={shortcuts.mac && row["aria-selected"] && canSplit(session())}>
+                <span class="ms-auto shrink-0" title={language.t("session.split.openBeside")}>
+                  <Keybind keys={formatKeybindParts(projectShortcuts.beside, language.t)} variant="neutral" />
+                </span>
+              </Show>
+              <Show when={state.request() ?? (state.loading() && "working")}>
+                {(status) => (
+                  <span class="ms-auto flex shrink-0">
+                    <StatusMark status={status()} />
+                    <span class="sr-only">{language.t(`navigation.status.${status()}`)}</span>
+                  </span>
+                )}
+              </Show>
+            </button>
+          )
+
+          return (
+            <Show when={canSplit(session())} fallback={button()}>
+              <Menu.Context modal={false}>
+                <Menu.Context.Trigger as="div" class="contents">
+                  {button()}
+                </Menu.Context.Trigger>
+                <Menu.Context.Portal>
+                  <Menu.Context.Content>
+                    <Menu.Item onSelect={() => beside(session())}>
+                      {language.t("session.split.openBeside")}
+                      <Show when={shortcuts.mac}>
+                        <span dir="ltr" class="ms-auto ps-3 text-12-regular text-v2-text-text-muted">
+                          {language.t("session.split.optionClick")}
+                        </span>
+                      </Show>
+                    </Menu.Item>
+                  </Menu.Context.Content>
+                </Menu.Context.Portal>
+              </Menu.Context>
+            </Show>
+          )
+        }}
       </SearchList>
       <DialogFooter>
         <Button size="small" variant="ghost-muted" onClick={props.back}>
@@ -246,6 +377,7 @@ function ProjectSessions(props: { target: ProjectBrowserTarget; back: () => void
         <Button size="small" variant="neutral" disabled={unavailable()} onClick={() => open()}>
           <Icon name="plus" />
           {language.t("project.browse.newSession")}
+          <Keybind keys={shortcuts.createKeys()} variant="neutral" />
         </Button>
       </DialogFooter>
     </>

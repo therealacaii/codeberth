@@ -25,6 +25,8 @@ import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { AIHttpClient, aiClient, aiHttpClient } from "./effect/app-node-platform.js"
 import { Integration } from "./integration.js"
 import { ModelResolver } from "./model-resolver.js"
+import { UsageMonitor } from "./usage/service.js"
+import type { UsageLedger } from "./usage/ledger.js"
 import { Model } from "./model.js"
 import { ModelRetry } from "./model-retry.js"
 
@@ -159,6 +161,7 @@ export const layer = Layer.effect(
           }),
         )
         .pipe(
+          UsageMonitor.observe(resolved),
           ModelRetry.retryOneShot,
           Effect.mapError((error) => providerError(resolved.ref, error)),
         )
@@ -200,6 +203,7 @@ export const layer = Layer.effect(
           resolution: input.resolution,
         })
         .pipe(
+          UsageMonitor.observe(model, { operation: "image" }),
           Effect.provideService(AI.Service, llm),
           ModelRetry.retryOneShot,
           Effect.mapError((error) => providerError(input.model, error)),
@@ -241,6 +245,7 @@ export const layer = Layer.effect(
           questions: input.questions,
         })
         .pipe(
+          UsageMonitor.observe(model, { operation: "decision" }),
           Effect.provideService(AI.Service, llm),
           ModelRetry.retryOneShot,
           Effect.mapError((error) => providerError(input.model, error)),
@@ -256,8 +261,9 @@ export const layer = Layer.effect(
       } satisfies DecisionResult
     })
 
-    const video = Effect.fnUntraced(function* <A, R>(
+    const video = Effect.fnUntraced(function* <A extends UsageLedger.Result, R>(
       ref: Model.Ref,
+      operation: Extract<UsageLedger.Origin["operation"], `video${string}`>,
       run: (model: VideoModel) => Effect.Effect<A, AIError, R>,
     ) {
       const model = yield* resolver
@@ -265,13 +271,14 @@ export const layer = Layer.effect(
         .pipe(Effect.mapError((error) => resolutionError(ref, "video", error)))
       if (!model) return yield* missing(ref, "video")
       return yield* run(model).pipe(
+        UsageMonitor.observe(model, { operation }),
         Effect.provideService(AI.Service, llm),
         Effect.mapError((error) => providerError(ref, error)),
       )
     })
 
     const videoResult = Effect.fnUntraced(function* (ref: Model.Ref, id: string) {
-      const response = yield* video(ref, (model) => ai.video.result(model, id))
+      const response = yield* video(ref, "video-result", (model) => ai.video.result(model, id))
       if (response.videos.length === 0)
         return yield* new ProviderRequestError({
           providerID: ref.providerID,
@@ -305,10 +312,10 @@ export const layer = Layer.effect(
       decisions: (input) => credentials(decisions(input)),
       video: {
         // Submitting is paid and not idempotent, so it is never retried.
-        start: (input) => credentials(video(input.model, (model) => ai.video.start({ ...input, model }))),
+        start: (input) => credentials(video(input.model, "video", (model) => ai.video.start({ ...input, model }))),
         status: (model, id) =>
           credentials(
-            video(model, (resolved) =>
+            video(model, "video-status", (resolved) =>
               ai.video.status(resolved, id).pipe(
                 // An unreadable job state won't become readable on the next poll.
                 Effect.catchIf(
@@ -319,7 +326,7 @@ export const layer = Layer.effect(
             ),
           ),
         result: (model, id) => credentials(videoResult(model, id)),
-        cancel: (model, id) => credentials(video(model, (resolved) => ai.video.cancel(resolved, id))),
+        cancel: (model, id) => credentials(video(model, "video-cancel", (resolved) => ai.video.cancel(resolved, id))),
       },
     })
   }),

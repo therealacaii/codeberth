@@ -14,7 +14,12 @@ export function hasProviderIcon(id: string) {
 
 export const ProviderIcon: Component<ProviderIconProps> = (props) => {
   const [local, rest] = splitProps(props, ["id", "class", "classList"])
-  const resolved = createMemo(() => (hasProviderIcon(local.id) ? local.id : "synthetic"))
+
+  const resolved = createMemo(() => {
+    if (local.id === "google-antigravity") return "google"
+
+    return hasProviderIcon(local.id) ? local.id : "synthetic"
+  })
 
   return (
     <svg

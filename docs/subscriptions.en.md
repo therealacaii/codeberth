@@ -9,7 +9,7 @@
 3. Use the sliders in the chat header or open the session strategy from the quota indicator preview. Check the chat name and the sources of the profile and reset permission separately. Choose Manual for this chat. Changes save automatically.
 4. Choose **Use inherited setting** to remove an individual override. Explicitly switching a setting off overrides an inherited permission.
 
-Precedence, from general to specific: **service → project → folder → parent session → child session**. A profile supplied by a folder disables automatic and agent-triggered resets. Quota GUI analytics and alert preferences are shared, not separate budgets per folder.
+Precedence, from general to specific: **service → project → folder → parent session → child session**. A profile supplied by a folder disables automatic and agent-triggered resets. Display and notification preferences apply across the app.
 
 <a name="fallback"></a>
 
@@ -68,3 +68,7 @@ In Quota alerts, set a threshold such as 15% remaining and a repeat interval. Se
 - **Only wait?** Choose Manual and wait if offered. Otherwise cancel and return after renewal. Putting waiting first in Custom still allows fallback.
 - **Which model answered?** Check the completed step in session analytics. The composer can still show the primary model.
 - **Other chats?** They share the account allowance and refresh after recovery without spending one card per chat.
+
+## Importing Quota GUI settings
+
+Open the usage panel settings and preview the Quota GUI import. Review the matches and skipped items before applying it. Display and notification preferences apply across the app, custom sources apply to the server, and polling and recovery apply to this directory. The original file stays in place. If settings change before you confirm, preview the import again.

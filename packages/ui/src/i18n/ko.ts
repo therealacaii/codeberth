@@ -318,6 +318,10 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "모델 예산 소진 · 초기화될 때까지 이 모델 일시 중지",
   "ui.sessionTurn.budgetLimit.useFreeModel": "무료 모델 사용",
   "ui.sessionTurn.budgetLimit.switchModel": "모델 전환",
+  "ui.sessionTurn.budget":
+    "로컬 지출 한도에 도달했습니다. 할당량 및 사용량에서 예산을 변경하거나 초기화될 때까지 기다리세요.",
+  "ui.sessionTurn.firstPrompt":
+    "첫 요청이 너무 큽니다. 예상 입력: {{estimate}}토큰. 입력 한도: {{limit}}. 로컬 서버의 컨텍스트 크기를 확인하거나 더 큰 컨텍스트를 지원하는 모델을 선택하거나 요청 또는 첨부 파일을 줄이세요.",
   "ui.sessionTurn.ultra.burst": "Google이 일시적으로 요청 빈도를 제한하고 있습니다.",
   "ui.sessionTurn.ultra.unavailable":
     "Google AI Ultra에서 이 모델이나 기능을 사용할 수 없습니다. 다른 Gemini 모델을 선택하거나 Gemini API 키를 사용하세요.",

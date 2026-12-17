@@ -11,8 +11,8 @@ export const name = "todowrite"
 
 export const Info = Schema.Struct({
   content: Schema.String.annotate({ description: "Brief description of the task" }),
-  status: Schema.Literals(["pending", "in_progress", "completed", "cancelled"]).annotate({
-    description: "Current status of the task: pending, in_progress, completed, cancelled",
+  status: Schema.Literals(["pending", "in_progress", "completed", "cancelled", "failed"]).annotate({
+    description: "Current status of the task: pending, in_progress, completed, cancelled, failed",
   }),
 })
 export type Info = typeof Info.Type
@@ -31,7 +31,7 @@ export const summarize = (todos: ReadonlyArray<Info>) => {
   const count = (status: Info["status"]) => todos.filter((todo) => todo.status === status).length
   const counts = [
     `${count("completed")}/${todos.length} completed`,
-    ...(["in_progress", "pending", "cancelled"] as const).flatMap((status) =>
+    ...(["in_progress", "pending", "cancelled", "failed"] as const).flatMap((status) =>
       count(status) ? [`${count(status)} ${status.replace("_", " ")}`] : [],
     ),
   ].join(", ")
@@ -44,14 +44,21 @@ export const Plugin = {
   effect: Effect.fn("TodoTool.Plugin")(function* (ctx: Context) {
     const permission = yield* Permission.Service
     const flags = yield* Flag.Service
-    const enabled = () => flags.current().todo.enabled
 
     yield* ctx.tool
       .transform((editor) => {
-        if (!enabled()) return
+        editor.add({
+          name: "plan_update",
+          options: { codemode: false, workOnly: true },
+          description: "Set the chat's proposed work plan in concise Markdown. This does not approve or execute it.",
+          input: Schema.Struct({ plan: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(12000)) }),
+          output: Schema.Boolean,
+          execute: () => Effect.succeed({ output: true, content: "Plan updated." }),
+        })
+        if (!flags.current().todo.enabled && flags.current().todo.source !== "default") return
         editor.add({
           name,
-          options: { codemode: false },
+          options: { codemode: false, workOnly: !flags.current().todo.enabled },
           description: DESCRIPTION,
           input: Input,
           output: Output,

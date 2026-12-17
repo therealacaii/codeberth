@@ -199,6 +199,7 @@ export type NoteContextItem = typeof NoteContextItem.Type
 
 /** Where text quoted from outside the timeline came from, such as a plugin's terminal. */
 export const QuoteSource = Persistence.struct({
+  panelAnchor: Persistence.optional(Schema.String),
   label: Schema.String,
   icon: Schema.String,
   subject: Schema.String,

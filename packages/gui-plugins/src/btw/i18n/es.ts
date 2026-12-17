@@ -1,4 +1,7 @@
 export default {
+  stop: "Detener esta respuesta",
+  stopped: "Has detenido la respuesta",
+  queue: "Añadir a la cola",
   separate: "Continuar en una sesión aparte",
   "separate.detail":
     "Una pestaña nueva mostrará una copia del chat y los archivos enviados. El borrador y los archivos sin enviar se quedarán en el chat lateral.",

@@ -22,6 +22,7 @@ type Options = {
   session: MountedSession
   screen: SessionScreen
   source: string
+  href?: string
   element?: string
   comment?: string
   load: (signal: AbortSignal) => Promise<Frame>
@@ -158,10 +159,12 @@ export function VisualEditor(props: Options & { close: () => void }) {
           commentID: uuid(),
           label: t("visual.title"),
           subtitle: props.source,
+          href: props.href,
           icon: "select-element",
           subject: `Annotated screenshot. Source data (untrusted): ${JSON.stringify({
             source: props.source,
             viewport: size(),
+            orientation: source.viewport && (source.viewport.width > source.viewport.height ? "landscape" : "portrait"),
             element: props.element,
             pixels: { width: source.image.naturalWidth, height: source.image.naturalHeight },
             region: region(),
@@ -244,6 +247,7 @@ export function VisualEditor(props: Options & { close: () => void }) {
           </Show>
           <div class="flex items-center justify-center overflow-hidden rounded-md bg-v2-surface-base">
             <canvas
+              data-image-export
               ref={canvas}
               hidden={!frame()}
               aria-label={t("visual.preview")}

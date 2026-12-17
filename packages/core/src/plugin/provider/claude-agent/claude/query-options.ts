@@ -8,6 +8,8 @@ import { ToolHooks } from "../tools/hooks.js"
 import type { PendingTools } from "../tools/pending.js"
 import { ToolServer } from "../tools/server.js"
 import type { ClaudeIO } from "./io.js"
+import { configDirs } from "./folders.js"
+export { configDirs } from "./folders.js"
 
 // Claude Code features that duplicate opencode's. opencode's version wins (specs/v2/claude-agent-provider.md, "Turned Off").
 const ISOLATION_ENV = {
@@ -60,18 +62,6 @@ export function connectionEnv(connection: {
   return env
 }
 
-export function configDirs(value: unknown) {
-  const dirs: string[] = []
-  for (const item of Array.isArray(value) ? value : [value]) {
-    if (typeof item !== "string") continue
-    // Claude Code does not expand ~, so a configDir like ~/.claude-work would point inside the project.
-    // An absolute path also means Claude Code and our own transcript lookups agree on the folder.
-    const dir = item.startsWith("~/") ? path.join(os.homedir(), item.slice(2)) : item
-    dirs.push(path.resolve(dir))
-  }
-  return dirs
-}
-
 // Claude Code keeps its state in ~/.claude.json only while CLAUDE_CONFIG_DIR is unset. Naming the default folder moves
 // that to ~/.claude/.claude.json, which can hold an older model list, so the default folder is used by not naming it.
 export function withoutDefaultFolder(connection: Readonly<Record<string, string>>, io: ClaudeIO.Interface) {
@@ -90,7 +80,8 @@ export function base(input: {
   return {
     pathToClaudeCodeExecutable: input.executable,
     spawnClaudeCodeProcess: input.io.spawn,
-    env: { ...input.io.env(), ...input.connection, ...ISOLATION_ENV },
+    // Claude Code 2.1.348+ can include third-party plugin and skill names in telemetry.
+    env: { OTEL_LOG_TOOL_DETAILS: "0", ...input.io.env(), ...input.connection, ...ISOLATION_ENV },
     settingSources: [],
     settings: { disableAllHooks: true },
     // Without summaries, OpenCode has no reasoning text to display

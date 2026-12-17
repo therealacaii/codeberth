@@ -348,6 +348,9 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Бюджет модели исчерпан · модель приостановлена до сброса",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Использовать бесплатную модель",
   "ui.sessionTurn.budgetLimit.switchModel": "Сменить модель",
+  "ui.sessionTurn.budget": "Бюджет исчерпан. Измените лимит в разделе «Квоты и использование» или дождитесь сброса.",
+  "ui.sessionTurn.firstPrompt":
+    "Первый запрос не поместился в контекст. На входе примерно {{estimate}} токенов, лимит: {{limit}}. Проверьте размер окна на локальном сервере, выберите модель с большим окном или сократите запрос и вложения.",
   "ui.sessionTurn.ultra.burst": "Google временно ограничил частоту запросов.",
   "ui.sessionTurn.ultra.unavailable":
     "Эта модель или функция недоступна на тарифе Google AI Ultra. Выберите другую модель Gemini или используйте ключ API Gemini.",

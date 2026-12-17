@@ -54,6 +54,12 @@ export const CurrentMiddleware = Context.Reference<HttpMiddleware | undefined>(
   { defaultValue: () => undefined },
 )
 
+/** Optional passive observer for quota notifications decoded alongside a response. */
+export const CurrentRateLimits = Context.Reference<((event: unknown) => Effect.Effect<void>) | undefined>(
+  "@opencode/AI/CurrentRateLimits",
+  { defaultValue: () => undefined },
+)
+
 /**
  * Middleware for every request made while it is set, provider requests and `url` asset downloads alike. `AI.middleware`
  * sets it; it wraps scoped middleware and an asset's own.
@@ -163,6 +169,8 @@ export const httpError = (input: {
     })
 
   const source = rootCause(input.error)
+  // Middleware can reject a request locally. Preserve its classification and retry policy.
+  if (source instanceof AIError) return source
   const native = nativeTransportFailure(source)
   const code = native?.code
   const detail =

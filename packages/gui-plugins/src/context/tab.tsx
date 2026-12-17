@@ -13,7 +13,7 @@ import { useI18n } from "@opencode/ui/context/i18n"
 import { File } from "@opencode/session-ui/file"
 import type { SessionMessageInfo } from "@opencode/client/promise"
 import { lastAssistantWithUsage } from "@opencode/client/solid"
-import { createKeyed, usePlugin, type MountedSession } from "@opencode/plugin/gui"
+import { createKeyed, createLatest, usePanel, usePlugin, type MountedSession } from "@opencode/plugin/gui"
 import { catalogModel, syncCatalog } from "./catalog"
 import { fetchSessionExport, sessionExportFilename } from "./export"
 import { createSessionContextFormatter } from "./format"
@@ -49,9 +49,7 @@ function RawMessageContent(props: { message: SessionMessageInfo; onRendered: () 
     }
   })
 
-  return (
-    <File mode="text" file={file()} overflow="wrap" class="select-text" onRendered={props.onRendered} />
-  )
+  return <File mode="text" file={file()} overflow="wrap" class="select-text" onRendered={props.onRendered} />
 }
 
 function RawMessage(props: {
@@ -91,6 +89,25 @@ export default function SessionContextTab(props: { session: MountedSession }) {
   const system = ctx.system
   const i18n = useI18n()
   const data = () => props.session.server.data
+  const panel = usePanel()
+  const [revision, refresh] = createSignal(0)
+
+  const target = createMemo(() => {
+    if (!panel.visible() || !props.session.id) return
+
+    return { sessionID: props.session.id, api: props.session.server.client, revision: revision(), id: Symbol() }
+  })
+
+  const usage = createLatest(target, async (value, signal) => {
+    const response = await value.api.experimental.session.contextUsage(
+      { sessionID: value.sessionID, aggregate: true },
+      { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) },
+    )
+
+    return { id: value.id, data: response }
+  })
+
+  const breakdown = () => (usage.latest && usage.latest.id === target()?.id ? usage.latest.data : undefined)
   syncCatalog(() => props.session)
 
   const info = createMemo(() => (props.session.id ? data().session.get(props.session.id) : undefined))
@@ -369,7 +386,13 @@ export default function SessionContextTab(props: { session: MountedSession }) {
 
   // Only an open raw list grows when messages arrive.
   createKeyed(
-    createMemo(on(() => rawOpen() && messages(), (list) => list, { defer: true })),
+    createMemo(
+      on(
+        () => rawOpen() && messages(),
+        (list) => list,
+        { defer: true },
+      ),
+    ),
     () => dispatchScroll(contentChanged),
   )
 
@@ -402,6 +425,41 @@ export default function SessionContextTab(props: { session: MountedSession }) {
           </For>
         </div>
 
+        <Show when={usage.error}>
+          <Button size="small" variant="neutral" onClick={() => refresh((n) => n + 1)}>
+            {ctx.t("estimate.retry")}
+          </Button>
+        </Show>
+        <Show when={breakdown()}>
+          {(report) => (
+            <section class="flex flex-col gap-2 text-12-regular">
+              <div class="flex justify-between gap-2 text-12-medium text-text-strong">
+                <span>{ctx.t("estimate.title")}</span>
+                <span>≈ {formatter().number(report().estimatedTotal)}</span>
+              </div>
+              <For each={report().buckets}>
+                {(bucket) => (
+                  <div class="flex justify-between gap-2">
+                    <span>{ctx.t(`bucket.${bucket.id}`)}</span>
+                    <span class="tabular-nums">{formatter().number(bucket.tokens)}</span>
+                  </div>
+                )}
+              </For>
+              <Show when={report().window.compactionTrigger !== undefined}>
+                <div class="flex flex-wrap justify-between gap-2 border-t border-border-weak-base pt-2">
+                  <Stat label={ctx.t("estimate.reserve")} value={formatter().number(report().window.reserve)} />
+                  <Stat
+                    label={ctx.t("estimate.remaining")}
+                    value={formatter().number(
+                      Math.max(0, (report().window.compactionTrigger ?? 0) - report().estimatedTotal),
+                    )}
+                  />
+                </div>
+              </Show>
+            </section>
+          )}
+        </Show>
+
         <Collapsible variant="ghost" open={rawOpen()} onOpenChange={setRawOpen} class="gap-2">
           <div class="flex items-center gap-2">
             <Collapsible.Trigger class="group min-w-0 flex-1 gap-1.5">
@@ -428,7 +486,11 @@ export default function SessionContextTab(props: { session: MountedSession }) {
             <Accordion multiple value={expandedMessages()} onChange={setExpandedMessages}>
               <For each={messages()}>
                 {(message) => (
-                  <RawMessage message={message} onRendered={() => dispatchScroll(contentChanged)} time={formatter().time} />
+                  <RawMessage
+                    message={message}
+                    onRendered={() => dispatchScroll(contentChanged)}
+                    time={formatter().time}
+                  />
                 )}
               </For>
             </Accordion>

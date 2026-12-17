@@ -164,6 +164,14 @@
     box-shadow: var(--v2-elevation-floating);
   }
 
+  [data-slot="image-preview-navigation"] {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    color: var(--v2-text-text-muted);
+  }
+
   [data-slot="image-preview-zoom-level"] {
     min-width: 52px;
     justify-content: center;

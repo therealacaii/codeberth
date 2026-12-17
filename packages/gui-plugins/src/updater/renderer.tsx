@@ -102,39 +102,36 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
     ctx.add(Slot, {
       at: "window.bottom",
       render: () => (
-        // Reserve the strip before the check settles so the editor and timeline stay put.
-        <div class="h-16 shrink-0 min-[560px]:h-10" data-slot="codeberth-update-strip">
-          <div
-            data-focus-scope
-            class="flex h-full flex-col items-center justify-center gap-1 px-3 min-[560px]:flex-row min-[560px]:gap-3"
-            classList={{ "border-t border-v2-border-border-muted bg-v2-background-bg-base": !!offeredVersion() }}
-          >
-            <span role="status" class="max-w-full truncate text-12-medium text-v2-text-text-base">
-              <Show when={offeredVersion()}>{(version) => ctx.t("codeberth.available", { version: versionLabel(version()) })}</Show>
-            </span>
-            <Show when={offeredVersion()}>
-              {(version) => (
-                <div class="flex items-center gap-1">
-                  <ctx.ui.Button type="button" size="small" variant="neutral" onClick={() => act("install")}>
-                    {ctx.t("codeberth.download")}
-                  </ctx.ui.Button>
-                  <ctx.ui.Button
-                    type="button"
-                    size="small"
-                    variant="ghost"
-                    onClick={() =>
-                      void banner.dismiss(version(), { signal: ctx.signal }).catch(() => {
-                        if (!ctx.signal.aborted) showToast({ title: ctx.t("common.requestFailed") })
-                      })
-                    }
-                  >
-                    {ctx.t("dialog.later")}
-                  </ctx.ui.Button>
-                </div>
-              )}
-            </Show>
-          </div>
-        </div>
+        <Show when={offeredVersion()}>
+          {(version) => (
+            <div
+              data-slot="codeberth-update-strip"
+              data-focus-scope
+              class="flex h-16 shrink-0 flex-col items-center justify-center gap-1 border-t border-v2-border-border-muted bg-v2-background-bg-base px-3 min-[560px]:h-10 min-[560px]:flex-row min-[560px]:gap-3"
+            >
+              <span role="status" class="max-w-full truncate text-12-medium text-v2-text-text-base">
+                {ctx.t("codeberth.available", { version: versionLabel(version()) })}
+              </span>
+              <div class="flex items-center gap-1">
+                <ctx.ui.Button type="button" size="small" variant="neutral" onClick={() => act("install")}>
+                  {ctx.t("codeberth.download")}
+                </ctx.ui.Button>
+                <ctx.ui.Button
+                  type="button"
+                  size="small"
+                  variant="ghost"
+                  onClick={() =>
+                    void banner.dismiss(version(), { signal: ctx.signal }).catch(() => {
+                      if (!ctx.signal.aborted) showToast({ title: ctx.t("common.requestFailed") })
+                    })
+                  }
+                >
+                  {ctx.t("dialog.later")}
+                </ctx.ui.Button>
+              </div>
+            </div>
+          )}
+        </Show>
       ),
     })
   }

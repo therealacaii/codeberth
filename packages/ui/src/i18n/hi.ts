@@ -302,6 +302,10 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "मॉडल बजट पूरा हो गया · यह मॉडल रीसेट होने तक रोका गया है",
   "ui.sessionTurn.budgetLimit.useFreeModel": "मुफ़्त मॉडल का उपयोग करें",
   "ui.sessionTurn.budgetLimit.switchModel": "मॉडल बदलें",
+  "ui.sessionTurn.budget":
+    "स्थानीय खर्च की सीमा पूरी हो गई है। कोटा और इस्तेमाल में बजट बदलें या रीसेट होने तक प्रतीक्षा करें।",
+  "ui.sessionTurn.firstPrompt":
+    "पहला अनुरोध बहुत बड़ा है। अनुमानित इनपुट: {{estimate}} टोकन। सीमा: {{limit}}। स्थानीय सर्वर की कॉन्टेक्स्ट विंडो जाँचें, बड़ी विंडो वाला मॉडल चुनें या अनुरोध या अटैचमेंट का आकार घटाएँ।",
   "ui.sessionTurn.ultra.burst": "Google ने कुछ समय के लिए अनुरोधों की दर सीमित कर दी है।",
   "ui.sessionTurn.ultra.unavailable":
     "यह मॉडल या सुविधा Google AI Ultra में उपलब्ध नहीं है। कोई दूसरा Gemini मॉडल चुनें या Gemini API कुंजी इस्तेमाल करें।",

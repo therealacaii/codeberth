@@ -2,7 +2,7 @@ import { usePlugin } from "@opencode/plugin/gui"
 import { Button } from "@opencode/ui/button"
 import { Menu } from "@opencode/ui/menu"
 import { For, Show } from "solid-js"
-import { moreDevices, quickPresets, type Device } from "./viewport-presets"
+import { devices, moreDevices, quickPresets, type Device } from "./viewport-presets"
 
 export function ViewportPresetMenu(props: {
   selected?: Device["id"] | "custom"
@@ -11,16 +11,22 @@ export function ViewportPresetMenu(props: {
   onSelect: (device: Device) => void
 }) {
   const plugin = usePlugin()
+  const label = (device: Device) => "label" in device ? device.label : plugin.t(`viewport.device.${device.id}`)
 
   const selectedLabel = () => {
     if (props.selected === "custom") return plugin.t("viewport.custom")
 
-    return props.selected ? plugin.t(`viewport.device.${props.selected}`) : plugin.t("viewport.responsive")
+    const selected = devices.find((device) => device.id === props.selected)
+
+    return selected ? label(selected) : plugin.t("viewport.responsive")
   }
 
   const row = (device: Device) => (
     <Menu.RadioItem value={device.id} disabled={props.disabled} closeOnSelect onSelect={() => props.onSelect(device)}>
-      {plugin.t(`viewport.device.${device.id}`)}
+      <span class="truncate">{label(device)}</span>
+      <span dir="ltr" class="ms-auto ps-3 text-12-regular text-v2-text-text-muted tabular-nums">
+        {device.width} × {device.height}
+      </span>
     </Menu.RadioItem>
   )
 

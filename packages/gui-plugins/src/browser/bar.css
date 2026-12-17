@@ -368,7 +368,7 @@
 }
 
 [data-component="menu-v2-content"][data-slot="browser-viewport-preset-menu"] {
-  inline-size: min(224px, calc(100dvw - 16px));
+  inline-size: min(280px, calc(100dvw - 16px));
   min-inline-size: 0;
   max-block-size: var(--kb-popper-content-available-height, calc(100dvh - 16px));
   overflow-y: auto;

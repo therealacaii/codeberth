@@ -39,9 +39,11 @@ export function RecentlyClosedTabsMenu(props: {
 
     return listClosedTabs(tabs.closed, tabs.store)
       .filter((entry) => !registry.isHidden(entry.tab.server))
-      .filter((entry) => entry.info?.prompted === true)
+      .filter((entry) => entry.tab.type === "draft" || entry.info?.prompted === true)
       .filter((entry) => {
         if (!query) return true
+
+        if (entry.tab.type === "draft") return language.t("command.session.new").toLocaleLowerCase().includes(query)
         const title = global.serverCtx(entry.tab.server)?.data.session.get(entry.tab.sessionId)?.title
 
         return sessionTabTitle(title ?? entry.info?.title, language.t("session.tab.session"))
@@ -79,7 +81,11 @@ export function RecentlyClosedTabsMenu(props: {
           .apply(mergeHomeSessionIndex(sessions[index]?.data?.() ?? [], ctx.data.session.known()))
           .filter((session) => !sessionIDHasOpenTab(tabs.store, server, session.id))
           .filter(
-            (session) => !recent().some((entry) => entry.tab.server === server && entry.tab.sessionId === session.id),
+            (session) =>
+              !recent().some(
+                (entry) =>
+                  entry.tab.type === "session" && entry.tab.server === server && entry.tab.sessionId === session.id,
+              ),
           )
           .filter((session) =>
             sessionTabTitle(session.title, language.t("session.tab.session")).toLocaleLowerCase().includes(query),
@@ -220,8 +226,14 @@ function RecentlyClosedTabItem(props: { entry: Pick<ClosedTab, "tab" | "info">; 
     global.servers.list().find((item) => ServerConnection.key(item) === props.entry.tab.server),
   )
 
-  const session = createMemo(() => serverCtx()?.data.session.get(props.entry.tab.sessionId))
-  const directory = () => props.entry.info?.directory ?? session()?.location.directory ?? ""
+  const session = createMemo(() =>
+    props.entry.tab.type === "session" ? serverCtx()?.data.session.get(props.entry.tab.sessionId) : undefined,
+  )
+
+  const directory = () =>
+    props.entry.tab.type === "draft"
+      ? props.entry.tab.directory
+      : (props.entry.info?.directory ?? session()?.location.directory ?? "")
 
   const project = createMemo(() => {
     const value = session()
@@ -233,7 +245,10 @@ function RecentlyClosedTabItem(props: { entry: Pick<ClosedTab, "tab" | "info">; 
     return serverCtx()?.projects.forDirectory(directory()) ?? { worktree: directory() }
   })
 
-  const title = () => sessionTabTitle(session()?.title ?? props.entry.info?.title, language.t("session.tab.session"))
+  const title = () =>
+    props.entry.tab.type === "draft"
+      ? language.t("command.session.new")
+      : sessionTabTitle(session()?.title ?? props.entry.info?.title, language.t("session.tab.session"))
 
   return (
     <Menu.Item class="max-w-56" onSelect={props.onSelect}>

@@ -42,7 +42,7 @@ import {
   type ScriptOutputPlacement,
 } from "../tools/tool-renderer"
 import { SessionRetry } from "../components/session-retry"
-import { SessionError } from "../components/session-error"
+import { RetryFailure, SessionError } from "../components/session-error"
 import type { TimelineDetail } from "../timeline/detail"
 import { changesAfter, scriptOutputLayout } from "../timeline/script-output"
 import { TimelineRow, type PartRef } from "../timeline/timeline-row"
@@ -1557,6 +1557,13 @@ export function createNextTimelineRowRenderer(input: {
       return value
     }
 
+    const retry = createMemo(() => {
+      const action = input.actions?.retryFailure?.(current().userMessageID)
+
+      if (action && input.projection.rows().findLast((row) => Predicate.isTagged(row, "Error")) === current())
+        return action
+    })
+
     const usageLimit = createMemo(() => {
       const kind = current().kind
 
@@ -1655,6 +1662,8 @@ export function createNextTimelineRowRenderer(input: {
               )}
             </Match>
           </Switch>
+          <Show when={!current().kind}>{input.actions?.usageNotice?.(current().userMessageID)}</Show>
+          <RetryFailure action={retry()} />
         </div>
       </Frame>
     )

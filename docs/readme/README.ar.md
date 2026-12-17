@@ -12,7 +12,7 @@ Codeberth إصدار مستقل من OpenCode Desktop. اعمل مع مساعد 
 
 عند نفاد الحصة يمكن لنموذج متوافق متابعة المهمة. حدّد متى يتغير النموذج ومدة الانتظار وما إذا كنت تسمح باستخدام بطاقات إعادة الضبط.
 
-**[تنزيل · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[التثبيت والتشغيل الأول](#start)**
+**[تنزيل · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[التثبيت والتشغيل الأول](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · العربية · [كل اللغات](README.md)
 
@@ -53,7 +53,7 @@ Codeberth إصدار مستقل من OpenCode Desktop. اعمل مع مساعد 
 
 اختر استراتيجية للتطبيق أو المشروع أو المجلد أو المحادثة. لا يسمح المجلد بإعادة الضبط التلقائية. يعود الطلب التالي إلى النموذج الأساسي.
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

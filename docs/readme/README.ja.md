@@ -12,7 +12,7 @@ Codeberth は OpenCode Desktop の独立した派生版です。AI と並行し�
 
 利用上限に達した場合、互換性のあるモデルで続行できます。切り替えの順序、待ち時間、リセットカードの使用許可を事前に設定します。
 
-**[ダウンロード · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[インストールと初回起動](#start)**
+**[ダウンロード · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[インストールと初回起動](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · 日本語 · [すべての言語](README.md)
 
@@ -53,7 +53,7 @@ Codeberth は OpenCode Desktop の独立した派生版です。AI と並行し�
 
 アプリ、プロジェクト、フォルダー、チャットごとに戦略を選べます。フォルダーから自動リセットは許可されません。次のリクエストは元のモデルで始まります。
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

@@ -12,7 +12,7 @@ Codeberth é uma versão independente do OpenCode Desktop. Trabalhe com IA em do
 
 Quando a cota acaba, um modelo compatível pode continuar. Escolha quando trocar, quanto esperar e se permite usar cartões de redefinição.
 
-**[Baixar · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Instalação e primeira execução](#start)**
+**[Baixar · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Instalação e primeira execução](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Português (Brasil) · [Todos os idiomas](README.md)
 
@@ -53,7 +53,7 @@ Padrão: Equilibrada. Os cartões começam desativados em cada estratégia. Voc�
 
 Escolha a estratégia por aplicativo, projeto, pasta ou chat. A pasta não autoriza redefinições automáticas. Após a troca, a próxima solicitação volta ao modelo principal.
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

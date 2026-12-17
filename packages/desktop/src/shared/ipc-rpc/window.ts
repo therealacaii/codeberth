@@ -6,6 +6,39 @@ export const WindowThemeReady = Rpc.make("WindowThemeReady")
 
 export const WindowRequestMicrophone = Rpc.make("WindowRequestMicrophone", { success: Schema.Boolean })
 
+export const WindowPrivacyAccess = Rpc.make("WindowPrivacyAccess", {
+  success: Schema.Struct({
+    microphone: Schema.String,
+    camera: Schema.String,
+    accessibility: Schema.Boolean,
+    notifications: Schema.String,
+    location: Schema.String,
+  }),
+})
+
+export const WindowTestNotification = Rpc.make("WindowTestNotification", {
+  payload: { body: Schema.String },
+  success: Schema.Boolean,
+})
+
+export const WindowRequestCamera = Rpc.make("WindowRequestCamera", { success: Schema.Boolean })
+
+export const WindowPrivacySettings = Rpc.make("WindowPrivacySettings", {
+  payload: {
+    pane: Schema.Literals([
+      "disk",
+      "apps",
+      "accessibility",
+      "notifications",
+      "microphone",
+      "camera",
+      "network",
+      "location",
+    ]),
+  },
+  success: Schema.Boolean,
+})
+
 export const WindowSetVoiceCallActive = Rpc.make("WindowSetVoiceCallActive", { payload: { active: Schema.Boolean } })
 
 export const WindowGetFocused = Rpc.make("WindowGetFocused", { success: Schema.Boolean })
@@ -73,6 +106,10 @@ export const WindowDismissToast = Rpc.make("WindowDismissToast", { payload: { ta
 export const WindowRpcs = RpcGroup.make(
   WindowRequestAttention,
   WindowRequestMicrophone,
+  WindowPrivacyAccess,
+  WindowTestNotification,
+  WindowRequestCamera,
+  WindowPrivacySettings,
   WindowSetVoiceCallActive,
   WindowThemeReady,
   WindowGetFocused,

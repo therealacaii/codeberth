@@ -100,6 +100,10 @@ const source = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Model budget reached · this model is paused until it resets",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Use a free model",
   "ui.sessionTurn.budgetLimit.switchModel": "Switch model",
+  "ui.sessionTurn.budget":
+    "Local spending limit reached. Open Quota & Usage to change the budget or wait for it to reset.",
+  "ui.sessionTurn.firstPrompt":
+    "The first request is too large. Estimated input: {{estimate}} tokens. Input limit: {{limit}}. Check the local server’s context size, choose a model with a larger window, or shorten the prompt or attachments.",
   "ui.sessionTurn.ultra.burst": "Google is limiting requests right now. Retrying shortly.",
   "ui.sessionTurn.ultra.unavailable":
     "This model or feature isn’t included in Google AI Ultra. Choose another Gemini model or use a Gemini API key.",

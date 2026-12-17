@@ -1,4 +1,7 @@
 export default {
+  stop: "Diese Antwort stoppen",
+  stopped: "Du hast die Antwort gestoppt",
+  queue: "In die Warteschlange stellen",
   separate: "Als eigene Sitzung fortsetzen",
   "separate.detail":
     "Ein neuer Tab enthält eine Kopie des Chats mit gesendeten Dateien. Entwurf und nicht gesendete Dateien bleiben im Nebenchat.",

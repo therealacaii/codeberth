@@ -15,6 +15,7 @@ import { Credential } from "../../credential.js"
 import { Environment } from "../../environment/index.js"
 import { FileAccess } from "../../file-access.js"
 import { Generate } from "../../generate.js"
+import { UsageLedger } from "../../usage/ledger.js"
 import { Job } from "../../job.js"
 import { Mime } from "../../mime.js"
 import { Model } from "../../model.js"
@@ -335,6 +336,7 @@ export const Plugin = {
                     ...(images ? { images } : {}),
                   })
                   .pipe(
+                    UsageLedger.invocation(context),
                     Effect.timeoutOrElse({
                       duration: GENERATE_TIMEOUT,
                       orElse: () => Effect.fail(new Error("Image generation timed out after 30 minutes.")),

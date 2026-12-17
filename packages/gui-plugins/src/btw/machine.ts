@@ -12,6 +12,7 @@ export type BtwSavedTurn = {
   readonly question: string
   readonly quote?: string
   readonly answer?: string
+  readonly stopped?: boolean
   readonly agent?: string
   readonly model?: BtwChatModel
   readonly created?: number
@@ -41,6 +42,7 @@ type ActiveTurn = ChatInfo & { readonly history?: readonly AnsweredTurn[] }
  * plugin abandoned its request. `empty` is a reply without visible text (a tool call or reasoning only).
  */
 export type BtwFailure =
+  | { readonly reason: "stopped" }
   | { readonly reason: "interrupted" }
   | { readonly reason: "empty" }
   | { readonly reason: "error"; readonly message?: string; readonly recoverable?: boolean }
@@ -78,6 +80,8 @@ export type BtwEvent =
     }
   | {
       readonly type: "chat.continued"
+      readonly quote?: string
+      readonly queuedID?: string
       readonly files?: readonly BtwFile[]
       readonly sessionKey: string
       readonly id: string
@@ -113,6 +117,7 @@ export type BtwEvent =
       readonly attempt: number
       readonly message?: string
     }
+  | { readonly type: "chat.stopped"; readonly sessionKey: string; readonly id: string }
   | { readonly type: "chat.removed"; readonly sessionKey: string; readonly id: string }
   | { readonly type: "sessions.pruned"; readonly keep: ReadonlySet<string> }
   | { readonly type: "disposed" }
@@ -129,7 +134,8 @@ export type BtwEffect =
       readonly model?: BtwChatModel
     }
   | { readonly type: "open-tab"; readonly id: string }
-  | { readonly type: "persist-follow-up"; readonly id: string; readonly turn: BtwSavedTurn }
+  | { readonly type: "persist-follow-up"; readonly id: string; readonly turn: BtwSavedTurn; readonly queuedID?: string }
+  | { readonly type: "persist-stop"; readonly id: string; readonly stopped: boolean }
   | {
       readonly type: "generate"
       readonly files?: readonly BtwFile[]
@@ -180,7 +186,8 @@ export function transitionBtw(state: BtwState, event: BtwEvent): BtwTransition {
 
   const chat = state.sessions.get(event.sessionKey)?.get(event.id)
 
-  if (chat?.status !== "running" || chat.attempt !== event.attempt) return next(state)
+  if (chat?.status !== "running" || (event.type !== "chat.stopped" && chat.attempt !== event.attempt))
+    return next(state)
 
   const info = {
     ...(chat.files && { files: chat.files }),
@@ -193,6 +200,13 @@ export function transitionBtw(state: BtwState, event: BtwEvent): BtwTransition {
   }
 
   const abort: BtwEffect = { type: "abort", attempt: chat.attempt }
+
+  if (event.type === "chat.stopped") {
+    return next(put(state, event.sessionKey, event.id, { ...info, status: "failed", failure: { reason: "stopped" } }), [
+      abort,
+      { type: "persist-stop", id: event.id, stopped: true },
+    ])
+  }
 
   if (event.type === "generate.failed") {
     const failure: BtwFailure = {
@@ -294,6 +308,8 @@ export function btwChatView(
 
   if (answer) return { ...info, phase: "answered", answer, duration: turn.duration }
 
+  if (turn.stopped) return { ...info, phase: "failed", failure: { reason: "stopped" } }
+
   // Builds before this machine stored a blank reply as the answer.
   return { ...info, phase: "failed", failure: { reason: turn.answer === undefined ? "interrupted" : "empty" } }
 }
@@ -358,6 +374,7 @@ function continued(state: ActiveState, event: Extract<BtwEvent, { type: "chat.co
   ]
 
   const turn = {
+    ...(event.quote && { quote: event.quote }),
     ...(event.files?.length && { files: event.files }),
     question,
     created: event.created,
@@ -376,8 +393,16 @@ function continued(state: ActiveState, event: Extract<BtwEvent, { type: "chat.co
       started: event.created,
     }),
     [
-      { type: "persist-follow-up", id: event.id, turn },
-      { type: "generate", id: event.id, attempt, question, history, ...(turn.files && { files: turn.files }) },
+      { type: "persist-follow-up", id: event.id, turn, ...(event.queuedID && { queuedID: event.queuedID }) },
+      {
+        type: "generate",
+        id: event.id,
+        attempt,
+        question,
+        history,
+        quote: turn.quote,
+        ...(turn.files && { files: turn.files }),
+      },
     ],
   )
 }
@@ -390,6 +415,7 @@ function retried(state: ActiveState, event: Extract<BtwEvent, { type: "chat.retr
 
   if (!chat || (live && live.status !== "failed")) return next(state)
   const history = live?.history ?? stored?.history
+  const stopped = live?.status === "failed" ? live.failure.reason === "stopped" : stored?.turn.stopped
   const attempt = state.issued + 1
 
   return next(
@@ -406,6 +432,7 @@ function retried(state: ActiveState, event: Extract<BtwEvent, { type: "chat.retr
       ...(history && { history }),
     }),
     [
+      ...(stopped ? [{ type: "persist-stop" as const, id: event.id, stopped: false }] : []),
       {
         type: "generate",
         id: event.id,

@@ -59,7 +59,28 @@ export const api: ElectronAPI = {
   openBrowser: (url) => invoke("FilesOpenBrowser", { url }),
   openPath: (path, app) => invoke("FilesOpenPath", { path, application: app }).then((value) => value ?? undefined),
   revealPath: (path) => invoke("FilesRevealPath", { path }),
+  openDirectory: (path) => invoke("FilesOpenDirectory", { path }),
+  localServerPorts: (pid) => invoke("LocalServerPorts", { pid }),
   fileActions: (path) => invoke("FilesActions", { path }),
+  fileMenu: async ({ kind, path, selection, read }) => {
+    const action = await invoke("FilesMenu", { kind, path, selection, readable: !!read })
+
+    if (action === "closed") return
+
+    if (action === "failed" || !read) throw new Error("FilesMenu")
+    const bytes = await read()
+
+    if (action === "copy" && kind !== "image") {
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes)
+
+      if (text.includes("\0")) throw new Error("FilesMenu")
+
+      return invoke("FilesWriteClipboardText", { text })
+    }
+
+    if (!(await invoke("FilesExport", { name: path, bytes: bytes.slice(), copy: action === "copy" })))
+      throw new Error("FilesExport")
+  },
   saveFileCopy: (path) => invoke("FilesSaveCopy", { path }),
   startFileDrag: (path) => invoke("FilesStartDrag", { path }),
   readClipboardImage: () =>
@@ -70,6 +91,10 @@ export const api: ElectronAPI = {
   getWindowFocused: () => invoke("WindowGetFocused"),
   requestAttention: () => invoke("WindowRequestAttention"),
   requestMicrophone: () => invoke("WindowRequestMicrophone"),
+  privacyAccess: () => invoke("WindowPrivacyAccess"),
+  testNotification: (body) => invoke("WindowTestNotification", { body }),
+  requestCamera: () => invoke("WindowRequestCamera"),
+  privacySettings: (pane) => invoke("WindowPrivacySettings", { pane }),
   setVoiceCallActive: (active) => invoke("WindowSetVoiceCallActive", { active }),
   getWindowFullscreen: () => invoke("WindowGetFullscreen"),
   onWindowFullscreenChanged: (cb) => listen("WindowFullscreenChanged", (event) => cb(event.fullscreen)),

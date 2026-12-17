@@ -17,6 +17,7 @@ import { Keybind } from "@opencode/ui/keybind"
 import { TextShimmer } from "@opencode/ui/text-shimmer"
 import type { BackgroundTask, MountedSession, SessionScreen } from "@opencode/plugin/gui"
 import { PluginSlot } from "@/runtime/plugin/render"
+import { useSessionSplit } from "@/shell/routes/session-split"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useSettings } from "@/settings/model"
 import { useServer } from "@/runtime/server/current"
@@ -48,7 +49,6 @@ import { SessionHeaderSpacer } from "@/session/header/session-header"
 import { SessionHeaderGap } from "@/session/header/drag-area"
 import { SessionWorkingIndicator } from "@/session/header/session-working-indicator"
 import { SessionWorkButton } from "@/session/header/session-work"
-import { QuotaIndicator } from "@/session/header/quota-indicator"
 import type { BlockingTask } from "@/session/requests/background"
 
 type SessionBackground = {
@@ -168,6 +168,7 @@ function MessageTimelineView(
   },
 ) {
   const language = useLanguage()
+  const split = useSessionSplit()
   const command = useCommand()
   const pluginScoped = usePluginScoped()
   const server = useServer()
@@ -748,6 +749,7 @@ function MessageTimelineView(
                       <SessionWorkButton session={props.view} />
                       <IconButton
                         icon={<Icon name="sliders" />}
+                        data-slot="session-strategy"
                         class="mx-1 shrink-0"
                         variant="ghost"
                         aria-label={language.t("quota.strategy.title")}
@@ -757,7 +759,9 @@ function MessageTimelineView(
                       <PluginSlot
                         at="session.header"
                         input={{
-                          quotaIndicator: QuotaIndicator,
+                          get sharedHeader() {
+                            return split?.showing() ? split.header() : undefined
+                          },
                           subscriptionAction: (close, dashboard) => (
                             <div class="mt-2 flex flex-wrap gap-2">
                               <Show when={dashboard}>

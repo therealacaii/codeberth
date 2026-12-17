@@ -112,7 +112,7 @@ const isRecord = (value: unknown): value is object =>
   typeof value === "object" && value !== null && !Array.isArray(value)
 
 // True or false when every key it names has a fact; undefined otherwise, which skips the rule.
-const matches = (when: CostWhen, facts: Facts): boolean | undefined => {
+export const matches = (when: CostWhen, facts: Facts): boolean | undefined => {
   const results = Object.entries(when).map(([key, value]): boolean | undefined => {
     if (key === "all") return every((value as ReadonlyArray<CostWhen>).map((item) => matches(item, facts)))
     if (key === "any") {

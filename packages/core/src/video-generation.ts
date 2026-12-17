@@ -12,6 +12,8 @@ import {
   type VideoRunning,
 } from "@opencode/schema/generate"
 import { Model } from "@opencode/schema/model"
+import { Agent } from "@opencode/schema/agent"
+import { SessionMessage } from "@opencode/schema/session-message"
 import { makeGlobalNode, Node } from "@opencode/util/effect/app-node"
 import { LayerNode } from "@opencode/util/effect/layer-node"
 import { Global } from "@opencode/util/global"
@@ -26,6 +28,8 @@ import { Location } from "./location.js"
 import { LocationServiceMap } from "./location-service-map.js"
 import { AbsolutePath } from "./schema.js"
 import { SessionSchema } from "./session/schema.js"
+import { UsageLedger } from "./usage/ledger.js"
+import { VideoRecord } from "./video-record.js"
 
 export class NotFoundError extends Schema.TaggedError<NotFoundError>()("VideoGeneration.NotFoundError", {
   id: Schema.String,
@@ -40,7 +44,7 @@ export const PollInterval = Context.Reference<Duration.Input>("@opencode/VideoGe
 const DEADLINE = Duration.hours(2)
 /** How long a finished job's record is kept. Its videos are blobs, which stay until they're deleted. */
 const RETENTION = Duration.hours(24)
-const PREFIX = "video:"
+const PREFIX = VideoRecord.prefix
 /**
  * One server per database polls and downloads every job: the one holding this lease, elected like the automation
  * scheduler. Any server submits jobs and answers reads. Outside `PREFIX`, so record scans never see it.
@@ -66,6 +70,8 @@ export interface StartOptions {
   readonly location?: Location.Ref
   /** Session the generated video blobs are labelled with. */
   readonly sessionID?: SessionSchema.ID
+  readonly agent?: Agent.ID
+  readonly assistantMessageID?: SessionMessage.ID
   /** File name the generated video blobs are labelled with; further videos get `-1`, `-2`, … before the extension. */
   readonly name?: string
 }
@@ -89,6 +95,8 @@ const Job = Schema.Union([
     status: Schema.Literal("running"),
     remote: Schema.String,
     sessionID: Schema.optionalKey(SessionSchema.ID),
+    agent: Schema.optionalKey(Agent.ID),
+    assistantMessageID: Schema.optionalKey(SessionMessage.ID),
     name: Schema.optionalKey(Schema.String),
     ...fields,
   }),
@@ -171,10 +179,18 @@ const layer = Layer.effect(
 
     const generate = <A>(
       location: Location.Ref,
+      videoID: VideoID,
+      source: StartOptions | undefined,
       run: (generate: Generate.Interface) => Effect.Effect<A, Generate.Error>,
     ) =>
       Generate.Service.pipe(
         Effect.flatMap(run),
+        Effect.provideService(UsageLedger.Current, {
+          videoID,
+          sessionID: source?.sessionID,
+          agent: source?.agent,
+          assistantMessageID: source?.assistantMessageID,
+        }),
         Effect.provide(locations.get(location)),
         Effect.catchTag("FileSystem.DirectoryNotFoundError", (error) =>
           Effect.fail(new Generate.UnavailableError({ message: `Location not found: ${error.directory}` })),
@@ -182,8 +198,8 @@ const layer = Layer.effect(
       )
 
     // All or nothing: a job never reports only some of its videos.
-    const download = Effect.fnUntraced(function* (job: Running) {
-      const videos = yield* generate(job.location, (service) => service.video.result(job.model, job.remote))
+    const download = Effect.fnUntraced(function* (id: VideoID, job: Running) {
+      const videos = yield* generate(job.location, id, job, (service) => service.video.result(job.model, job.remote))
       const written: BlobStore.ID[] = []
       yield* Effect.forEach(videos, (video, index) =>
         blobs
@@ -224,7 +240,9 @@ const layer = Layer.effect(
           reason: "unknown",
           error: `The provider had no result ${Duration.format(DEADLINE)} after submission`,
         })
-      const status = yield* generate(job.location, (service) => service.video.status(job.model, job.remote)).pipe(
+      const status = yield* generate(job.location, id, job, (service) =>
+        service.video.status(job.model, job.remote),
+      ).pipe(
         Effect.catch((error) =>
           Effect.logWarning("video status read failed", { id, error: error.message }).pipe(
             Effect.as({ status: "running" } as const),
@@ -240,7 +258,7 @@ const layer = Layer.effect(
           reason: status.status,
           error: `The provider reported the job as ${status.status}`,
         })
-      const outcome = yield* download(job).pipe(
+      const outcome = yield* download(id, job).pipe(
         Effect.retry({ times: 2, schedule: Schedule.exponential("1 second") }),
         Effect.map((written): Outcome => ({ status: "completed", blobs: written })),
         Effect.catch((error) => Effect.succeed<Outcome>({ status: "error", reason: "failed", error: error.message })),
@@ -251,8 +269,8 @@ const layer = Layer.effect(
     const start = Effect.fn("VideoGeneration.start")(function* (input: Generate.VideoInput, options?: StartOptions) {
       const location = options?.location ?? base
       const submit = Effect.gen(function* () {
-        const started = yield* generate(location, (service) => service.video.start(input))
         const id = VideoID.create()
+        const started = yield* generate(location, id, options, (service) => service.video.start(input))
         const created = yield* Clock.currentTimeMillis
         yield* kv.set(
           PREFIX + id,
@@ -263,6 +281,8 @@ const layer = Layer.effect(
             location,
             created,
             ...(options?.sessionID === undefined ? {} : { sessionID: options.sessionID }),
+            ...(options?.agent === undefined ? {} : { agent: options.agent }),
+            ...(options?.assistantMessageID === undefined ? {} : { assistantMessageID: options.assistantMessageID }),
             ...(options?.name === undefined ? {} : { name: options.name }),
           }),
         )
@@ -305,7 +325,7 @@ const layer = Layer.effect(
       yield* FiberMap.remove(checks, id)
       // Best effort: some providers can't cancel, and the paid job then runs to completion on their side. Forked, so a
       // slow provider doesn't hold up the cancel, which is already recorded.
-      yield* generate(job.location, (service) => service.video.cancel(job.model, job.remote)).pipe(
+      yield* generate(job.location, id, job, (service) => service.video.cancel(job.model, job.remote)).pipe(
         Effect.ignore,
         Effect.forkIn(scope, { startImmediately: true }),
       )

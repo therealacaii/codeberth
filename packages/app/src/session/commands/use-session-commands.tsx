@@ -6,6 +6,8 @@ import { useDialog } from "@opencode/ui/context/dialog"
 import { previewSelectedLines } from "@opencode/session-ui/pierre/selection-bridge"
 import { useFile, selectionFromLines, type FileSelection } from "@/workspaces/files/model"
 import { useLanguage } from "@/runtime/i18n/language"
+import { useArchiveNotice } from "@/shell/navigation/archive-notice"
+import { sessionLabel } from "@/session/title"
 import { useComposerState } from "@/composer/persistence"
 import { useServerSDK } from "@/runtime/server/client"
 import { useData, useServer } from "@/runtime/server/current"
@@ -100,6 +102,7 @@ export const useSessionCommands = (actions: SessionCommandContext) => {
   const dialog = useDialog()
   const file = useFile()
   const language = useLanguage()
+  const notifyArchive = useArchiveNotice()
   const prompt = useComposerState()
   const serverSDK = useServerSDK()
   const server = useServer()
@@ -351,18 +354,20 @@ export const useSessionCommands = (actions: SessionCommandContext) => {
   }
 
   const invalidateSessionLists = () => {
-    for (const queryKey of ["home-sessions", "inbox-sessions", "inbox-archived-sessions"]) {
+    for (const queryKey of [
+      "home-sessions",
+      "inbox-sessions",
+      "inbox-archived-sessions",
+      "navigation-all-sessions",
+      "library-archived-sessions",
+    ]) {
       void queryClient.invalidateQueries({ queryKey: [queryKey, server.conn], exact: true })
     }
   }
 
-  const unarchiveSession = async () => {
-    const info = actions.session.data.info()
-
-    if (!info || !unarchivable()) return
-
+  const restore = async (sessionID: string) => {
     try {
-      await serverSDK.api.session.update({ sessionID: info.id, archived: false })
+      await serverSDK.api.session.update({ sessionID, archived: false })
     } catch (cause) {
       showToast({ title: formatServerError(cause, language.t, language.t("common.requestFailed")) })
 
@@ -370,6 +375,12 @@ export const useSessionCommands = (actions: SessionCommandContext) => {
     }
 
     invalidateSessionLists()
+  }
+
+  const unarchiveSession = () => {
+    const info = actions.session.data.info()
+
+    if (info && unarchivable()) return restore(info.id)
   }
 
   const archiveSession = async () => {
@@ -388,6 +399,7 @@ export const useSessionCommands = (actions: SessionCommandContext) => {
     invalidateSessionLists()
 
     notifySessionTabsRemoved({ server: server.key, directory: info.location.directory, sessionIDs: [info.id] })
+    notifyArchive(sessionLabel(info), () => void restore(info.id))
   }
 
   const copyProjectID = async () => {
@@ -544,12 +556,6 @@ export const useSessionCommands = (actions: SessionCommandContext) => {
   const blocking = createMemo(actions.background.blocking)
 
   const sessionCmds = () => [
-    sessionCommand({
-      id: "session.new",
-      title: language.t("command.session.new"),
-      slash: "new",
-      onSelect: (source) => command.trigger("tab.new", source),
-    }),
     sessionCommand({
       id: "session.undo",
       title: language.t("command.session.undo"),

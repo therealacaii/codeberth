@@ -8,6 +8,9 @@ interface Input {
   readonly retry: boolean
 }
 
+export const budgetReached = (error: AIError) =>
+  error.reason._tag === "InvalidRequest" && error.reason.parameter === "usage.budget"
+
 /** Bound provider-requested delays so a hostile or buggy retry-after cannot stall a call for hours. */
 const RETRY_AFTER_MAX = Duration.toMillis("15 minutes")
 
@@ -71,6 +74,11 @@ export const policy = Effect.gen(function* () {
   let timeouts = 0
   return (input: Input) =>
     Effect.gen(function* () {
+      if (
+        budgetReached(input.cause) ||
+        (input.cause.reason._tag === "InvalidRequest" && input.cause.reason.parameter === "usage.recovery")
+      )
+        return undefined
       const now = yield* Clock.currentTimeMillis
       // Unreachable failures don't spend the general allowance, so a flaky link that also drops streams keeps it.
       const next = yield* (input.retry && isUnreachable(input.cause) ? unreachable : step)(now, input).pipe(

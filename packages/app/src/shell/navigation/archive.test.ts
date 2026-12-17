@@ -46,6 +46,12 @@ const NONE: ArchiveKeep = { pins: [], open: [], selected: undefined }
 const week = { autoArchive: "7" as const }
 
 describe("autoArchiveCandidates", () => {
+  test("a restored session gets a full archive interval even when its last reply is old", () => {
+    const restored = session("restored", { updated: NOW })
+    expect(autoArchiveCandidates([restored], week, NOW + 7 * day, NONE)).toEqual([])
+    expect(autoArchiveCandidates([restored], week, NOW + 7 * day + 1, NONE)).toEqual([restored.key])
+  })
+
   test("Never takes nothing", () => {
     expect(autoArchiveCandidates([session("a")], { autoArchive: "never" }, NOW, NONE)).toEqual([])
   })

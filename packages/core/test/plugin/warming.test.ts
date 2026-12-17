@@ -57,7 +57,10 @@ const run = Effect.fnUntraced(function* (
 ) {
   const warms: number[] = []
   const events = yield* Queue.unbounded<
-    SessionEvent.Execution.Succeeded | SessionEvent.Compaction.Failed | SessionEvent.Deleted
+    | SessionEvent.Execution.Succeeded
+    | SessionEvent.Execution.Interrupted
+    | SessionEvent.Compaction.Failed
+    | SessionEvent.Deleted
   >()
   const hooks = new Map<string, (input: SessionContext) => Effect.Effect<void>>()
   yield* WarmingPlugin.Plugin.effect(
@@ -79,6 +82,7 @@ const run = Effect.fnUntraced(function* (
               return { text: "OK", tokens: { input: 0, output: 1, reasoning: 0, cache }, cost: Money.USD.zero }
             }),
             Effect.tap(() => Effect.sleep(ping)),
+            Effect.tap(() => hook("generate")),
           ),
         hook: (name, callback) => {
           hooks.set(name, callback as (input: SessionContext) => Effect.Effect<void>)
@@ -127,10 +131,44 @@ const run = Effect.fnUntraced(function* (
   /** One whole turn whose response ends right away. */
   const turn = send.pipe(Effect.andThen(end))
   const at = (minutes: number) => TestClock.setTime(minutes * 60_000).pipe(Effect.andThen(Effect.yieldNow))
-  return { warms, send, end, compact, compactionFailed, remove, turn, at }
+  const interrupt = emit(
+    Queue.offer(events, {
+      id: Event.ID.create(),
+      created: 0,
+      durable,
+      type: "session.execution.interrupted",
+      data: { sessionID, reason: "user" },
+    }),
+  )
+  return { warms, send, end, compact, compactionFailed, remove, turn, at, interrupt }
 })
 
 describe("WarmingPlugin interval", () => {
+  it.effect("cancels a waiting ping on user interruption and resumes only on new input", () =>
+    Effect.gen(function* () {
+      const warming = yield* run(true, { ttl: "5m" })
+      yield* warming.send
+      yield* warming.at(4.5)
+      yield* warming.interrupt
+      yield* warming.at(5)
+      expect(warming.warms).toEqual([])
+      yield* warming.turn
+      yield* warming.at(9.5)
+      expect(warming.warms).toEqual([9.5])
+    }),
+  )
+
+  it.effect("does not ping beyond the window even when a pending request completes within cache TTL", () =>
+    Effect.gen(function* () {
+      const warming = yield* run({ interval: "2 minutes", duration: "3 minutes" }, { ttl: "1h" })
+      yield* warming.send
+      yield* warming.at(2)
+      yield* warming.at(4)
+      yield* warming.end
+      expect(warming.warms).toEqual([])
+    }),
+  )
+
   it.effect("warms at 90% of the model's cache.ttl by default", () =>
     Effect.gen(function* () {
       const warming = yield* run(true, { ttl: "5m" })
@@ -149,9 +187,20 @@ describe("WarmingPlugin interval", () => {
     }),
   )
 
-  it.effect("keeps an explicit interval", () =>
+  for (const ttl of ["20m", "21m"] as const) {
+    it.effect(`skips auto warming when a ${ttl} cache covers the 20-minute window`, () =>
+      Effect.gen(function* () {
+        const warming = yield* run({ duration: "20 minutes" }, { ttl })
+        yield* warming.turn
+        for (const minutes of [18, 18.9, 20]) yield* warming.at(minutes)
+        expect(warming.warms).toEqual([])
+      }),
+    )
+  }
+
+  it.effect("keeps an explicit interval even when the cache outlives the window", () =>
     Effect.gen(function* () {
-      const warming = yield* run({ interval: "2 minutes" }, { ttl: "5m" })
+      const warming = yield* run({ interval: "2 minutes" }, { ttl: "1h" })
       yield* warming.turn
       for (const minutes of [2, 4]) yield* warming.at(minutes)
       expect(warming.warms).toEqual([2, 4])

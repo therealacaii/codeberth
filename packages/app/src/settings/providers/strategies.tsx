@@ -3,15 +3,13 @@ import { Button } from "@opencode/ui/button"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Dialog, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
 import { Loader } from "@opencode/ui/loader"
+import { ProviderIcon } from "@opencode/ui/provider-icon"
 import { Switch } from "@opencode/ui/switch"
 import { displayName } from "@opencode/ui/project-avatar"
 import { createMemo, createSignal, createUniqueId, For, type JSX, onCleanup, onMount, Show } from "solid-js"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useServerSDK } from "@/runtime/server/client"
 import { useServer } from "@/runtime/server/current"
-import { Contribution } from "@/runtime/plugin/render"
-import type { Item } from "@/runtime/plugin/host"
-import type { SettingsPage } from "@opencode/plugin/gui"
 import { useSettingsSurface } from "../surface"
 import { SubscriptionDetails } from "./subscription-details"
 import { transition, view, type Event, type Scope, type State } from "./strategies-machine"
@@ -26,10 +24,9 @@ type StrategyTarget = {
   initial?: Scope
 }
 
-export function SettingsSubscriptions(props: { headerAction: JSX.Element; quota?: Item<SettingsPage> }) {
+export function SettingsSubscriptions(props: { headerAction: JSX.Element }) {
   const language = useLanguage()
   const surface = useSettingsSurface()
-  const dashboard = () => (surface.view().tab === props.quota?.value.id ? props.quota : undefined)
   const context = useServer().ctx
   const [directory, select] = createSignal("")
   const projects = createMemo(() => context.projects.unique())
@@ -42,37 +39,7 @@ export function SettingsSubscriptions(props: { headerAction: JSX.Element; quota?
           <h2 class="settings-tab-title">{language.t("quota.strategy.section")}</h2>
           <div class="settings-tab-header-actions">{props.headerAction}</div>
         </div>
-        <Show when={props.quota}>
-          {(page) => (
-            <div class="flex flex-wrap gap-1" role="group" aria-label={language.t("quota.strategy.section")}>
-              <Button
-                icon="sliders"
-                variant={dashboard() ? "ghost" : "neutral"}
-                aria-pressed={!dashboard()}
-                onClick={() => surface.select("subscriptions")}
-              >
-                {language.t("quota.strategy.title")}
-              </Button>
-              <Button
-                icon="speed-test"
-                variant={dashboard() ? "neutral" : "ghost"}
-                aria-pressed={!!dashboard()}
-                onClick={() => surface.select(page().value.id)}
-              >
-                {page().value.title}
-              </Button>
-            </div>
-          )}
-        </Show>
       </div>
-      <Show when={dashboard()} keyed>
-        {(page) => (
-          <Contribution plugin={page.plugin}>
-            {() => page.value.render({ get target() { return surface.view().target } })}
-          </Contribution>
-        )}
-      </Show>
-      <Show when={!dashboard()}>
       <div class="settings-tab-body">
         <section class="settings-section">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -104,7 +71,6 @@ export function SettingsSubscriptions(props: { headerAction: JSX.Element; quota?
           </Show>
         </section>
       </div>
-      </Show>
     </>
   )
 }
@@ -142,6 +108,25 @@ function StrategyForm(props: StrategyTarget & { inline?: boolean }) {
   })
 
   const [go, setGo] = createSignal<boolean>()
+  const [providers, setProviders] = createSignal(new Map<string, string>())
+  const [grabbed, grab] = createSignal<string>()
+
+  const priority = createMemo(() => {
+    const saved = policy()?.providers ?? []
+
+    return [...new Set([...saved, ...providers().keys()])].filter((id) => providers().has(id))
+  })
+
+  function reorder(id: string, to: number) {
+    const next = priority().slice()
+    const from = next.indexOf(id)
+
+    if (from < 0 || from === to || to < 0 || to >= next.length || current().busy) return
+    next.splice(to, 0, ...next.splice(from, 1))
+    const saved = policy()?.providers ?? []
+    dispatch({ type: "change", change: { providers: [...next, ...saved.filter((key) => !providers().has(key))] } })
+  }
+
   const order = createMemo(() => policy()?.order.filter((action) => action !== "free" || go() === false) ?? [])
 
   const steps = createMemo(() => {
@@ -221,15 +206,33 @@ function StrategyForm(props: StrategyTarget & { inline?: boolean }) {
   })
 
   return (
-      <div
-        data-scrollable={props.inline ? undefined : ""}
-        class="flex min-h-0 w-full flex-col gap-3 text-[13px] leading-5 text-v2-text-text-base [&>*]:shrink-0"
-        classList={{ "overflow-y-auto px-4 pb-3": !props.inline }}
-      >
-        <Show when={props.inline}>
-          <SubscriptionDetails directory={props.directory} onGo={setGo} />
-        </Show>
-        <Show when={!props.inline}>
+    <div
+      data-scrollable={props.inline ? undefined : ""}
+      class="flex min-h-0 w-full flex-col gap-3 text-[13px] leading-5 text-v2-text-text-base [&>*]:shrink-0"
+      classList={{ "overflow-y-auto px-4 pb-3": !props.inline }}
+    >
+      <Show when={policy()?.strategiesEnabled !== undefined && current().scope === "global"}>
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-v2-border-border-base p-3">
+          <span class="font-medium">{language.t("quota.strategy.title")}</span>
+          <Switch
+            hideLabel
+            checked={policy()?.strategiesEnabled === true}
+            disabled={current().busy}
+            onChange={(strategiesEnabled) => dispatch({ type: "change", change: { strategiesEnabled } })}
+          >
+            {language.t("quota.strategy.title")}
+          </Switch>
+        </div>
+      </Show>
+      <Show when={policy()?.strategiesEnabled === false}>
+        <p role="status" class="text-13-regular text-v2-text-text-muted">
+          {language.t("quota.strategy.off")}
+        </p>
+      </Show>
+      <Show when={props.inline}>
+        <SubscriptionDetails directory={props.directory} onGo={setGo} onProviders={setProviders} order={priority()} />
+      </Show>
+      <Show when={!props.inline}>
         <div class="flex flex-wrap gap-1">
           <For each={scopes}>
             {(scope) => (
@@ -244,23 +247,27 @@ function StrategyForm(props: StrategyTarget & { inline?: boolean }) {
             )}
           </For>
         </div>
-        </Show>
-        <Show when={!props.inline && current().scope !== "global"}>
-          <p class="text-v2-text-text-muted [overflow-wrap:anywhere]" dir="auto" title={props.directory}>
-            {current().scope === "session"
-              ? props.sessionTitle || language.t("command.category.session")
-              : props.projectName || props.directory}
-          </p>
-        </Show>
-        <Show when={current().busy && !current().rows.length}>
-          <Loader />
-        </Show>
-        <Show when={current().failed}>
-          <p role="alert">{language.t("quota.strategy.failed")}</p>
-          <Button variant="ghost" onClick={() => dispatch({ type: "load", scope: current().scope })}>
-            {language.t("common.retry")}
-          </Button>
-        </Show>
+      </Show>
+      <Show when={!props.inline && current().scope !== "global"}>
+        <p class="text-v2-text-text-muted [overflow-wrap:anywhere]" dir="auto" title={props.directory}>
+          {current().scope === "session"
+            ? props.sessionTitle || language.t("command.category.session")
+            : props.projectName || props.directory}
+        </p>
+      </Show>
+      <Show when={current().busy && !current().rows.length}>
+        <Loader />
+      </Show>
+      <Show when={current().failed}>
+        <p role="alert">{language.t("quota.strategy.failed")}</p>
+        <Button variant="ghost" onClick={() => dispatch({ type: "load", scope: current().scope })}>
+          {language.t("common.retry")}
+        </Button>
+      </Show>
+      <Show when={policy() && policy()?.strategiesEnabled === undefined}>
+        <p role="alert">{language.t("session.error.incompatible")}</p>
+      </Show>
+      <Show when={policy()?.strategiesEnabled}>
         <Show when={policy()}>
           {(active) => (
             <>
@@ -311,6 +318,84 @@ function StrategyForm(props: StrategyTarget & { inline?: boolean }) {
                   <summary class="cursor-pointer font-medium">{language.t("quota.strategy.freeLimits")}</summary>
                   <p class="mt-1 text-v2-text-text-muted">{language.t("quota.strategy.freeFallback")}</p>
                 </details>
+              </Show>
+              <Show when={priority().length || active().providers}>
+                <section class="flex flex-col gap-2 rounded-xl border border-v2-border-border-base p-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-13-medium">{language.t("quota.strategy.providers")}</h3>
+                    <span class="text-12-regular text-v2-text-text-muted">
+                      {active().providersSource
+                        ? language.t(labels[active().providersSource!])
+                        : language.t("common.default")}
+                    </span>
+                  </div>
+                  <p class="text-12-regular text-v2-text-text-muted">{language.t("quota.strategy.providersHint")}</p>
+                  <ol class="flex flex-col gap-1">
+                    <For each={priority()}>
+                      {(id, index) => (
+                        <li
+                          draggable={!current().busy}
+                          class="flex cursor-grab items-center gap-2 rounded-lg border border-v2-border-border-base bg-v2-background-bg-layer-02 px-2 py-1"
+                          onDragStart={(event) => {
+                            event.dataTransfer?.setData("text/plain", providers().get(id) ?? id)
+                            grab(id)
+                          }}
+                          onDragEnd={() => grab(undefined)}
+                          onDragOver={(event) => {
+                            if (grabbed()) event.preventDefault()
+                          }}
+                          onDrop={(event) => {
+                            event.preventDefault()
+                            const source = grabbed()
+
+                            if (source) reorder(source, index())
+                            grab(undefined)
+                          }}
+                        >
+                          <span class="text-v2-text-text-muted" aria-hidden="true">
+                            ⠿ {index() + 1}
+                          </span>
+                          <ProviderIcon id={id} width={16} height={16} />
+                          <bdi class="min-w-0 flex-1 [overflow-wrap:anywhere]">{providers().get(id)}</bdi>
+                          <Show
+                            when={!["openai", "google-ai-plan", "zai-coding-plan", "zhipuai-coding-plan"].includes(id)}
+                          >
+                            <span
+                              class="text-12-regular text-v2-text-text-muted"
+                              title={language.t("quota.strategy.metered")}
+                            >
+                              {language.t("quota.strategy.manual")}
+                            </span>
+                          </Show>
+                          <For each={[-1, 1]}>
+                            {(offset) => (
+                              <Button
+                                variant="ghost"
+                                disabled={
+                                  current().busy || index() + offset < 0 || index() + offset >= priority().length
+                                }
+                                aria-label={`${language.t(offset < 0 ? "sidebar.recent.moveUp" : "sidebar.recent.moveDown")} · ${providers().get(id)}`}
+                                onClick={() => reorder(id, index() + offset)}
+                              >
+                                {offset < 0 ? "↑" : "↓"}
+                              </Button>
+                            )}
+                          </For>
+                        </li>
+                      )}
+                    </For>
+                  </ol>
+                  <Show when={active().providersSource === current().scope}>
+                    <Button
+                      class="self-start"
+                      variant="ghost"
+                      disabled={current().busy}
+                      onClick={() => dispatch({ type: "change", change: { providers: null } })}
+                    >
+                      {language.t(current().scope === "global" ? "common.default" : "quota.strategy.inherit")}
+                    </Button>
+                  </Show>
+                </section>
               </Show>
               <Show when={active().profile === "custom"}>
                 <p class="text-v2-text-text-muted">{language.t("quota.strategy.description.custom")}</p>
@@ -510,9 +595,10 @@ function StrategyForm(props: StrategyTarget & { inline?: boolean }) {
             </>
           )}
         </For>
-        <Show when={!props.inline}>
-          <SubscriptionDetails directory={props.directory} onGo={setGo} />
-        </Show>
-      </div>
+      </Show>
+      <Show when={!props.inline}>
+        <SubscriptionDetails directory={props.directory} onGo={setGo} onProviders={setProviders} order={priority()} />
+      </Show>
+    </div>
   )
 }

@@ -20,7 +20,7 @@ import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/m
 const dir = path.resolve(import.meta.dirname, "..")
 const binary = "opencode"
 const google = process.argv.includes("--google-plan-stdin") ? (await Bun.stdin.text()).trim().split(/\r?\n/) : []
-if (Script.version.includes("-codeberth.") || google.length) {
+if (google.length) {
   if (google.length !== 2 || !google[0]?.trim() || !google[1]?.trim())
     throw new Error("Provide the Google AI plan desktop client ID and secret on separate lines via --google-plan-stdin")
 }

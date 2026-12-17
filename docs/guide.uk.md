@@ -1,6 +1,6 @@
 # Встановлення й перший запуск
 
-**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
+**[Codeberth 2.5.0 (23) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS)
 
 <a id="mobile"></a>
 
@@ -8,7 +8,7 @@ Codeberth сумісний із мобільним застосунком OpenCo
 
 Без Developer ID і нотаризації Apple. Хмарні сервіси можуть потребувати облікового запису, ключа й оплати. GitHub не обов’язковий. Історія зберігається локально. Хмарний сервіс отримує запит і контекст. Правила доступу можуть вимагати підтвердження.
 
-1. У вибраному випуску завантажте файл на зразок `Codeberth-2.5.0-22-arm64.dmg`. Архіви *Source code* — не інсталятори.
+1. У вибраному випуску завантажте файл на зразок `Codeberth-2.5.0-23-arm64.dmg`. Архіви *Source code* — не інсталятори.
 2. Відкрийте образ і перетягніть Codeberth до папки «Програми». Витягніть образ і запускайте програму з папки «Програми».
 3. Якщо macOS блокує перший запуск, перевірте джерело завантаження. Дозвіл для конкретної програми можна надати в розділі «Системні параметри → Приватність і безпека».
 4. Відкрийте папку проєкту, виберіть доступного провайдера й модель. Можна почати з порожнього чату або перенести наявні розмови.
@@ -17,7 +17,7 @@ Codeberth сумісний із мобільним застосунком OpenCo
 
 Відкрийте панель симулятора поруч із чатом. Якщо Xcode ще не встановлено, натисніть «Установити Xcode з App Store», потім запустіть Xcode і завершіть налаштування. Якщо вибрано лише Command Line Tools, виберіть повний Xcode у Xcode → Settings → Locations. У Codeberth натисніть «Оновити список пристроїв», а потім «Установити інструменти симулятора». За потреби завантажте середовище iOS із панелі й виберіть пристрій.
 
-[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [Підписки й ліміти](readme/README.uk.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Підписки й ліміти](readme/README.uk.md#limits)
 
 ## Робоче вікно
 

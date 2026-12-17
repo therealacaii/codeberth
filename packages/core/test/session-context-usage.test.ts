@@ -12,6 +12,7 @@ import { SessionBlob } from "@opencode/core/session/blob"
 import { SessionCompaction } from "@opencode/core/session/compaction"
 import { SessionContext } from "@opencode/core/session/context"
 import { SessionContextUsage } from "@opencode/core/session/context-usage"
+import { SessionHistory } from "@opencode/core/session/history"
 import { routeSystemUpdate } from "@opencode/core/session/context-usage-classify"
 import { SessionMessage } from "@opencode/core/session/message"
 import { SessionSchema } from "@opencode/core/session/schema"
@@ -104,6 +105,53 @@ const seedBlob = (
   })
 
 describe("SessionContextUsage", () => {
+  itDb.effect(
+    "accounts for repeated file ranges, changed content, logs and delegated reports without dropping originals",
+    () =>
+      Effect.gen(function* () {
+        const { db } = yield* Database.Service
+        const sessionID = sid("cost_history")
+        yield* seedSession(db, sessionID)
+        const outputs = ["a".repeat(3500), "a".repeat(3500), "b".repeat(3500), "log ".repeat(3500)]
+        yield* insertMsg(db, sessionID, 1, mid("calls"), "assistant", {
+          agent: Agent.ID.make("build"),
+          model: claudeRef,
+          finish: "tool-calls",
+          time: { created: t0, completed: t0 + 5 },
+          content: outputs.map((text, index) => ({
+            type: "tool",
+            id: `call_${index}`,
+            name: index === 3 ? "shell" : "read",
+            state: {
+              status: "completed",
+              input: index === 3 ? { command: "demo" } : { path: "demo.ts", offset: 1, limit: 50 },
+              content: [{ type: "text", text }],
+            },
+            time: { created: t0, ran: t0 + 1, completed: t0 + 4 },
+          })),
+        })
+        yield* insertMsg(db, sessionID, 2, mid("report"), "synthetic", {
+          text: "note".repeat(250),
+          metadata: { source: "subagent" },
+          time: { created: t0 + 6 },
+        })
+        const usage = yield* SessionContextUsage.get({ sessionID, aggregate: true }).pipe(Effect.provide(mockGlobal))
+        const bucket = (id: string) => usage.buckets.find((item) => item.id === id)
+        expect(bucket("files")?.count).toBe(3)
+        expect(bucket("files")?.tokens).toBeGreaterThanOrEqual(3000)
+        expect(bucket("shell")?.tokens).toBeGreaterThanOrEqual(4000)
+        expect(bucket("agents")?.tokens).toBe(250)
+        const [original] = yield* SessionHistory.load(db, sessionID, "latest")
+        if (original?.type !== "assistant") throw new Error("Missing tool results")
+        const texts = original.content.flatMap((part) =>
+          part.type === "tool" && part.state.status === "completed"
+            ? part.state.content.flatMap((item) => (item.type === "text" ? [item.text] : []))
+            : [],
+        )
+        expect(texts).toEqual(outputs)
+      }),
+  )
+
   itDb.effect(
     "computes unscaled buckets, tool call+result merges, cache misses, topItems, and 1:1 ItemRef alignment",
     () =>
@@ -410,11 +458,17 @@ describe("SessionContextUsage", () => {
           mockGlobal,
         )
 
-        const [usage, raw] = yield* Effect.all([
+        const [usage, raw, aggregate] = yield* Effect.all([
           SessionContextUsage.get({ sessionID, includeText: true }),
           SessionContextUsage.raw({ sessionID, includePrompt: true }),
+          SessionContextUsage.get({ sessionID, includeText: true, aggregate: true }),
         ]).pipe(Effect.provide(env))
 
+        expect(aggregate.estimatedTotal).toBe(usage.estimatedTotal)
+        expect(aggregate.buckets).toEqual(usage.buckets.map((bucket) => ({ ...bucket, items: [] })))
+        expect(aggregate.steps).toEqual([])
+        expect(aggregate.prompt).toEqual({ source: "live", system: [], tools: [] })
+        expect(aggregate.media.dims).toBeUndefined()
         expect(usage.compacted).toBe(true)
         expect(usage.compactionCount).toBe(1)
         expect(usage.prompt.source).toBe("live")

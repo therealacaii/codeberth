@@ -53,7 +53,10 @@ export const ModelsDevPlugin = define({
           method: {
             type: "env",
             // Every listed variable is treated as a key; plugins override providers that also list setup values.
-            names: [...provider.environment],
+            names:
+              integrationID === "vercel" && provider.info.package === "@opencode/ai/providers/vercel-ai-gateway"
+                ? [...new Set([...provider.environment, "VERCEL_OIDC_TOKEN"])]
+                : [...provider.environment],
           },
         })
       }

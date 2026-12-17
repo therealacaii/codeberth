@@ -265,10 +265,11 @@ function createAppKeymapHost(root: HTMLElement, blocked: () => boolean) {
         // Escape, Enter and Tab confirm or cancel IME candidates; Safari can report them as keyCode 229.
         if (original && (original.isComposing || original.keyCode === 229)) return
 
-        // The composer owns Return for sending, queuing and adding a line. A global binding for Return
-        // must not open another surface in the capture phase before the editor can handle it.
+        // The composer owns Return, Shift+Return and Mod+Return. Option+Return and
+        // Option+Shift+Return are configurable commands, including inside the editor.
         if (
           original?.key === "Enter" &&
+          (!original.altKey || original.ctrlKey || original.metaKey) &&
           original.target instanceof Element &&
           original.target.closest('[data-component="composer-editor"]')
         )

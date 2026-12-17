@@ -42,7 +42,7 @@ import { addressParts, connection, externalAction, externalPage, loopback } from
 import { FileSource } from "../file/contract"
 import { remotePath, workspacePrefix } from "./remote-address"
 import { AddressField, BrowserNavigation, PageRow, type AddressControls } from "./address-field"
-import { commentNote, pageNote } from "./comment"
+import { commentNote, noteHref, pageNote } from "./comment"
 import { Glyph } from "./choices"
 import { bare } from "./history/page"
 import { SignInOffer } from "./import-prompt"
@@ -70,7 +70,6 @@ import { ViewportControls } from "./viewport-controls"
 import {
   initialViewportToolbar,
   transitionViewportToolbar,
-  viewportToolbarAvailable,
   viewportToolbarView,
   type ViewportToolbarEvent,
 } from "./viewport-toolbar-machine"
@@ -386,6 +385,13 @@ export default function SessionBrowserPane(props: {
   })
 
   const attach = (send: boolean, note: ComposerNote) => {
+    const tab = state()
+
+    if (tab && note.live?.href && note.href) {
+      note.href += `&pick=${note.commentID}`
+      props.model.rememberPick(props.session, note.href, note.live.href, tab.generation)
+    }
+
     props.screen.composer.attach(note)
 
     if (send) props.screen.composer.send(note.commentID)
@@ -409,6 +415,7 @@ export default function SessionBrowserPane(props: {
             tabID: effect.tabID,
             url: effect.url,
             subtitle: plugin.t("comment.annotation"),
+            viewport: fixedViewport() ?? dimensions(),
             element: {
               ref: effect.live ? effect.element.ref : undefined,
               selector: effect.element.selector,
@@ -428,6 +435,7 @@ export default function SessionBrowserPane(props: {
           tabID: effect.tabID,
           url: effect.url,
           title: effect.title,
+          viewport: fixedViewport() ?? dimensions(),
           label: effect.title || addressParts(effect.url).host || effect.url,
           comment: effect.comment,
         }),
@@ -479,6 +487,7 @@ export default function SessionBrowserPane(props: {
         session={session}
         screen={screen}
         source={url}
+        href={noteHref(id, url)}
         element={picked && [picked.element.selector, picked.element.role, picked.element.name || picked.element.label].filter(Boolean).join(" · ")}
         comment={picked?.draft}
         t={(key) => plugin.t(key)}
@@ -983,6 +992,19 @@ export default function SessionBrowserPane(props: {
               </Menu.Portal>
             </Menu>
           </Show>
+          <Tooltip placement="top" value={tip(plugin.t("viewport.dimensions"), keybinds.keybind("browser.toggleToolbar"))}>
+            <IconButton
+              data-slot="browser-devices"
+              variant="ghost-muted"
+              size="large"
+              disabled={!inspectable()}
+              state={toolbarView().visible ? "pressed" : undefined}
+              aria-pressed={toolbarView().visible}
+              aria-label={plugin.t("viewport.dimensions")}
+              onClick={toggleToolbar}
+              icon={<Icon name="monitor" />}
+            />
+          </Tooltip>
           <Tooltip placement="top" value={plugin.t("visual.title")}>
             <IconButton
               variant="ghost-muted"
@@ -1068,15 +1090,6 @@ export default function SessionBrowserPane(props: {
                     <Menu.SubTrigger>{plugin.t("menu.more")}</Menu.SubTrigger>
                     <Menu.Portal>
                       <Menu.SubContent class="w-max min-w-[220px] max-w-[calc(100vw-32px)]" aria-label={plugin.t("menu.more")} data-browser-popup>
-                        <Show when={viewportToolbarAvailable(plugin.app.channel)}>
-                          <Menu.Item
-                            disabled={!inspectable()}
-                            onSelect={toggleToolbar}
-                            shortcut={<Keybind keys={[...keybinds.keybind("browser.toggleToolbar")]} variant="neutral" />}
-                          >
-                            {plugin.t("command.toggleToolbar")}
-                          </Menu.Item>
-                        </Show>
                         <Menu.Group>
                           <Menu.Item disabled={!menuPage()?.open} onSelect={() => menuPage()?.openPage()}>
                             {plugin.t("menu.openPage")}

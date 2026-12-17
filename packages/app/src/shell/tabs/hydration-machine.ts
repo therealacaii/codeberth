@@ -1,9 +1,9 @@
 import type { ClosedTab } from "./closed"
-import type { SessionTab } from "./tabs"
+import type { Tab } from "./tabs"
 
 export type ClosedTabOp =
   | { readonly kind: "update"; readonly update: (stack: ClosedTab[]) => ClosedTab[] }
-  | { readonly kind: "reopen"; readonly target?: SessionTab; readonly options?: { readonly append?: boolean } }
+  | { readonly kind: "reopen"; readonly target?: Tab; readonly options?: { readonly append?: boolean } }
 
 export type RecentHydration =
   | { readonly status: "hydrating"; readonly written: false }

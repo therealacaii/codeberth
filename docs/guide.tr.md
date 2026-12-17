@@ -1,6 +1,6 @@
 # Kurulum ve ilk çalıştırma
 
-**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
+**[Codeberth 2.5.0 (23) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS)
 
 <a id="mobile"></a>
 
@@ -8,7 +8,7 @@ Codeberth, OpenCode mobil uygulamasıyla uyumludur. Mac’inizde Codeberth’in 
 
 Apple Developer ID imzası ve noter onayı yoktur. Bulut hizmeti hesap, anahtar ve ödeme isteyebilir. GitHub gerekmez. Geçmiş yerelde tutulur. Bulut hizmeti isteği ve bağlamı alır. Erişim kuralları onay gerektirebilir.
 
-1. Seçtiğiniz sürümden `Codeberth-2.5.0-22-arm64.dmg` biçimindeki dosyayı indirin. *Kaynak kodu* arşivleri yükleyici değildir.
+1. Seçtiğiniz sürümden `Codeberth-2.5.0-23-arm64.dmg` biçimindeki dosyayı indirin. *Kaynak kodu* arşivleri yükleyici değildir.
 2. Disk imajını açın ve Codeberth’ü “Uygulamalar” klasörüne sürükleyin. Disk imajını çıkarın ve uygulamayı “Uygulamalar” klasöründen başlatın.
 3. macOS uygulamanın ilk kez açılmasını engellerse indirme kaynağını doğrulayın. Yalnızca bu uygulamaya izin verme seçeneğini “Sistem Ayarları → Gizlilik ve Güvenlik” bölümünde bulabilirsiniz.
 4. Proje klasörünü açın, kullanılabilir bir sağlayıcı ve model seçin. Boş bir sohbetle başlayabilir veya mevcut konuşmalarınızı aktarabilirsiniz.
@@ -17,7 +17,7 @@ Apple Developer ID imzası ve noter onayı yoktur. Bulut hizmeti hesap, anahtar 
 
 Sohbetin yanındaki simülatör panelini açın. Xcode henüz kurulu değilse “Xcode’u App Store’dan yükle” seçeneğine tıklayın, ardından Xcode’u başlatıp kurulumu tamamlayın. Yalnızca Command Line Tools seçiliyse Xcode → Settings → Locations bölümünde tam Xcode kurulumunu seçin. Codeberth’te önce “Aygıt listesini yenile”, ardından “Simülatör araçlarını yükle” seçeneğine tıklayın. Gerekirse panelden iOS çalışma ortamını indirin ve bir aygıt seçin.
 
-[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [Abonelikler ve sınırlar](readme/README.tr.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abonelikler ve sınırlar](readme/README.tr.md#limits)
 
 ## Çalışma penceresi
 

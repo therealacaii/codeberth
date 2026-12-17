@@ -12,7 +12,7 @@ Codeberth는 OpenCode Desktop의 독립 포크입니다. 두 채팅에 초안을
 
 사용량 한도에 도달하면 호환되는 모델이 이어서 작업할 수 있습니다. 전환 순서, 대기 시간, 초기화 카드 사용 권한을 미리 정하세요.
 
-**[다운로드 · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[설치 및 첫 실행](#start)**
+**[다운로드 · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[설치 및 첫 실행](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · 한국어 · [모든 언어](README.md)
 
@@ -53,7 +53,7 @@ Codeberth는 OpenCode Desktop의 독립 포크입니다. 두 채팅에 초안을
 
 앱, 프로젝트, 폴더 또는 채팅별로 전략을 선택하세요. 폴더에서는 자동 초기화를 허용하지 않습니다. 다음 요청은 기본 모델에서 다시 시작합니다.
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

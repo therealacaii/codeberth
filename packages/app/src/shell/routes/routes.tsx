@@ -1,5 +1,6 @@
-import { Route, useParams } from "@solidjs/router"
-import { createMemo, lazy, Show, Suspense, type ParentProps } from "solid-js"
+import { Route, useLocation, useParams } from "@solidjs/router"
+import { createEffect, createMemo, lazy, on, Show, Suspense, type ParentProps } from "solid-js"
+import { Repositories } from "@/repositories/lazy"
 import { AutomationSourceProvider } from "@/automations/source"
 import { Home } from "@/home/route"
 import { ServerProvider } from "@/runtime/server/current"
@@ -65,17 +66,39 @@ export function AppRoutes() {
       <Route path="/" component={Home} />
       <Route path="/automations" component={AutomationsScreen} />
       <Route path="/settings" component={SettingsScreen} />
-      <Route
-        path="/server/:serverKey/session/:id"
-        component={() => (
-          <SessionRouteFrame>
-            <SessionSplitView render={(tab) => <SessionRoutePane tab={tab} />} />
-          </SessionRouteFrame>
-        )}
-      />
+      <Route path="/server/:serverKey/session/:id" component={SessionScreen} />
       <Route path="/new-session" component={DraftRoute} />
       {Lab && <Route path="/components" component={Lab} />}
     </Route>
+  )
+}
+
+function SessionScreen() {
+  const location = useLocation()
+  const repo = useGlobal().repositories
+  const browsing = () => location.query.repositories === "github" && repo.state.enabled
+  let panes!: HTMLDivElement
+
+  createEffect(
+    on(browsing, (open, previous) => {
+      if (!previous || open) return
+      const active = panes.querySelector("[data-session-split-pane][data-active]") ?? panes
+      active.querySelector<HTMLElement>("[data-component=composer-editor]")?.focus({ preventScroll: true })
+    }),
+  )
+
+  // Keep the virtualized timelines measured while the repository page covers them.
+  return (
+    <SessionRouteFrame>
+      <div ref={panes} inert={browsing()} class="flex min-h-0 flex-1 flex-col" classList={{ "opacity-0": browsing() }}>
+        <SessionSplitView render={(tab) => <SessionRoutePane tab={tab} />} />
+      </div>
+      <Show when={browsing()}>
+        <div class="absolute inset-0">
+          <Repositories />
+        </div>
+      </Show>
+    </SessionRouteFrame>
   )
 }
 

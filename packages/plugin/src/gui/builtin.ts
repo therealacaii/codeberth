@@ -2,6 +2,10 @@
 // out of `dist`, and `script/pack.ts` exports it as `null`. Public SDK modules never import it.
 
 import type { Schema } from "effect"
+import type { RepositoryInput, RepositoryOutput } from "./repository.js"
+
+export { repositoryInput, repositoryOutput, type RepositoryInput, type RepositoryOutput } from "./repository.js"
+
 import type { Context } from "./context.js"
 import {
   Registry,
@@ -29,6 +33,109 @@ import type { MainContext } from "./main.js"
 import type { Command, IconName, Panel, PanelTab, SlotMap } from "./registries.js"
 import { type JSX } from "solid-js"
 
+/** A local GitHub CLI identity, without its credential. */
+export type RepositoryAccount = {
+  /** GitHub username. */
+  login: string
+  /** Whether gh uses this identity by default. */
+  active: boolean
+  /** Only connected identities can request a catalog. */
+  state: "connected" | "expired" | "unsecured"
+}
+
+/** Access reported by the repository host for one viewer. */
+export type RepositoryAccess = {
+  /** Owner and repository separated by a slash. */
+  name: string
+  /** Whether visibility is private. */
+  private: boolean
+  /** Whether the repository is a fork. */
+  fork: boolean
+  /** Viewer role, independent of the model account. */
+  permission: "ADMIN" | "MAINTAIN" | "WRITE" | "TRIAGE" | "READ" | "UNKNOWN"
+  /** Highest-priority check outcome on the default branch or recent open PRs. Absent without checks. */
+  checks?: "failure" | "in_progress" | "success"
+  /** Opaque identity of the current check result for local viewed marks. */
+  checkVersion?: string
+}
+
+/** A complete catalog or a failure without stale private data. */
+export type RepositoryCatalog =
+  | {
+      /** All pages were read. */
+      status: "ok"
+      /** Verified viewer. */
+      login: string
+      /** Repositories visible to the viewer. */
+      items: readonly RepositoryAccess[]
+      /** Remaining API points. */
+      remaining: number
+      /** ISO timestamp of the next reset. */
+      reset: string
+    }
+  | {
+      /** Reason the catalog cannot be displayed. */
+      status: "limited" | "expired" | "unavailable"
+    }
+
+/** CI already displayed on a mounted session. Reading this contribution never starts a request. */
+export const BuiltinSessionCI = Registry.define<{
+  /** Connected server identifier. */
+  server: string
+  /** Session owning the result. */
+  session: string
+  /** Checkout for which the result was read. */
+  directory: string
+  /** Pull request number, only present for a current failing revision. */
+  failure?: number
+}>("session-ci")
+
+/** Repository access is scoped to the requested account, never the active model provider. */
+export const BuiltinRepositories = Registry.define<{
+  /** Browse issues and changes or submit an explicit issue action.
+   * @param input - Selected account, repository and operation.
+   * @param signal - Cancel when leaving this repository.
+   */
+  work(input: RepositoryInput, signal: AbortSignal): Promise<RepositoryOutput>
+  /** Sign in through GitHub CLI without exposing credentials to the renderer.
+   * @param code - Display the short-lived user code in the requesting window.
+   * @param signal - Cancel when the user leaves.
+   */
+  signIn(code: (value: string) => void, signal: AbortSignal): Promise<
+    | {
+        /** The named Keychain entry matched the authenticated GitHub viewer. */
+        status: "complete"
+        /** Verified GitHub username. */
+        login: string
+      }
+    | {
+        /** The reason sign-in could not be verified. */
+        status: "expired" | "denied" | "failed" | "unsecured" | "restore"
+      }
+  >
+  /** Lists identities without returning credentials.
+   * @param signal - Cancel when the view closes.
+   */
+  accounts(signal: AbortSignal): Promise<readonly RepositoryAccount[]>
+  /** Includes accessible organization and private repositories.
+   * @param login - Identity selected in the desktop app.
+   * @param signal - Cancel when the view closes.
+   */
+  catalog(login: string, signal: AbortSignal): Promise<RepositoryCatalog>
+  /** Reads the current checkout without contacting GitHub.
+   * @param directory - Local worktree directory.
+   * @param signal - Cancel when the view closes.
+   */
+  read(directory: string, signal: AbortSignal): Promise<{
+    /** Empty for a detached checkout. */
+    branch: string
+    /** Unique GitHub owner/repository names without remote credentials. */
+    repositories: readonly string[]
+    /** Default destination for project links, independent of the fetch remotes. */
+    preferred?: string
+  }>
+}>("github-repositories")
+
 /** Receives a person's activation of an application link on the desktop session screen. Unlike Links.open, this
  * registry is not a programmatic way to open a URL.
  * @example
@@ -47,8 +154,23 @@ export const BuiltinAppLink = Registry.define<{
 export const BuiltinSideQuestion = Registry.define<{
   /** Opens the question field for the selected session.
    * @param quote - An optional excerpt from the transcript.
+   * @param source - Stable coordinates in the parent transcript, when available.
    */
-  prompt(quote?: string): Promise<void>
+  prompt(
+    quote?: string,
+    source?: {
+      /** Prompt starting the exchange. */
+      revealID: string
+      /** Part containing the excerpt. */
+      partID: string
+    },
+  ): Promise<void>
+  /** Shows the quoted side message in the current session. Returns false if the source is gone.
+   * @param session - The screen owning the sent quote.
+   * @param anchor - The saved side message reference.
+   * @param text - The excerpt to highlight.
+   */
+  reveal(session: MountedSession, anchor: string, text: string): boolean
   /** Lists saved side chat titles for filtering and counting.
    * @param input - The parent row in the session list.
    */
@@ -174,71 +296,17 @@ export interface BuiltinPanel extends Panel {
  */
 export const BuiltinPanel = Registry.define<BuiltinPanel>("panel")
 
-/** A measured header strip. The quota runtime owns refresh, visibility and the preview lifetime. */
-export interface QuotaStrip {
-  /** Visible cards in the user's saved order. */
-  readonly cards: readonly {
-    /** Stable account identity, independent of order and active login. */
-    readonly cardId: string
-    /** Provider owning this card. */
-    readonly providerId: string
-    /** Accessible summary of the visible quota windows. */
-    readonly ariaLabel: string
-    /** Windows with explicit provider-assigned ring positions. */
-    readonly rings: readonly {
-      /** Provider window identity. */
-      readonly rowId: string
-      /** Track index from the outer edge. */
-      readonly slot: number
-      /** Percentage in the user's used or remaining mode. */
-      readonly percent: number
-      /** Alert level of this window. */
-      readonly severity: string
-    }[]
-    /** Time-of-day pricing state. */
-    readonly peak?: string
-  }[]
-  /** Localized price timing label. */
-  readonly peakLabel: (peak: string) => string
-  /** Provider artwork from the pinned dashboard. */
-  readonly logo: (provider: string) => JSX.Element
-  /** Number of cards behind the overflow control, or zero when it cannot fit. */
-  readonly overflow: number
-  /** Space available to the strip, before measurement this is undefined. */
-  readonly maxWidth?: number
-  /** Keep a measurement anchor even when the strip has no content. */
-  readonly hidden?: boolean
-  /** Accessible description while the combined preview is open. */
-  readonly description?: string
-  /** Attach the runtime's width observer. */
-  readonly rootRef: (element: HTMLDivElement) => void
-  /** Highlight the hovered or focused account, or clear on overflow. */
-  readonly setRing: (id?: string) => void
-  /** Open the dashboard in the owning session. */
-  readonly onOpenPanel: () => void
-  /** Start the hover preview. */
-  readonly onPointerEnter: () => void
-  /** Leave the strip for the preview or another control. */
-  readonly onPointerLeave: () => void
-  /** Preview on keyboard focus. */
-  readonly onFocusIn: () => void
-  /** Release keyboard focus. */
-  readonly onFocusOut: () => void
-  /** Dismiss the preview without moving focus. */
-  readonly onEscape: () => void
-}
-
 /** The slots of `SlotMap`, and those only built-ins fill. */
 export interface BuiltinSlotMap extends SlotMap {
   /** Timeline header with the host's session-scoped subscription controls. */
   readonly "session.header": SlotMap["session.header"] & {
+    /** Shared action area above the visible panes in split view. Only the focused session contributes here. */
+    readonly sharedHeader?: HTMLElement
     /** Renders the settings action inside the quota preview.
      * @param close Dismisses the preview before the dialog opens.
      * @param dashboard Opens the metrics for the same session.
      */
     readonly subscriptionAction?: (close: () => void, dashboard?: () => void) => JSX.Element
-    /** Render the session's subscription indicators using the desktop controls. */
-    readonly quotaIndicator?: (strip: QuotaStrip) => JSX.Element
   }
   /** One session row in the main sidebar. The row can refer to an unopened session and has no mounted screen. */
   readonly "navigation.session": {
@@ -370,6 +438,8 @@ export interface BuiltinStoreDeclaration<
 > extends StoreDeclaration<S, Scope> {
   /** Older homes the value is imported from once, in place of `from`. See `BuiltinStoreFrom`. */
   readonly builtinFrom?: BuiltinStoreFrom | readonly BuiltinStoreFrom[]
+  /** Apply changes from other windows. Off unless declared with `BuiltinStore.shared`. */
+  readonly builtinShared?: boolean
 }
 
 /**
@@ -381,6 +451,21 @@ export interface BuiltinStoreDeclaration<
  * ```
  */
 export const BuiltinStore = {
+  /**
+   * One value shared live across windows. Desktop applies committed changes in revision order.
+   * Web uses BroadcastChannel when available, otherwise other windows read changes on reload.
+   *
+   * @param schema - Decodes the stored JSON; an object schema.
+   * @param initial - The value before anything is stored.
+   * @example
+   * ```ts
+   * stores: { alerts: BuiltinStore.shared(Alerts, { enabled: false }) }
+   * ```
+   */
+  shared: <S extends StoreDeclaration["schema"]>(
+    schema: S,
+    initial: NoInfer<S["Type"]>,
+  ): BuiltinStoreDeclaration<S, "global"> => ({ scope: "global", schema, initial, builtinShared: true }),
   /**
    * One value for the app, as `Store.global`.
    *
@@ -411,6 +496,8 @@ export const BuiltinStore = {
 /** What `BuiltinStorage.store` opens: `StoreOptions` whose older homes may be parts of shared app keys. */
 export interface BuiltinStoreOptions<S extends Schema.ConstraintCodec<object, unknown>>
   extends Omit<StoreOptions<S>, "from"> {
+  /** Subscribe a global store to changes from other windows. Defaults to false. */
+  readonly builtinShared?: boolean
   /** Older homes to import the value from once. See `BuiltinStoreFrom`. */
   readonly from?: BuiltinStoreFrom | readonly BuiltinStoreFrom[]
 }
@@ -455,6 +542,13 @@ export interface BuiltinDesktop extends Desktop {
    */
   forceFocus(enabled: boolean): Promise<void>
   /**
+   * Shows the native context menu for a local file. Absent when the platform has no native menu.
+   * @param path - Absolute local file path.
+   * @param read - Reads the original bytes only when the user requests the file contents.
+   * @returns Resolves on dismissal and rejects on failure.
+   */
+  fileMenu?(path: string, read: () => Promise<Uint8Array>): Promise<void>
+  /**
    * Hands a file row's drag to the system, so the file drops into other apps (a file manager, a browser, a chat app)
    * as the file itself. Call it from `dragstart` after setting the drag's data: a drop back into the app reads as
    * that data, as the row's own drag would. The host cancels the event's drag when it hands it over; when the file is
@@ -480,6 +574,13 @@ export interface BuiltinOpenOptions extends OpenOptions {
 
 /** `Layout` with the abilities only built-ins use. */
 export interface BuiltinLayout extends Layout {
+  /** Connected GitHub login for a chat's project and repository, if extended integration is enabled.
+   * @param server Server owning the chat.
+   * @param session Chat id.
+   * @param name GitHub owner/repository.
+   * @returns The selected login without credentials.
+   */
+  repositoryAccount?(server: string, session: string, name: string): Promise<string | undefined>
   /**
    * `Layout.open`, which can also place the tab after another one.
    *
@@ -548,6 +649,12 @@ export function builtinContext(ctx: Context): BuiltinContext {
 
 /** Draft operations reserved for the built-in visual editors. */
 export interface BuiltinComposer extends Composer {
+  /** Reveals a quoted part of the parent conversation, loading older history as needed.
+   * @param session - The current visit, checked again after loading.
+   * @param promptID - The prompt starting the quoted exchange.
+   * @param partID - The quoted message part.
+   */
+  revealQuote(session: MountedSession, promptID: string, partID: string): Promise<boolean>
   /** Adds the image and note together, without sending. Returns false if the destination changed or closed.
    * @param session - The visit that opened the editor.
    * @param image - The reviewed image.

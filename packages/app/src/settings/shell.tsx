@@ -3,7 +3,6 @@ import { createEffect, createMemo, For, on, onCleanup, onMount, Show, Switch, Ma
 import { createStore } from "solid-js/store"
 import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
-import { isCodeberth } from "@/runtime/brand"
 import { useTabs } from "@/shell/tabs/tabs"
 import { useGlobal, useServerCtx } from "@/runtime/server/runtime"
 import { ServerConnection } from "@/runtime/server/registry"
@@ -35,6 +34,7 @@ import { ProjectSettingsExtensions } from "./workspaces/project-extensions"
 import { useSettingsSurface } from "./surface"
 import { settingsViewRedirect } from "./route"
 import { pageIcons, pageLabels } from "./pages"
+import { Integrations } from "@/repositories/lazy"
 import { PluginSettingsPages } from "@/runtime/plugin/settings-page-view"
 import "@/settings/settings.css"
 
@@ -42,7 +42,9 @@ const rootClientTabs = [
   { value: "general", icon: pageIcons.general, label: "settings.tab.preferences" },
   { value: "appearance", icon: pageIcons.appearance, label: "settings.general.section.appearance" },
   { value: "notifications", icon: pageIcons.notifications, label: "settings.tab.notifications" },
+  { value: "macAccess", icon: pageIcons.macAccess, label: pageLabels.macAccess },
   { value: "shortcuts", icon: pageIcons.shortcuts, label: "settings.tab.shortcuts" },
+  { value: "integrations", icon: pageIcons.integrations, label: pageLabels.integrations },
 ] as const
 
 const serverTabs = [
@@ -149,6 +151,8 @@ export function SettingsScreen() {
       tabIndex={-1}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || event.defaultPrevented || dialog.active) return
+
+        if (!surface.search.query() || event.isComposing) return
         event.preventDefault()
         surface.search.escape()
       }}
@@ -192,17 +196,8 @@ function RootSettings() {
 
   const prefetchWorkspaces = useWorkspacesPrefetch(reachable)
 
-  // The dashboard RPC always targets the built-in server. Never present its
-  // controls as settings for a selected remote server.
-  const quota = createMemo(() => {
-    const server = reachable()
-
-    if (!isCodeberth || !server || !ServerConnection.builtin(server)) return
-
-    return surface.plugins.pages().find((item) => item.plugin === "opencode-quota-gui" && item.value.id === item.plugin)
-  })
-
-  const activeDirectory = useSettingsDirectory(reachable)
+  const activeLocation = useSettingsLocation(reachable)
+  const activeDirectory = () => activeLocation()?.directory
   createEffect(() => {
     const view = surface.view()
 
@@ -223,7 +218,11 @@ function RootSettings() {
 
   const groups = createMemo<SettingsNavGroup[]>(() =>
     [
-      { items: rootClientTabs.map((item) => ({ ...item, label: language.t(item.label) })) },
+      {
+        items: rootClientTabs.flatMap((item) =>
+          item.value === "macAccess" && !platform.accessSettings ? [] : [{ ...item, label: language.t(item.label) }],
+        ),
+      },
       {
         items: [
           ...serverTabs.map((item) => ({
@@ -240,7 +239,7 @@ function RootSettings() {
           ...pluginTabs((page) => page.id === "pairing"),
         ],
       },
-      { items: pluginTabs((page) => !page.group && page.id !== "pairing" && page.id !== quota()?.value.id) },
+      { items: pluginTabs((page) => !page.group && page.id !== "pairing") },
       {
         items: [
           ...pluginTabs((page) => page.group === "about"),
@@ -260,7 +259,7 @@ function RootSettings() {
 
   return (
     <SettingsNavigation
-      value={surface.view().tab === quota()?.value.id ? "subscriptions" : surface.view().tab}
+      value={surface.view().tab}
       groups={groups()}
       backLabel={language.t("settings.backToApp")}
       hideBack={platform.settingsWindow}
@@ -270,16 +269,20 @@ function RootSettings() {
       <SettingsPanel value="general">
         <SettingsGeneral />
       </SettingsPanel>
+      <SettingsPanel value="integrations">
+        <Integrations />
+      </SettingsPanel>
       <SettingsPanel value="appearance">
         <SettingsAppearance />
       </SettingsPanel>
       <SettingsPanel value="notifications">
         <SettingsNotifications />
       </SettingsPanel>
+      <SettingsPanel value="macAccess">{platform.accessSettings?.({})}</SettingsPanel>
       <SettingsPanel value="shortcuts">
         <SettingsKeybinds active={surface.view().tab === "shortcuts"} />
       </SettingsPanel>
-      <PluginSettingsPages embedded={quota()?.value.id} />
+      <PluginSettingsPages />
       <SettingsPanel value="experimental">
         <SettingsExperimental />
       </SettingsPanel>
@@ -315,6 +318,7 @@ function RootSettings() {
             <SettingsPanel value="providers">
               <SettingsProviders
                 directory={undefined}
+                usageLocation={activeLocation()}
                 headerAction={<SettingsServerSwitcher />}
                 onSelectProvider={(providerID) => {
                   setState("modelProvider", providerID)
@@ -323,7 +327,7 @@ function RootSettings() {
               />
             </SettingsPanel>
             <SettingsPanel value="subscriptions">
-              <SettingsSubscriptions quota={quota()} headerAction={<SettingsServerSwitcher />} />
+              <SettingsSubscriptions headerAction={<SettingsServerSwitcher />} />
             </SettingsPanel>
             <SettingsPanel value="models">
               <SettingsModels
@@ -387,7 +391,7 @@ function RootSettings() {
 function ProjectSettings(props: { server: ServerConnection.Any; project: LocalProject }) {
   const language = useLanguage()
   const surface = useSettingsSurface()
-  const activeDirectory = useSettingsDirectory(() => props.server)
+  const activeLocation = useSettingsLocation(() => props.server)
 
   const prefetchWorkspaces = useWorkspacesPrefetch(
     () => props.server,
@@ -422,7 +426,7 @@ function ProjectSettings(props: { server: ServerConnection.Any; project: LocalPr
             />
           </SettingsPanel>
           <SettingsPanel value="workspaces">
-            <SettingsWorkspaces projectID={props.project.id} activeDirectory={activeDirectory()} />
+            <SettingsWorkspaces projectID={props.project.id} activeDirectory={activeLocation()?.directory} />
           </SettingsPanel>
           <SettingsPanel value="extensions">
             <ProjectSettingsExtensions subtab={surface.view().subtab} onSubtab={(value) => surface.subtab(value)} />
@@ -433,7 +437,7 @@ function ProjectSettings(props: { server: ServerConnection.Any; project: LocalPr
   )
 }
 
-function useSettingsDirectory(server: Accessor<ServerConnection.Any | undefined>) {
+function useSettingsLocation(server: Accessor<ServerConnection.Any | undefined>) {
   const surface = useSettingsSurface()
   const tabs = useTabs()
   const serverCtx = useServerCtx(server)
@@ -446,11 +450,13 @@ function useSettingsDirectory(server: Accessor<ServerConnection.Any | undefined>
     const route = surface.route()
 
     if (route.type === "session" && route.server === key)
-      return serverCtx()?.data.session.get(route.sessionId)?.location.directory
+      return serverCtx()?.data.session.get(route.sessionId)?.location
 
     if (route.type !== "draft") return undefined
     const draft = tabs.store.find((item) => item.type === "draft" && item.draftID === route.draftID)
 
-    return draft?.type === "draft" && draft.server === key ? draft.directory : undefined
+    return draft?.type === "draft" && draft.server === key && draft.directory
+      ? { directory: draft.directory }
+      : undefined
   })
 }

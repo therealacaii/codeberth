@@ -8,6 +8,8 @@ import type { Promotable, Reach } from "../inbox.js"
 import type { AgentNotFoundError, MessageDecodeError, StepFailedError } from "../error.js"
 import { SessionRunnerModel } from "./model.js"
 import type { Instructions } from "../../instructions/index.js"
+import type { UsageLedger } from "../../usage/ledger.js"
+import type { SessionExecution } from "../execution.js"
 
 export type RunError =
   | AIError
@@ -49,6 +51,9 @@ export interface Interface {
   /** Drains eligible durable work, returning transient state when execution must continue at a new Location. */
   readonly drain: (input: {
     readonly sessionID: SessionSchema.ID
+    readonly expected?: UsageLedger.Expected
+    /** A deferred continuation must use the coordinator that owns this drain. */
+    readonly execution?: Pick<SessionExecution.Interface, "awaitIdle" | "isActive" | "resume">
     /** Where this drain picks up; defaults to unforced fresh work. */
     readonly at?: Position
     /** "steer" settles the active intent without promoting queued next-turn work. */

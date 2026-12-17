@@ -3,6 +3,8 @@ import { Instance } from "@opencode/core/instance/service"
 import { Session } from "@opencode/core/session"
 import { SessionContextUsage } from "@opencode/core/session/context-usage"
 import { SessionStats } from "@opencode/core/session/stats"
+import { SessionSearch } from "@opencode/core/session/search"
+import { SessionSearchBuild } from "@opencode/core/session/search-build"
 import { SessionTitle } from "@opencode/core/session/title"
 import { SessionTransfer } from "@opencode/core/session/transfer"
 import { InstructionEntry } from "@opencode/core/session/instruction-entry"
@@ -40,6 +42,8 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
   Effect.gen(function* () {
     const session = yield* Session.Service
     const transfer = yield* SessionTransfer.Service
+    const build = yield* SessionSearchBuild.Service
+    const search = yield* SessionSearch.Service
     const instructions = yield* InstructionEntry.Service
     const instances = yield* Instance.Service
     const requireSession = (sessionID: Session.ID) =>
@@ -140,6 +144,48 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
                   : { parentID: ctx.payload.parentID }),
               })
               .pipe(Effect.catchTag("Session.NotFoundError", missingSession)),
+          }
+        }),
+      )
+      .handle(
+        "session.searchMessages",
+        Effect.fnUntraced(function* (ctx) {
+          const query = ctx.payload.query.trim()
+          if (!query) return { data: [] }
+          yield* build.start
+          yield* build.ready
+          const result = yield* search
+            .search({
+              query: `"${query.replaceAll('"', '""')}"*`,
+              includeArchived: ctx.payload.includeArchived ?? false,
+              archivedOnly: ctx.payload.archivedOnly,
+              projectID: ctx.payload.projectID,
+              sessionIDs: ctx.payload.sessionIDs,
+              messagesOnly: true,
+              subagents: false,
+            })
+            .pipe(
+              Effect.mapError(
+                (error) => new ServiceUnavailableError({ message: error.message, service: "session search" }),
+              ),
+            )
+          return {
+            data: (result.results ?? []).flatMap((session) =>
+              session.matches.flatMap((match) =>
+                match.messageID && (match.type === "user" || match.type === "assistant")
+                  ? [
+                      {
+                        sessionID: session.sessionID,
+                        messageID: match.messageID,
+                        directory: session.directory,
+                        title: session.title,
+                        snippet: match.snippet,
+                        archived: session.archived,
+                      },
+                    ]
+                  : [],
+              ),
+            ),
           }
         }),
       )
@@ -334,6 +380,7 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
                 skills: ctx.payload.skills,
                 metadata: ctx.payload.metadata,
                 folder: ctx.payload.experimental?.folder,
+                work: ctx.payload.experimental?.work,
                 delivery: ctx.payload.delivery,
                 resume: ctx.payload.resume,
               })
@@ -546,6 +593,7 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
               SessionContextUsage.get({
                 sessionID: ctx.params.sessionID,
                 topItems: ctx.query.topItems,
+                aggregate: ctx.query.aggregate,
                 includeText: ctx.query.includeText,
               }),
             ),

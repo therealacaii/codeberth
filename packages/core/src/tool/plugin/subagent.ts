@@ -174,6 +174,7 @@ export const Plugin = {
                     )) ?? [],
                     Buffer.byteLength(input.prompt) + 8192,
                     "delegation",
+                    policy.providers,
                   )
                   return (
                     candidates.find((item) => item.action === "free")?.ref ??

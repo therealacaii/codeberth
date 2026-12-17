@@ -80,6 +80,17 @@ function locale(value: string) {
 }
 
 export const DESKTOP_NATIVE_ENGLISH = {
+  "session.fileMenu.saveAs": "Save As…",
+  "session.fileMenu.open": "Open File",
+  "session.fileMenu.openWith": "Open With",
+  "session.fileMenu.openVSCode": "Open in VS Code",
+  "session.fileMenu.copyContents": "Copy File Contents",
+  "session.location.copyPath": "Copy path",
+  "session.header.reveal.finder": "Reveal in Finder",
+  "session.linkMenu.open": "Open in default browser",
+  "session.linkMenu.copy": "Copy link address",
+  "desktop.menu.saveImage": "Save Image As…",
+  "desktop.menu.copyImage": "Copy Image",
   "desktop.microphoneUsage":
     "OpenCode uses your microphone for voice calls and lets websites you allow in the browser pane use it.",
   "desktop.cameraUsage": "OpenCode lets websites you allow in the browser pane use your camera.",
@@ -99,6 +110,7 @@ export const DESKTOP_NATIVE_ENGLISH = {
   "desktop.menu.go": "Go",
   "desktop.menu.window": "Window",
   "desktop.menu.help": "Help",
+  "desktop.menu.whatsNew": "What’s New",
   "desktop.menu.installCli": "Install CLI…",
   "desktop.menu.settings": "Settings",
   "desktop.menu.reloadWebview": "Reload Webview",

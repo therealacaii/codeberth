@@ -4,11 +4,13 @@ export type SettingsRootTab =
   | "general"
   | "appearance"
   | "notifications"
+  | "macAccess"
   | "shortcuts"
   | "projects"
   | "workspaces"
   | "providers"
   | "subscriptions"
+  | "integrations"
   | "models"
   | "extensions"
   | "servers"
@@ -50,11 +52,13 @@ const rootTabs: Record<SettingsRootTab, true> = {
   general: true,
   appearance: true,
   notifications: true,
+  macAccess: true,
   shortcuts: true,
   projects: true,
   workspaces: true,
   providers: true,
   subscriptions: true,
+  integrations: true,
   models: true,
   extensions: true,
   servers: true,

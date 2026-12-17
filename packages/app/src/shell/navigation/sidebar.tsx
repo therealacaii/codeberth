@@ -9,6 +9,7 @@ import { Menu } from "@opencode/ui/menu"
 import { BuiltinSideQuestion } from "@opencode/plugin/gui/builtin"
 import { uuid } from "@opencode/util/uuid"
 import { useLanguage } from "@/runtime/i18n/language"
+import { usePlatform } from "@/runtime/platform/platform"
 import { Persistence } from "@/runtime/persistence/schema"
 import { Persist, persisted } from "@/runtime/persistence/storage"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
@@ -17,6 +18,8 @@ import { usePluginHost } from "@/runtime/plugin/host"
 import { PluginSlot } from "@/runtime/plugin/render"
 import { useLayout } from "@/shell/state/layout"
 import { useSessionSplit } from "@/shell/routes/session-split"
+import { revealSession, revealTarget } from "./reveal"
+import { useNavigate } from "@solidjs/router"
 import { useSettings } from "@/settings/model"
 import { useSettingsSurface } from "@/settings/surface"
 import { createProjectSessionActions } from "@/shell/tabs/project-sessions"
@@ -41,7 +44,6 @@ const SessionsViewSchema = Persistence.struct({
   expanded: Persistence.record(Schema.Number),
 })
 
-const ProjectKeysSchema = Persistence.struct({ keys: Persistence.array(Schema.String) })
 
 /**
  * What New navigation shares across one window in both modes: the source, the Inbox entry of each session, the
@@ -119,7 +121,10 @@ export function NavigationSessions(props: {
   const plugins = usePluginHost()
   const layout = useLayout()
   const split = useSessionSplit()
+  const platform = usePlatform()
+  const mac = platform.platform === "desktop" && platform.os === "macos"
   const source = props.navigation.source
+  const navigate = useNavigate()
   const entryOf = props.navigation.entryOf
   const [requestsOnly, setRequestsOnly] = createSignal(false)
   const [filter, setFilter] = createSignal<string>()
@@ -145,31 +150,33 @@ export function NavigationSessions(props: {
     ),
   )
 
-  const [projectPinState, setProjectPinState] = persisted(
-    { ...Persist.global("navigation.project-pins"), sync: true },
-    ProjectKeysSchema,
-    { keys: [] },
-  )
-
-  const projectPins = createMemo(() => new Set(projectPinState.keys))
-
-  const [order, setOrder] = persisted(
-    { ...Persist.global("navigation.project-order"), sync: true },
-    ProjectKeysSchema,
-    { keys: [] },
-  )
-
-  const projectOrder = createMemo(() => new Map(order.keys.map((id, index) => [id, index])))
+  const projectPins = global.projectOrder.pins
+  const projectOrder = global.projectOrder.positions
 
   const expand = (project: string, id?: string) => {
     setFilter(undefined)
     setRequestsOnly(false)
     setState("collapsed", `project:${project}`, false)
 
-    if (id) setState("collapsed", `folder:${id}`, false)
+    setState("collapsed", id ? `folder:${id}` : `chats:project:${project}`, false)
   }
 
   const folders = createChatFolders(source, expand)
+
+  createEffect(() => {
+    const target = revealTarget()
+
+    if (!target) return
+    const key = navigationKey(target.server, target.id)
+    const session = source.sessions().find((item) => item.key === key)
+
+    if (!session && source.inbox.loading()) return
+    revealSession(undefined)
+
+    if (!session?.projectID) return
+    const project = navigationKey(target.server, session.projectID)
+    expand(project, global.folders.find(target.server, target.id)?.id)
+  })
 
   const slot = (
     session: NavSession,
@@ -255,17 +262,7 @@ export function NavigationSessions(props: {
       (item) => item.heading?.type === "project" && item.heading.projectID && !item.heading.continuation,
     )
 
-    const source = projects.find((item) => item.id === id)
-    const destination = projects.find((item) => item.id === target)
-
-    if (source?.heading?.type !== "project" || destination?.heading?.type !== "project") return
-
-    if (source.heading.pinned !== destination.heading.pinned) return
-
-    const keys = [...new Set([...order.keys, ...projects.map((item) => item.id)])].filter((key) => key !== id)
-
-    keys.splice(keys.indexOf(target) + Number(after), 0, id)
-    setOrder("keys", keys)
+    global.projectOrder.move(projects.map((item) => item.id), id, target, after)
   }
 
   // Git info is not stored on the session, so load it for every rendered row while the row layout shows a branch.
@@ -291,14 +288,45 @@ export function NavigationSessions(props: {
     return item && { server: item.server, sessionId: item.id }
   }
 
-  const open = (key: RowKey) => {
+  const beside = (key: RowKey) => {
+    const entry = entryOf(key)
+    const ref = refOf(key)
+
+    if (!ref || !split?.ready() || !split.active()) return
+
+    if (entry && !entry.ctx.data.session.get(entry.session.id)) entry.ctx.data.session.remember(entry.session)
+    split.add({ type: "session", ...ref })
+  }
+
+  const open = (key: RowKey, event?: MouseEvent) => {
     const draft = tabs.visible.find((tab) => tab.type === "draft" && draftKey(tab.draftID) === key)
 
     if (draft) return tabs.select(draft)
 
+    if (
+      mac &&
+      event?.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey &&
+      split?.ready() &&
+      split.active()
+    ) {
+      event.preventDefault()
+
+      return beside(key)
+    }
+
     const entry = entryOf(key)
 
     if (!entry) return
+
+    if (query() && entry.session.projectID) {
+      expand(
+        navigationKey(entry.server, entry.session.projectID),
+        global.folders.find(entry.server, entry.session.id)?.id,
+      )
+    }
 
     source.inbox.open(entry)
   }
@@ -537,21 +565,15 @@ export function NavigationSessions(props: {
 
         if (item === "beside")
           return (
-            <Show when={split?.ready() && split.active() && !row.selected ? split : undefined}>
-              {(workspace) => (
-                <Menu.Item
-                  onSelect={() => {
-                    const entry = entryOf(row.key)
-
-                    if (entry && !entry.ctx.data.session.get(entry.session.id))
-                      entry.ctx.data.session.remember(entry.session)
-
-                    workspace().add({ type: "session", server: row.session.server, sessionId: row.session.id })
-                  }}
-                >
-                  {language.t("session.split.openBeside")}
-                </Menu.Item>
-              )}
+            <Show when={split?.ready() && split.active() && !row.selected}>
+              <Menu.Item onSelect={() => beside(row.key)}>
+                {language.t("session.split.openBeside")}
+                <Show when={mac}>
+                  <span dir="ltr" class="ms-auto ps-3 text-12-regular text-v2-text-text-muted">
+                    {language.t("session.split.optionClick")}
+                  </span>
+                </Show>
+              </Menu.Item>
             </Show>
           )
 
@@ -607,10 +629,11 @@ export function NavigationSessions(props: {
       onPinProject={(server, projectID, pinned) => {
         const key = navigationKey(server, projectID)
 
-        setProjectPinState("keys", (keys) =>
-          pinned ? [...new Set([...keys, key])] : keys.filter((item) => item !== key),
-        )
+        global.projectOrder.pin(key, pinned)
       }}
+      onProjectArchive={(server, projectID) =>
+        navigate(`/?library=archive&project=${encodeURIComponent(navigationKey(server, projectID))}`)
+      }
       onEditProject={(server, projectID) => {
         const project = projectOf(server, projectID)
 

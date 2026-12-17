@@ -35,6 +35,10 @@ import { SessionFolder } from "../folder.js"
 import { SessionModelRequest } from "../model-request.js"
 import { SessionModelTransport } from "../model-transport.js"
 import { SessionMessage } from "../message.js"
+import { UsageLedger } from "../../usage/ledger.js"
+import { UsageRecovery } from "../../usage/recovery.js"
+import { RecoveryWindows } from "../../usage/recovery-windows.js"
+import { UsageRouting } from "../../usage/routing.js"
 import { SessionSchema } from "../schema.js"
 import { SessionStore } from "../store.js"
 import { SessionMessageTable } from "../sql.js"
@@ -68,6 +72,7 @@ const layer = Layer.effect(
     const bus = yield* Bus.Service
     const flags = yield* Flag.Service
     const quota = yield* Quota.Service
+    const recovery = yield* UsageRecovery.Service
     const catalog = yield* Model.Service
     const forms = yield* Form.Service
     const environment = yield* Environment.Service
@@ -95,11 +100,12 @@ const layer = Layer.effect(
     const titles = yield* FiberMap.make<SessionSchema.ID, void, never>()
 
     // Completes an assistant whose step never published a terminal, so its row cannot stay open.
+    const interrupted = { type: "aborted", message: "Step interrupted" } as const
     const settleAssistant = (sessionID: SessionSchema.ID, assistantMessageID: SessionMessage.ID) =>
       bus.publish(SessionEvent.Step.Failed, {
         sessionID,
         assistantMessageID,
-        error: { type: "aborted", message: "Step interrupted" },
+        error: interrupted,
       })
 
     // Each drain is one turn and starts its own trace, whatever fiber woke it.
@@ -111,6 +117,7 @@ const layer = Layer.effect(
       // that step, which records the next position, before the next handoff can happen.
       let step = at._tag === "Continue" ? at.step : 1
       let entering = true
+      let expected = input.expected
       if (at._tag === "Fresh" && !at.forced) {
         const pending = yield* SessionInbox.boundary(db, sessionID, reach(at, entering, promotable))
         if (pending._tag === "Empty" || pending._tag === "Parked") return DrainResult.Complete()
@@ -231,7 +238,7 @@ const layer = Layer.effect(
               }
               const ready = yield* restore(
                 Effect.gen(function* () {
-                  const selected = yield* prepareContext(sessionID)
+                  const prepared = yield* prepareContext(sessionID)
                   // Delivery re-plans after preparation; only a fresh turn's entry may take a queued prompt.
                   const promoted = yield* inbox.promote(
                     sessionID,
@@ -239,12 +246,27 @@ const layer = Layer.effect(
                   )
                   // A control admitted during context preparation owns this boundary.
                   if (promoted === undefined) return undefined
+                  // Promotion can change the tool set. Read the actual delivered preferences, including joined steers.
+                  const work = promoted ? (yield* SessionFolder.read(db, sessionID))?.work : prepared.work
+                  const selected =
+                    work?.plan !== prepared.work?.plan ||
+                    work?.tasks !== prepared.work?.tasks ||
+                    work?.artifacts !== prepared.work?.artifacts ||
+                    !!work?.approved !== !!prepared.work?.approved
+                      ? yield* context.select(sessionID)
+                      : prepared
                   if (promoted > 0 && !selected.session.parentID && SessionTitle.isUntitled(selected.session))
                     yield* FiberMap.run(titles, sessionID, title.generate(sessionID), {
                       onlyIfMissing: true,
                     })
-                  if (promoted > 0) step = 1
-                  return { _tag: "Ready" as const, context: yield* loadContext(selected) }
+                  if (promoted > 0) {
+                    expected = undefined
+                    step = 1
+                  }
+                  const loaded = expected
+                    ? yield* loadContext(selected).pipe(Effect.provideService(UsageRouting.RetryRoute, expected.group))
+                    : yield* loadContext(selected)
+                  return { _tag: "Ready" as const, context: loaded }
                 }),
               )
               if (ready) return ready
@@ -256,7 +278,8 @@ const layer = Layer.effect(
       while (true) {
         const next = yield* advanceToStep()
         if (next._tag !== "Ready") return next
-        const continuing = yield* runStep(next.context, step, input.interruption, input.stopReason)
+        const continuing = yield* runStep(next.context, step, input, expected)
+        expected = undefined
         step++
         at = continuing ? { _tag: "Continue", step } : { _tag: "BetweenTurns" }
         entering = false
@@ -292,10 +315,15 @@ const layer = Layer.effect(
     const runStep = Effect.fn("SessionRunner.runStep")(function* (
       first: SessionContext.Loaded,
       step: number,
-      interruption: DrainInput["interruption"],
-      stopReason: DrainInput["stopReason"],
+      input: DrainInput,
+      expected?: UsageLedger.Expected,
     ) {
       const sessionID = first.session.id
+      const interruption = input.interruption
+      const stopReason = input.stopReason
+      const usageStep = UsageLedger.step(expected)
+      let quotaHold = !!expected
+      const userMessageID = first.messages.findLast((message) => message.type === "user")?.id
       let assistantMessageID = SessionMessage.ID.create()
       const retry = yield* SessionRunnerRetry.make(bus, sessionID)
       let initial: SessionContext.Loaded | undefined = first
@@ -304,6 +332,7 @@ const layer = Layer.effect(
       let recoverSignature = true
       let recoverContinuation = true
       let recoverQuota = true
+      let allowResume = !expected && !first.session.parentID
       let fallback: { ref: Model.Ref; failure: StepFailedError } | undefined
       let retryAttempt: number | undefined
       while (true) {
@@ -315,16 +344,60 @@ const layer = Layer.effect(
               fallback ? { ...selection, session: { ...selection.session, model: fallback.ref } } : selection,
             ),
             Effect.flatMap(retryAttempt === undefined ? loadContext : context.load),
+            Effect.provideService(UsageRouting.RetryRoute, first.model.routeGroup),
           ))
         initial = undefined
+        const backup = loaded.model.backup
+        if (backup?.ask) {
+          const title = `OpenAI API · ${loaded.model.ref.id} · ≤ $${backup.amount}`
+          const response = yield* forms
+            .ask({
+              sessionID,
+              title,
+              metadata: { kind: "question", apiBackup: true },
+              fields: [
+                {
+                  type: "string",
+                  key: "backup",
+                  title,
+                  required: true,
+                  options: [
+                    { value: "stop", label: "✕" },
+                    { value: "pay", label: `OpenAI API · ≤ $${backup.amount}` },
+                  ],
+                },
+              ],
+            })
+            .pipe(Effect.orDie)
+          if (response.status === "cancelled" || response.answer.backup !== "pay")
+            return yield* new StepFailedError({ error: interrupted })
+          backup.approved = true
+        }
+        const bound = usageStep.expected
+        if (
+          bound &&
+          (!loaded.model.usageObserver ||
+            loaded.agent.id !== bound.agent ||
+            userMessageID !== bound.userMessageID ||
+            loaded.model.ref.id !== bound.model.id ||
+            loaded.model.ref.providerID !== bound.model.providerID ||
+            loaded.model.ref.variant !== bound.model.variant ||
+            !(yield* bound.valid))
+        ) {
+          if (retryAttempt !== undefined) yield* settleAssistant(sessionID, assistantMessageID)
+          // Retire this attempt without retiring the wake for input admitted during the wait.
+          return yield* new StepFailedError({ error: interrupted })
+        }
         // A provider hook can substitute a different model during context resolution.
         if (
           fallback &&
           (loaded.model.ref.providerID !== fallback.ref.providerID ||
             loaded.model.ref.id !== fallback.ref.id ||
-            (fallback.ref.providerID === "google-ai-plan"
-              ? loaded.model.cost.length !== 0
-              : !Strategies.free(loaded.model.cost)))
+            (fallback.ref.providerID === "openai"
+              ? !loaded.model.codexAccount || loaded.model.cost.length !== 0
+              : fallback.ref.providerID === "google-ai-plan"
+                ? loaded.model.cost.length !== 0
+                : !Strategies.free(loaded.model.cost)))
         )
           return yield* fallback.failure
         const personal = memoryAvailable
@@ -334,22 +407,28 @@ const layer = Layer.effect(
               Effect.orElseSucceed(() => ""),
             )
           : ""
-        const folder = SessionFolder.context(yield* SessionFolder.read(db, sessionID), loaded.session)
-        const memory = [personal, folder].filter(Boolean).join("\n\n")
+        const snapshot = yield* SessionFolder.read(db, sessionID)
+        const folder = SessionFolder.context(snapshot, loaded.session)
+        const work = SessionFolder.guidance(snapshot?.work)
+        const memory = [personal, folder, work].filter(Boolean).join("\n\n")
         const full = lazy(() => SessionModelRequest.baseTranscript({ ...loaded, agent: loaded.agent.info }))
         const baseEstimate = SessionCompaction.estimatePrompt(loaded, full)
         const estimate = {
           ...baseEstimate,
-          estimated: baseEstimate.estimated + Token.estimate(personal) + folderTokens(folder),
+          estimated: baseEstimate.estimated + Token.estimate(personal) + folderTokens(folder) + Token.estimate(work),
         }
-        const compacted = yield* compaction.compact({ reason: "auto", context: loaded, estimate })
-        if (compacted.status === "failed") return yield* new StepFailedError({ error: compacted.error })
-        if (compacted.status === "completed") {
-          mediaLimits.clearSession(sessionID)
-          assistantMessageID = SessionMessage.ID.create()
-          continue
+        // A first prompt has no older exchange to summarize. An estimate alone must not replace the user's request.
+        const firstPrompt = loaded.messages.length === 1 && loaded.messages[0]?.type === "user"
+        if (!firstPrompt) {
+          const compacted = yield* compaction.compact({ reason: "auto", context: loaded, estimate })
+          if (compacted.status === "failed") return yield* new StepFailedError({ error: compacted.error })
+          if (compacted.status === "completed") {
+            mediaLimits.clearSession(sessionID)
+            assistantMessageID = SessionMessage.ID.create()
+            continue
+          }
+          yield* compaction.precompute(Effect.succeed(loaded), estimate)
         }
-        yield* compaction.precompute(Effect.succeed(loaded), estimate)
         const stepLimitReached = loaded.agent.info.steps !== undefined && step >= loaded.agent.info.steps
         const transcript = full()
         const prepared = yield* context.request
@@ -393,6 +472,10 @@ const layer = Layer.effect(
             // Flag off sees exactly the daemon ticket, as on dev.
             handoffPrepared: () => pty.handoffPrepared() || (flags.current().full_codemode.enabled && handoff.active()),
             sessionID,
+            usageStep,
+            commitSuccess: quotaHold ? () => store.holdQuota(sessionID, false) : undefined,
+            userMessageID,
+            parentID: loaded.session.parentID,
             assistantMessageID,
             agent: loaded.agent.id,
             model: loaded.model,
@@ -405,112 +488,195 @@ const layer = Layer.effect(
             ...(endsTurnTool === undefined ? {} : { endsTurnTool }),
             retryAttempt,
             retry: (cause, error, proposed, clean) =>
-              retry.decide({
-                cause,
-                error,
-                agent: loaded.agent.id,
-                model: loaded.model.ref,
-                hook: prepared.retry,
-                retry: proposed,
-                subscription:
-                  clean && recoverQuota && (error.type === "provider.quota" || error.type === "provider.go-limit")
-                    ? Effect.gen(function* () {
-                        recoverQuota = false
-                        const rejectedAt = yield* Clock.currentTimeMillis
-                        const read = quota.strategies({ scope: "session", sessionID })
-                        const settings = yield* read
-                        const policy = Strategies.policy(settings)
-                        if (!policy) return
-                        const manual = policy.profile === "manual"
-                        const cards = yield* quota.snapshot({ alternativesFor: loaded.model.ref.providerID })
-                        const options = Strategies.candidates(
-                          yield* catalog.available(),
-                          loaded.model.ref,
-                          cards ?? [],
-                          estimate.measured + estimate.estimated,
-                          SessionModelRequest.hasMedia(prepared.request.messages) ? "continuation" : "text",
-                        ).filter((option) => error.type !== "provider.go-limit" || option.action !== "free")
-                        const account =
-                          error.type === "provider.go-limit"
-                            ? undefined
-                            : (loaded.model.codexAccount ?? loaded.model.glmAccount)
-                        const delay = Strategies.wait(settings, error.retryAfterMs)
-                        let choice: string | undefined
-                        let selected = options.at(0)
-                        if (manual) {
-                          const provider = loaded.model.ref.providerID
-                          const preview =
-                            account && Strategies.enabled(settings, "autoReset")
-                              ? yield* quota.preview(account)
-                              : undefined
-                          const matching = cards?.filter((card) => card.providerID === provider)
-                          const count =
-                            preview?.available ??
-                            (matching?.length === 1 && !matching[0]?.stale ? matching[0]?.banked?.count : undefined)
-                          const actions = [
-                            ...options.map(({ ref }) => ({
-                              value: `${ref.providerID}/${ref.id}`,
-                              label: `${ref.providerID}/${ref.id}`,
-                            })),
-                            ...(preview?.ready
-                              ? [{ value: "reset", label: loaded.model.glmAccount ? "GLM ↻" : "Codex ↻" }]
-                              : []),
-                            ...(delay ? [{ value: "wait", label: `⏱ ${Math.ceil(delay / 1000)} s` }] : []),
-                            { value: "cancel", label: "×" },
-                          ]
-                          const response = yield* forms
-                            .ask({
-                              sessionID,
-                              title: provider,
-                              metadata: { kind: "question", quota: true, count, retryAfterMs: error.retryAfterMs },
-                              fields: [
-                                {
-                                  type: "string",
-                                  key: "recovery",
-                                  title: provider,
-                                  required: true,
-                                  description: `${provider} · ↻ ${count ?? "?"} · ⏱ ${error.retryAfterMs === undefined ? "?" : Math.ceil(error.retryAfterMs / 1000) + " s"}`,
-                                  options: actions,
-                                },
-                              ],
-                            })
-                            .pipe(Effect.orDie)
-                          if (response.status === "cancelled") return
-                          const answer = response.answer.recovery
-                          if (
-                            answer === "cancel" ||
-                            typeof answer !== "string" ||
-                            !actions.some((action) => action.value === answer)
+              Effect.gen(function* () {
+                const failed = usageStep.failure()
+                if (expected) return { retry: false as const }
+                const attempt =
+                  clean &&
+                  !fallback &&
+                  failed?.assistantMessageID === assistantMessageID &&
+                  failed.sessionID === sessionID &&
+                  UsageRecovery.limited(error)
+                    ? failed
+                    : undefined
+                const settings =
+                  attempt || error.type === "provider.quota" || error.type === "provider.go-limit"
+                    ? yield* quota.strategies({ scope: "session", sessionID })
+                    : null
+                const strategies = !settings?.some((row) => row.policy?.strategiesEnabled === false)
+                const initial = strategies && attempt ? yield* recovery.observe(attempt) : undefined
+                const exhausted = !!initial?.empty.size
+                const quotaDelay =
+                  initial && recovery.state().wait
+                    ? RecoveryWindows.delay(initial, yield* Clock.currentTimeMillis)
+                    : undefined
+                const decision = yield* retry.decide({
+                  cause,
+                  error,
+                  agent: loaded.agent.id,
+                  model: loaded.model.ref,
+                  hook: prepared.retry,
+                  retry: proposed,
+                  subscription:
+                    strategies &&
+                    clean &&
+                    (exhausted ||
+                      (recoverQuota && (error.type === "provider.quota" || error.type === "provider.go-limit")))
+                      ? Effect.gen(function* () {
+                          if (!recoverQuota) return "stop" as const
+                          recoverQuota = false
+                          const rejectedAt = yield* Clock.currentTimeMillis
+                          const read = quota.strategies({ scope: "session", sessionID })
+                          const policy = Strategies.policy(settings)
+                          if (!policy) return exhausted ? ("stop" as const) : undefined
+                          const manual = policy.profile === "manual"
+                          if (manual) allowResume = false
+                          const requested =
+                            exhausted && quotaDelay === undefined
+                              ? undefined
+                              : quotaDelay === undefined
+                                ? error.retryAfterMs
+                                : Math.max(quotaDelay, error.retryAfterMs ?? 0)
+                          if (error.type !== "provider.quota" && error.type !== "provider.go-limit") {
+                            const delay = Strategies.wait(settings, requested)
+                            if (manual || !delay) return "stop" as const
+                            return delay
+                          }
+                          const cards = loaded.model.routeGroup
+                            ? []
+                            : yield* quota.snapshot({ alternativesFor: loaded.model.ref.providerID })
+                          const options = loaded.model.routeGroup
+                            ? []
+                            : Strategies.candidates(
+                                yield* catalog.available(),
+                                loaded.model.ref,
+                                cards ?? [],
+                                estimate.measured + estimate.estimated,
+                                SessionModelRequest.hasMedia(prepared.request.messages) ? "continuation" : "text",
+                                policy.providers,
+                              ).filter((option) => error.type !== "provider.go-limit" || option.action !== "free")
+                          const account =
+                            error.type === "provider.go-limit"
+                              ? undefined
+                              : (loaded.model.codexAccount ?? loaded.model.glmAccount)
+                          const delay = Strategies.wait(settings, requested)
+                          let choice: string | undefined
+                          let selected = options.at(0)
+                          if (manual) {
+                            const provider = loaded.model.ref.providerID
+                            const preview =
+                              account && Strategies.enabled(settings, "autoReset")
+                                ? yield* quota.preview(account)
+                                : undefined
+                            const matching = cards?.filter((card) => card.providerID === provider)
+                            const count =
+                              preview?.available ??
+                              (matching?.length === 1 && !matching[0]?.stale ? matching[0]?.banked?.count : undefined)
+                            const inventory = provider !== "claude-agent" && provider !== "anthropic"
+                            const actions = [
+                              ...options.map(({ ref }) => ({
+                                value: `${ref.providerID}/${ref.id}`,
+                                label: `${ref.providerID}/${ref.id}`,
+                              })),
+                              ...(preview?.ready
+                                ? [{ value: "reset", label: loaded.model.glmAccount ? "GLM ↻" : "Codex ↻" }]
+                                : []),
+                              ...(delay ? [{ value: "wait", label: `⏱ ${Math.ceil(delay / 1000)} s` }] : []),
+                              { value: "cancel", label: "×" },
+                            ]
+                            const response = yield* forms
+                              .ask({
+                                sessionID,
+                                title: provider,
+                                metadata: { kind: "question", quota: true, count, retryAfterMs: requested },
+                                fields: [
+                                  {
+                                    type: "string",
+                                    key: "recovery",
+                                    title: provider,
+                                    required: true,
+                                    description: `${provider}${inventory ? ` · ↻ ${count ?? "?"}` : ""} · ⏱ ${requested === undefined ? "?" : Math.ceil(requested / 1000) + " s"}`,
+                                    options: actions,
+                                  },
+                                ],
+                              })
+                              .pipe(Effect.orDie)
+                            if (response.status === "cancelled") return "stop" as const
+                            const answer = response.answer.recovery
+                            if (
+                              answer === "cancel" ||
+                              typeof answer !== "string" ||
+                              !actions.some((action) => action.value === answer)
+                            )
+                              return "stop" as const
+                            selected = options.find(({ ref }) => `${ref.providerID}/${ref.id}` === answer)
+                            choice = selected?.action ?? answer
+                            if (Strategies.policy(yield* read)?.profile !== policy.profile) return "stop" as const
+                          }
+                          const retryDelay = yield* Strategies.retry(
+                            read,
+                            requested,
+                            account
+                              ? quota.recover(sessionID, "autoReset", account, assistantMessageID, policy.profile)
+                              : undefined,
+                            (action) => {
+                              const target = manual ? selected : options.find((option) => option.action === action)
+                              if (!target || target.action !== action) return false
+                              fallback = { ref: target.ref, failure: new StepFailedError({ error }) }
+                              return true
+                            },
+                            choice,
                           )
-                            return
-                          selected = options.find(({ ref }) => `${ref.providerID}/${ref.id}` === answer)
-                          choice = selected?.action ?? answer
-                          if (Strategies.policy(yield* read)?.profile !== policy.profile) return
-                        }
-                        const retryDelay = yield* Strategies.retry(
-                          read,
-                          error.retryAfterMs,
-                          account
-                            ? quota.recover(sessionID, "autoReset", account, assistantMessageID, policy.profile)
-                            : undefined,
-                          (action) => {
-                            const target = manual ? selected : options.find((option) => option.action === action)
-                            if (!target || target.action !== action) return false
-                            fallback = { ref: target.ref, failure: new StepFailedError({ error }) }
-                            return true
-                          },
-                          choice,
-                        )
-                        // Retry-After runs during quota refresh and any manual choice.
-                        // Apply the configured wait limit to the original delay above.
-                        if (!retryDelay) return retryDelay
-                        return Math.max(0, rejectedAt + retryDelay - (yield* Clock.currentTimeMillis))
-                      })
-                    : undefined,
+                          // Retry-After runs during quota refresh and any manual choice.
+                          // Apply the configured wait limit to the original delay above.
+                          if (retryDelay === "stop" || (manual && retryDelay === undefined)) {
+                            allowResume = false
+                            return "stop" as const
+                          }
+                          if (fallback) return "switch" as const
+                          if (retryDelay === undefined && exhausted) return "stop" as const
+                          if (!retryDelay) return retryDelay
+                          return Math.max(0, rejectedAt + retryDelay - (yield* Clock.currentTimeMillis))
+                        })
+                      : undefined,
+                })
+                if (
+                  !decision.retry &&
+                  allowResume &&
+                  attempt &&
+                  !fallback &&
+                  input.execution &&
+                  initial &&
+                  (error.type !== "provider.rate-limit" || exhausted)
+                ) {
+                  yield* recovery.arm({
+                    execution: input.execution,
+                    step,
+                    attempt,
+                    initial,
+                    model: loaded.model.ref,
+                    session: loaded.session,
+                    error,
+                  })
+                }
+                if (decision.retry && attempt && !fallback && decision.delay > 0) quotaHold = true
+                if (decision.retry && attempt && quotaDelay && !fallback && userMessageID) {
+                  usageStep.expected = {
+                    step,
+                    model: loaded.model.ref,
+                    connectionID: attempt.connectionID,
+                    group: loaded.model.routeGroup,
+                    agent: loaded.agent.id,
+                    userMessageID,
+                    valid: Effect.sync(() => !lifecycle.isClosed() && recovery.state().wait),
+                  }
+                }
+                return decision
               }),
             recoverContinuation,
+            firstPrompt,
             recoverOverflow: Effect.suspend(() =>
-              recoverOverflow
+              recoverOverflow && !firstPrompt
                 ? compaction
                     .compact({ reason: "overflow", context: loaded, estimate })
                     .pipe(Effect.map((result) => result.status === "completed"))
@@ -553,6 +719,7 @@ const layer = Layer.effect(
                 decision: outcome.decision,
                 error: outcome.error,
                 assistantMessageID,
+                commit: quotaHold ? () => store.holdQuota(sessionID, true) : undefined,
                 restored:
                   outcome.error.type === "provider.quota" && account
                     ? quota.restoredAfter(account, dispatched)
@@ -689,6 +856,7 @@ export const node = makeLocationNode({
     Environment.node,
     Flag.node,
     Quota.node,
+    UsageRecovery.node,
     Model.node,
     Form.node,
     LocationLifecycle.node,

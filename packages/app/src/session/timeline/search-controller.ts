@@ -1,7 +1,9 @@
 import type { SessionMessageInfo } from "@opencode/client/promise"
 import { useCommand } from "@/shell/commands/command"
 import { useLanguage } from "@/runtime/i18n/language"
-import { useData } from "@/runtime/server/current"
+import { useData, useServer } from "@/runtime/server/current"
+import { messageTarget, revealMatch } from "@/shell/navigation/reveal"
+import { showToast } from "@/shell/notifications/toast"
 import { createEffect, createMemo, createSignal, on, onCleanup, untrack } from "solid-js"
 import {
   createTimelineSearchState,
@@ -114,8 +116,52 @@ type TimelineSearchInput = {
 export function createTimelineSearchController(input: TimelineSearchInput) {
   const command = useCommand()
   const data = useData()
+  const server = useServer()
+  const language = useLanguage()
 
   const controller = createTranscriptSearch({ ...input, messages: (id) => data.session.message.list(id) })
+
+  createEffect(() => {
+    const target = messageTarget()
+
+    if (!target || target.server !== server.key || target.id !== input.sessionID()) return
+    const cancel = new AbortController()
+    const signal = AbortSignal.any([cancel.signal, AbortSignal.timeout(30000)])
+    onCleanup(() => cancel.abort())
+
+    const load = async () => {
+      await data.session.message.sync(target.id)
+      signal.throwIfAborted()
+
+      // Loading an earlier page restores the scroll anchor. Finish paging before seeking the selected occurrence.
+      while (
+        data.session.message.more(target.id) &&
+        (target.query || !data.session.message.get(target.id, target.messageID))
+      ) {
+        await data.session.message.loadMore(target.id, { signal })
+        signal.throwIfAborted()
+      }
+
+      if (!data.session.message.get(target.id, target.messageID)) throw new Error("Missing message")
+
+      if (!target.query) return input.revealMessage(target.messageID)
+      controller.query.open()
+      controller.query.setValue(target.query)
+      const index = controller.result.indexOfMessage(target.messageID)
+
+      if (index >= 0) controller.result.move(index - controller.result.activeDisplay() + 1)
+
+      if (index < 0) input.revealMessage(target.messageID)
+    }
+
+    void untrack(load)
+      .catch(() => {
+        if (!cancel.signal.aborted) showToast({ title: language.t("session.search.noResults") })
+      })
+      .finally(() => {
+        if (messageTarget() === target) revealMatch(undefined)
+      })
+  })
 
   command.register("session.search", () => [
     {
@@ -348,8 +394,14 @@ export function createTranscriptSearch(
       setValue,
     },
     result: {
+      indexOfMessage: (id: string) => {
+        const state = searchState()
+
+        return state.status === "closed" ? -1 : state.matches.findIndex((match) => match.partID.startsWith(`${id}:`))
+      },
       showCount: () => view().showCount,
       activeDisplay: () => view().activeDisplay,
+      position: () => language.plural("session.search.matches", view().count, { active: view().activeDisplay }),
       count: () => view().count,
       move: (delta: number) => dispatch({ type: "move", delta }),
       previousLabel: () => language.t("ui.fileSearch.previousMatch"),

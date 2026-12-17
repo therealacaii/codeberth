@@ -175,9 +175,9 @@ describe("navigationView", () => {
       key("app-2"),
       key("app-3"),
       key("app-4"),
-      key("app-15"),
       key("app-18"),
     ])
+    expect(keys(section(result.sections, "working"))).toEqual([key("app-15")])
     expect(app?.more).toBe(14)
   })
 
@@ -251,6 +251,30 @@ describe("navigationView", () => {
     expect(section(result.sections, "working")?.heading).toEqual({ type: "running" })
   })
 
+  test("waiting for input keeps the run in place until the reply is read", () => {
+    const other = session("other", { status: "working", runSince: NOW - minute })
+
+    for (const status of ["working", "question", "approval", "working", "failed", "unread", "idle"] as const) {
+      const request = status === "question" || status === "approval"
+
+      const current = session("task", {
+        status,
+        runSince: request || status === "working" ? NOW - 2 * minute : undefined,
+        requestSince: request ? NOW : undefined,
+      })
+
+      const sessions = [other, current]
+      const result = view({ sessions }, { groupBy: "project", runningAtBottom: true })
+      const shelf = section(result.sections, "working")
+      expect(keys(shelf)?.includes(current.key)).toBe(status !== "idle")
+      expect(result.order.filter((id) => id === current.key)).toHaveLength(1)
+
+      if (!request) continue
+      expect(shelf?.rows[0]).toMatchObject({ key: current.key, status, request: { kind: status } })
+      expect(view({ sessions, requestsOnly: true }).order).toEqual([current.key])
+    }
+  })
+
   test("working sessions stay in their project and occupy only one shortcut slot", () => {
     const sessions = replace(session("app-0", { status: "working", runSince: NOW - minute }))
 
@@ -291,7 +315,7 @@ describe("navigationView", () => {
 
     const result = view({ sessions }, { subagents: false, show: "all" })
 
-    const root = section(result.sections, "main")?.rows.find((row) => row.key === key("app-0"))
+    const root = section(result.sections, "working")?.rows.find((row) => row.key === key("app-0"))
 
     expect(result.order).not.toContain(key("child"))
     expect(result.order).not.toContain(key("grandchild"))

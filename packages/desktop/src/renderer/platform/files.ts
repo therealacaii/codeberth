@@ -15,6 +15,7 @@ type DesktopFileAPI = Pick<
   | "openBrowser"
   | "resolveAppPath"
   | "openPath"
+  | "openDirectory"
   | "revealPath"
   | "fileActions"
   | "saveFileCopy"
@@ -89,6 +90,7 @@ export function createDesktopFiles(api: DesktopFileAPI, os: DesktopOS) {
       const resolvedApp = app ? await api.resolveAppPath(app).catch(() => null) : null
       await api.openPath(path, resolvedApp ?? undefined)
     },
+    openDirectory: (path: string) => api.openDirectory(path),
     async revealPath(path: string) {
       return api.revealPath(path)
     },

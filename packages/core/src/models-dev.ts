@@ -17,6 +17,7 @@ import { AISDKNative } from "./aisdk-native.js"
 import { Provider } from "./provider.js"
 import { Variant } from "./variant.js"
 import { KV } from "./kv.js"
+import { UsagePricing } from "./usage/pricing.js"
 import { bundled } from "./models-dev/bundled.js"
 import { isV1, toV2 } from "./models-dev/v1.js"
 
@@ -27,7 +28,7 @@ const CacheWrite = Schema.Union([Price, Schema.Record(Schema.String, Price)])
 const CachePrices = Schema.Struct({
   read: Schema.optional(Price),
   write: Schema.optional(CacheWrite),
-  explicit: Schema.optional(Schema.Struct({ write: Schema.optional(CacheWrite) })),
+  explicit: Schema.optional(Schema.Struct({ read: Schema.optional(Price), write: Schema.optional(CacheWrite) })),
 })
 const When = Schema.Record(Schema.String, Schema.Unknown)
 // A number scales every price below it; an object scales only the prices it names.
@@ -40,6 +41,10 @@ const Factor: Schema.Codec<Factor> = Schema.Union([
   ),
 ])
 const SourceCost = Schema.Struct({
+  image: Schema.optional(Schema.Unknown),
+  video: Schema.optional(Schema.Unknown),
+  audio: Schema.optional(Schema.Unknown),
+  web_search: Schema.optional(Schema.Unknown),
   text: Schema.optional(
     Schema.Struct({
       input: Schema.optional(
@@ -58,7 +63,12 @@ const SourceCost = Schema.Struct({
         Schema.Struct({
           unit: Schema.optional(Schema.String),
           price: Price,
-          overrides: Schema.optional(Schema.Array(Schema.Struct({ when: When, price: Schema.optional(Price) }))),
+          reasoning: Schema.optional(Schema.Unknown),
+          overrides: Schema.optional(
+            Schema.Array(
+              Schema.Struct({ when: When, price: Schema.optional(Price), reasoning: Schema.optional(Schema.Unknown) }),
+            ),
+          ),
         }),
       ),
     }),
@@ -161,6 +171,7 @@ export type VoiceModel = {
 }
 
 export type Snapshot = {
+  readonly tariffs?: Readonly<Record<string, { cost: SourceCost; tier?: string }>>
   readonly info: Provider.Info
   readonly models: readonly Model.Info[]
   readonly voices?: readonly VoiceModel[]
@@ -266,6 +277,9 @@ const normalize = Effect.fnUntraced(function* (catalog: Record<string, unknown>,
       package: packageName,
       ...(baseURL ? { settings: { baseURL } } : {}),
     } satisfies Provider.Info
+    const tariffs = Object.fromEntries<{ cost: SourceCost; tier?: string }>(
+      sources.flatMap(({ model }) => (model.cost ? [[model.id, { cost: model.cost }]] : [])),
+    )
     const models = sources.flatMap((source) => {
       const baseCost = cost(source.model.cost)
       const id = Model.ID.make(source.model.id)
@@ -279,6 +293,8 @@ const normalize = Effect.fnUntraced(function* (catalog: Record<string, unknown>,
         { ...base, variants },
         ...entries(source.model.experimental?.modes, decodeMode).map(([mode, options]) => {
           const modeID = Model.ID.make(`${source.model.id}-${mode}`)
+          const rate = options.cost ?? source.model.cost
+          if (rate) tariffs[modeID] = { cost: rate, tier: options.service_tier ?? mode }
           return modelInfo(providerID, { packageName, baseURL }, modeID, source, {
             name: `${source.model.name} ${mode.charAt(0).toUpperCase()}${mode.slice(1)}`,
             cost: modeCost(providerID, modeID, source.model, baseCost, mode, options, today, dateCosts),
@@ -292,6 +308,7 @@ const normalize = Effect.fnUntraced(function* (catalog: Record<string, unknown>,
       {
         info,
         models,
+        ...(Object.keys(tariffs).length ? { tariffs } : {}),
         ...(voices.length > 0 ? { voices } : {}),
         environment: [...item.env],
         ...(providerID === Provider.ID.openai && Object.keys(subscriptions).length > 0 ? { subscriptions } : {}),
@@ -800,7 +817,7 @@ const bundledSnapshot = Effect.suspend(() => {
 // Versioned so an entry cached for another catalog query or format is never read: v1 was the v1 API, v2 had no
 // realtime models, v3 no embedding or transcription models, v4 stored raw JSON bodies.
 const cacheKey = (source: string) =>
-  source === defaultSource ? "models-dev:v5:catalog" : `models-dev:v5:catalog:${Hash.fast(source)}`
+  source === defaultSource ? "models-dev:v6:catalog" : `models-dev:v6:catalog:${Hash.fast(source)}`
 
 export const bodyDigest = (text: string) => Hash.sha256(text)
 
@@ -817,6 +834,7 @@ export const layer = (options?: Options) =>
     Effect.gen(function* () {
       const fs = yield* FSUtil.Service
       const bus = yield* Bus.Service
+      const prices = yield* UsagePricing.Catalog
       const app = yield* App.Service
       const kv = yield* KV.Service
       const http = (yield* HttpClient.HttpClient).pipe(
@@ -838,8 +856,8 @@ export const layer = (options?: Options) =>
 
       // Free the multi-MB rows cached under earlier keys.
       yield* Effect.forEach(
-        ["models-dev:", "models-dev:v2:", "models-dev:v3:", "models-dev:v4:"].map((prefix) =>
-          key.replace("models-dev:v5:", prefix),
+        ["models-dev:", "models-dev:v2:", "models-dev:v3:", "models-dev:v4:", "models-dev:v5:"].map((prefix) =>
+          key.replace("models-dev:v6:", prefix),
         ),
         (old) => Effect.andThen(kv.remove(old), kv.remove(`${old}:meta`)),
         { discard: true },
@@ -970,7 +988,10 @@ export const layer = (options?: Options) =>
         )
       }, Effect.orDie)
 
-      const [cached, invalidate] = yield* Effect.cachedInvalidateWithTTL(populate(), Duration.infinity)
+      const [cached, invalidate] = yield* Effect.cachedInvalidateWithTTL(
+        populate().pipe(Effect.tap((snapshots) => Effect.sync(() => prices.replace(snapshots)))),
+        Duration.infinity,
+      )
       const get = () => cached
 
       const refresh = Effect.fn("ModelsDev.refresh")(function* (force = false) {
@@ -1035,7 +1056,7 @@ export function configured(options?: Options) {
   return makeGlobalNode({
     service: Service,
     layer: layer(options),
-    deps: [FSUtil.node, Bus.node, App.node, KV.node, httpClient],
+    deps: [FSUtil.node, Bus.node, App.node, KV.node, httpClient, UsagePricing.node],
   })
 }
 

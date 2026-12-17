@@ -91,7 +91,8 @@ export interface Interface {
    * next boot marks a turn that never completed — its process crashed or shut
    * down mid-turn.
    */
-  readonly claim: (sessionID: Session.ID) => Effect.Effect<void>
+  readonly claim: (sessionID: Session.ID, quotaHold?: boolean) => Effect.Effect<void>
+  readonly holdQuota: (sessionID: Session.ID, held: boolean) => Effect.Effect<void>
   /** Releases the claim and resets resume accounting. Terminal events call this on commit. */
   readonly release: (sessionID: Session.ID, wakeThroughSeq?: number) => Effect.Effect<void>
   /**
@@ -102,7 +103,7 @@ export interface Interface {
    * Durably counts one more resume of an orphaned claim, returning the new
    * total — or undefined when the Session no longer exists.
    */
-  readonly countResume: (sessionID: Session.ID) => Effect.Effect<number | undefined>
+  readonly countResume: (sessionID: Session.ID) => Effect.Effect<{ attempts: number; held: boolean | null } | undefined>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/SessionStore") {}
@@ -287,25 +288,47 @@ const layer = Layer.effect(
             Effect.map((rows) => rows.map((row) => row.sessionID)),
           )
       }),
-      claim: Effect.fn("SessionStore.claim")(function* (sessionID) {
-        // The null guard makes re-claiming a still-claimed Session a zero-row
-        // no-op (a resumed turn re-claims through the same started hook).
+      claim: Effect.fn("SessionStore.claim")(function* (sessionID, quotaHold) {
+        // A resumed execution keeps its attempt count. A held execution cannot
+        // resume, so an explicit new start before the boot sweep replaces it.
         // Claim bookkeeping never counts as user activity: time_updated is
         // pinned so session ordering only moves on real changes.
         yield* db
           .update(SessionTable)
-          .set({ time_suspended: Date.now(), time_updated: sql`${SessionTable.time_updated}` })
-          .where(and(eq(SessionTable.id, sessionID), isNull(SessionTable.time_suspended)))
+          .set({
+            time_suspended: Date.now(),
+            quota_hold: quotaHold || null,
+            resume_attempts: 0,
+            time_updated: sql`${SessionTable.time_updated}`,
+          })
+          .where(
+            and(
+              eq(SessionTable.id, sessionID),
+              or(isNull(SessionTable.time_suspended), eq(SessionTable.quota_hold, true)),
+            ),
+          )
           .run()
           .pipe(Effect.orDie)
       }),
+      holdQuota: (sessionID, held) =>
+        db
+          .update(SessionTable)
+          .set({ quota_hold: held || null, time_updated: sql`${SessionTable.time_updated}` })
+          .where(and(eq(SessionTable.id, sessionID), isNotNull(SessionTable.time_suspended)))
+          .run()
+          .pipe(Effect.orDie, Effect.asVoid),
       release: Effect.fn("SessionStore.release")(function* (sessionID, wakeThroughSeq) {
         // A terminal retires wakes this execution started with. A later admission may
         // have rung the doorbell during settlement and still need a successor.
         if (wakeThroughSeq !== undefined) yield* SessionInbox.retireWakes(db, sessionID, wakeThroughSeq)
         yield* db
           .update(SessionTable)
-          .set({ time_suspended: null, resume_attempts: 0, time_updated: sql`${SessionTable.time_updated}` })
+          .set({
+            time_suspended: null,
+            quota_hold: null,
+            resume_attempts: 0,
+            time_updated: sql`${SessionTable.time_updated}`,
+          })
           .where(eq(SessionTable.id, sessionID))
           .run()
           .pipe(Effect.orDie)
@@ -313,7 +336,12 @@ const layer = Layer.effect(
       releaseOrphanedChildClaims: Effect.fn("SessionStore.releaseOrphanedChildClaims")(() =>
         db
           .update(SessionTable)
-          .set({ time_suspended: null, resume_attempts: 0, time_updated: sql`${SessionTable.time_updated}` })
+          .set({
+            time_suspended: null,
+            quota_hold: null,
+            resume_attempts: 0,
+            time_updated: sql`${SessionTable.time_updated}`,
+          })
           .where(
             and(
               isNotNull(SessionTable.time_suspended),
@@ -331,10 +359,10 @@ const layer = Layer.effect(
             time_updated: sql`${SessionTable.time_updated}`,
           })
           .where(eq(SessionTable.id, sessionID))
-          .returning({ attempts: SessionTable.resume_attempts })
+          .returning({ attempts: SessionTable.resume_attempts, held: SessionTable.quota_hold })
           .get()
           .pipe(Effect.orDie)
-        return row?.attempts
+        return row
       }),
     })
   }),

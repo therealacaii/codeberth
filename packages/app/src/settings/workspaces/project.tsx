@@ -14,7 +14,8 @@ import { TextInput } from "@opencode/ui/text-input"
 import { For, Show, createMemo, type Component } from "solid-js"
 import { useLanguage } from "@/runtime/i18n/language"
 import type { LocalProject } from "@/shell/state/layout"
-import { type ServerConnection, useServers } from "@/runtime/server/registry"
+import { ServerConnection, useServers } from "@/runtime/server/registry"
+import { WorkSettings } from "../work"
 import { useSettingsServers } from "@/settings/servers/inventory"
 import { useServerCtx } from "@/runtime/server/runtime"
 import { projectSettingsKey, useSettings } from "@/settings/model"
@@ -190,6 +191,9 @@ export const SettingsProjectGeneral: Component<{
           </Show>
 
           <AutoAcceptPermissionsSetting project={props.project} server={props.server} />
+          <Show when={props.project.id}>
+            <WorkSettings scope={{ project: `${ServerConnection.key(props.server)}\0${props.project.id}` }} />
+          </Show>
 
           <div class="project-settings-startup">
             <div class="project-settings-startup-copy">

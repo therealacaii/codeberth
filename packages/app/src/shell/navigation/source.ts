@@ -286,10 +286,11 @@ function navSession(
     parentID: session.parentID ?? undefined,
     created: session.time.created,
     activity: Math.max(session.time.idle ?? session.time.updated, run ?? 0, requestSince ?? 0),
+    updated: Math.max(session.time.updated, ctx.data.session.restoredAt(session.id) ?? 0),
     archived: session.time.archived !== undefined,
     status: sessionStatus(ctx, session, state, !!permission, !!form),
     requestSince,
-    runSince: state.busy.has(session.id) && !request ? run : undefined,
+    runSince: state.busy.has(session.id) || request ? run : undefined,
     muted: state.muted,
   }
 }

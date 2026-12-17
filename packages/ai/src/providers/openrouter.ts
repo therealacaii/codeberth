@@ -111,6 +111,7 @@ const protocol = Protocol.make({
     from: (request) =>
       OpenAIChat.fromRequest(request, {
         cacheControl: cacheControl(),
+        replayReasoningDetails: request.model.compatibility?.reasoningField === "reasoning_content",
         assistant: (source, message) => {
           if (message.role !== "assistant") return message
           const reasoning = source.content

@@ -2,7 +2,7 @@
 
 [English](#english) · [Обзор](../README.md) · [Архитектура и сравнение с OpenCode](architecture.md)
 
-Для работы над Codeberth клонируйте `therealacaii/codeberth`, проверьте `git remote -v` и начинайте от публичной `main`. Для воспроизведения Codeberth 2.5.0 (22) используйте отдельную копию тега `2.5.0-codeberth.22`. Из корня нужны Git, Bun версии из `packageManager` (1.4.4 для этого выпуска), Node.js и npm. Для сборки приложения нужен Mac с Apple Silicon и Xcode.
+Для работы над Codeberth клонируйте `therealacaii/codeberth`, проверьте `git remote -v` и начинайте от публичной `main`. Для воспроизведения Codeberth 2.5.0 (23) используйте отдельную копию тега `2.5.0-codeberth.23`. Из корня нужны Git, Bun версии из `packageManager` (1.4.4 для этого выпуска), Node.js и npm. Для сборки приложения нужен Mac с Apple Silicon и Xcode.
 
 <a name="dev"></a>
 
@@ -10,7 +10,7 @@
 
 - **Текст или ссылка.** Откройте предпросмотр Markdown, пройдите по изменённым ссылкам и выполните `git diff --check`. Установка зависимостей не нужна.
 - **Окно приложения.** Команды ниже запускают интерфейс и службу из исходников. Данные Google и сборка DMG не нужны.
-- **Готовое приложение.** Чтобы проверить комплектный CLI, встроенный Quota GUI и первый запуск, перейдите к [сборке macOS](#mac).
+- **Готовое приложение.** Чтобы проверить комплектный CLI, встроенную панель расхода и первый запуск, перейдите к [сборке macOS](#mac).
 
 Из корня репозитория:
 
@@ -31,11 +31,11 @@ OPENCODE_CODEBERTH_PREVIEW=1 bun run dev:desktop
 
 [Overview](readme/README.en.md) · [Architecture and upstream comparison](architecture.en.md)
 
-Clone `therealacaii/codeberth`, verify `git remote -v` and base changes on the fork’s public `main`. To reproduce Codeberth 2.5.0 (22), use a separate checkout of `2.5.0-codeberth.22`. Install Git, the Bun version in `packageManager` (1.4.4 for this release), Node.js and npm. Packaging requires an Apple silicon Mac and Xcode.
+Clone `therealacaii/codeberth`, verify `git remote -v` and base changes on the fork’s public `main`. To reproduce Codeberth 2.5.0 (23), use a separate checkout of `2.5.0-codeberth.23`. Install Git, the Bun version in `packageManager` (1.4.4 for this release), Node.js and npm. Packaging requires an Apple silicon Mac and Xcode.
 
 For docs, preview Markdown, follow changed links and run `git diff --check`. For the desktop UI, run `bun install --frozen-lockfile` and then `OPENCODE_CODEBERTH_PREVIEW=1 bun run dev:desktop` from the root. Open a test folder and check your change. Stop with `Ctrl+C`. Development can reuse existing data. For a clean first launch, use the [packaged app](#isolated).
 
-Only Google AI Ultra sign-in from source needs `CODEBERTH_GOOGLE_CLIENT_ID` and `CODEBERTH_GOOGLE_CLIENT_SECRET`. [Packaging](#mac) includes the CLI and Quota GUI. See the [package map](architecture.en.md#map) and [checks](#tests).
+Only Google AI Ultra sign-in from source needs `CODEBERTH_GOOGLE_CLIENT_ID` and `CODEBERTH_GOOGLE_CLIENT_SECRET`. [Packaging](#mac) includes the CLI and native usage tracking. See the [package map](architecture.en.md#map) and [checks](#tests).
 
 Target the fork’s `main`. Describe the problem, minimal reproduction and local checks. Update all 14 UI locales and check narrow windows for UI changes. [Codeberth issues](https://github.com/therealacaii/codeberth/issues/new/choose) · [PR template](../.github/pull_request_template.md)
 
@@ -79,9 +79,9 @@ bun run lint:changed "$(git merge-base HEAD origin/main)"
 
 ## macOS arm64 · Codeberth.app
 
-Работайте в одном терминале из корня. На шаге `--google-plan-stdin` передайте через стандартный ввод две строки: ID разрешённого публичного настольного OAuth-клиента Google и его клиентский секрет, затем конец ввода. Оба значения попадут в бинарник. Не используйте конфиденциальный веб-клиент. Без пары сборка CLI с версией Codeberth остановится. Если её нет, используйте [режим разработки](#dev). Пользователю DMG эта пара не нужна.
+Работайте в одном терминале из корня. Штатная сборка не встраивает данные Google Desktop OAuth. Без них вход по подписке Google AI в этом CLI недоступен. Gemini можно подключить по API-ключу.
 
-Use one shell from the root. Supply the authorized Google public desktop OAuth client ID and client secret on separate lines via standard input to `--google-plan-stdin`, followed by EOF. Both are embedded in the binary. Never use confidential web credentials. Codeberth packaging requires this pair; development and using the DMG do not.
+Use one shell from the repository root. The standard build omits Google Desktop OAuth credentials. This CLI supports Gemini API keys but cannot sign in with a Google AI subscription without those credentials.
 
 Новый временный каталог обязателен: сборщик очищает `--outdir`. Команды создают локальное приложение без публикации. Проверяйте его в отдельном профиле.
 
@@ -89,15 +89,14 @@ Use a fresh temporary directory: the CLI builder clears `--outdir`. These comman
 
 ```sh
 set -e
-export OPENCODE_VERSION=2.5.0-codeberth.22
+export OPENCODE_VERSION=2.5.0-codeberth.23
 stage=$(mktemp -d)
 export OPENCODE_CODEBERTH_CLI_DIR="$stage/resources"
 mkdir "$OPENCODE_CODEBERTH_CLI_DIR"
-(cd packages/cli && OPENCODE_CHANNEL=latest bun script/build.ts --single --skip-install --google-plan-stdin --outdir="$stage/cli")
+(cd packages/cli && OPENCODE_CHANNEL=latest bun script/build.ts --single --skip-install --outdir="$stage/cli")
 cp "$stage/cli/cli-darwin-arm64/bin/opencode" "$OPENCODE_CODEBERTH_CLI_DIR/opencode-cli"
 printf '%s\n' "$OPENCODE_VERSION" > "$OPENCODE_CODEBERTH_CLI_DIR/opencode-cli.version"
-node script/stage-quota-gui.mjs "$stage/quota"
-export OPENCODE_CODEBERTH_PREVIEW=1 OPENCODE_CHANNEL=local OPENCODE_QUOTA_GUI_STAGE="$stage/quota"
+export OPENCODE_CODEBERTH_PREVIEW=1 OPENCODE_CHANNEL=local
 cd packages/desktop
 bun script/copy-icons.ts dev
 bun script/copy-metainfo.ts dev
@@ -123,4 +122,4 @@ OPENCODE_DESKTOP_TEST_ROOT="$profile" OPENCODE_TEST_HOME="$profile" \
   "$app/Contents/MacOS/Codeberth"
 ```
 
-[CLI](../packages/cli/script/build.ts) · [Electron](../packages/desktop/electron-builder.config.ts) · [Quota GUI: packaging and verification](../script/quota-gui-staging/README.md)
+[CLI](../packages/cli/script/build.ts) · [Electron](../packages/desktop/electron-builder.config.ts) · [Usage](../packages/core/src/usage/)

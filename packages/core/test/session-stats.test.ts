@@ -193,12 +193,14 @@ describe("SessionStats", () => {
         tokens: { input: 2, output: 2, reasoning: 2, cache: { read: 2, write: 2 } },
       })
 
-      const stats = yield* SessionStats.get({
+      const range = {
         from: Date.UTC(2026, 0, 1),
         to: Date.UTC(2026, 1, 1),
         timezone: "UTC",
         tools: "detail",
-      })
+      } as const
+      const stats = yield* SessionStats.get(range)
+      expect(yield* SessionStats.get({ ...range, projectID: Project.ID.make("") })).toEqual(stats)
 
       expect(stats.sessions).toBe(2)
       expect(stats.subagents).toBe(1)

@@ -10,10 +10,17 @@ import { GlmQuota } from "../../quota/glm.js"
 import { Model } from "../../model.js"
 import { Strategies } from "../../quota/strategies.js"
 import { Session } from "../../session.js"
+import { UsageMonitor } from "../../usage/service.js"
+import { UsageSubscriptions } from "../../usage/subscriptions.js"
+import type { UsageLimits } from "@opencode/schema/usage-limits"
 import { toolFailure } from "../runtime.js"
 
 const tools = [
-  ["status", "quota_status", "Read the cached subscription windows. Missing data is unknown, not zero."],
+  [
+    "status",
+    "quota_status",
+    "Read cached subscription windows, connections and local usage. Filter by providerID or modelID. Period: start inclusive, end exclusive, Unix milliseconds, up to 366 days; default today UTC. Missing data is unknown, not zero.",
+  ],
   [
     "alternatives",
     "quota_alternatives",
@@ -26,6 +33,14 @@ const tools = [
   ],
 ] as const
 
+const instant = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 8640000000000000 }))
+const statusInput = Schema.Struct({
+  providerID: Schema.optionalKey(Schema.NonEmptyString),
+  modelID: Schema.optionalKey(Schema.NonEmptyString),
+  start: Schema.optionalKey(instant),
+  end: Schema.optionalKey(instant),
+})
+
 export const Plugin = {
   id: "opencode.tool.quota",
   effect: Effect.fn("QuotaTool.Plugin")(function* (ctx: Context) {
@@ -35,15 +50,16 @@ export const Plugin = {
     const integrations = yield* Integration.Service
     const credentials = yield* Credential.Service
     const sessions = yield* Session.Service
+    const monitor = yield* UsageMonitor.Service
     yield* ctx.tool
       .transform((editor) => {
         for (const [strategy, name, description] of tools) {
           editor.add({
             name,
             description,
-            input: Schema.Struct({}),
+            input: strategy === "status" ? statusInput : Schema.Struct({}),
             output: Schema.String,
-            execute: (_, context) =>
+            execute: (input, context) =>
               Effect.gen(function* () {
                 const sessionID = context.sessionID
                 const settings = yield* quota.strategies({ scope: "session", sessionID })
@@ -86,6 +102,52 @@ export const Plugin = {
                   save: ["*"],
                   ...Permission.invocation(context),
                 })
+                const saved = Strategies.policy(settings)
+                if (strategy === "status") {
+                  const snapshot = yield* monitor.snapshot()
+                  if (snapshot) {
+                    const filter: typeof statusInput.Type = input
+                    const end = filter.end ?? snapshot.observedAt + 1
+                    const start = filter.start ?? Math.floor((end - 1) / 86400000) * 86400000
+                    if (start < 0 || start >= end || end - start > 366 * 86400000) return { output: "invalid period" }
+                    const catalog = filter.modelID
+                      ? yield* models.available([
+                          "chat",
+                          "decision",
+                          "image",
+                          "video",
+                          "embedding",
+                          "transcription",
+                          "realtime",
+                        ])
+                      : []
+                    const period =
+                      snapshot.privacy?.analytics === false
+                        ? undefined
+                        : yield* monitor.analysis({
+                            boundaries: [start, end],
+                            group: "time",
+                            provider: filter.providerID,
+                            model: filter.modelID,
+                          })
+                    if (period === null) return { output: "unavailable" }
+                    const summary = status(snapshot, filter, catalog)
+                    return {
+                      output: JSON.stringify({
+                        policy: saved && {
+                          profile: saved.profile,
+                          order: UsageSubscriptions.hasGo(snapshot)
+                            ? saved.order.filter((action) => action !== "free")
+                            : saved.order,
+                        },
+                        enabled: settings?.filter((item) => item.enabled).map((item) => item.strategy),
+                        ...summary,
+                        period: period && { start, end, total: period.total },
+                      }),
+                    }
+                  }
+                  if (Object.keys(input).length) return { output: "unavailable" }
+                }
                 // The assistant records the resolved model even when the session uses a default.
                 const message =
                   strategy === "status"
@@ -95,7 +157,6 @@ export const Plugin = {
                   message?.type === "assistant" ? { alternativesFor: message.model.providerID } : undefined,
                 )
                 if (!cards) return { output: "unavailable" }
-                const saved = Strategies.policy(settings)
                 const policy = saved && {
                   profile: saved.profile,
                   order: cards.some((card) => card.providerID === "opencode-go")
@@ -125,7 +186,14 @@ export const Plugin = {
                   output: JSON.stringify({
                     policy,
                     providers: Strategies.alternatives(cards, message.model.providerID),
-                    models: Strategies.candidates(yield* models.available(), message.model, cards, tokens).slice(0, 5),
+                    models: Strategies.candidates(
+                      yield* models.available(),
+                      message.model,
+                      cards,
+                      tokens,
+                      "continuation",
+                      saved?.providers,
+                    ).slice(0, 5),
                   }),
                 }
               }).pipe(Effect.mapError(toolFailure("Subscription request failed"))),
@@ -134,4 +202,94 @@ export const Plugin = {
       })
       .pipe(Effect.orDie)
   }),
+}
+
+// Only expose public dimensions. Labels, custom display text, account and scope IDs
+// may identify a user. References below are local to this response.
+export function status(
+  snapshot: UsageLimits.Snapshot,
+  filter: typeof statusInput.Type,
+  catalog: readonly Pick<Model.Info, "id" | "providerID">[],
+) {
+  const model = filter.modelID
+  const routes = snapshot.activity.filter(
+    ({ connection }) => !filter.providerID || (connection.providerID ?? connection.integrationID) === filter.providerID,
+  )
+  const selected = routes.filter(({ connection }) => {
+    if (!model) return true
+    if (connection.modelIDs) return connection.modelIDs.some((id) => id === model)
+    if (
+      routes.some(
+        (row) =>
+          row.connection.providerID === connection.providerID && row.connection.modelIDs?.some((id) => id === model),
+      )
+    )
+      return false
+    return catalog.some((item) => item.id === model && item.providerID === connection.providerID)
+  })
+  const applicable = (items: readonly UsageLimits.Measurement[]) =>
+    items.filter(
+      (item) =>
+        !model ||
+        ((!item.scope.modelID || item.scope.modelID === model) &&
+          (!item.scope.family ||
+            model
+              .toLowerCase()
+              .split(/[^a-z]+/)
+              .includes(item.scope.family.toLowerCase()))),
+    )
+  const readings = (items: readonly UsageLimits.Measurement[]) =>
+    applicable(items).map((item) => ({
+      resource: item.resource,
+      unit: item.unit,
+      currency: item.currency,
+      slot: item.slot,
+      meter: item.meter,
+      manualKind: item.manualKind,
+      scope: item.scope.type,
+      modelID: item.scope.modelID,
+      family: item.scope.family,
+      window: item.window,
+      source: item.source,
+      observedAt: item.observedAt,
+      successfulAt: item.successfulAt,
+      freshUntil: item.freshUntil,
+      resetsAt: item.resetsAt,
+      refill: item.refill,
+      retryAt: item.retryAt,
+      state: item.state,
+      error: item.error,
+      blocked: item.blocked,
+      autoRecharge: item.autoRecharge,
+      used: item.used,
+      remaining: item.remaining,
+      limit: item.limit,
+      conflict: item.conflict,
+    }))
+  const connections = selected.map(({ connection, measurements, requests }, index) => ({
+    ref: index + 1,
+    providerID: connection.providerID ?? connection.integrationID,
+    ordinal: connection.ordinal,
+    active: connection.active,
+    needsAuth: connection.needsAuth,
+    requestsLast60s: snapshot.privacy?.analytics === false ? undefined : requests.length,
+    measurements: readings(measurements),
+  }))
+  const pools = snapshot.pools.flatMap((pool) => {
+    const refs = selected.flatMap((row, index) => (pool.connections.includes(row.connection.id) ? [index + 1] : []))
+    return refs.length ? [{ connections: refs, measurements: readings(pool.measurements) }] : []
+  })
+  const subscriptions = selected.map(({ connection, measurements }) => {
+    const items = [
+      ...measurements,
+      ...snapshot.pools.filter((pool) => pool.connections.includes(connection.id)).flatMap((pool) => pool.measurements),
+    ]
+    return UsageSubscriptions.card(
+      connection.providerID ?? connection.integrationID,
+      applicable(items),
+      connection.needsAuth,
+    )
+  })
+  const privacy = snapshot.privacy && { analytics: snapshot.privacy.analytics, remote: snapshot.privacy.remote }
+  return { observedAt: snapshot.observedAt, privacy, connections, pools, subscriptions }
 }

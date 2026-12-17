@@ -11,11 +11,22 @@ const ChatModel = Schema.Struct({
 
 const Files = Schema.Array(Schema.Struct({ name: Schema.String, mime: Schema.String, data: Schema.String }))
 
+const Sources = Schema.Array(
+  Schema.Struct({
+    text: Schema.String,
+    revealID: Schema.String,
+    partID: Schema.String,
+    side: Schema.optional(Schema.Boolean),
+  }),
+)
+
 const Turn = Schema.Struct({
   files: Schema.optional(Files),
   question: Schema.String,
   quote: Schema.optional(Schema.String),
+  sources: Schema.optional(Sources),
   answer: Schema.optional(Schema.String),
+  stopped: Schema.optional(Schema.Boolean),
   agent: Schema.optional(Schema.String),
   model: Schema.optional(ChatModel),
   created: Schema.optional(Schema.Number),
@@ -28,7 +39,21 @@ const Chats = Schema.Struct({
     Schema.Struct({
       id: Schema.String,
       draft: Schema.optional(Schema.String),
+      draftQuote: Schema.optional(Schema.String),
+      draftSources: Schema.optional(Sources),
       attachments: Schema.optional(Files),
+      queue: Schema.optional(
+        Schema.Array(
+          Schema.Struct({
+            id: Schema.String,
+            question: Schema.String,
+            quote: Schema.optional(Schema.String),
+            sources: Schema.optional(Sources),
+            edit: Schema.optional(Schema.String),
+            files: Schema.optional(Files),
+          }),
+        ),
+      ),
       sessionID: Schema.optional(Schema.String),
       ...Turn.fields,
       followUps: Schema.optional(Schema.Array(Turn)),

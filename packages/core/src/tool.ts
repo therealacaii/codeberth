@@ -29,6 +29,7 @@ import { ToolDefinition, type ToolCall } from "@opencode/ai/effect"
 import { CodeMode } from "@opencode/codemode"
 import { RegistrationError, Tool } from "@opencode/schema/tool"
 import { Identifier } from "@opencode/schema/identifier"
+import type { PromptInput } from "@opencode/schema/prompt-input"
 import { isRecord } from "@opencode/util/record"
 import { Context, Effect, Exit, Layer, Option, Ref, Result, Schema, SchemaIssue, Stream, Types } from "effect"
 import { makeLocationNode } from "@opencode/util/effect/app-node"
@@ -98,6 +99,7 @@ export interface Policy {
 }
 
 export interface SnapshotOptions {
+  readonly work?: PromptInput.Work
   /** How this request runs Code Mode; plain Code Mode by default. */
   readonly mode?: CodeModeTool.Mode
   /** The session's Location and file services, which full Code Mode's `path` and `Bun` globals act through. */
@@ -614,7 +616,7 @@ const layer = Layer.effect(
     return Service.of({
       transform: state.transform,
       reload: state.reload,
-      list: () => Effect.sync(() => Array.from(state.get().tools.values())),
+      list: () => Effect.sync(() => Array.from(state.get().tools.values()).filter((tool) => !tool.options?.workOnly)),
       codeModeTools: (paths) => Effect.sync(() => new Map(codeModeTools(state.get().tools, paths))),
       snapshot: Effect.fn("Tool.snapshot")((input, options) =>
         Effect.gen(function* () {
@@ -632,6 +634,12 @@ const layer = Layer.effect(
           const direct = new Map<string, Tool.Info>()
           const codemodeEntries: Array<[string, Tool.Info]> = []
           for (const [name, tool] of data.tools) {
+            if (tool.options?.workOnly && !options?.work) continue
+            if (name === "plan_update" && (options?.work?.plan === "off" || options?.work?.approved)) continue
+            if (name === "todowrite" && options?.work?.tasks === "off") continue
+            if (options?.work?.artifacts === "off" && name.startsWith("opencode_artifact_")) continue
+            // Work-panel revisions are new artifacts, so old message links keep their original contents.
+            if (options?.work && (name === "opencode_artifact_update" || name === "opencode_artifact_delete")) continue
             if (hidden?.has(name)) continue
             if (PermissionPolicy.isActionDenied(policy, tool.options?.permission ?? name)) continue
             if (codeModeEnabled && defaultCodeMode(tool) && !keepDirect?.has(name)) {

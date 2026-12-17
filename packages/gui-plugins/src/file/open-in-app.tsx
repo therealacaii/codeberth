@@ -15,6 +15,7 @@ import {
   type SessionScreen,
 } from "@opencode/plugin/gui"
 import type { OpenApp } from "./apps"
+import { builtinContext } from "@opencode/plugin/gui/builtin"
 import { useShared } from "./context"
 
 const MAC_OPEN_APPS = [
@@ -77,6 +78,7 @@ const showRequestError = (ctx: Context, err: Error | string) => {
 export function useOpenInApp(input: { session: MountedSession; path: () => string }) {
   const ctx = usePlugin()
   const desktop = ctx.desktop
+  const native = builtinContext(ctx).desktop?.fileMenu
   const shared = useShared()
 
   const os = () => desktop?.os ?? "linux"
@@ -149,6 +151,19 @@ export function useOpenInApp(input: { session: MountedSession; path: () => strin
 
   return {
     canOpen,
+    fileMenu:
+      desktop?.os === "macos" && native
+        ? (path: string) => {
+            const session = input.session
+
+            return native(path, () =>
+              session.server.client.file.read({
+                path,
+                location: session.location ?? { directory: session.directory },
+              }),
+            ).catch(() => ctx.toast.show({ variant: "error", title: ctx.t("common.requestFailed") }))
+          }
+        : undefined,
     opening,
     current,
     options,
@@ -376,6 +391,14 @@ export function OpenInAppContextMenuV2(
                   target.dataset.itemContextHover = "true"
                   break
                 }
+              }
+
+              if (state.fileMenu) {
+                event.preventDefault()
+                event.stopPropagation()
+                void state.fileMenu(next).finally(clearHover)
+
+                return
               }
 
               setPath(next)

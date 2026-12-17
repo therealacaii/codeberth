@@ -12,6 +12,7 @@ import {
   useCurrentRoute,
   useLanguage,
   usePluginServers,
+  versionLabel,
   useTabs,
   useWindowTabActivity,
   type LayoutRoute,
@@ -20,8 +21,10 @@ import {
 import { useTheme } from "@opencode/ui/theme/context"
 import type { BaseRouterProps } from "@solidjs/router"
 import { createEffect, createMemo, createSignal, lazy, onCleanup, Show, Suspense, untrack } from "solid-js"
+import { showToast } from "@opencode/ui/toast"
 import type { ElectronAPI } from "./api-types"
 import { DesktopChatImport } from "./chat-import"
+import { AccessPanel, DesktopAccess } from "./desktop-access"
 import { DesktopFirstLaunchOnboarding } from "./onboarding"
 import { createDesktopPlatform } from "./platform"
 import { bindDesktopMenu } from "./platform/menu"
@@ -60,6 +63,12 @@ export function DesktopApp(props: { api: ElectronAPI; version: string }) {
   const initialUrl = settingsWindow ? (bootstrap.initialUrl ?? "/settings") : getLastActiveUrl(windowState.id)
   const url = new URL(initialUrl, "http://localhost")
   const platform = createDesktopPlatform(props.api, windowState)
+  const macAccess = platform.os === "macos" && import.meta.env.OPENCODE_CODEBERTH_PREVIEW
+
+  if (macAccess)
+    platform.accessSettings = () => <AccessPanel api={props.api} storageKey={`codeberth.macAccess.${props.version}`} />
+  const access = !settingsWindow && macAccess
+  const [accessReady, setAccessReady] = createSignal(!access)
 
   const startup = createStartupDriver({
     api: props.api,
@@ -138,9 +147,26 @@ export function DesktopApp(props: { api: ElectronAPI; version: string }) {
               dispatch={startup.dispatch}
             />
             <DesktopEffects api={props.api} os={platform.os} />
+            <Show
+              when={
+                selectStartupRevealed(startup.state()) && !settingsWindow && import.meta.env.OPENCODE_CODEBERTH_PREVIEW
+              }
+            >
+              <Show when={access}>
+                <DesktopAccess api={props.api} version={props.version} onDone={() => setAccessReady(true)} />
+              </Show>
+              <Show when={accessReady()}>
+                <ReleaseNotice version={props.version} existing={bootstrap.firstLaunchPending === false} />
+              </Show>
+            </Show>
             <DesktopChatImport
               api={props.api}
-              offer={initialUrl === "/" && selectFirstLaunch(startup.state()) && selectStartupRevealed(startup.state())}
+              offer={
+                accessReady() &&
+                initialUrl === "/" &&
+                selectFirstLaunch(startup.state()) &&
+                selectStartupRevealed(startup.state())
+              }
             />
             <Suspense fallback={null}>
               <Show when={activeSidecar()} keyed>
@@ -290,12 +316,68 @@ function DesktopStartupReady(props: { dispatch: (event: StartupEvent) => void })
   return null
 }
 
+function ReleaseNotice(props: { version: string; existing: boolean }) {
+  const language = useLanguage()
+  const command = useCommand()
+  const key = `codeberth.whatsNew.${props.version}`
+
+  // The marker is shared by all windows. A fresh install records it without interrupting onboarding.
+  if (localStorage.getItem(key)) return null
+  localStorage.setItem(key, "1")
+
+  if (props.existing) {
+    showToast({
+      title: `Codeberth ${versionLabel(props.version)}`,
+      duration: 15000,
+      actions: [
+        { label: language.t("desktop.menu.whatsNew"), onClick: () => command.trigger("desktop.whatsNew") },
+        { label: language.t("common.dismiss"), onClick: "dismiss" },
+      ],
+    })
+  }
+
+  return null
+}
+
 function DesktopEffects(props: { api: ElectronAPI; os: "macos" | "windows" | "linux" | undefined }) {
   const command = useCommand()
   onCleanup(bindDesktopMenu((id) => command.trigger(id)))
   const theme = useTheme()
   const language = useLanguage()
   const activity = useWindowTabActivity()
+
+  const imageMenu = (event: MouseEvent) => {
+    if (event.defaultPrevented) return
+    const node = event.target
+    const canvas = node instanceof HTMLCanvasElement && node.hasAttribute("data-image-export") ? node : undefined
+
+    const source =
+      node instanceof HTMLImageElement || node instanceof HTMLMediaElement ? node.currentSrc || node.src : ""
+
+    if (!canvas && !/^(?:blob|data):/.test(source)) return
+    const image = node instanceof HTMLImageElement || !!canvas
+    const name = node instanceof HTMLImageElement ? node.alt.split(/[\\/]/).pop() : undefined
+    const suffix = /^data:\w+\/([a-z0-9]+)/i.exec(source)?.[1]
+    event.preventDefault()
+    void props.api
+      .fileMenu({
+        kind: image ? "image" : "attachment",
+        path: name?.includes(".") ? name : image ? `image.${suffix ?? "png"}` : `media.${suffix ?? "bin"}`,
+        read: async () => {
+          const blob = canvas
+            ? await new Promise<Blob>((resolve, reject) => {
+                canvas.toBlob((value) => (value ? resolve(value) : reject(new Error("PNG"))))
+              })
+            : await fetch(source).then((response) => response.blob())
+
+          return new Uint8Array(await blob.arrayBuffer())
+        },
+      })
+      .catch(() => window.alert(language.t("common.requestFailed")))
+  }
+
+  document.addEventListener("contextmenu", imageMenu)
+  onCleanup(() => document.removeEventListener("contextmenu", imageMenu))
 
   createEffect(() => {
     theme.themeId()

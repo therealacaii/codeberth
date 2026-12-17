@@ -1,10 +1,13 @@
 import { Schema } from "effect"
 import { createMemo } from "solid-js"
+import { produce } from "solid-js/store"
+import { ChatFolder } from "@opencode/schema/chat-folder"
 import type { ExperimentalSessionQuestionInput } from "@opencode/client/promise"
 import { Persistence } from "./persistence/schema"
 import { Persist, persisted } from "./persistence/storage"
 import type { ServerApi } from "./server/api"
 import { TAB_GROUP_COLORS } from "@/shell/titlebar/tab-groups"
+import { createWorkStore, WorkPreferences } from "./work"
 
 const Note = Persistence.struct({
   id: Schema.String,
@@ -14,6 +17,7 @@ const Note = Persistence.struct({
 })
 
 const Settings = Persistence.struct({
+  work: Persistence.optional(WorkPreferences),
   instructions: Schema.String,
   goal: Schema.String,
   notes: Persistence.array(Note),
@@ -59,7 +63,9 @@ const Folder = Persistence.struct({
   settings: Persistence.optional(Settings),
 })
 
-export function createFolderStore() {
+export function createFolderStore(projectFor: (server: string, id: string) => string | undefined) {
+  const work = createWorkStore()
+
   const [store, update, , ready] = persisted(
     { ...Persist.global("navigation.chat-folders"), sync: true },
     Persistence.struct({ folders: Persistence.array(Folder) }),
@@ -95,7 +101,111 @@ export function createFolderStore() {
     }
   }
 
-  return { store, update, ready, find, snapshot }
+  const move = (project: string, id: string, target?: string) => {
+    if (
+      target &&
+      !store.folders.some((folder) => folder.project === project && folder.id === target && !folder.archived.length)
+    )
+      return false
+
+    update(
+      "folders",
+      produce((folders) => {
+        for (const folder of folders) {
+          if (folder.project !== project) continue
+
+          if (folder.members.includes(id)) folder.members = folder.members.filter((member) => member !== id)
+
+          if (folder.archived.some((item) => item.id === id))
+            folder.archived = folder.archived.filter((item) => item.id !== id)
+
+          if (folder.id === target) folder.members.push(id)
+        }
+      }),
+    )
+
+    return true
+  }
+
+  const listen = (api: ServerApi, server: string) => {
+    const rpc = api.rpc(ChatFolder.Definition)
+
+    return rpc.events.on("requested", async ({ data }) => {
+      await ready.promise
+      const requestID = data.requestID
+      const options = { location: { directory: data.directory }, signal: AbortSignal.timeout(12000) }
+
+      // Only one window may create the session.
+      if (!(await rpc.claim({ requestID }, options).catch(() => false))) return
+      const project = `${server}\0${data.projectID}`
+      const source = find(server, data.source)
+
+      const matches = store.folders.filter(
+        (folder) =>
+          folder.project === project &&
+          !folder.archived.length &&
+          (data.folder ? folder.name === data.folder : folder.id === source?.id),
+      )
+
+      const complete = (result: typeof ChatFolder.Result.Type) =>
+        rpc.complete({ requestID, result }, options).then(
+          () => undefined,
+          () => undefined,
+        )
+
+      if (matches.length !== 1) return complete({ type: matches.length ? "ambiguous" : "missing" })
+      const folder = matches[0]
+
+      const id =
+        data.action.type === "move"
+          ? data.action.sessionID
+          : await api.session
+              .create(
+                {
+                  title: data.action.title,
+                  location: options.location,
+                  agent: folder.settings?.agent,
+                  model: folder.settings?.model,
+                },
+                { signal: options.signal },
+              )
+              .then(
+                (session) => session.id,
+                () => undefined,
+              )
+
+      if (!id) return complete({ type: "failed" })
+
+      if (find(server, id)?.id !== folder.id && !move(project, id, folder.id))
+        return complete({ type: "failed", sessionID: id })
+
+      return complete({ type: "placed", sessionID: id, folder: folder.name })
+    })
+  }
+
+  const searchScope = (server: string, project: string, id: string) => {
+    const folder = id ? store.folders.find((item) => item.id === id) : undefined
+    const key = folder?.project ?? project
+
+    if (id && !folder) return
+
+    if (key && !key.startsWith(`${server}\0`)) return
+
+    return { projectID: key ? key.slice(server.length + 1) : undefined, sessionIDs: folder?.members.slice() }
+  }
+
+  const scope = (server: string, id: string) => {
+    const folder = find(server, id)
+    const project = projectFor(server, id)
+
+    return {
+      chat: `${server}\0${id}`,
+      folder: folder?.settings?.work,
+      project: folder?.project ?? (project && `${server}\0${project}`),
+    }
+  }
+
+  return { store, update, ready, find, snapshot, move, listen, searchScope, work, scope }
 }
 
 export type FolderStore = ReturnType<typeof createFolderStore>
@@ -111,10 +221,22 @@ export function withFolders(api: ServerApi, folders: FolderStore, server: string
     ...api,
     session: {
       ...api.session,
-      prompt: async (input, options) => {
-        const folder = await context(input.sessionID)
+      fork: async (input, options) => {
+        // A partial fork can predate approval. Only a full fork inherits the agreed plan.
+        if (input.before) return api.session.fork(input, options)
+        await Promise.all([folders.ready.promise, folders.work.ready.promise])
+        const plan = folders.work.snapshot(folders.scope(server, input.sessionID)).approved
+        const session = await api.session.fork(input, options)
 
-        return api.session.prompt(folder ? { ...input, experimental: { folder } } : input, options)
+        if (plan) folders.work.approve(folders.scope(server, session.id).chat, plan)
+
+        return session
+      },
+      prompt: async (input, options) => {
+        const [folder] = await Promise.all([context(input.sessionID), folders.work.ready.promise])
+        const work = folders.work.snapshot(folders.scope(server, input.sessionID))
+
+        return api.session.prompt({ ...input, experimental: { ...input.experimental, folder, work } }, options)
       },
       generate: async (input, options) => {
         const folder = await context(input.sessionID)

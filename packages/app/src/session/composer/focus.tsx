@@ -9,6 +9,7 @@ import {
   type ParentProps,
 } from "solid-js"
 import { useDialog } from "@opencode/ui/context/dialog"
+import { useSessionPane } from "@/session/pane-context"
 import { setCursorPosition } from "@/composer/editor/dom"
 import {
   createComposerFocusState,
@@ -59,6 +60,7 @@ export function isTitlebarTabLink(element: Element) {
 
 function createComposerFocus() {
   const dialog = useDialog()
+  const pane = useSessionPane()
   const [state, setState] = createSignal(createComposerFocusState())
   let frame: number | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -116,6 +118,8 @@ function createComposerFocus() {
   ): "focused" | "claimed" | "blocked" => {
     const element = surface?.target() === effect.target ? surface.element() : undefined
 
+    if (pane && !pane.active()) return "claimed"
+
     if (!element?.isConnected || surface?.editable?.() === false || dialog.active) return "blocked"
     const active = document.activeElement
 
@@ -123,7 +127,16 @@ function createComposerFocus() {
     if (active && element.contains(active)) return "focused"
 
     // A control chosen while the session was loading owns focus now.
-    if (active && active !== document.body && active !== opener && !isTitlebarTabLink(active)) return "claimed"
+    if (active && active !== document.body && !isTitlebarTabLink(active)) {
+      if (pane?.contains(active)) return "claimed"
+
+      if (
+        active !== opener &&
+        !active.closest("[data-session-split-pane], [data-slot=navigation-row], [data-split-tabs]")
+      )
+        return "claimed"
+    }
+
     element.focus({ preventScroll: true })
     setCursorPosition(element, effect.cursor)
 

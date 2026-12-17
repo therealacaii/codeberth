@@ -73,6 +73,12 @@ import m70 from "./migration/20261202051500_blob_hash_cleanup.js"
 import m71 from "./migration/20261203211648_session_parent_time_updated.js"
 import m72 from "./migration/20261206024613_codemode_repl.js"
 import m73 from "./migration/20261206082423_codemode_repl_metadata.js"
+import m74 from "./migration/20261215083806_usage_attempt.js"
+import m75 from "./migration/20261215140905_usage_route_reason.js"
+import m76 from "./migration/20261215143832_usage_budget.js"
+import m77 from "./migration/20261215184150_usage_quota_hold.js"
+import m78 from "./migration/20261217065659_usage_generation.js"
+import m79 from "./migration/20261217070136_usage_summary.js"
 
 export const migrations = [
   m00,
@@ -149,4 +155,10 @@ export const migrations = [
   m71,
   m72,
   m73,
+  m74,
+  m75,
+  m76,
+  m77,
+  m78,
+  m79,
 ] satisfies DatabaseMigration.Migration[]

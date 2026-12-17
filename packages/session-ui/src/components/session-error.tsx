@@ -1,6 +1,8 @@
 import { createMemo, Show } from "solid-js"
 import { Card } from "@opencode/ui/card"
 import { Icon } from "@opencode/ui/icon"
+import { Button } from "@opencode/ui/button"
+import type { SessionUserActions } from "../actions"
 import { useI18n, type UiI18n } from "@opencode/ui/context/i18n"
 import { LinkedText } from "./linked-text"
 
@@ -69,15 +71,49 @@ export function SessionErrorMessage(props: { message: string; links?: boolean })
   )
 }
 
+export function RetryFailure(props: { action: ReturnType<NonNullable<SessionUserActions["retryFailure"]>> }) {
+  const i18n = useI18n()
+
+  return (
+    <Show when={props.action}>
+      {(retry) => (
+        <Button size="small" variant="neutral" class="mt-2" disabled={retry().pending} onClick={() => retry().run()}>
+          {i18n.t("ui.sessionTurn.diffs.retry")}
+        </Button>
+      )}
+    </Show>
+  )
+}
+
 export function SessionError(props: { message: string }) {
   const i18n = useI18n()
+
+  const message = () => {
+    const overflow =
+      /^First request exceeds the context window\. Estimated input: (\d+) tokens\. Input limit: (\d+|unknown)\./.exec(
+        props.message,
+      )
+
+    if (overflow) {
+      const format = new Intl.NumberFormat(i18n.locale())
+
+      return i18n.t("ui.sessionTurn.firstPrompt", {
+        estimate: format.format(Number(overflow[1])),
+        limit: overflow[2] === "unknown" ? "—" : format.format(Number(overflow[2])),
+      })
+    }
+
+    return props.message === "Local spending limit reached. Open Usage to change the budget or wait for it to reset."
+      ? i18n.t("ui.sessionTurn.budget")
+      : googlePlanMessage(props.message, i18n)
+  }
 
   return (
     <Card variant="error" class="error-card" data-kind="session-error-card">
       <div class="flex w-full min-w-0 items-start gap-2">
         <Icon name="outline-hexagonal-warning" class="shrink-0 text-v2-state-fg-danger" />
         <div class="min-w-0">
-          <SessionErrorMessage message={googlePlanMessage(props.message, i18n)} links />
+          <SessionErrorMessage message={message()} links />
         </div>
       </div>
     </Card>

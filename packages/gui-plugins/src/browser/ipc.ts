@@ -1,6 +1,7 @@
 import { Browser } from "@opencode/plugin-browser/rpc"
 import { Schema } from "effect"
 import { Ipc } from "@opencode/plugin/gui"
+import { repositoryInput, repositoryOutput } from "@opencode/plugin/gui/builtin"
 import { devices, previewScales } from "./viewport-presets"
 
 const text = (maximum: number) => Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(maximum))
@@ -11,13 +12,66 @@ const binding = text(128)
 
 export const GitHubCheckout = Ipc.define({
   id: "browser.github-checkout",
+  events: { device: Schema.Struct({ id: text(64), code: text(16) }) },
   methods: {
+    work: { input: repositoryInput, output: repositoryOutput },
+    review: {
+      input: Schema.Struct({
+        login: text(100).check(Schema.isPattern(/^[\w-]+$/)),
+        name: text(210).check(Schema.isPattern(/^[\w-]+\/[\w.-]+$/)),
+        path: text(2048).check(Schema.isPattern(/^(?:issues\/\d+|pulls\/\d+(?:\/(?:reviews|comments)\?per_page=100)?|pulls\?state=open&head=[\w.%+*-]+&per_page=100|commits\/[a-fA-F0-9]{40,64}\/(?:check-runs|status)\?per_page=100|check-runs\/\d+\/annotations\?per_page=100)$/)),
+      }),
+      output: Schema.Union([
+        Schema.Struct({ status: Schema.Literal("ok"), body: Schema.String }),
+        Schema.Struct({ status: Schema.Literals(["limited", "denied", "unavailable"]) }),
+      ]),
+    },
+    signIn: {
+      input: Schema.Struct({ id: text(64) }),
+      output: Schema.Union([
+        Schema.Struct({ status: Schema.Literal("complete"), login: text(100) }),
+        Schema.Struct({ status: Schema.Literals(["expired", "denied", "failed", "unsecured", "restore"]) }),
+      ]),
+    },
+    accounts: {
+      input: Schema.Struct({}),
+      output: Schema.Array(
+        Schema.Struct({
+          login: text(100),
+          active: Schema.Boolean,
+          state: Schema.Literals(["connected", "expired", "unsecured"]),
+        }),
+      ),
+    },
+    catalog: {
+      input: Schema.Struct({ login: text(100).check(Schema.isPattern(/^[\w-]+$/)) }),
+      output: Schema.Union([
+        Schema.Struct({
+          status: Schema.Literal("ok"),
+          login: text(100),
+          items: Schema.Array(
+            Schema.Struct({
+              name: text(210),
+              private: Schema.Boolean,
+              fork: Schema.Boolean,
+              permission: Schema.Literals(["ADMIN", "MAINTAIN", "WRITE", "TRIAGE", "READ", "UNKNOWN"]),
+              checks: Schema.optional(Schema.Literals(["failure", "in_progress", "success"])),
+              checkVersion: Schema.optional(text(64)),
+            }),
+          ),
+          remaining: Schema.Number,
+          reset: text(64),
+        }),
+        Schema.Struct({ status: Schema.Literals(["limited", "expired", "unavailable"]) }),
+      ]),
+    },
     read: {
       input: Schema.Struct({ directory: text(16_384) }),
       output: Schema.Struct({
         branch: Schema.String,
         sha: Schema.String,
         repositories: Schema.Array(Schema.String),
+        preferred: Schema.optional(Schema.String),
       }),
     },
   },
@@ -84,7 +138,15 @@ const FindView = Schema.Struct({
 export type FindView = typeof FindView.Type
 
 const RefusalNotice = Schema.Union([
-  Schema.Struct({ reason: Schema.Literals(["browser.address.credentials", "browser.address.workspace", "browser.address.web", "browser.preview.restricted"]), source: Schema.optionalKey(Schema.Literal("conversation")) }),
+  Schema.Struct({
+    reason: Schema.Literals([
+      "browser.address.credentials",
+      "browser.address.workspace",
+      "browser.address.web",
+      "browser.preview.restricted",
+    ]),
+    source: Schema.optionalKey(Schema.Literal("conversation")),
+  }),
   // A site asked for a passkey or security key, refused at once: this browser shows no request for it, in a tab of the
   // person's or (`agent`) one the agent drives; or (`off`) the system's dialog would answer, but the tab refuses since
   // the agent used it or a window linked to it. `site` is the page's registrable domain.
@@ -92,8 +154,17 @@ const RefusalNotice = Schema.Union([
     reason: Schema.Literals(["browser.passkey", "browser.passkey.agent", "browser.passkey.off"]),
     site: Schema.optionalKey(text(255)),
   }),
-  Schema.Struct({ reason: Schema.Literal("external"), target: text(2048), source: Schema.Literals(["conversation", "page"]), action: Schema.Literals(["open", "copy"]) }),
-  Schema.Struct({ reason: Schema.Literal("popup"), target: text(16384), action: Schema.optionalKey(Schema.Literal("tab")) }),
+  Schema.Struct({
+    reason: Schema.Literal("external"),
+    target: text(2048),
+    source: Schema.Literals(["conversation", "page"]),
+    action: Schema.Literals(["open", "copy"]),
+  }),
+  Schema.Struct({
+    reason: Schema.Literal("popup"),
+    target: text(16384),
+    action: Schema.optionalKey(Schema.Literal("tab")),
+  }),
 ])
 
 export type RefusalNotice = typeof RefusalNotice.Type
@@ -150,7 +221,9 @@ export const PromptView = Schema.Struct({
     Schema.Struct({
       kind: Schema.Literal("permission"),
       site: PromptSite,
-      permissions: Schema.Array(Schema.Literals(["camera", "microphone", "location", "notifications", "clipboard-read"])),
+      permissions: Schema.Array(
+        Schema.Literals(["camera", "microphone", "location", "notifications", "clipboard-read"]),
+      ),
       remember: Schema.Literals(["kept", "session", "none"]),
       agent: Schema.Boolean,
       /** macOS asks next, once the user allows the site: it has not asked about the device yet. */
@@ -184,7 +257,11 @@ const PromptAnswer = Schema.Union([
     allow: Schema.Boolean,
     remember: Schema.Boolean,
   }),
-  Schema.Struct({ kind: Schema.Literal("auth"), username: detail(SIGN_IN_TEXT_MAX), password: detail(SIGN_IN_TEXT_MAX) }),
+  Schema.Struct({
+    kind: Schema.Literal("auth"),
+    username: detail(SIGN_IN_TEXT_MAX),
+    password: detail(SIGN_IN_TEXT_MAX),
+  }),
   Schema.Struct({ kind: Schema.Literal("dismiss") }),
 ])
 
@@ -192,7 +269,13 @@ export type PromptAnswer = typeof PromptAnswer.Type
 
 export const PaneEvent = Schema.Union([
   Schema.Struct({ type: Schema.Literal("find"), tabID: Browser.TabID, view: Schema.NullOr(FindView) }),
-    Schema.Struct({ type: Schema.Literal("refusal"), tabID: Browser.TabID, notice: RefusalNotice, token: text(128), site: Schema.optional(Schema.String) }),
+  Schema.Struct({
+    type: Schema.Literal("refusal"),
+    tabID: Browser.TabID,
+    notice: RefusalNotice,
+    token: text(128),
+    site: Schema.optional(Schema.String),
+  }),
   // What the tab waits on the user for; null once nothing waits.
   Schema.Struct({ type: Schema.Literal("prompt"), tabID: Browser.TabID, prompt: Schema.NullOr(PromptView) }),
   Schema.Struct({ type: Schema.Literal("focus"), tabID: Browser.TabID }),
@@ -223,9 +306,9 @@ export const PaneEvent = Schema.Union([
   }),
   // Presentation details belong to this desktop's page, outside the server's tab inventory.
   Schema.Struct({
-      type: Schema.Literal("page"),
-      tabID: Browser.TabID,
-      retryOnly: Schema.optionalKey(Schema.Boolean),
+    type: Schema.Literal("page"),
+    tabID: Browser.TabID,
+    retryOnly: Schema.optionalKey(Schema.Boolean),
     icon: Schema.optionalKey(detail(MAX_ICON_URL).check(Schema.isStartingWith("data:image/"))),
     zoom: Schema.Finite.check(Schema.isBetween({ minimum: 0.25, maximum: 5 })),
     viewport: Viewport,
@@ -294,7 +377,15 @@ export const BrowserPane = Ipc.define({
     createTab: { input: Schema.Struct({ binding, owner: text(128), url: text(16_384) }), output: PluginTabHandle },
     closeTab: { input: Schema.Struct({ binding, owner: text(128), id: PluginTabHandle }), output: Schema.Boolean },
     find: { input: Schema.Struct({ binding, tabID: Browser.TabID, action: FindAction }) },
-    notice: { input: Schema.Struct({ binding, tabID: Browser.TabID, token: text(128), dismiss: Schema.Boolean, copy: Schema.optional(Schema.Boolean) }) },
+    notice: {
+      input: Schema.Struct({
+        binding,
+        tabID: Browser.TabID,
+        token: text(128),
+        dismiss: Schema.Boolean,
+        copy: Schema.optional(Schema.Boolean),
+      }),
+    },
     reviewLink: { input: Schema.Struct({ binding, url: text(2048) }), output: Browser.TabID },
     // The user answers what the tab waits for; an answer to a prompt that already ended does nothing.
     answer: { input: Schema.Struct({ binding, tabID: Browser.TabID, id: Schema.Int, answer: PromptAnswer }) },
@@ -320,7 +411,7 @@ export const BrowserPane = Ipc.define({
     reveal: { input: Schema.Struct({ binding, tabID: Browser.TabID }) },
     openPage: { input: Schema.Struct({ binding, tabID: Browser.TabID, expected: text(16_384) }) },
     close: { input: Schema.Struct({ binding }) },
-    forget: { input: Schema.Struct({server:text(16_384),session:text(256).check(Schema.isStartingWith("ses"))}) },
+    forget: { input: Schema.Struct({ server: text(16_384), session: text(256).check(Schema.isStartingWith("ses")) }) },
   },
   events: {
     event: Schema.Struct({ binding: Schema.String, event: PaneEvent }),

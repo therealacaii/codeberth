@@ -353,6 +353,7 @@ const schema: Omit<DatabaseMigration.Imperative, "id"> = {
           \`time_compacting\` integer,
           \`time_archived\` integer,
           \`time_suspended\` integer,
+          \`quota_hold\` integer,
           \`resume_attempts\` integer DEFAULT 0 NOT NULL,
           CONSTRAINT \`fk_session_v2_project_id_project_id_fk\` FOREIGN KEY (\`project_id\`) REFERENCES \`project\`(\`id\`) ON DELETE CASCADE
         );
@@ -364,6 +365,44 @@ const schema: Omit<DatabaseMigration.Imperative, "id"> = {
           \`value\` text,
           \`revision\` integer NOT NULL,
           CONSTRAINT \`space_pk\` PRIMARY KEY(\`space\`, \`key\`)
+        );
+      `)
+      yield* tx.run(`
+        CREATE TABLE \`usage_attempt\` (
+          \`id\` text PRIMARY KEY,
+          \`scope\` text NOT NULL,
+          \`budget_scope\` text,
+          \`budget_owner\` text,
+          \`project_id\` text NOT NULL,
+          \`session_id\` text,
+          \`message_id\` text,
+          \`user_message_id\` text,
+          \`agent\` text,
+          \`step_id\` text NOT NULL,
+          \`ordinal\` integer,
+          \`operation\` text NOT NULL,
+          \`connection_id\` text,
+          \`route_reason\` text,
+          \`generate_reason\` text,
+          \`generation_id\` text,
+          \`generation_retry\` text,
+          \`tool_choice_fallback\` integer,
+          \`summary_id\` text,
+          \`summary_trigger\` text,
+          \`summary_created\` integer,
+          \`summary_ready\` integer,
+          \`summary_wait\` integer,
+          \`summary_outcome\` text,
+          \`provider_id\` text,
+          \`model_id\` text,
+          \`video_id\` text,
+          \`time_started\` integer NOT NULL,
+          \`time_first_token\` integer,
+          \`time_ended\` integer,
+          \`status\` integer,
+          \`outcome\` text NOT NULL,
+          \`spend\` text,
+          CONSTRAINT \`fk_usage_attempt_session_id_session_v2_id_fk\` FOREIGN KEY (\`session_id\`) REFERENCES \`session_v2\`(\`id\`) ON DELETE CASCADE
         );
       `)
       yield* tx.run(`
@@ -441,6 +480,18 @@ const schema: Omit<DatabaseMigration.Imperative, "id"> = {
       )
       yield* tx.run(
         `CREATE INDEX \`space_tombstone_idx\` ON \`space\` (\`space\`,\`revision\`,\`value\`) WHERE "space"."value" is null;`,
+      )
+      yield* tx.run(`CREATE INDEX \`usage_scope_time_idx\` ON \`usage_attempt\` (\`scope\`,\`time_started\`);`)
+      yield* tx.run(`CREATE INDEX \`usage_budget_time_idx\` ON \`usage_attempt\` (\`budget_scope\`,\`time_started\`);`)
+      yield* tx.run(
+        `CREATE INDEX \`usage_connection_time_idx\` ON \`usage_attempt\` (\`scope\`,\`connection_id\`,\`time_started\`);`,
+      )
+      yield* tx.run(`CREATE INDEX \`usage_session_message_idx\` ON \`usage_attempt\` (\`session_id\`,\`message_id\`);`)
+      yield* tx.run(
+        `CREATE INDEX \`usage_summary_idx\` ON \`usage_attempt\` (\`summary_id\`) WHERE "usage_attempt"."summary_id" IS NOT NULL;`,
+      )
+      yield* tx.run(
+        `CREATE UNIQUE INDEX \`usage_video_charge_idx\` ON \`usage_attempt\` (\`scope\`,\`video_id\`) WHERE "usage_attempt"."video_id" IS NOT NULL AND "usage_attempt"."spend" IS NOT NULL AND "usage_attempt"."operation" = 'video-result';`,
       )
     })
   },

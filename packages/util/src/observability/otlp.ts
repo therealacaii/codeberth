@@ -14,7 +14,7 @@ export interface App {
   readonly channel: string
 }
 
-function parseHeaders(value?: string) {
+export function parseHeaders(value?: string) {
   return value
     ? value.split(",").reduce(
         (acc, entry) => {

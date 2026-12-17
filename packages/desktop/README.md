@@ -1,6 +1,6 @@
 # Codeberth Desktop
 
-This Electron shell hosts the [shared interface](../app/README.md), manages native windows and connects to the service. Start with [Codeberth development and packaging](../../docs/build.md#english). The Apple silicon DMG bundles its own CLI and Quota GUI. [Updates](../../docs/guide.en.md#updating-the-app) come from Codeberth releases.
+This Electron shell hosts the [shared interface](../app/README.md), manages native windows and connects to the service. Start with [Codeberth development and packaging](../../docs/build.md#english). The Apple silicon DMG bundles its own CLI and native usage tracking. [Updates](../../docs/guide.en.md#updating-the-app) come from Codeberth releases.
 
 ## Development from the repository root
 

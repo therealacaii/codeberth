@@ -25,6 +25,7 @@ export type TabPreviewState =
   | { readonly status: "warm"; readonly attempt: number; readonly instant: boolean }
 
 export type TabPreviewEvent =
+  | { readonly type: "list.scrolled" }
   | { readonly type: "preview.opened"; readonly owner: TabPreviewOwner }
   | { readonly type: "preview.closed"; readonly owner: TabPreviewOwner }
   | { readonly type: "owner.disposed"; readonly owner: TabPreviewOwner }
@@ -45,6 +46,15 @@ export const INITIAL_TAB_PREVIEW_STATE: TabPreviewState = Object.freeze({ status
 const NONE: readonly never[] = []
 
 export function transitionTabPreview(state: TabPreviewState, event: TabPreviewEvent): TabPreviewTransition {
+  if (event.type === "list.scrolled") {
+    if (state.status === "cold") return unchanged(state)
+
+    return {
+      state: { status: "cold", attempt: state.attempt },
+      effects: state.status === "open" ? [{ type: "owner.close", owner: state.owner }] : [{ type: "warm.clear" }],
+    }
+  }
+
   if (event.type === "preview.opened") {
     if (state.status === "open" && state.owner === event.owner) return unchanged(state)
 

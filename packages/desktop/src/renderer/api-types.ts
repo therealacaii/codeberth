@@ -58,7 +58,10 @@ export type ElectronAPI = {
   openBrowser(url: string): Promise<boolean>
   openPath(path: string, app?: string): Promise<string | undefined>
   revealPath(path: string): Promise<boolean>
+  openDirectory(path: string): Promise<boolean>
+  localServerPorts(pid: number): Promise<readonly { host: string; port: number }[]>
   fileActions: NonNullable<Platform["fileActions"]>
+  fileMenu: NonNullable<Platform["fileMenu"]>
   saveFileCopy(path: string): Promise<boolean>
   startFileDrag(path: string): Promise<boolean>
   readClipboardImage(): Promise<ClipboardImage | null>
@@ -66,6 +69,18 @@ export type ElectronAPI = {
   getWindowFocused(): Promise<boolean>
   requestAttention(): Promise<void>
   requestMicrophone(): Promise<boolean>
+  privacyAccess(): Promise<{
+    microphone: string
+    camera: string
+    accessibility: boolean
+    notifications: string
+    location: string
+  }>
+  testNotification(body: string): Promise<boolean>
+  requestCamera(): Promise<boolean>
+  privacySettings(
+    pane: "disk" | "apps" | "accessibility" | "notifications" | "microphone" | "camera" | "network" | "location",
+  ): Promise<boolean>
   setVoiceCallActive(active: boolean): Promise<void>
   getWindowFullscreen(): Promise<boolean>
   onWindowFullscreenChanged(cb: (fullscreen: boolean) => void): () => void

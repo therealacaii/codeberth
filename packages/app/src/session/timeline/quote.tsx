@@ -51,7 +51,7 @@ export function createTimelineQuote(input: {
   sessionKey: () => string
   enabled: () => boolean
   add: (text: string, source: QuoteSource, anchor?: ComposerQuoteAnchor) => void
-  sideQuestion?: () => ((text: string) => Promise<void>) | undefined
+  sideQuestion?: () => ((text: string, source?: { revealID: string; partID: string }) => Promise<void>) | undefined
   folderNote?: () => ((text: string) => void) | undefined
 }) {
   let current = createQuoteState()
@@ -358,10 +358,11 @@ export function createTimelineQuote(input: {
       const prompt = input.sideQuestion?.()
 
       if (!quote?.text || quote.truncated || !prompt) return
+      const source = captureQuoteSource(quoteText(quote.selected).ranges)[0]
 
       window.getSelection()?.removeAllRanges()
       dispatch(RESET_QUOTE_EVENT)
-      void prompt(quote.text)
+      void prompt(quote.text, source && { revealID: source.revealID, partID: source.partID })
     },
     // Alt skips the optional comment. Otherwise the editor replaces the selection toolbar.
     add: (skip: boolean) => {

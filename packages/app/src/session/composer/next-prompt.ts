@@ -3,6 +3,11 @@ import type { ComposerModel } from "@/composer/model"
 import { useComposerState } from "@/composer/persistence"
 import { isComposerPopoverOpen } from "@/composer/suggestions/machine"
 import { useServerSDK } from "@/runtime/server/client"
+import { BuiltinSessionCI } from "@opencode/plugin/gui/builtin"
+import { usePluginHost } from "@/runtime/plugin/host"
+import { useLanguage } from "@/runtime/i18n/language"
+import { useServer } from "@/runtime/server/current"
+import { resultChecks } from "../timeline/result-checks"
 import { useSettings } from "@/settings/model"
 import type { SessionModel } from "../model"
 import { INITIAL_NEXT_PROMPT, transitionNextPrompt, type NextPromptEvent } from "./next-prompt-machine"
@@ -21,12 +26,15 @@ export function createSessionNextPrompt(input: {
   available: Accessor<boolean>
 }) {
   const settings = useSettings()
+  const host = usePluginHost()
+  const connection = useServer()
+  const language = useLanguage()
   const server = useServerSDK()
   const draft = useComposerState()
   const [state, setState] = createSignal(INITIAL_NEXT_PROMPT)
   const sessionID = input.session.identity.sessionID
 
-  const key = createMemo(() => {
+  const answer = createMemo(() => {
     const id = sessionID()
 
     if (!settings.general.nextPromptSuggestions() || !id || input.session.data.revertMessageID()) return
@@ -43,7 +51,48 @@ export function createSessionNextPrompt(input: {
     )
       return
 
-    return `${id}\0${last.id}`
+    return `${connection.key}\0${id}\0${last.id}`
+  })
+
+  const checks = createMemo(() => {
+    if (!answer() || input.session.data.working()) return
+
+    return resultChecks(input.session.history.messages())
+  })
+
+  const local = createMemo(() => {
+    if (!answer()) return
+    const result = checks()
+    const failed = result?.recorded.find((check) => check.status === "failed")
+
+    if (failed) return language.t("session.next.fix", { check: language.t(`session.checks.kind.${failed.kind}`) })
+
+    const ci = host.items(BuiltinSessionCI).find(({ value }) =>
+      value.server === connection.key && value.session === sessionID() && value.directory === input.session.workspace.directory(),
+    )?.value
+
+    if (ci?.failure) return language.t("session.next.fix", { check: `GitHub CI · PR #${ci.failure}` })
+
+    const unknown = result?.recorded.find((check) => check.status === "unknown")
+
+    if (unknown) return language.t("session.next.verify", { check: language.t(`session.checks.kind.${unknown.kind}`) })
+
+    const missing = result?.outdated[0] ?? (result?.edited && !result.recorded.some((check) => check.kind === "check")
+      ? result.missing.find((kind) => kind === "test" || kind === "lint" || kind === "types")
+      : undefined)
+
+    if (missing) return language.t("session.next.run", { check: language.t(`session.checks.kind.${missing}`) })
+
+    // A completed check or a PR awaiting results must not trigger a speculative rerun.
+    if (result || ci) return null
+  })
+
+  const key = createMemo(() => {
+    const id = answer()
+
+    if (!id || local() === null) return
+
+    return `${id}\0${local() ?? ""}`
   })
 
   const eligible = createMemo(() => {
@@ -84,6 +133,13 @@ export function createSessionNextPrompt(input: {
       const id = sessionID()
 
       if (!id || next.type !== "loading" || next.attempt !== attempt) return
+      const text = local()
+
+      if (text) {
+        dispatch({ type: "settled", attempt, text })
+
+        return
+      }
 
       const controller = new AbortController()
       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)])

@@ -25,6 +25,7 @@ import {
 } from "@opencode/plugin/gui"
 import {
   BuiltinAppLink,
+  BuiltinRepositories,
   builtinContext,
   BuiltinCommand,
   BuiltinPanel,
@@ -53,15 +54,36 @@ import { artifactLink, artifactWebURL } from "./artifact-link"
 import { isGitHubReleaseDownload } from "./github-release"
 import { attachable } from "./prompt-gate"
 import { remotePath, workspacePrefix } from "./remote-address"
-import { viewportToolbarAvailable } from "./viewport-toolbar-machine"
 import { createGitHubPRCache, linkedPullRequests } from "./github-pr"
 import { cachedSessionLinks, cacheSessionLinks } from "./session-links"
+import { GitHubCheckout } from "./ipc"
 import barStyles from "./bar.css?inline"
 import commentStyles from "./comment.css?inline"
 import tabStyles from "./tabs.css?inline"
 
 const setup: Plugin.Setup<typeof definition> = (ctx) => {
   const sessions = ctx.sessions
+
+  const checkout = ctx.desktop && ctx.main(GitHubCheckout)
+
+  if (checkout) {
+    ctx.add(BuiltinRepositories, {
+      async signIn(code, signal) {
+        const id = crypto.randomUUID()
+
+        const stop = checkout.on("device", (event) => {
+          if (event.id === id && !signal.aborted) code(event.code)
+        })
+
+        return checkout.signIn({ id }, { signal }).finally(stop)
+      },
+      accounts: (signal) => checkout.accounts({}, { signal }),
+      work: (input, signal) => checkout.work(input, {signal}),
+      catalog: (login, signal) => checkout.catalog({ login }, { signal }),
+      read: (directory, signal) => checkout.read({ directory }, { signal }),
+    })
+  }
+
   const [modelState, setModelState] = createSignal(createBrowserModelState<Model>())
   const model = () => selectBrowserModel(modelState())
   const metadata = createGitHubPRCache()
@@ -182,13 +204,89 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
   if (ctx.app.platform !== "desktop") return
   const GitHubResult = lazy(() => import("./github-result"))
   const [refresh, setRefresh] = createSignal<{ url: string }>()
-  const github = { refresh, reload: (url: string) => setRefresh({ url }) }
+
+  const github = (server: string, session: string) => ({
+    refresh,
+    reload: (url: string) => setRefresh({ url }),
+    limit: {
+      get reset() {
+        return metadata.limit.reset
+      },
+      set reset(value: number) {
+        metadata.limit.reset = value
+      },
+      async read(name: string, path: string, signal: AbortSignal) {
+        const login = await builtinContext(ctx).layout.repositoryAccount?.(server, session, name)
+
+        if (!login || !checkout) return
+        const result = await checkout.review({ login, name, path }, { signal })
+
+        if (result.status !== "ok") throw new Error(result.status)
+
+        return result.body
+      },
+    },
+  })
+
+  // Watches belong to the window, even while another session is on screen.
+  const watches = ctx.stores.watches
+
+  createKeyed(
+    () => Object.keys(watches.value).length > 0,
+    () => {
+      const controller = new AbortController()
+      const signal = controller.signal
+
+      const update = async (id: string) => {
+        const watch = watches.value[id]
+        const previous = watch.status
+        const { target, details, checks } = await import("./github-review")
+        const item = target(watch.url)
+
+        if (!item || signal.aborted) return
+        const access = github(watch.server, watch.session)
+        const detail = await details(item, signal, access.limit)
+        const ci = await checks(detail, signal, access.limit)
+
+        if (signal.aborted || ci.error || watches.value[id]?.status !== previous) return
+        const status = `${detail.head?.sha}:${ci.state}`
+
+        if (status === previous) return
+        watches.update((draft) => {
+          if (draft[id]?.status === previous) draft[id].status = status
+        })
+        access.reload(watch.url)
+
+        if (!previous || (ci.state !== "passed" && ci.state !== "failed")) return
+        const url = watch.url
+
+        void ctx.attention.notify({
+          variant: "subscription",
+          id: `${url}:${status}:${ci.rows.map((row) => row.id).join(",")}`,
+          title: `GitHub CI · ${item.repo} #${item.number}`,
+          message: ctx.t(`github.${ci.state}`),
+          session: { server: watch.server, id: watch.session },
+          onActivate: () => ctx.system.openExternal(url),
+        })
+      }
+
+      const timer = setInterval(() => {
+        // A transient GitHub error leaves the last known state intact until the next check.
+        Object.keys(watches.value).forEach((id) => void update(id).catch(() => undefined))
+      }, 300000)
+
+      onCleanup(() => {
+        controller.abort()
+        clearInterval(timer)
+      })
+    },
+  )
   ctx.add(BuiltinSlot, {
     at: "session.result.end",
     render: (input) => (
       <Show when={input.session.key} keyed>
         <Suspense>
-          <GitHubResult session={input.session} screen={input.screen} github={github} />
+          <GitHubResult session={input.session} screen={input.screen} github={github(input.session.server.id, input.session.id)} />
         </Suspense>
       </Show>
     ),
@@ -204,7 +302,7 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
         {(browser) => (
           <Show when={input.session.key} keyed>
             <Suspense>
-              <SessionPullRequests model={browser()} session={input.session} screen={input.screen} github={github} />
+              <SessionPullRequests model={browser()} session={input.session} screen={input.screen} github={github(input.session.server.id, input.session.id)} />
             </Suspense>
           </Show>
         )}
@@ -485,7 +583,7 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
   ctx.add(Command, (): Command | undefined => {
     const pane = model()?.pane()
 
-    if (!pane || !viewportToolbarAvailable(ctx.app.channel)) return undefined
+    if (!pane) return undefined
 
     return {
       id: "toggleToolbar",
@@ -603,18 +701,26 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
     open: (link) => ctx.system.openExternal(link.href),
   })
 
-  // A web link the user clicked in a session opens beside it, in the profile where they are signed in. While the pane
-  // cannot open it, or the user turned this off, the link goes on to the system browser.
+  // Keep loopback previews in the session, even while the browser pane is attaching.
+  const preview = (href: string) => {
+    const host = URL.parse(href)?.hostname
+
+    return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "0.0.0.0"
+  }
+
   ctx.add(LinkHandler, {
     priority: 5,
     match: (link) =>
-      link.origin === undefined &&
+      (link.origin === undefined || link.origin === "development-server") &&
       /^https?:\/\//i.test(link.href) &&
-      ctx.stores.preferences.value.links &&
       !!link.session &&
-      !!model()?.available(link.session),
+      (link.origin === "development-server" ||
+        preview(link.href) ||
+        (ctx.stores.preferences.value.links && !!model()?.available(link.session))),
     open(link) {
-      if (link.session) model()?.openURL(link.session, link.href)
+      const session = link.session
+
+      if (session) withModel((value) => value.openURL(session, link.href))
     },
   })
 

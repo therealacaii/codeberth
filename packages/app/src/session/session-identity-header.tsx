@@ -3,6 +3,7 @@ import type { SessionInfo } from "@opencode/client/promise"
 import type { MountedSession, SessionScreen } from "@opencode/plugin/gui"
 import { Icon } from "@opencode/ui/icon"
 import { Menu } from "@opencode/ui/menu"
+import { RepositoryMenu } from "@/repositories/lazy"
 import { Tooltip } from "@opencode/ui/tooltip"
 import {
   displayName,
@@ -27,6 +28,7 @@ import { PluginSlot } from "@/runtime/plugin/render"
 import { containsDirectory, getFilename, sameDirectory } from "@opencode/util/path"
 import { useServer } from "@/runtime/server/current"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
+import { useGlobal } from "@/runtime/server/runtime"
 import { ServerLabel } from "@/servers/registry/label"
 import { fileManagerApp } from "@/home/projects/file-manager"
 import { useProjectBrowser } from "@/home/projects/browse"
@@ -123,6 +125,7 @@ export function SessionLocation(props: {
 }) {
   const server = useServer()
   const servers = useServers()
+  const repositories = useGlobal().repositories
   const language = useLanguage()
   const platform = usePlatform()
   const layout = useLayout()
@@ -504,6 +507,9 @@ export function SessionLocation(props: {
               )}
             </Show>
             <Menu.Separator />
+            <Show when={store.open && repositories.state.enabled && props.context?.session.server.builtin && !!project()?.id && props.context}>
+              {(context) => <RepositoryMenu project={`${server.key}\0${project()?.id}`} directory={context().session.directory} chat={context().session.key} />}
+            </Show>
             <Menu.Item disabled={!project()} onSelect={openProjectSettings}>
               <Icon name="settings-gear" class="text-v2-icon-icon-muted" />
               {language.t("project.settings.title")}

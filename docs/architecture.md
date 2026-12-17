@@ -35,7 +35,7 @@ desktop → app / gui-plugins → client → HTTP → server → core → ai / S
 | Общие компоненты | [`packages/ui/src`](../packages/ui/src/) |
 | Лента чата | [`packages/session-ui/src`](../packages/session-ui/src/) |
 | Окна macOS | [`packages/desktop/src/main`](../packages/desktop/src/main/) |
-| Встроенный Quota GUI | [`script/quota-gui-staging`](../script/quota-gui-staging/) |
+| Квоты и аналитика | [`packages/gui-plugins/src/usage`](../packages/gui-plugins/src/usage/) |
 
 ## От сообщения до результата
 
@@ -67,6 +67,6 @@ git diff --name-status "$base" "$fork"
 git diff "$base" "$fork" -- packages/cli packages/core packages/protocol packages/server
 ```
 
-[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Quota GUI](../script/quota-gui-staging/README.md) · [Tests](build.md#tests)
+[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Usage](../packages/core/src/usage/) · [Tests](build.md#tests)
 
 [К обзору Codeberth](../README.md)

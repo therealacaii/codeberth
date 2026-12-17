@@ -21,15 +21,17 @@ export function useSessionTabAvatarState(
   const connection = createMemo(() => global.servers.list().find((item) => ServerConnection.key(item) === server()))
   const serverCtx = useServerCtx(connection)
 
-  const needsAttention = createMemo(() => {
+  const request = createMemo(() => {
     const ctx = serverCtx()
 
-    if (!ctx) return false
+    if (!ctx) return
 
     const project = projectSettingsKey(ctx.sdk.scope, ctx.data.session.get(sessionId())?.projectID)
 
     return attention(ctx, sessionId(), !!root?.(), settings.permissions.autoApproves(project))
   })
+
+  const needsAttention = () => !!request()
 
   const unread = createMemo(
     () => needsAttention() || (serverCtx()?.notification.session.unread(sessionId(), snapshot?.()) ?? false),
@@ -45,7 +47,7 @@ export function useSessionTabAvatarState(
     return running(data, sessionId(), !!root?.())
   })
 
-  return { unread, loading, attention: needsAttention }
+  return { unread, loading, attention: needsAttention, request }
 }
 
 // The pending permission and form request that waits on the user anywhere in the session (or its family, for roots).
@@ -91,7 +93,7 @@ export function sessionStatus(
 function attention(ctx: ServerCtx, sessionId: string, root: boolean, autoApprove: boolean) {
   const requests = sessionRequests(ctx, sessionId, root, autoApprove)
 
-  return !!requests.permission || !!requests.form
+  return requests.permission ? "approval" : requests.form ? "question" : undefined
 }
 
 // A root runs while any session in its family is busy.
@@ -131,7 +133,7 @@ export function useWindowTabActivity(): Accessor<WindowTabActivity> {
           const session = ctx.data.session.get(tab.sessionId)
           const muted = global.sessionPreferences.muted(tab.server, tab.sessionId)
           const autoApprove = settings.permissions.autoApproves(projectSettingsKey(ctx.sdk.scope, session?.projectID))
-          const isWaiting = !muted && attention(ctx, tab.sessionId, true, autoApprove)
+          const isWaiting = !muted && !!attention(ctx, tab.sessionId, true, autoApprove)
           const isBusy = running(ctx.data, tab.sessionId, true)
           const isUnread = !muted && !isWaiting && !isBusy && ctx.notification.session.unread(tab.sessionId)
           const isFailed = isUnread && session?.outcome === "failed"

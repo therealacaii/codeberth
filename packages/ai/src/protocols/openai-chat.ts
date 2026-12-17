@@ -24,7 +24,7 @@ import {
   type UserMessage,
 } from "../schema/index.js"
 import { classifyProviderFailure } from "../provider-error.js"
-import { type JsonObject, optionalNull, ProviderShared } from "./shared.js"
+import { type JsonObject, lenient, optionalNull, ProviderShared } from "./shared.js"
 import { placesMarkers, requestTTL } from "../cache-policy.js"
 import * as Cache from "./utils/cache.js"
 import { resolveParallelToolCalls } from "./open-responses.js"
@@ -211,6 +211,7 @@ export const OpenAIChatUsage = Schema.StructWithRest(
     prompt_cache_hit_tokens: optionalNull(Schema.Number),
     cache_read_input_tokens: optionalNull(Schema.Number),
     cache_created_input_tokens: optionalNull(Schema.Number),
+    cache_creation_input_tokens: lenient(Schema.Number),
     // GitHub Copilot reports reasoning at the top level instead of in `completion_tokens_details`.
     reasoning_tokens: optionalNull(Schema.Number),
     prompt_tokens_details: optionalNull(
@@ -335,6 +336,7 @@ export interface ParserState {
 // fields into `LLMRequest`.
 interface LoweringOptions {
   readonly audioData?: "base64" | "data-url"
+  readonly replayReasoningDetails?: boolean
   readonly cacheControl?: (cache: CacheHint | undefined) => OpenAIChatCacheControl | undefined
   readonly toolCallID?: (id: string) => string
   /** Project provider-specific fields from the exact source, even when other messages are dropped during lowering. */
@@ -538,8 +540,7 @@ const lowerAssistantMessage = Effect.fnUntraced(function* (
   const opaque = reasoningOpaque(reasoning, options.metadataKey)
   const reasoningText =
     reasoning.length === 0 || (opaque !== undefined && text === "") ? (requireReasoning ? "" : undefined) : text
-  // A model that declares a different reasoning field reads reasoning there, so structured details and opaque values
-  // from earlier turns (including another model served under the same provider metadata key) must not be replayed.
+  // Only replay structured details alongside a scalar field when the provider explicitly accepts both.
   const replaysStructured = configuredField === undefined || configuredField === "reasoning_details"
   const result = {
     role: "assistant" as const,
@@ -549,7 +550,9 @@ const lowerAssistantMessage = Effect.fnUntraced(function* (
       return content.map((part) => part.text).join("")
     })(),
     ...(toolCalls.length > 0 ? { tool_calls: toolCalls } : {}),
-    ...(details !== undefined && replaysStructured ? { reasoning_details: details } : {}),
+    ...(details !== undefined && (replaysStructured || options.replayReasoningDetails)
+      ? { reasoning_details: details }
+      : {}),
     ...(opaque !== undefined && replaysStructured ? { reasoning_opaque: opaque } : {}),
   }
   // `reasoning_details` is the structured list itself, so scalar text must not be written over it.
@@ -945,7 +948,10 @@ const mapUsage = (usage: OpenAIChatEvent["usage"], metadataKey: string, frame: O
     usage.cached_tokens ??
     usage.cache_read_input_tokens ??
     undefined
-  const cacheWrite = usage.prompt_tokens_details?.cache_write_tokens ?? usage.cache_created_input_tokens ?? undefined
+  const cacheWrite =
+    usage.prompt_tokens_details?.cache_write_tokens ??
+    usage.cache_created_input_tokens ??
+    usage.cache_creation_input_tokens
   const reasoning = usage.completion_tokens_details?.reasoning_tokens ?? usage.reasoning_tokens ?? undefined
   // Copilot's Gemini counts reasoning beside `completion_tokens` rather than inside it; the total tells which.
   const output =

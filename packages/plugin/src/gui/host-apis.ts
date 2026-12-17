@@ -445,6 +445,8 @@ export interface ComposerFile {
   path: string
   /** The selected text, when only part of the file is attached. */
   selection?: {
+    /** Diff side of the saved text: `additions` for the new file or `deletions` for the old file. */
+    side?: "additions" | "deletions"
     /** First selected line. */
     startLine: number
     /** Last selected line. */
@@ -526,6 +528,8 @@ export interface ComposerQuote {
   comment?: string
   /** Where the text came from. It stays with the draft and the sent message. */
   source: {
+    /** Local panel message reference for navigating back to a side chat. */
+    readonly panelAnchor?: string
     /** Chip text while the quote has no comment, e.g. `Terminal`. */
     readonly label: string
     /** Chip icon; one of the plugin's own icons draws while the plugin is active. */
@@ -1543,6 +1547,8 @@ export interface Toasts {
 
 /** What `Attention.notify` sends. */
 export interface NotifyOptions {
+  /** Runs on activation after the associated session is selected. */
+  readonly onActivate?: () => void
   /** The notification's headline. */
   readonly title: string
   /** The notification's body. Omit it for none. */
@@ -1552,8 +1558,9 @@ export interface NotifyOptions {
    * `default`.
    * - `default`: Settings › Notifications › Agent ("complete or needs attention") and its sound.
    * - `error`: Settings › Notifications › Errors and its sound.
+   * - `subscription`: A topic the user explicitly opted into in the plugin. Respects session mute and sends no sound.
    */
-  readonly variant?: "default" | "error"
+  readonly variant?: "default" | "error" | "subscription"
   /** The session the notification is about: clicking the notification opens and shows it, as `Tabs.open` does. */
   readonly session?: {
     /** The server's `ServerRef.id`. */

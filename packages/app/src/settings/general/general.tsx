@@ -1,4 +1,5 @@
 import { MemorySettings } from "./memory"
+import { WorkSettings } from "../work"
 import { Component, Show, createMemo } from "solid-js"
 import { createMediaQuery } from "@solid-primitives/media"
 import { Select } from "@opencode/ui/select"
@@ -435,6 +436,7 @@ export const SettingsGeneral: Component = () => {
       </div>
       <div class="settings-tab-body settings-tab-body--sectioned">
         <GeneralSection />
+        <section class="settings-section"><WorkSettings scope={{}} /></section>
 
         <Show when={desktop()}><MemorySettings /></Show>
 

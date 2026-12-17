@@ -19,6 +19,16 @@ import {
 import { classifyProviderFailure, isContextOverflowMessage, providerErrorMessage } from "../src/provider-error.js"
 
 describe("provider error classification", () => {
+  test("Anthropic spend caps are not temporary throttles despite HTTP 429", () => {
+    const error = { type: "rate_limit_error", message: "Limit reached" }
+    const input = { status: 429, message: error.message }
+    expect(classifyProviderFailure({ ...input, data: { error } })).toBeInstanceOf(RateLimitError)
+    const details = { error_code: "enforced_spend_limit_reached" }
+    const reason = classifyProviderFailure({ ...input, rawBody: JSON.stringify({ error: { ...error, details } }) })
+    expect(reason).toBeInstanceOf(QuotaExceededError)
+    expect(reason.retryAfterMs).toBeUndefined()
+  })
+
   test("classifies provider token limit messages as context overflow", () => {
     const messages = [
       "tokens in request more than max tokens allowed",
@@ -481,6 +491,11 @@ describe("provider error classification", () => {
 
   test("classifies 402 as exhausted quota", () => {
     expect(classifyProviderFailure({ message: "Payment Required", status: 402 })._tag).toBe("QuotaExceeded")
+  })
+
+  test("a missing subscription cannot recover by waiting for a quota reset", () => {
+    const message = "You need a subscription to access this API."
+    expect(classifyProviderFailure({ message, status: 402 })._tag).toBe("Authentication")
   })
 
   test("classifies OpenCode Zen account limits as quota rather than throttling", () => {

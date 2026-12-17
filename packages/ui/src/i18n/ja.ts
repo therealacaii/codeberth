@@ -316,6 +316,10 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "モデルの予算に達しました · このモデルはリセットまで一時停止",
   "ui.sessionTurn.budgetLimit.useFreeModel": "無料モデルを使用",
   "ui.sessionTurn.budgetLimit.switchModel": "モデルを切り替え",
+  "ui.sessionTurn.budget":
+    "ローカルの支出上限に達しました。「利用枠と使用量」で予算を変更するか、リセットをお待ちください。",
+  "ui.sessionTurn.firstPrompt":
+    "最初のリクエストが大きすぎます。推定入力：{{estimate}} トークン。入力上限：{{limit}}。ローカルサーバーのコンテキスト長を確認するか、より長い入力に対応するモデルを選ぶか、入力や添付ファイルを小さくしてください。",
   "ui.sessionTurn.ultra.burst": "Google が一時的にリクエスト頻度を制限しています。",
   "ui.sessionTurn.ultra.unavailable":
     "このモデルまたは機能は Google AI Ultra では利用できません。別の Gemini モデルを選ぶか、Gemini API キーを使用してください。",

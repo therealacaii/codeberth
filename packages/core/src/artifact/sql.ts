@@ -22,7 +22,7 @@ export const ArtifactTable = sqliteTable(
     /** Where the provider published it, such as `cloudflare:<accountId>`. Updates and deletes refuse anywhere else. */
     destination: text(),
     manifest: text({ mode: "json" })
-      .$type<Artifact.Manifest>()
+      .$type<Artifact.Manifest & { messageID?: string }>()
       .notNull()
       .default({ spa: false, bindings: [], crons: [] }),
     /** What the provider returned, passed back to its later calls. */

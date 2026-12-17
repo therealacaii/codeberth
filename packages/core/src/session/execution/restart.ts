@@ -50,6 +50,8 @@ const RESUME_EXHAUSTED = {
   message: "Execution was interrupted repeatedly and will not be resumed automatically.",
 } as const
 
+const QUOTA_INTERRUPTED = { type: "aborted", message: "Step interrupted" } as const
+
 export interface Options {
   /**
    * Times a single turn may be resumed before it is terminalized instead.
@@ -143,17 +145,18 @@ export const layer = (options?: Options) =>
       const prepareResume = Effect.fnUntraced(function* (sessionID: SessionSchema.ID) {
         // Durable before the resume runs, so a crash inside the resumed turn is
         // counted by the next sweep and the budget cannot be dodged.
-        const attempts = yield* store.countResume(sessionID)
-        if (attempts === undefined) return false
-        if (attempts > maxAttempts) {
-          // Terminalize instead: the release hook clears the claim and resets the
-          // counter atomically with the terminal event.
+        const claim = yield* store.countResume(sessionID)
+        if (!claim) return RESUME_EXHAUSTED
+        if (claim.held || claim.attempts > maxAttempts) {
+          // A bound retry lost its route and consent at shutdown. Settle the interrupted
+          // request, leaving later wake marks for a fresh drain instead of replaying it.
+          const error = claim.held ? QUOTA_INTERRUPTED : RESUME_EXHAUSTED
           yield* bus.publish(
             SessionEvent.Execution.Failed,
-            { sessionID, error: RESUME_EXHAUSTED },
-            { commit: (seq) => store.release(sessionID, seq) },
+            { sessionID, error },
+            { commit: (seq) => store.release(sessionID, claim.held ? undefined : seq) },
           )
-          return false
+          return error
         }
         yield* bus.publish(SessionEvent.Synthetic, {
           sessionID,
@@ -161,7 +164,7 @@ export const layer = (options?: Options) =>
           description: "Continuing after restart",
           metadata: { notice: "restart" },
         })
-        return true
+        return undefined
       })
 
       const restartMessage = (background: Job.Background, recovery: Exclude<Job.Recovery, { kind: "subagent" }>) => {
@@ -999,10 +1002,11 @@ export const layer = (options?: Options) =>
         if (yield* execution.isActive(recovery.childSessionID)) return false
         // prepareResume publishes Execution.Failed directly on the bus outside the
         // coordinator, so the settle hook never reports an exhausted child.
-        if (!(yield* prepareResume(recovery.childSessionID))) {
+        const failure = yield* prepareResume(recovery.childSessionID)
+        if (failure) {
           yield* deliverSubagentSafe(notices, background.notificationID, recovery, {
             status: "error",
-            error: RESUME_EXHAUSTED.message,
+            error: failure.message,
           })
           return false
         }
@@ -1383,7 +1387,12 @@ export const layer = (options?: Options) =>
                 if (!keptAgentChild(session)) yield* store.release(sessionID)
                 return false
               }
-              return yield* prepareResume(sessionID)
+              const failure = yield* prepareResume(sessionID)
+              if (failure === QUOTA_INTERRUPTED) {
+                suspended.delete(sessionID)
+                if (marked.some((row) => row.sessionID === sessionID)) wakes.add(sessionID)
+              }
+              return !failure
             }),
           )
           yield* Effect.forEach(

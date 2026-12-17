@@ -23,6 +23,8 @@ import { Icon } from "@opencode/ui/icon"
 import { IconButton } from "@opencode/ui/icon-button"
 import { ResizeHandle } from "@opencode/ui/resize-handle"
 import { useLanguage } from "@/runtime/i18n/language"
+import { useCommand } from "@/shell/commands/command"
+import { IS_MAC } from "@/shell/commands/keymap"
 import { Persistence } from "@/runtime/persistence/schema"
 import { Persist, persisted } from "@/runtime/persistence/storage"
 import { useGlobal } from "@/runtime/server/runtime"
@@ -64,6 +66,7 @@ function createSplit() {
     return current.type === "session" ? current : undefined
   })
 
+  const [header, setHeader] = createSignal<HTMLDivElement>()
   const [saved, setSaved, , loaded] = persisted(Persist.window("tabs.split"), Split, { panes: [] })
   const restored = () => loaded() && tabs.restoreReady()
   const ready = () => loaded() && (saved.panes.length === 0 || restored())
@@ -154,6 +157,8 @@ function createSplit() {
   )
 
   return {
+    header,
+    setHeader,
     active,
     activeKey,
     panes,
@@ -237,6 +242,27 @@ export function SessionSplitView(props: { render: (tab?: SessionTab) => JSX.Elem
 
   const isActive = (tab: SessionTab) => tabKey(tab) === split.activeKey()
   const showing = split.showing
+  const command = useCommand()
+  command.register("session-split", () =>
+    (["previous", "next"] as const).map((direction) => ({
+      id: `session.split.${direction}`,
+      title: `${language.t("session.split.sessions")}: ${language.t(`command.session.${direction}`)}`,
+      category: language.t("command.category.session"),
+      // macOS translates Fn + arrows to Home/End and PageUp/PageDown.
+      keybind: direction === "previous"
+        ? IS_MAC ? "mod+alt+arrowup,ctrl+home,ctrl+pageup" : "mod+alt+arrowup"
+        : IS_MAC ? "mod+alt+arrowdown,ctrl+end,ctrl+pagedown" : "mod+alt+arrowdown",
+      editable: true,
+      disabled: !showing(),
+      onSelect: () => {
+        const panes = split.panes()
+        const index = panes.findIndex(isActive)
+        const target = panes[(index + (direction === "next" ? 1 : -1) + panes.length) % panes.length]
+
+        if (target) split.select(target)
+      },
+    })),
+  )
 
   const columns = createMemo(() =>
     Math.min(
@@ -302,10 +328,11 @@ export function SessionSplitView(props: { render: (tab?: SessionTab) => JSX.Elem
       <Show when={showing()}>
         <div class="mx-2 mb-1 flex shrink-0 items-start">
           {/* The first 24px tab (plus border and padding) shares the floating toggle’s 32px center line. */}
-          <CollapsedSidebarToggleSpace start={8} class="[&+div]:mt-[calc(var(--shell-top-inset,8px)+7px)]" />
+          <CollapsedSidebarToggleSpace start={8} class="[&~div]:mt-[calc(var(--shell-top-inset,8px)+7px)]" />
           <div
             role="group"
             aria-label={language.t("session.split.sessions")}
+            data-split-tabs
             data-focus-scope
             data-scrollable
             class="flex max-h-24 min-w-0 flex-1 flex-wrap gap-1 overflow-y-auto rounded-[8px] border border-v2-border-border-muted bg-v2-background-bg-base p-1"
@@ -347,6 +374,11 @@ export function SessionSplitView(props: { render: (tab?: SessionTab) => JSX.Elem
               }}
             </Key>
           </div>
+          <div
+            ref={split.setHeader}
+            data-slot="split-header-actions"
+            class="ms-1 flex shrink-0 items-center empty:hidden has-[>div:empty]:hidden"
+          />
         </div>
       </Show>
       <div

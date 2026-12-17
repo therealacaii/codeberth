@@ -120,6 +120,13 @@ export function attachPageMenu(
       }
 
       if (action.type === "open") return input.open(url)
+
+      if (action.type === "save") {
+        if (/^https?:\/\//i.test(url)) contents.downloadURL(url)
+
+        return
+      }
+
       // Do not fetch an arbitrary address with main's privileges. Save only image bytes already loaded by this frame.
       const pick = await electron.dialog.showSaveDialog(win, { title: input.t("menu.saveImage") })
 

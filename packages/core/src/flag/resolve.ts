@@ -31,6 +31,7 @@ const onByDefault = (channel: string) => channel === "local" || channel === "dev
  * A remote kill switch belongs above `OPENCODE_FLAGS` here.
  */
 export function resolve(input: {
+  readonly codeberth?: boolean
   readonly entries: readonly Entry[]
   readonly channel: string
   readonly overrides?: string
@@ -60,7 +61,12 @@ export function resolve(input: {
         ? [override, "env"]
         : configured !== undefined
           ? [configured, "config"]
-          : [!optInOnly && onByDefault(input.channel), "default"]
+          : [
+              key === "native_usage" ||
+                (key === "artifacts" && !!input.codeberth) ||
+                (!optInOnly && onByDefault(input.channel)),
+              "default",
+            ]
     return { enabled, source }
   })
 }

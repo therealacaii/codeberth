@@ -2,6 +2,7 @@ import { Effect, Option, Schema } from "effect"
 import type { Content } from "@opencode/schema/tool"
 import { Api } from "../api.js"
 import { HttpTransport } from "../route/transport/http.js"
+import { CurrentRateLimits } from "../route/executor-service.js"
 import { Protocol } from "../route/protocol.js"
 import {
   AIError,
@@ -1557,6 +1558,12 @@ export const step = (state: ParserState, event: NormalizedEvent) => {
   if (event.type === "response.completed" || event.type === "response.incomplete") return onResponseFinish(state, event)
   if (event.type === "response.failed") return providerFailure(event, `${state.name} response failed`)
   if (event.type === "error") return providerFailure(event, `${state.name} stream error`)
+  if (event.type === "codex.rate_limits")
+    return Effect.gen(function* () {
+      const observe = yield* CurrentRateLimits
+      if (observe) yield* Effect.suspend(() => observe(event)).pipe(Effect.ignoreCause)
+      return [state, NO_EVENTS] satisfies StepResult
+    })
   return Effect.succeed<StepResult>([state, NO_EVENTS])
 }
 

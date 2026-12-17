@@ -12,7 +12,7 @@ Codeberth to niezależna wersja OpenCode Desktop. Pracuj z AI na dwóch czatach 
 
 Po wyczerpaniu limitu pracę może przejąć zgodny model. Ustal, kiedy zmienić model, ile czekać i czy zezwalasz na użycie kart resetu.
 
-**[Pobierz · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Instalacja i pierwsze uruchomienie](#start)**
+**[Pobierz · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Instalacja i pierwsze uruchomienie](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Polski · [Wszystkie języki](README.md)
 
@@ -53,7 +53,7 @@ Domyślnie: Zrównoważona. Karty są wyłączone osobno dla każdej strategii. 
 
 Ustaw strategię dla aplikacji, projektu, folderu lub czatu. Folder nie zezwala na automatyczny reset. Po zmianie następne żądanie wraca do modelu głównego.
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

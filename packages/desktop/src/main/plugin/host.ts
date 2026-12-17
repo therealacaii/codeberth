@@ -62,7 +62,6 @@ import type { Database } from "../storage/database"
 import type { StateStore } from "../storage/state"
 import { getLastFocusedWindow, getMainWindows, getRendererWindows, onMainWindow, onRendererWindow } from "../windows"
 import { PluginError } from "./error"
-import { desktopQuota } from "./quota"
 import { createLifecycle, type ErrorLog, type Instance, type Revision } from "./lifecycle"
 import { createManager } from "./manager"
 import {
@@ -611,13 +610,7 @@ export function createHost(input: {
     const previous = plugins.get(id)
 
     const bundle = await client.plugin.gui({ id }, { signal })
-      .then((result) => {
-        const quota = process.env.OPENCODE_CODEBERTH_QUOTA_PLUGIN
-
-        return CODEBERTH_PREVIEW && quota && id === "opencode-quota-gui"
-          ? desktopQuota(quota, result.data)
-          : result.data
-      })
+      .then((result) => result.data)
       .catch((cause: unknown) => {
         if (signal.aborted) return
         input.log("plugin bundle read failed", { id, cause: String(cause) })

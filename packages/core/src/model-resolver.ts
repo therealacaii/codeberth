@@ -1,6 +1,8 @@
 export * as ModelResolver from "./model-resolver.js"
 
 import { GlmQuota } from "./quota/glm.js"
+import { UsageMonitor } from "./usage/service.js"
+import { UsageRouting } from "./usage/routing.js"
 
 import { makeLocationNode } from "@opencode/util/effect/app-node"
 import {
@@ -12,7 +14,7 @@ import {
   type ImageModel,
   type VideoModel,
 } from "@opencode/ai/effect"
-import { Context, Effect, Layer, Schema, Struct } from "effect"
+import { Context, Effect, Layer, Option, Schema, Struct } from "effect"
 import { AISDK } from "./aisdk.js"
 import { Credential } from "./credential.js"
 import { Integration } from "./integration.js"
@@ -117,6 +119,10 @@ export type Error =
   | Integration.AuthorizationError
 
 export interface Resolved {
+  readonly backup?: UsageMonitor.Backup
+  readonly directAPI?: boolean
+  readonly routeGroup?: string
+  readonly usageObserver?: UsageMonitor.Binding
   /** Account used to resolve this request. Never infer it from a later active connection. */
   readonly codexAccount?: string
   readonly glmAccount?: string
@@ -149,16 +155,16 @@ export type MediaError =
   | Integration.AuthorizationError
 
 export interface Interface {
-  readonly resolve: (requested?: Ref) => Effect.Effect<Resolved | undefined, Error>
+  readonly resolve: (requested?: Ref, primary?: Ref) => Effect.Effect<Resolved | undefined, Error>
   /** The model used when nothing is selected: the configured default, or the first available text model. */
   readonly fallback: () => Effect.Effect<Info | undefined>
-  readonly resolveModel: (model: Info, variant?: VariantID) => Effect.Effect<Resolved, Error>
+  readonly resolveModel: (model: Info, variant?: VariantID, primary?: boolean) => Effect.Effect<Resolved, Error>
   /** An enabled image model by ref, or undefined when no image model has that ref. */
-  readonly resolveImage: (ref: Ref) => Effect.Effect<ImageModel | undefined, MediaError>
+  readonly resolveImage: (ref: Ref) => Effect.Effect<MediaRoute<ImageModel> | undefined, MediaError>
   /** An enabled video model by ref, or undefined when no video model has that ref. */
-  readonly resolveVideo: (ref: Ref) => Effect.Effect<VideoModel | undefined, MediaError>
+  readonly resolveVideo: (ref: Ref) => Effect.Effect<MediaRoute<VideoModel> | undefined, MediaError>
   /** An enabled decision model by ref, or undefined when no decision model has that ref. */
-  readonly resolveDecision: (ref: Ref) => Effect.Effect<DecisionModel | undefined, MediaError>
+  readonly resolveDecision: (ref: Ref) => Effect.Effect<MediaRoute<DecisionModel> | undefined, MediaError>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/ModelResolver") {}
@@ -353,6 +359,7 @@ const loadCatalogPackage = Effect.fn("ModelResolver.loadCatalogPackage")(functio
 })
 
 type MediaModel = ImageModel | VideoModel | DecisionModel
+type MediaRoute<T extends MediaModel> = T & { readonly usageObserver?: UsageMonitor.Binding }
 
 /**
  * Builds an image, video or decision model from its catalog package. The entrypoint (`providers/<P>/images`) exports
@@ -521,27 +528,102 @@ export const layer = Layer.effect(
     const providers = yield* Provider.Service
     const models = yield* Model.Service
     const integrations = yield* Integration.Service
+    const usage = Option.getOrUndefined(yield* Effect.serviceOption(UsageMonitor.Service))
     const npm = yield* Npm.Service
     const aisdk = yield* AISDK.Service
     const dependencies: Dependencies = {
       loadPackage: (specifier) => Provider.loadPackage(specifier, npm),
       loadAISDK: (model) => aisdk.model(model),
     }
-    const prepare = Effect.fn("ModelResolver.prepare")(function* (selected: Info, variant?: VariantID) {
+    const prepare = Effect.fn("ModelResolver.prepare")(function* (
+      selected: Info,
+      variant?: VariantID,
+      primary = false,
+    ) {
       const provider = yield* providers.get(selected.providerID)
-      const connection = yield* integrations.connection.active(
-        provider?.integrationID ?? Integration.ID.make(selected.providerID),
-      )
-      const credential = connection ? yield* integrations.connection.resolve(connection) : undefined
+      const integrationID = provider?.integrationID ?? Integration.ID.make(selected.providerID)
       const selectedVariant = yield* withVariant(selected, variant)
       const runtimeInfo: RuntimeInfo = {
         ...selectedVariant,
         settings: Provider.mergeOverlay(provider?.settings, Provider.modelSettings(selectedVariant.settings)),
       }
-      return { provider, credential, runtimeInfo }
+      const chosen = primary && usage ? yield* usage.choose(runtimeInfo) : undefined
+      if (chosen === false)
+        return yield* new ModelConfigurationError({
+          providerID: selected.providerID,
+          modelID: selected.id,
+          package: selected.package ?? "unknown",
+          detail: "No authorized connection in the selected usage group",
+        })
+      const connection = chosen ? chosen.route.connection : yield* integrations.connection.active(integrationID)
+      const credential =
+        chosen && chosen.route.credential?.type !== "oauth"
+          ? chosen.route.credential
+          : connection
+            ? yield* integrations.connection.resolve(connection)
+            : undefined
+      const account =
+        chosen?.route.credential?.type === "oauth" ? chosen.route.credential.metadata?.accountID : undefined
+      if (
+        chosen?.route.credential?.type === "oauth" &&
+        (credential?.type !== "oauth" || typeof account !== "string" || credential.metadata?.accountID !== account)
+      )
+        return yield* new ModelConfigurationError({
+          providerID: selected.providerID,
+          modelID: selected.id,
+          package: selected.package ?? "unknown",
+          detail: "The selected subscription is no longer available",
+        })
+      const api =
+        chosen &&
+        selected.providerID === "openai" &&
+        credential?.type === "key" &&
+        runtimeInfo.settings?.baseURL === "https://chatgpt.com/backend-api/codex"
+      const bound: RuntimeInfo = api
+        ? {
+            ...runtimeInfo,
+            headers: Object.fromEntries(
+              Object.entries(runtimeInfo.headers ?? {}).filter(
+                ([name]) => !["originator", "chatgpt-account-id", "x-codex-beta-features"].includes(name.toLowerCase()),
+              ),
+            ),
+            settings: {
+              ...runtimeInfo.settings,
+              baseURL: "https://api.openai.com/v1",
+              encoding: undefined,
+              transport: "http",
+            },
+          }
+        : typeof account === "string"
+          ? { ...runtimeInfo, headers: Provider.mergeHeaders(runtimeInfo.headers, { "chatgpt-account-id": account }) }
+          : runtimeInfo
+      return {
+        api,
+        backup: chosen?.backup,
+        routeGroup: chosen?.connection.id,
+        provider,
+        credential,
+        runtimeInfo: bound,
+        usageObserver: usage?.bind(
+          { integrationID, provider, connection, credential, model: bound },
+          selected.id,
+          selected.cost,
+          chosen?.reason,
+          chosen?.connection.active,
+          chosen?.backup,
+        ),
+      }
     })
-    const load = Effect.fn("ModelResolver.resolveModel")(function* (selected: Info, variant?: VariantID) {
-      const { provider, credential, runtimeInfo } = yield* prepare(selected, variant)
+    const load = Effect.fn("ModelResolver.resolveModel")(function* (
+      selected: Info,
+      variant?: VariantID,
+      primary = false,
+    ) {
+      const { provider, credential, runtimeInfo, usageObserver, routeGroup, api, backup } = yield* prepare(
+        selected,
+        variant,
+        primary,
+      )
       // An enabled provider without a key is a keyless host: the package gets `apiKey: false` and builds no auth. AI SDK
       // packages read their own environment, so they keep their settings.
       const keyless =
@@ -558,6 +640,10 @@ export const layer = Layer.effect(
       const region = GlmQuota.region(selected.providerID)
       return {
         model,
+        backup,
+        directAPI: api,
+        usageObserver,
+        routeGroup,
         ...(region && credential?.type === "key" && !hasConfiguredAuth(runtimeInfo)
           ? { glmAccount: GlmQuota.account(region, credential.key) }
           : {}),
@@ -578,7 +664,7 @@ export const layer = Layer.effect(
         compaction: runtimeInfo.settings?.compaction,
         cache: runtimeInfo.settings?.cache,
         // The WebSocket transport can't present a client certificate, so `tls` keeps the model on HTTP.
-        transport: Provider.tls(provider?.settings ?? {}) ? "http" : provider?.settings?.transport,
+        transport: api || Provider.tls(provider?.settings ?? {}) ? "http" : provider?.settings?.transport,
         chunkTimeout: Provider.timeout(provider?.settings?.chunkTimeout),
       }
     })
@@ -587,19 +673,20 @@ export const layer = Layer.effect(
         (model) => model.providerID === ref.providerID && model.id === ref.id,
       )
       if (!info) return undefined
-      const { provider, credential, runtimeInfo } = yield* prepare(info, ref.variant)
+      const { provider, credential, runtimeInfo, usageObserver } = yield* prepare(info, ref.variant)
       // Same no-key rule as chat in `load`.
       const keyless =
         provider?.activation === "enabled" &&
         credential === undefined &&
         !hasConfiguredAuth(runtimeInfo) &&
         usesAPIKeyAuth(runtimeInfo.package)
-      return yield* fromCatalogMedia(
+      const model = yield* fromCatalogMedia(
         keyless ? { ...runtimeInfo, settings: { ...runtimeInfo.settings, apiKey: false } } : runtimeInfo,
         byKind(kind),
         credential,
         dependencies,
       )
+      return { ...model, usageObserver }
     })
     const fallback = Effect.fn("ModelResolver.fallback")(function* () {
       const model = yield* models.default()
@@ -607,10 +694,18 @@ export const layer = Layer.effect(
       return (yield* models.available()).find((model) => hasPackage(model) && Model.supportsText(model))
     })
     return Service.of({
-      resolve: Effect.fn("ModelResolver.resolve")(function* (requested) {
+      resolve: Effect.fn("ModelResolver.resolve")(function* (requested, primary) {
+        if (primary && usage && requested?.id !== primary.id) {
+          const group = yield* usage.group({
+            providerID: primary.providerID,
+            modelID: primary.id,
+            sessionID: yield* UsageRouting.Chat,
+          })
+          if (group !== null) return undefined
+        }
         const selected = requested ? yield* models.get(requested.providerID, requested.id) : yield* fallback()
         if (!selected) return undefined
-        return yield* load(selected, requested?.variant)
+        return yield* load(selected, requested?.variant, !!primary)
       }),
       fallback,
       resolveModel: load,
@@ -685,5 +780,5 @@ function usesAPIKeyAuth(packageName: string | undefined) {
 export const node = makeLocationNode({
   service: Service,
   layer,
-  deps: [Provider.node, Model.node, Integration.node, Npm.node, AISDK.node],
+  deps: [Provider.node, Model.node, Integration.node, Npm.node, AISDK.node, UsageMonitor.node],
 })

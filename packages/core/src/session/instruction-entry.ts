@@ -84,29 +84,30 @@ export interface Interface {
   }) => Effect.Effect<void, InstructionEntry.ValueTooLargeError>
   readonly remove: (input: { readonly sessionID: SessionSchema.ID; readonly key: Key }) => Effect.Effect<void>
   /** Produces one Instructions source per stored entry, keyed `api/<key>`. */
-  readonly load: (sessionID: SessionSchema.ID) => Effect.Effect<Instructions.List>
+  readonly load: (sessionID: SessionSchema.ID, compact?: boolean) => Effect.Effect<Instructions.List>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/InstructionEntry") {}
 
-const renderValue = (value: Schema.Json) => (typeof value === "string" ? value : JSON.stringify(value, null, 2))
+const renderValue = (value: Schema.Json, compact: boolean) =>
+  typeof value === "string" ? value : JSON.stringify(value, null, compact ? 0 : 2)
 
-const renderBlock = (key: Key, value: Schema.Json) =>
-  [`<context key="${key}">`, renderValue(value), "</context>"].join("\n")
+const renderBlock = (key: Key, value: Schema.Json, compact: boolean) =>
+  [`<context key="${key}">`, renderValue(value, compact), "</context>"].join("\n")
 
 // Rendering stays mechanism-neutral: the model sees session context, not how
 // it was attached. Only chronological updates and removals carry narration.
-const source = (entry: Info & { readonly removed: boolean }) =>
+const source = (entry: Info & { readonly removed: boolean }, compact: boolean) =>
   Instructions.make<Schema.Json>({
     key: Instructions.Key.make(`api/${entry.key}`),
     codec: Schema.toCodecJson(Schema.Json),
     read: Effect.succeed(entry.removed ? Instructions.removed : entry.value),
     render: {
-      initial: (value) => renderBlock(entry.key, value),
+      initial: (value) => renderBlock(entry.key, value, compact),
       changed: (_previous, value) =>
         [
           `The context under "${entry.key}" changed and supersedes the previous value:`,
-          renderBlock(entry.key, value),
+          renderBlock(entry.key, value, compact),
         ].join("\n"),
       removed: () => `The context under "${entry.key}" no longer applies. Disregard it.`,
     },
@@ -160,8 +161,8 @@ const layer = Layer.effect(
         .pipe(Effect.orDie)
     })
 
-    const load = Effect.fn("InstructionEntry.load")(function* (sessionID: SessionSchema.ID) {
-      return Instructions.combine((yield* rows(db, sessionID, true)).map(source))
+    const load = Effect.fn("InstructionEntry.load")(function* (sessionID: SessionSchema.ID, compact = false) {
+      return Instructions.combine((yield* rows(db, sessionID, true)).map((entry) => source(entry, compact)))
     })
 
     return Service.of({ list, put, remove, load })

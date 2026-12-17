@@ -25,12 +25,21 @@ export function UserMessageQuotes(props: {
         {(item) => (
           <div>
             {item.type === "quote" ? <UserMessageQuote quote={item} /> : <UserMessageReference reference={item} />}
-            <Show when={props.onOpenSource && (item.type === "quote" ? item.messageSource : item.type !== "note" || item.href)}>
+            <Show
+              when={
+                props.onOpenSource &&
+                (item.type === "quote"
+                  ? item.messageSource || item.source?.panelAnchor
+                  : item.type !== "note" || item.href)
+              }
+            >
               <Button size="small" variant="ghost" onClick={() => props.onOpenSource?.(item)}>
                 {i18n.t("ui.message.openCommentSource")}
               </Button>
             </Show>
-            <Show when={props.onOpenSource && item.type !== "quote" && item.type !== "note" && item.origin === "review"}>
+            <Show
+              when={props.onOpenSource && item.type !== "quote" && item.type !== "note" && item.origin === "review"}
+            >
               <Button size="small" variant="ghost" onClick={() => props.onOpenSource?.(item, "review")}>
                 {i18n.t("ui.message.openCommentDiff")}
               </Button>

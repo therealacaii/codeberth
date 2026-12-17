@@ -1,8 +1,10 @@
 import type { JsonValue, SessionMessageInfo } from "@opencode/client/promise"
-import { executeCallRows } from "@opencode/session-ui/timeline-next"
+import { executeCallRows } from "@opencode/session-ui/timeline-next/codemode"
 import { Predicate } from "effect"
 
 const kinds = ["test", "lint", "types", "build", "check"] as const
+
+const writes = (name: string) => ["edit", "write", "patch", "apply_patch"].includes(name)
 
 type CheckKind = (typeof kinds)[number]
 
@@ -25,7 +27,15 @@ export function resultChecks(messages: readonly SessionMessageInfo[], reverted?:
   if (!answer?.time.completed || !answer.content.some((part) => part.type === "text" && part.text.trim())) return
 
   const checks = new Map<string, Check>()
+  const stale = new Set<CheckKind>()
   let edited = false
+
+  const edit = () => {
+    edited = true
+
+    for (const check of checks.values()) stale.add(check.kind)
+    checks.clear()
+  }
 
   const record = (
     input: JsonValue | undefined,
@@ -59,7 +69,7 @@ export function resultChecks(messages: readonly SessionMessageInfo[], reverted?:
       const metadata = state.metadata
       const complete = state.status === "completed"
 
-      if (complete && ["edit", "write", "patch", "apply_patch"].includes(part.name)) edited = true
+      if (complete && writes(part.name)) edit()
 
       if (part.name === "shell" || part.name === "bash")
         record(
@@ -71,9 +81,11 @@ export function resultChecks(messages: readonly SessionMessageInfo[], reverted?:
 
       if (part.name !== "execute" || !metadata) continue
 
-      if (Array.isArray(metadata.files) && metadata.files.length) edited = true
+      const calls = [...executeCallRows(metadata)]
 
-      for (const call of executeCallRows(metadata)) {
+      for (const call of calls) {
+        if (call.status === "completed" && writes(call.tool)) edit()
+
         if (call.tool !== "shell" && call.tool !== "bash") continue
 
         record(
@@ -83,6 +95,8 @@ export function resultChecks(messages: readonly SessionMessageInfo[], reverted?:
           call.metadata?.exit,
         )
       }
+
+      if (Array.isArray(metadata.files) && metadata.files.length && !calls.some((call) => writes(call.tool))) edit()
     }
   }
 
@@ -90,7 +104,9 @@ export function resultChecks(messages: readonly SessionMessageInfo[], reverted?:
   const recorded = [...checks.values()]
   const seen = new Set(recorded.map((check) => check.kind))
 
-  return { recorded, missing: kinds.filter((kind) => !seen.has(kind)) }
+  const missing = kinds.filter((kind) => !seen.has(kind))
+
+  return { recorded, missing, edited, outdated: missing.filter((kind) => stale.has(kind)) }
 }
 
 function checkKind(command: string): CheckKind | undefined {

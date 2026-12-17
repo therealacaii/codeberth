@@ -1,3 +1,14 @@
+[data-component="dialog-v2"][data-size="x-large"] [data-slot="dialog-container"].desktop-access {
+  --dialog-height: min(calc(100vh - 64px), 780px);
+}
+
+.desktop-access-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
 /* Desktop controls and drag handles use the default cursor; the pointer cursor is reserved for links. */
 :where(
   .cursor-pointer:not(a):not([role="link"]),

@@ -71,6 +71,8 @@ export interface ImagePreviewProps {
    * `alt` and `origin` in place; the preview stays open and fits the new image.
    */
   onStep?: (offset: -1 | 1) => void
+  /** Ordered thumbnails across a reply. Otherwise use the nearest attachment group. */
+  origins?: readonly HTMLElement[]
 }
 
 const STEP = Math.SQRT2
@@ -93,6 +95,40 @@ const SETTLED: PreviewFlightEvent = Object.freeze({ type: "motion.settled" })
 let closingPreviews = 0
 
 export function ImagePreview(props: ImagePreviewProps) {
+  const origin = props.origin
+
+  if (!origin || props.video || props.onStep) return <Preview {...props} />
+  const group = origin.closest("[data-image-preview-group]")
+  const origins = props.origins ?? group?.querySelectorAll<HTMLElement>("[data-image-preview-item]")
+
+  if (!origins || origins.length < 2) return <Preview {...props} />
+
+  const items = Array.from(origins).flatMap((element) => {
+    if (element === origin) return [{ origin, src: props.src, alt: props.alt }]
+    const image = element instanceof HTMLImageElement ? element : element.querySelector("img")
+    const src = image?.currentSrc || image?.getAttribute("src")
+
+    return src ? [{ origin: element, src, alt: image?.alt || undefined }] : []
+  })
+
+  const start = items.findIndex((item) => item.origin === origin)
+
+  if (start < 0 || items.length < 2) return <Preview {...props} />
+  const [index, setIndex] = createSignal(start)
+  const item = () => items[index()]
+
+  return (
+    <Preview
+      src={item().src}
+      alt={item().alt}
+      origin={item().origin}
+      position={{ index: index(), count: items.length }}
+      onStep={(offset) => setIndex((current) => Math.min(Math.max(current + offset, 0), items.length - 1))}
+    />
+  )
+}
+
+function Preview(props: ImagePreviewProps & { position?: { index: number; count: number } }) {
   const i18n = useI18n()
   const dialog = useDialogContext()
   const layer = useDialogLayer()
@@ -802,6 +838,7 @@ export function ImagePreview(props: ImagePreviewProps) {
           >
             {(video) => (
               <canvas
+                data-image-export
                 ref={(element) => (image = element)}
                 data-slot="image-preview-image"
                 width={video().videoWidth}
@@ -811,6 +848,38 @@ export function ImagePreview(props: ImagePreviewProps) {
           </Show>
         </div>
         <div data-slot="image-preview-controls">
+          <Show when={props.position}>
+            {(position) => (
+              <>
+                <div data-slot="image-preview-navigation" dir="ltr">
+                  <IconButton
+                    data-slot="image-preview-previous"
+                    icon={<Icon name="chevron-left" />}
+                    variant="ghost"
+                    aria-label={i18n.t("ui.common.back")}
+                    title={`${i18n.t("ui.common.back")} (←)`}
+                    aria-keyshortcuts="ArrowLeft"
+                    disabled={position().index === 0}
+                    onClick={() => props.onStep?.(-1)}
+                  />
+                  <span class="text-12-medium tabular-nums" aria-live="polite">
+                    {position().index + 1} / {position().count}
+                  </span>
+                  <IconButton
+                    data-slot="image-preview-next"
+                    icon={<Icon name="chevron-right" />}
+                    variant="ghost"
+                    aria-label={i18n.t("ui.common.next")}
+                    title={`${i18n.t("ui.common.next")} (→)`}
+                    aria-keyshortcuts="ArrowRight"
+                    disabled={position().index === position().count - 1}
+                    onClick={() => props.onStep?.(1)}
+                  />
+                </div>
+                <div data-slot="image-preview-divider" />
+              </>
+            )}
+          </Show>
           <IconButton
             data-slot="image-preview-zoom-out"
             icon={<Icon name="minus" />}

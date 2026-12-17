@@ -19,6 +19,7 @@ import { Socket } from "effect/socket"
 import { makeGlobalNode } from "@opencode/util/effect/app-node"
 import { SessionSchema } from "./schema.js"
 import { webSocketConstructor } from "../effect/app-node-platform.js"
+import { UsageTransport } from "../usage/transport.js"
 
 const ROTATE_AFTER_MS = 55 * 60 * 1000
 const CONNECT_TIMEOUT = "15 seconds"
@@ -377,6 +378,8 @@ export const makeLayer = (connector: WebSocketConnector) =>
         const message = interceptor?.send
           ? yield* interceptor.send(create.message).pipe(Effect.onInterrupt(() => closeChannel(owner, channel)))
           : create.message
+        const observer = yield* UsageTransport.Current
+        if (observer) yield* observer.preflight
         yield* Effect.logDebug("session websocket sending", {
           sessionTransport: "websocket",
           phase: "send",
@@ -411,6 +414,12 @@ export const makeLayer = (connector: WebSocketConnector) =>
           yield* streamFailure(owner)
           return yield* annotate(failure, { phase: "send", delivery: "ambiguous" })
         }
+        // A reused socket still carries a new model call. A failed upgrade that fell back to
+        // HTTP above is counted by the HTTP observer instead.
+        if (observer)
+          yield* observer
+            .opened(current === channel ? undefined : channel.connection.http?.headers)
+            .pipe(Effect.onInterrupt(() => closeChannel(owner, channel)))
         yield* metric("send")
 
         let terminal: ChannelObservation | undefined

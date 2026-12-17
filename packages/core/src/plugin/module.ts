@@ -58,12 +58,7 @@ export const make = Effect.fn("PluginModule.make")(function* () {
             ? policies.some((policy) => policy.action === "plugin.use" && policy.effect === "deny")
             : policies.findLast((policy) => policy.action === "plugin.use" && matches(policy, target, operation.target))
                 ?.effect === "deny"
-        // The bundled copy is still the named third-party package; a policy denying that package must apply.
-        const bundled = operation.target === process.env.OPENCODE_CODEBERTH_QUOTA_PLUGIN
-        const deniedPackage = bundled && policies.findLast((policy) =>
-          policy.action === "plugin.use" && matches(policy, "opencode-quota-gui", "opencode-quota-gui"),
-        )?.effect === "deny"
-        if (denied || deniedPackage) return { blocked: true as const }
+        if (denied) return { blocked: true as const }
         return yield* load(operation, sources, watch, options)
       }),
     changes: () => Stream.fromPubSub(changes),

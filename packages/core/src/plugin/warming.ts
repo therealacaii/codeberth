@@ -8,6 +8,7 @@ import { ConfigWarming } from "@opencode/schema/config/warming"
 import { withoutParentSpan } from "@opencode/util/observability/tracing"
 import { Cause, Clock, Data, Deferred, Duration, Effect, FiberMap, Option, Schema, Stream } from "effect"
 import { Config } from "../config.js"
+import { CurrentGeneration } from "../usage/generation.js"
 import { resolveModel } from "./optimize.js"
 
 const decodeWarming = Schema.decodeUnknownOption(ConfigWarming.Warming)
@@ -63,11 +64,11 @@ export const Plugin = define({
       // "auto" pings at 90% of the cache's lifetime, so it lands before the cache expires.
       const interval =
         settings.interval === "auto" ? (ttl ? Duration.times(ttl, 0.9) : fallbackInterval) : settings.interval
-      // A cache that outlives the window, such as "1h" with the 30-minute default, needs no keep-alive.
+      // The full TTL may cover the window even when the 90% interval falls inside it.
       if (
         settings.interval === "auto" &&
         Duration.isFinite(duration) &&
-        Duration.isGreaterThanOrEqualTo(interval, duration)
+        Duration.isGreaterThanOrEqualTo(ttl ?? interval, duration)
       )
         return Decision.CacheOutlivesWindow()
       const valid =
@@ -106,20 +107,22 @@ export const Plugin = define({
           const ended = yield* Deferred.await(request).pipe(
             Effect.timeoutOption(Duration.millis(Math.max(0, remaining))),
           )
-          if (Option.isNone(ended)) return
+          if (Option.isNone(ended) || (yield* Clock.currentTimeMillis) >= expires) return
         }
 
         sent = yield* Clock.currentTimeMillis
         yield* Effect.logInfo("warming session", { sessionID })
-        const result = yield* ctx.session
-          .generate({ sessionID, prompt: settings.prompt })
-          .pipe(
-            Effect.catchCause((cause) =>
-              Cause.hasInterruptsOnly(cause)
-                ? Effect.failCause(cause)
-                : Effect.logWarning("failed to warm session", { sessionID, cause }).pipe(Effect.as(undefined)),
-            ),
-          )
+        const result = yield* ctx.session.generate({ sessionID, prompt: settings.prompt }).pipe(
+          Effect.provideService(CurrentGeneration, {
+            generateReason: "cache_warming",
+            generationID: crypto.randomUUID(),
+          }),
+          Effect.catchCause((cause) =>
+            Cause.hasInterruptsOnly(cause)
+              ? Effect.failCause(cause)
+              : Effect.logWarning("failed to warm session", { sessionID, cause }).pipe(Effect.as(undefined)),
+          ),
+        )
         // A ping that wrote more than it read rebuilt the cache instead of keeping it, so later pings would keep
         // paying for that. Providers that report no cache usage never count as a miss.
         if (result && result.tokens.cache.read < result.tokens.cache.write)
@@ -133,6 +136,10 @@ export const Plugin = define({
 
     const hook = (tracked: boolean) => (event: SessionHooks["context"]) =>
       Effect.gen(function* () {
+        if (!tracked) {
+          const reason = (yield* CurrentGeneration)?.generateReason
+          if (reason === "cache_warming" || reason === "programmatic") return
+        }
         const session = yield* ctx.session.get({ sessionID: event.sessionID }).pipe(Effect.orDie)
         if (session.parentID) return
         if (tracked && !running.has(event.sessionID)) running.set(event.sessionID, yield* Deferred.make<void>())
@@ -140,8 +147,6 @@ export const Plugin = define({
         yield* Decision.$match(yield* decide(event), {
           Warm: ({ settings }) =>
             Effect.gen(function* () {
-              // Our own ping runs these hooks too. Once generate exposes request metadata, tag it instead.
-              if (text(event) === settings.prompt) return
               outlived.delete(event.sessionID)
               if (!(yield* FiberMap.has(loops, event.sessionID)))
                 yield* Effect.logInfo("scheduled session warming", {
@@ -199,23 +204,17 @@ export const Plugin = define({
             const sessionID = event.data.sessionID
             const request = running.get(sessionID)
             running.delete(sessionID)
+            if (event.type === "session.deleted" || event.type === "session.execution.interrupted") {
+              outlived.delete(sessionID)
+              yield* FiberMap.remove(loops, sessionID)
+            }
             if (request) yield* Deferred.succeed(request, undefined)
-            if (event.type !== "session.deleted") return
-            outlived.delete(sessionID)
-            yield* FiberMap.remove(loops, sessionID)
           }),
         ),
         Effect.forkScoped({ startImmediately: true }),
       )
   }),
 })
-
-function text(event: SessionHooks["context"]) {
-  const message = event.messages.at(-1)
-  if (message?.role !== "user" || message.content.length !== 1) return
-  const part = message.content[0]
-  return part?.type === "text" ? part.text : undefined
-}
 
 const units = { ms: 1, s: 1_000, m: 60_000, h: 3_600_000, d: 86_400_000 }
 

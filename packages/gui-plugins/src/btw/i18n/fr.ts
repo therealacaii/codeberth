@@ -1,4 +1,7 @@
 export default {
+  stop: "Arrêter cette réponse",
+  stopped: "Vous avez arrêté la réponse",
+  queue: "Ajouter à la file",
   separate: "Continuer dans une session distincte",
   "separate.detail":
     "Un nouvel onglet contiendra une copie de la conversation et des fichiers envoyés. Le brouillon et les fichiers non envoyés resteront dans la conversation latérale.",

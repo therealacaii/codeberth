@@ -1,6 +1,6 @@
 # Installasjon og første oppstart
 
-**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
+**[Codeberth 2.5.0 (23) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS)
 
 <a id="mobile"></a>
 
@@ -8,7 +8,7 @@ Codeberth fungerer med mobilappen til OpenCode. Åpne innstillingene for sammenk
 
 Uten Developer ID og notarisering fra Apple. Skytjenesten kan kreve konto, nøkkel og betaling. GitHub er valgfritt. Historikken lagres lokalt. Skytjenesten får forespørselen og konteksten. Tilgangsregler kan kreve bekreftelse.
 
-1. Last ned filen med navnemønsteret `Codeberth-2.5.0-22-arm64.dmg` fra den valgte utgivelsen. Arkivene merket *Source code* er ikke installasjonsfiler.
+1. Last ned filen med navnemønsteret `Codeberth-2.5.0-23-arm64.dmg` fra den valgte utgivelsen. Arkivene merket *Source code* er ikke installasjonsfiler.
 2. Åpne diskbildet og dra Codeberth til «Programmer». Mat ut diskbildet, og start appen fra «Programmer».
 3. Hvis macOS blokkerer første oppstart, bør du kontrollere hvor du lastet ned appen fra. Du kan gi tillatelse til den enkelte appen under «Systeminnstillinger → Personvern og sikkerhet».
 4. Åpne prosjektmappen, og velg en tilgjengelig leverandør og modell. Du kan starte med en tom chat eller overføre eksisterende samtaler.
@@ -17,7 +17,7 @@ Uten Developer ID og notarisering fra Apple. Skytjenesten kan kreve konto, nøkk
 
 Åpne simulatorpanelet ved siden av chatten. Hvis Xcode ikke er installert ennå, klikker du på «Installer Xcode fra App Store». Start deretter Xcode og fullfør oppsettet. Hvis bare Command Line Tools er valgt, velger du den fullstendige Xcode-installasjonen under Xcode → Settings → Locations. I Codeberth klikker du på «Oppdater enhetslisten» og deretter på «Installer simulatorverktøy». Last om nødvendig ned iOS-kjøremiljøet fra panelet, og velg en enhet.
 
-[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [Abonnementer og grenser](readme/README.no.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Abonnementer og grenser](readme/README.no.md#limits)
 
 ## Arbeidsvinduet
 

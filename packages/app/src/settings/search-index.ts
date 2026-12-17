@@ -22,6 +22,7 @@ export function settingsSearchIndex(input: {
   /** The server per-server pages show; only its settings and projects are indexed. */
   selected?: string
   desktop: boolean
+  macAccess?: boolean
   linux: boolean
   browser: boolean
   mobile: boolean
@@ -95,6 +96,8 @@ export function settingsSearchIndex(input: {
     })
 
   clientSettings.forEach((entry) => {
+    if (entry.tab === "macAccess" && !input.macAccess) return
+
     if (entry.available === "desktop" && !input.desktop) return
 
     if (entry.available === "linux" && !input.linux) return

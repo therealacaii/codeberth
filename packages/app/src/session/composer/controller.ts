@@ -1,10 +1,11 @@
-import { createEffect, createMemo, createSignal, on, onMount, untrack, type Accessor } from "solid-js"
+import { createEffect, createMemo, createSignal, on, untrack, type Accessor } from "solid-js"
 import { useDialog } from "@opencode/ui/context/dialog"
 import type { ComposerControls } from "@/composer/adapter"
 import { setCursorPosition } from "@/composer/editor/dom"
 import { promptLength } from "@/composer/prompt-parts"
 import { createComposerModel } from "@/composer/model"
 import { useSettings } from "@/settings/model"
+import { useSessionPane } from "@/session/pane-context"
 import { createActiveComposerAdapter } from "./adapter"
 import { useComposerFocus } from "./focus"
 import { needsRealComposerFocus } from "./focus-machine"
@@ -62,11 +63,16 @@ export function createSessionComposerController(input: {
   // This controller is recreated when a session becomes active, which is when its composer takes focus
   // (focus-machine.ts). It waits for the draft, the editor and any request dock or dialog to clear.
   focus.bindReal({ target: () => input.sessionID, element: editor, editable })
-  onMount(() => focus.dispatch({ type: "real.mounted", target: input.sessionID }))
+  const pane = useSessionPane()
+
+  createEffect(() => {
+    if (pane && !pane.active()) return
+    focus.dispatch({ type: "real.mounted", target: input.sessionID })
+  })
   createEffect(() => {
     if (!needsRealComposerFocus(focus.state(), input.sessionID)) return
 
-    if (!adapter.ready() || !editor() || !editable() || dialog.active) return
+    if ((pane && !pane.active()) || !adapter.ready() || !editor() || !editable() || dialog.active) return
     const cursor = untrack(() => adapter.state.cursor() ?? promptLength(adapter.state.current()))
     focus.dispatch({ type: "real.ready", target: input.sessionID, cursor })
   })

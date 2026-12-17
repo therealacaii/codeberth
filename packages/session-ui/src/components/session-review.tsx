@@ -111,6 +111,7 @@ export interface SessionReviewProps {
   onDiffStyleChange?: (diffStyle: SessionReviewDiffStyle) => void
   onDiffRendered?: VoidFunction
   onLineComment?: (comment: SessionReviewLineComment) => void
+  onRangeSelected?: (file: string, range: SelectedLineRange | null) => void
   onLineCommentUpdate?: (comment: SessionReviewCommentUpdate) => void
   onLineCommentDelete?: (comment: SessionReviewCommentDelete) => void
   lineCommentActions?: SessionReviewCommentActions
@@ -539,11 +540,13 @@ export const SessionReview = (props: SessionReviewProps) => {
                     })
 
                     const handleLineSelected = (range: SelectedLineRange | null) => {
-                      if (!props.onLineComment) return
+                      if (!props.onLineComment && !props.onRangeSelected) return
                       commentsUi.onLineSelected(range)
                     }
 
                     const handleLineSelectionEnd = (range: SelectedLineRange | null) => {
+                      props.onRangeSelected?.(file, range)
+
                       if (!props.onLineComment) return
                       commentsUi.onLineSelectionEnd(range)
                     }
@@ -695,7 +698,7 @@ export const SessionReview = (props: SessionReviewProps) => {
                                       props.onDiffRendered?.()
                                       focus.poke()
                                     }}
-                                    enableLineSelection={props.onLineComment != null}
+                                    enableLineSelection={!!props.onLineComment || !!props.onRangeSelected}
                                     enableGutterUtility={props.onLineComment != null}
                                     onLineSelected={handleLineSelected}
                                     onLineSelectionEnd={handleLineSelectionEnd}

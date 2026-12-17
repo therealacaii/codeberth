@@ -152,6 +152,9 @@ function init(container: () => HTMLElement | undefined) {
 
     if (within && event.target instanceof Node && !within.contains(event.target)) return
 
+    // Let Chromium close the picker without dismissing the containing Kobalte dialog.
+    if (event.target instanceof Element && event.target.closest(":is(select:open)")) return event.stopPropagation()
+
     // A control that cancels its own edit on Escape, such as an inline rename, keeps the dialog open.
     if (event.target instanceof Element && event.target.closest("[data-owns-escape]")) return
     dispatch({ type: "dismiss" })

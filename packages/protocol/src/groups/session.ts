@@ -228,6 +228,36 @@ export const makeSessionGroup = <I extends HttpApiMiddleware.AnyId, S, FormI ext
       ),
     )
     .add(
+      HttpApiEndpoint.post("session.searchMessages", "/api/experimental/session/search-messages", {
+        payload: Schema.Struct({
+          query: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(512)),
+          includeArchived: Schema.optional(Schema.Boolean),
+          archivedOnly: Schema.optional(Schema.Boolean),
+          projectID: Schema.optional(Project.ID),
+          sessionIDs: Schema.optional(Schema.Array(Session.ID)),
+        }),
+        success: Schema.Struct({
+          data: Schema.Array(
+            Schema.Struct({
+              sessionID: Session.ID,
+              messageID: SessionMessage.ID,
+              directory: Schema.String,
+              title: Schema.String,
+              snippet: Schema.String,
+              archived: Schema.optional(Schema.Number),
+            }),
+          ),
+        }),
+        error: ServiceUnavailableError,
+      }).annotateMerge(
+        OpenApi.annotations({
+          identifier: "experimental.session.searchMessages",
+          summary: "Find chat messages",
+          description: "Search indexed conversation text. Experimental: may change without compatibility guarantees.",
+        }),
+      ),
+    )
+    .add(
       HttpApiEndpoint.post("session.import", "/api/experimental/session/import", {
         payload: Schema.Struct({
           info: PublicSessionTransfer.fields.info,
@@ -389,7 +419,10 @@ export const makeSessionGroup = <I extends HttpApiMiddleware.AnyId, S, FormI ext
               "Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409.",
           }),
           ...PromptInput.Prompt.fields,
-          experimental: Schema.Struct({ folder: PromptInput.Folder }).pipe(optional),
+          experimental: Schema.Struct({
+            folder: PromptInput.Folder.pipe(optional),
+            work: PromptInput.Work.pipe(optional),
+          }).pipe(optional),
           metadata: Schema.Record(Schema.String, Schema.Unknown)
             .annotate({
               description: "Stored on the message. The model doesn't see it.",
@@ -554,7 +587,7 @@ export const makeSessionGroup = <I extends HttpApiMiddleware.AnyId, S, FormI ext
           identifier: "experimental.session.resume",
           summary: "Continue after a session connection failure",
           description:
-            "Continue from the current session history without adding a prompt. Only the latest matching connection failure of an idle session can be resumed. Experimental: may change without compatibility guarantees.",
+            "Retry the latest matching failure of an idle session from its current history without adding a prompt. Experimental: may change without compatibility guarantees.",
         }),
       ),
     )
@@ -602,6 +635,10 @@ export const makeSessionGroup = <I extends HttpApiMiddleware.AnyId, S, FormI ext
             ),
           ).annotateKey({
             description: "Maximum number of top items returned per bucket (1-50). Defaults to 12.",
+          }),
+          aggregate: BooleanFromString.pipe(Schema.optional).annotateKey({
+            description:
+              "Return counts only, omitting item labels, prompt parts, steps and media details. Overrides includeText.",
           }),
           includeText: BooleanFromString.pipe(Schema.optional).annotateKey({
             description:

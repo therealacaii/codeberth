@@ -42,10 +42,10 @@ import type {
   WebSearchProvider,
 } from "../promise"
 import { Worktree } from "@opencode/schema/worktree"
+import { missingEndpoint } from "./missing-endpoint"
 import { SessionID } from "@opencode/schema/session-id"
 import { SessionMessage } from "@opencode/schema/session-message"
 import {
-  ClientError,
   isFormAlreadySettledError,
   isFormNotFoundError,
   isMessageNotFoundError,
@@ -2517,7 +2517,7 @@ export function createData(config: CreateDataInput) {
             if (!info) return next.delete(id)
             if (!sessionID || listed.has(id) || jobWithin(info, sessionID)) next.set(id, info)
           })
-          const previous = sessionID ? store.jobTree[sessionID] ?? {} : {}
+          const previous = sessionID ? (store.jobTree[sessionID] ?? {}) : {}
           setStore(
             produce((draft) => {
               Object.values(draft.job).forEach((job) => {
@@ -2646,11 +2646,3 @@ export function createData(config: CreateDataInput) {
 }
 
 export type Data = ReturnType<typeof createData>
-
-// 404 is a declared status, so the client parses its body as a tagged error and fails on the old server's empty,
-// non-JSON body before it can report the status. Undeclared statuses such as 500 or 502 fail as UnexpectedStatus.
-function missingEndpoint(error: unknown) {
-  if (!(error instanceof ClientError)) return false
-  if (error.reason === "UnexpectedStatus") return (error.cause as { status?: number } | undefined)?.status === 404
-  return error.reason === "UnsupportedContentType"
-}

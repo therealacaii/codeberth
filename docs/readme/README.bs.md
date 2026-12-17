@@ -12,7 +12,7 @@ Codeberth je nezavisna verzija aplikacije OpenCode Desktop. Radite s AI asistent
 
 Kad se kvota iscrpi, kompatibilan model može nastaviti rad. Odredite kada promijeniti model, koliko čekati i smiju li se koristiti kartice za obnovu kvote.
 
-**[Preuzmi · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Instalacija i prvo pokretanje](#start)**
+**[Preuzmi · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Instalacija i prvo pokretanje](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Bosanski · [Svi jezici](README.md)
 
@@ -53,7 +53,7 @@ Zadana je uravnotežena strategija. Kartice su isključene za svaku strategiju. 
 
 Odaberite strategiju za aplikaciju, projekat, mapu ili razgovor. Mapa ne odobrava automatsku obnovu. Sljedeći zahtjev opet počinje s glavnim modelom.
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

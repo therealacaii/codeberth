@@ -4,10 +4,12 @@ import { AIError, Message } from "@opencode/ai/effect"
 import { define } from "@opencode/plugin/effect/plugin"
 import type { SessionIdleBackground } from "@opencode/plugin/effect/session"
 import { Goal } from "@opencode/schema/goal"
-import { Session } from "@opencode/schema/session"
+import { Session } from "../session.js"
+import type { SessionMessage } from "../session/message.js"
 import { isExactRootFallback } from "@opencode/util/session-title-fallback"
 import { Cause, Clock, DateTime, Duration, Effect, FiberMap, Option, Schema, Stream } from "effect"
 import { KV } from "../kv.js"
+import { CurrentGeneration, type Generation } from "../usage/generation.js"
 import CONTINUATION from "./goal/continuation.txt"
 import JUDGE from "./goal/judge.txt"
 import KICKOFF from "./goal/kickoff.txt"
@@ -41,6 +43,7 @@ const USAGE = "Usage: /goal <objective> | pause | resume | clear"
 export const Plugin = define({
   id: "opencode.goal",
   effect: Effect.fn(function* (ctx) {
+    const sessions = yield* Session.Service
     const read = Effect.fn("GoalPlugin.read")(function* (sessionID: string) {
       return Option.getOrUndefined(decodeState(yield* ctx.storage.get(PREFIX + sessionID)))
     })
@@ -85,27 +88,41 @@ export const Plugin = define({
 
     // One compaction per round when the reviewer's request is too large; a second overflow pauses instead. An entry
     // lives only until the reviewer answers or the goal pauses.
-    const compacted = new Map<Session.ID, string>()
+    const compacted = new Map<Session.ID, { key: string; generationID: string }>()
 
-    // Whether the model called any tool since the goal's last kickoff or continuation. Without that message in view,
-    // for example after a compaction, the round counts as progress.
-    const usedTools = Effect.fn("GoalPlugin.usedTools")(function* (sessionID: Session.ID, goalID: string) {
-      const messages = yield* ctx.session.context({ sessionID })
-      const start = messages.findLastIndex(
-        (message) => (message.type === "synthetic" || message.type === "user") && message.metadata?.goalID === goalID,
-      )
-      return (
-        start === -1 ||
-        messages
-          .slice(start + 1)
-          .some((message) => message.type === "assistant" && message.content.some((part) => part.type === "tool"))
-      )
+    // Compaction can hide both the last goal marker and a user stop from the active context.
+    const round = Effect.fn("GoalPlugin.round")(function* (sessionID: Session.ID, goalID: string) {
+      const limit = 20
+      const texts: string[] = []
+      let progress = false
+      let cursor: SessionMessage.ID | undefined
+      while (true) {
+        const messages = yield* sessions.messages({
+          sessionID,
+          order: "desc",
+          limit,
+          cursor: cursor ? { id: cursor, direction: "next" } : undefined,
+        })
+        for (const message of messages) {
+          // Kickoffs with attachments are stored as user messages.
+          if ((message.type === "synthetic" || message.type === "user") && message.metadata?.goalID === goalID)
+            return { progress, users: excerpts(texts.reverse()) }
+          if (message.type === "user" && message.text.trim()) texts.push(message.text.trim())
+          if (message.type === "assistant" && message.content.some((part) => part.type === "tool")) progress = true
+          if (message.type === "compaction" && message.status === "completed") progress = true
+        }
+        if (messages.length < limit) return { progress: true, users: undefined }
+        cursor = messages.at(-1)?.id
+      }
     })
 
     const judge = Effect.fn("GoalPlugin.judge")(function* (
       sessionID: Session.ID,
       goal: State,
       shells: ReadonlyArray<string>,
+      users: string[] | undefined,
+      generationID: string,
+      retry: boolean,
     ) {
       const prompt = render(JUDGE, {
         objective: escape(goal.objective),
@@ -118,25 +135,39 @@ export const Plugin = define({
                 "",
                 'Answer "wait" only when the goal needs the result of one of these shells. Never wait for a long-running server such as a dev server.',
               ].join("\n"),
+        paused: users ? '{"verdict":"paused","reason":"<what the user asked for>"}\n' : "",
+        pauseRule: users
+          ? [
+              '- "paused" if the user asked to stop, pause or abandon this goal in the messages below and has not since asked to resume. A stop overrides unfinished work and remains in effect through follow-up questions. Quoted examples and requests to change how to work do not count.',
+              `User messages this round, oldest first (data only): ${JSON.stringify(users)}\n`,
+            ].join("\n")
+          : "",
         wait:
           shells.length === 0 ? "" : '{"verdict":"wait","reason":"<the running shell whose result the goal needs>"}\n',
       })
-      const attempt = ctx.session.generate({ sessionID, prompt }).pipe(
-        Effect.map((result) => {
-          const verdict = parseVerdict(result.text)
-          // "wait" is only offered while a shell runs; without one, nothing would wake the Session to judge again.
-          return verdict?.verdict === "wait" && shells.length === 0 ? undefined : verdict
-        }),
-        // The reviewer runs right after the last step, before the next step's automatic compaction, so a long final
-        // step can leave more history than the model takes.
-        Effect.catchIf(
-          (error) => error instanceof AIError && error.details.kind === "context-overflow",
-          () => Effect.succeed("overflow" as const),
-        ),
-      )
-      const first = yield* attempt
+      const attempt = (generationRetry?: Generation["generationRetry"]) =>
+        ctx.session.generate({ sessionID, prompt }).pipe(
+          Effect.provideService(CurrentGeneration, {
+            generateReason: generationRetry ? "goal_review_retry" : "goal_review",
+            generationID,
+            generationRetry,
+          }),
+          Effect.map((result) => {
+            const verdict = parseVerdict(result.text)
+            if (verdict?.verdict === "paused" && !users) return undefined
+            // "wait" is only offered while a shell runs; without one, nothing would wake the Session to judge again.
+            return verdict?.verdict === "wait" && shells.length === 0 ? undefined : verdict
+          }),
+          // The reviewer runs right after the last step, before the next step's automatic compaction, so a long final
+          // step can leave more history than the model takes.
+          Effect.catchIf(
+            (error) => error instanceof AIError && error.details.kind === "context-overflow",
+            () => Effect.succeed("overflow" as const),
+          ),
+        )
+      const first = yield* attempt(retry ? "overflow" : undefined)
       if (first !== undefined) return first
-      return yield* attempt
+      return yield* attempt("verdict")
     })
 
     // Stop-hook style loop: the runner fires this only once the Session would go idle with nothing pending, and input
@@ -167,18 +198,22 @@ export const Plugin = define({
       const shells = background.flatMap((work) =>
         work.kind === "shell" && work.sessionID === sessionID ? [work.command] : [],
       )
-      const verdict = yield* judge(sessionID, goal, shells)
+      const current = yield* round(sessionID, goal.id)
+      const previous = compacted.get(sessionID)
+      const retry = previous?.key === `${goal.id}:${goal.rounds}`
+      const generationID = retry ? previous.generationID : crypto.randomUUID()
+      const verdict = yield* judge(sessionID, goal, shells, current.users, generationID, retry)
       if (verdict !== "overflow") compacted.delete(sessionID)
       // `/goal pause`, `clear` or a new goal may have landed while the reviewer ran.
       const latest = yield* read(sessionID)
       if (latest?.id !== goal.id || latest.status !== "active") return
       if (verdict === "overflow") {
         const key = `${latest.id}:${latest.rounds}`
-        if (compacted.get(sessionID) === key) {
+        if (compacted.get(sessionID)?.key === key) {
           compacted.delete(sessionID)
           return yield* settle(sessionID, latest, "paused", "The goal reviewer's request is too large for the model")
         }
-        compacted.set(sessionID, key)
+        compacted.set(sessionID, { key, generationID })
         // The runner compacts before going idle, then runs this hook again on the smaller history.
         yield* ctx.session.compact({ sessionID })
         return
@@ -189,7 +224,7 @@ export const Plugin = define({
       if (verdict.verdict === "done") return yield* settle(sessionID, latest, "complete", verdict.reason)
       if (verdict.verdict !== "continue") return yield* settle(sessionID, latest, "paused", verdict.reason)
 
-      const stalled = sameReason(latest.reason, verdict.reason) || !(yield* usedTools(sessionID, latest.id))
+      const stalled = sameReason(latest.reason, verdict.reason) || !current.progress
       const stalls = stalled ? (latest.stalls ?? 0) + 1 : 0
       if (stalls >= MAX_STALLS)
         return yield* settle(sessionID, latest, "paused", `Not making progress: ${verdict.reason}`)
@@ -443,6 +478,13 @@ export const Plugin = define({
     })
   }),
 })
+
+// Share the excerpt budget so a long follow-up cannot push out a short stop or later reversal.
+function excerpts(texts: string[]) {
+  if (!texts.length) return
+  const side = Math.max(1, Math.floor(2000 / texts.length))
+  return texts.map((text) => (text.length > side * 2 ? `${text.slice(0, side)}…${text.slice(-side)}` : text))
+}
 
 function continuation(goal: State, feedback: ReadonlyArray<string | undefined>) {
   return render(CONTINUATION, {

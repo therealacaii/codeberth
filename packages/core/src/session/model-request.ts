@@ -578,7 +578,7 @@ export const layer = Layer.effect(
       const request = {
         ...base,
         model:
-          modelHook.baseURL !== undefined && modelHook.baseURL !== baseURL
+          !model.directAPI && modelHook.baseURL !== undefined && modelHook.baseURL !== baseURL
             ? LanguageModel.update(base.model, { api: base.model.api.with({ baseURL: modelHook.baseURL }) })
             : base.model,
         http: { ...base.http, headers: Object.keys(modelHook.headers).length === 0 ? undefined : modelHook.headers },

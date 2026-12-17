@@ -35,7 +35,7 @@ These are request stages, not import dependencies. `schema` defines data structu
 | Shared components | [`packages/ui/src`](../packages/ui/src/) |
 | Chat timeline | [`packages/session-ui/src`](../packages/session-ui/src/) |
 | macOS windows | [`packages/desktop/src/main`](../packages/desktop/src/main/) |
-| Bundled Quota GUI | [`script/quota-gui-staging`](../script/quota-gui-staging/) |
+| Usage | [`packages/gui-plugins/src/usage`](../packages/gui-plugins/src/usage/) |
 
 ## From message to result
 
@@ -69,6 +69,6 @@ git diff --name-status "$base" "$fork"
 git diff "$base" "$fork" -- packages/cli packages/core packages/protocol packages/server
 ```
 
-[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Quota GUI](../script/quota-gui-staging/README.md) · [Tests](build.md#tests)
+[CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Usage](../packages/core/src/usage/) · [Tests](build.md#tests)
 
 [Back to the Codeberth overview](readme/README.en.md)

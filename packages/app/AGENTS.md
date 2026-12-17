@@ -1,7 +1,7 @@
 ## Priorities
 
 - Prioritise, in this order: stability, simplicity, performance.
-- Before changing session or timeline code, benchmark it against `origin/dev` with strobe (`packages/app/perf/README.md`): `strobe bench packages/app/perf/<area>.bench.ts --base origin/dev --head .`.
+- В Codeberth проверяй сайты и локальные серверы во встроенном браузере, Desktop — через изолированный Electron. Не запускай внешний Chrome, в том числе через Playwright MCP, `strobe bench` или `--resume`: `--headless` лишь скрывает окно. Если для замеров необходим внешний браузер, сначала согласуй запуск. База сравнения — тот же коммит публичной `main`, что и для [проверок GUI](../../AGENTS.md#checks).
 
 ## Debugging
 

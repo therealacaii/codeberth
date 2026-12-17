@@ -1,5 +1,4 @@
 import { createSignal, For, Show } from "solid-js"
-import { produce } from "solid-js/store"
 import { Button } from "@opencode/ui/button"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Dialog, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
@@ -36,7 +35,6 @@ export function createChatFolders(source: NavigationSource, expand: (project: st
   let dragged: SessionRow | undefined
 
   const move = (project: string, id: string, target?: string) => {
-    if (target && !list(project).some((folder) => folder.id === target && !folder.archived.length)) return
     const previous = list(project).find((folder) => folder.members.includes(id))
     const next = list(project).find((folder) => folder.id === target)
     const before = included(previous?.settings ?? initialFolder())
@@ -44,18 +42,7 @@ export function createChatFolders(source: NavigationSource, expand: (project: st
 
     if (previous?.id === target) return
 
-    update(
-      "folders",
-      produce((folders) => {
-        for (const folder of folders) {
-          if (folder.project !== project) continue
-          folder.members = folder.members.filter((member) => member !== id)
-          folder.archived = folder.archived.filter((item) => item.id !== id)
-
-          if (folder.id === target) folder.members.push(id)
-        }
-      }),
-    )
+    if (!global.folders.move(project, id, target)) return
 
     if (target) expand(project, target)
 

@@ -82,7 +82,7 @@ export function createProjectSessionActions() {
           tabs.store
             .flatMap((tab, index) => (keys.has(tabKey(tab)) ? [index] : []))
             .toReversed()
-            .forEach((index) => tabs.closeTab(index))
+            .forEach((index) => tabs.closeTab(index, { project: true }))
         ctx.projects.hide(project)
       })
     },

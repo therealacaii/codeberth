@@ -45,6 +45,19 @@ const seedBedrock = Effect.fn(function* (settings?: Provider.Settings) {
 })
 
 describe("AmazonBedrockPlugin", () => {
+  it.effect("enables explicit SigV4 credentials in their configured region without ambient AWS", () =>
+    withEnv(noAmbientAWS, () =>
+      Effect.gen(function* () {
+        const credentials = { region: "eu-west-2", accessKeyId: "demo", secretAccessKey: "fixture" }
+        const catalog = yield* seedBedrock({ credentials })
+        yield* addPlugin()
+        expect(required(yield* catalog.get(Provider.ID.amazonBedrock))).toMatchObject({
+          activation: "enabled",
+          settings: { region: "eu-west-2" },
+        })
+      }),
+    ),
+  )
   it.effect("moves endpoint setting to baseURL", () =>
     withEnv(noAmbientAWS, () =>
       Effect.gen(function* () {

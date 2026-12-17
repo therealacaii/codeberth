@@ -12,7 +12,7 @@ Codeberth er en uavhengig utgave av OpenCode Desktop. Jobb med KI i to samtaler 
 
 Når kvoten er brukt opp, kan en kompatibel modell overta. Velg når du vil bytte, hvor lenge du vil vente og om nullstillingskort kan brukes.
 
-**[Last ned · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Installasjon og første oppstart](#start)**
+**[Last ned · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Installasjon og første oppstart](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · Norsk · [Alle språk](README.md)
 
@@ -53,7 +53,7 @@ Standard: Balansert. Kort er slått av for hver strategi. Du kan velge eller avb
 
 Velg strategi for app, prosjekt, mappe eller samtale. Mappen tillater ikke automatisk nullstilling. Neste forespørsel starter med hovedmodellen igjen.
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

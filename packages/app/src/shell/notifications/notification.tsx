@@ -8,11 +8,12 @@ import { useLanguage } from "@/runtime/i18n/language"
 import { projectSettingsKey, useSettings } from "@/settings/model"
 import { Persist, persisted, removePersisted } from "@/runtime/persistence/storage"
 import { Persistence } from "@/runtime/persistence/schema"
-import { playSoundById } from "@/shell/notifications/sound"
+import { playNotificationSound } from "@/shell/notifications/sound"
 import type { createNotificationCoordinator } from "@/shell/notifications/coordinator"
 import { ServerConnection } from "@/runtime/server/registry"
 import { sessionIDHasOpenTab, useTabs } from "@/shell/tabs/tabs"
 import { useServer } from "@/runtime/server/current-context"
+import { revealSession } from "@/shell/navigation/reveal"
 import {
   INITIAL_LEGACY_MIGRATION_STATE,
   INITIAL_VIEW_REPORT_STATE,
@@ -42,6 +43,7 @@ export function openNotificationSession(tabs: NotificationTabs, server: ServerCo
   if (tab.type !== "session") return
   tabs.rememberSessionRoute(tab, sessionID)
   tabs.select(tab)
+  revealSession({ server, id: sessionID })
 }
 
 // Only direct children: a grandchild reports to its own parent, so waiting on it could mean no sound at all. Running
@@ -342,27 +344,40 @@ export function createServerNotificationState(input: {
       .catch(() => undefined)
   }
 
-  const handleSessionIdle = (sessionID: string, eventID: string) => {
+  const handleSessionIdle = (sessionID: string, messageID: string) => {
     if (serverHidden()) return
 
     // A running subagent's report wakes the session again, so it isn't done yet.
     if (hasRunningChild(input.data, sessionID)) return
 
-    void lookup(sessionID).then((session) => {
+    void lookup(sessionID).then(async (session) => {
+      // Let the visible timeline paint. Hidden windows can suspend animation frames.
+      if (document.visibilityState === "visible")
+        await new Promise<void>((resolve) => {
+          const fallback = setTimeout(resolve, 150)
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              clearTimeout(fallback)
+              resolve()
+            }),
+          )
+        })
+
       if (disposed.value || serverHidden() || input.muted(sessionID)) return
 
-      if (!session) return
+      if (!session || input.data.session.status(sessionID) === "running" || hasRunningChild(input.data, sessionID)) return
 
       if (session.parentID) return
 
       const hasOpenTab = sessionIDHasOpenTab(tabs.store, input.key, sessionID)
+      const key = `${input.key}\0response:${sessionID}:${messageID}`
 
       if (hasOpenTab && settings.sounds.agentEnabled()) {
-        void input.coordinator.sound(`${input.key}\0${eventID}`, () => playSoundById(settings.sounds.agent()))
+        void input.coordinator.sound(key, () => playNotificationSound(settings.sounds.agent()))
       }
 
       if (hasOpenTab && settings.notifications.agent()) {
-        void input.coordinator.system(`${input.key}\0${eventID}`, () =>
+        void input.coordinator.system(key, () =>
           platform.notify(
             language.t("notification.session.responseReady.title"),
             session.title ?? sessionID,
@@ -385,7 +400,7 @@ export function createServerNotificationState(input: {
       const hasOpenTab = sessionIDHasOpenTab(tabs.store, input.key, sessionID)
 
       if (hasOpenTab && settings.sounds.errorsEnabled()) {
-        void input.coordinator.sound(`${input.key}\0${eventID}`, () => playSoundById(settings.sounds.errors()))
+        void input.coordinator.sound(`${input.key}\0${eventID}`, () => playNotificationSound(settings.sounds.errors()))
       }
 
       const description = session?.title ?? language.t("notification.session.error.fallbackDescription")
@@ -439,7 +454,7 @@ export function createServerNotificationState(input: {
 
     if (settings.sounds[`${category}Enabled`]()) {
       void input.coordinator.sound(key, () => {
-        if (pending()) return playSoundById(settings.sounds[category]())
+        if (pending()) return playNotificationSound(settings.sounds[category]())
       })
     }
 
@@ -462,8 +477,24 @@ export function createServerNotificationState(input: {
     })
   }
 
+  // An execution can drain an empty inbox. Only a completed reply warrants a notification.
+  const replies = new Map<string, string>()
+
   const unsub = input.sdk.event.listen((event) => {
+    if (event.type === "session.step.ended") {
+      if (event.data.finish !== "tool-calls") replies.set(event.data.sessionID, event.data.assistantMessageID)
+
+      return
+    }
+
+    if (event.type === "session.step.started" || event.type === "session.execution.interrupted") {
+      replies.delete(event.data.sessionID)
+
+      return
+    }
+
     if (event.type === "session.deleted") {
+      replies.delete(event.data.sessionID)
       updateManual(event.data.sessionID, false)
 
       return
@@ -486,12 +517,18 @@ export function createServerNotificationState(input: {
     }
 
     if (event.type === "session.execution.failed") {
+      replies.delete(event.data.sessionID)
       handleSessionError(event.data.sessionID, event.id)
 
       return
     }
 
-    if (event.type === "session.execution.succeeded") handleSessionIdle(event.data.sessionID, event.id)
+    if (event.type === "session.execution.succeeded") {
+      const reply = replies.get(event.data.sessionID)
+      replies.delete(event.data.sessionID)
+
+      if (reply) handleSessionIdle(event.data.sessionID, reply)
+    }
   })
 
   onCleanup(() => {

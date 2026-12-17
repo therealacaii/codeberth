@@ -1,4 +1,7 @@
 export default {
+  stop: "Bu yanıtı durdur",
+  stopped: "Bu yanıtı durdurdunuz",
+  queue: "Kuyruğa ekle",
   separate: "Ayrı bir oturumda devam et",
   "separate.detail":
     "Sohbetin ve gönderilen dosyaların bir kopyası yeni sekmede açılır. Taslak ve gönderilmeyen dosyalar yan sohbette kalır.",

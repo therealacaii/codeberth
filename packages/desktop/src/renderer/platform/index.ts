@@ -29,6 +29,8 @@ export function createDesktopPlatform(api: ElectronAPI, windowState: DesktopWind
     settingsWindow: windowState.settingsWindow,
     openSettingsWindow: (url) => api.openSettingsWindow(url),
     ...createDesktopFiles(api, os),
+    localServerPorts: os === "macos" ? api.localServerPorts : undefined,
+    fileMenu: api.fileMenu,
     ...createDesktopStorage(api),
     exportDebugLogs: () => api.exportDebugLogs(),
     setForceFocus: (enabled) => api.setForceFocus(enabled),

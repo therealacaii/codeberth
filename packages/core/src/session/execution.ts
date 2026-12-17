@@ -1,6 +1,6 @@
 export * as SessionExecution from "./execution.js"
 
-import { Cause, Context, Effect, Exit, Layer } from "effect"
+import { Cause, Clock, Context, Effect, Exit, Layer } from "effect"
 import { Bus } from "../bus.js"
 import { CodeModeJob } from "../codemode/job.js"
 import { Database } from "../database/database.js"
@@ -10,6 +10,7 @@ import { makeGlobalNode } from "@opencode/util/effect/app-node"
 import { SessionEvent } from "./event.js"
 import { SessionInbox } from "./inbox.js"
 import { SubagentReport } from "./execution/subagent-report.js"
+import { SessionProjector } from "./projector.js"
 import { SessionRunCoordinator } from "./run-coordinator.js"
 import { SessionRunner } from "./runner/index.js"
 import { SessionSchema } from "./schema.js"
@@ -81,14 +82,6 @@ export const layer = Layer.effect(
         ),
         Effect.asVoid,
       )
-    // Write-ahead claim: starting records the durable intent that a turn is in flight, in the same
-    // transaction as the started event. Terminals release it — except shutdown interruption, which
-    // preserves the claim so the next server start resumes the turn. A claim that survives with no
-    // terminal is the signature of a process that died without teardown (crash, SIGKILL, eviction);
-    // recovery is a property of the database, never of a shutdown hook that may not run.
-    const claimOnCommit = (sessionID: SessionSchema.ID) => ({
-      commit: () => store.claim(sessionID),
-    })
     // The report coordinator is built first so the run coordinator's hooks can use it, while its
     // wake and draining dependencies bind late to the coordinator the hooks belong to.
     const holder: {
@@ -123,6 +116,7 @@ export const layer = Layer.effect(
       sessionID: SessionSchema.ID,
       at: SessionRunner.Position,
       promotable: SessionInbox.Promotable,
+      expected?: SessionRunCoordinator.RunOptions["expected"],
     ): Effect.fn.Return<void, SessionRunner.RunError> {
       const session = yield* store.get(sessionID)
       if (!session) return yield* Effect.die(new Error(`Session not found: ${sessionID}`))
@@ -131,6 +125,12 @@ export const layer = Layer.effect(
           sessionID,
           at,
           promotable,
+          expected,
+          execution: {
+            awaitIdle: coordinator.awaitIdle,
+            isActive: coordinator.isActive,
+            resume: coordinator.run,
+          },
           interruption: () => interruption(sessionID),
           stopReason: (reason) => stop(sessionID, reason),
         }),
@@ -145,19 +145,27 @@ export const layer = Layer.effect(
       )
       return yield* SessionRunner.DrainResult.$match(result, {
         Complete: () => Effect.void,
-        Moved: (result) => drain(sessionID, result.at, promotable),
-        Reloaded: (result) => drain(sessionID, result.at, promotable),
+        Moved: (result) => drain(sessionID, result.at, promotable, expected),
+        Reloaded: (result) => drain(sessionID, result.at, promotable, expected),
       })
     })
     const coordinator = yield* SessionRunCoordinator.make<SessionSchema.ID, SessionRunner.RunError, InterruptReason>({
-      started: (sessionID) =>
+      started: (sessionID, expected) =>
         reportLifecycle(
           sessionID,
           Effect.gen(function* () {
             // Bind before the started publication yields to SQLite so a cancel arriving during
             // that window still matches this generation.
             const before = yield* jobs.currentGeneration(sessionID)
-            const event = yield* bus.publish(SessionEvent.Execution.Started, { sessionID }, claimOnCommit(sessionID))
+            // Claim in the started transaction. Even without shutdown hooks the next boot
+            // can distinguish a resumable execution from a process-bound quota retry.
+            const event = yield* bus.publish(
+              SessionEvent.Execution.Started,
+              { sessionID },
+              {
+                commit: () => store.claim(sessionID, !!expected),
+              },
+            )
             const bound = before?.running ? before : yield* jobs.currentGeneration(sessionID)
             subagentReport.started(sessionID, {
               startedSeq: event.durable.seq,
@@ -165,8 +173,13 @@ export const layer = Layer.effect(
             })
           }),
         ),
-      drain: (sessionID, force, promotable, continued) =>
-        drain(sessionID, continued ? { _tag: "Continue", step: 1 } : { _tag: "Fresh", forced: force }, promotable),
+      drain: (sessionID, force, promotable, continued, expected) =>
+        drain(
+          sessionID,
+          continued ? { _tag: "Continue", step: expected?.step ?? 1 } : { _tag: "Fresh", forced: force },
+          promotable,
+          expected,
+        ),
       // One terminal observation per busy period, covering every coalesced drain.
       settled: (sessionID, exit, reason) =>
         reportLifecycle(
@@ -182,7 +195,28 @@ export const layer = Layer.effect(
             // Claim the Job generation before cancelling it so the settlement commit owns its outbox row.
             const settlement = yield* subagentReport.prepare(sessionID, outcome)
             if (outcome.type === "interrupted") yield* jobs.cancel(sessionID)
-            yield* publishTerminal(bus, sessionID, outcome, settlement.commit)
+            const publish: Effect.Effect<unknown> = publishTerminal(bus, sessionID, outcome, settlement.commit)
+            // A claimed background job skips its own persistence. If both publications roll back,
+            // commit the idle summary, claim release and report together without replaying the agent.
+            const fallback = Effect.fnUntraced(function* (error: unknown) {
+              yield* Effect.logError("Failed to publish subagent terminal event", { sessionID, error })
+              const time = yield* Clock.currentTimeMillis
+              yield* db
+                .transaction(
+                  () =>
+                    SessionProjector.setIdle(db, sessionID, { outcome: outcome.type, time }).pipe(
+                      Effect.andThen(settlement.commit),
+                    ),
+                  { behavior: "immediate" },
+                )
+                .pipe(Effect.orDie)
+            })
+            yield* settlement.mode === "background"
+              ? publish.pipe(
+                  Effect.catchDefect(() => publish.pipe(Effect.delay("100 millis"))),
+                  Effect.catchDefect(fallback),
+                )
+              : publish
             // Post-commit delivery is best effort: a retained outbox marker is recovered on the
             // next restart, and a delivery defect must not fail the settled hook.
             yield* settlement.deliver.pipe(

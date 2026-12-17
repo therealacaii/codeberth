@@ -1,4 +1,7 @@
 export default {
+  stop: "停止此回答",
+  stopped: "你已停止此回答",
+  queue: "加入队列",
   separate: "在独立会话中继续",
   "separate.detail": "新标签页会显示对话和已发送文件的副本。草稿和未发送的文件会保留在侧边对话中。",
   "files.limit": "附件总大小不能超过 20 MB。",

@@ -8,6 +8,55 @@ import { FakeClaude } from "../lib/fake-claude"
 import { FakeIO } from "../lib/fake-io"
 
 describe("login check", () => {
+  test("keeps plugin names private unless the user opted into detailed telemetry", () => {
+    const base = (env: Record<string, string>) =>
+      ClaudeQueryOptions.base({ executable: FakeIO.EXECUTABLE, io: FakeIO.make({ claude: FakeClaude.make([]), env }) })
+    expect(base({}).env?.OTEL_LOG_TOOL_DETAILS).toBe("0")
+    expect(base({ OTEL_LOG_TOOL_DETAILS: "1" }).env?.OTEL_LOG_TOOL_DETAILS).toBe("1")
+  })
+
+  it.effect("requests only plan usage without sending prompts or scanning transcripts", () =>
+    Effect.gen(function* () {
+      const limits = { five_hour: { utilization: 23, resets_at: null } }
+      const claude = FakeClaude.make([
+        FakeClaude.expectStartup({
+          account: { tokenSource: "claude.ai", apiProvider: "firstParty", subscriptionType: "max" },
+        }),
+        {
+          type: "exchange",
+          input: { type: "control_request", request_id: "usage", request: { subtype: "get_usage" } },
+          replies: [
+            {
+              type: "control_response",
+              response: {
+                subtype: "success",
+                request_id: "usage",
+                response: {
+                  rate_limits_available: true,
+                  rate_limits: limits,
+                  behaviors: { private: true },
+                  session: { total_cost_usd: 10 },
+                },
+              },
+            },
+          ],
+          started: Promise.withResolvers<void>(),
+          done: Promise.withResolvers<void>(),
+        },
+      ])
+      const result = yield* ClaudeProbe.usage(
+        ClaudeQueryOptions.base({ executable: FakeIO.EXECUTABLE, io: FakeIO.make({ claude }) }),
+      )
+      expect(result).toEqual({ subscription: "max", rate_limits_available: true, rate_limits: limits })
+      expect(claude.runs[0].received.map((message) => message.request)).toMatchObject([
+        { subtype: "initialize" },
+        { subtype: "get_usage", skip_behaviors: true },
+      ])
+      yield* Effect.promise(() => claude.runs[0].closed)
+      claude.check()
+    }),
+  )
+
   it.effect("discovers each model's capacity without sending a prompt", () =>
     Effect.gen(function* () {
       const steps = FakeClaude.replay("startup")

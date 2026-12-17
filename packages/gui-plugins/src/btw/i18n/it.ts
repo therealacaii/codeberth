@@ -1,4 +1,7 @@
 export default {
+  stop: "Interrompi questa risposta",
+  stopped: "Hai interrotto la risposta",
+  queue: "Aggiungi alla coda",
   separate: "Continua in una sessione separata",
   "separate.detail":
     "In una nuova scheda troverai una copia della conversazione e dei file inviati. La bozza e i file non inviati restano nella chat laterale.",

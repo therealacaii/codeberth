@@ -6,8 +6,18 @@ import { optional } from "./schema.js"
 import { Skill } from "./skill.js"
 import { UsageLimits } from "./usage-limits.js"
 
+const WorkMode = Schema.Literals(["off", "auto", "always"])
+export const Work = Schema.Struct({
+  plan: WorkMode,
+  tasks: WorkMode,
+  artifacts: WorkMode,
+  approved: Schema.String.check(Schema.isMaxLength(12000)).pipe(optional),
+})
+export type Work = typeof Work.Type
+
 export const Folder = Schema.Struct({
   projectID: Schema.String,
+  work: Work.pipe(optional),
   instructions: Schema.String.check(Schema.isMaxLength(2000)).pipe(optional),
   goal: Schema.String.check(Schema.isMaxLength(600)).pipe(optional),
   memory: Schema.String.check(Schema.isMaxLength(3000)).pipe(optional),

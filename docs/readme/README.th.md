@@ -12,7 +12,7 @@ Codeberth เป็นรุ่นอิสระของ OpenCode Desktop ท�
 
 เมื่อโควตาหมด โมเดลที่รองรับอาจทำงานต่อได้ คุณกำหนดเวลาเปลี่ยนโมเดล ระยะเวลารอ และสิทธิ์ใช้บัตรรีเซ็ตได้
 
-**[ดาวน์โหลด · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[การติดตั้งและเปิดใช้งานครั้งแรก](#start)**
+**[ดาวน์โหลด · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[การติดตั้งและเปิดใช้งานครั้งแรก](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · ไทย · [ทุกภาษา](README.md)
 
@@ -53,7 +53,7 @@ Codeberth เป็นรุ่นอิสระของ OpenCode Desktop ท�
 
 เลือกกลยุทธ์ระดับแอป โปรเจกต์ โฟลเดอร์ หรือแชต โฟลเดอร์ไม่อนุญาตให้รีเซ็ตอัตโนมัติ คำขอถัดไปกลับไปใช้โมเดลหลัก
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

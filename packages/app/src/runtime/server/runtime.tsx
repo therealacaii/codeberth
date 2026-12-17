@@ -35,6 +35,8 @@ import { createServerNotificationState } from "@/shell/notifications/notificatio
 import { createNotificationCoordinator } from "@/shell/notifications/coordinator"
 import { useCurrentRoute } from "@/shell/state/layout"
 import { createSessionPreferences } from "@/shell/state/session-preferences"
+import { createRepositories } from "@/repositories/store"
+import { createProjectOrder } from "@/shell/navigation/project-order"
 import { useTabs } from "@/shell/tabs/tabs"
 import { Persist, persisted } from "@/runtime/persistence/storage"
 import { createDesktopData } from "./data"
@@ -55,7 +57,8 @@ export const { use: useGlobal, provider: GlobalProvider } = createSimpleContext(
     const server = useServers()
     const models = createGlobalModels()
     const sessionPreferences = createSessionPreferences()
-    const folders = createFolderStore()
+    const repositories = createRepositories()
+    const projectOrder = createProjectOrder()
     const notificationCoordinator = createNotificationCoordinator()
     const owner = getOwner()
 
@@ -64,6 +67,10 @@ export const { use: useGlobal, provider: GlobalProvider } = createSimpleContext(
     // Every server's controller, created and disposed only by the machine's effects. Readers derive the live
     // controller from this state and never start one themselves.
     const [controllers, setControllers] = createSignal(createServerControllersState<ServerCtx>())
+
+    const folders = createFolderStore((server, id) =>
+      selectServerCtx(controllers(), ServerConnection.Key.make(server))?.data.session.get(id)?.projectID,
+    )
 
     const dispatch = (event: ServerControllersEvent<ServerCtx>) =>
       batch(() => {
@@ -132,6 +139,8 @@ export const { use: useGlobal, provider: GlobalProvider } = createSimpleContext(
       models,
       sessionPreferences,
       folders,
+      repositories,
+      projectOrder,
       /** Runs each keyed sound and system notification once across windows; notifications only while none has focus. */
       notifications: notificationCoordinator,
       /** The live controller of a server, or undefined while it is unlisted or rejects our credentials. Reactive. */
@@ -216,6 +225,10 @@ function createServerController(
   const currentRoute = useCurrentRoute()
   const connKey = ServerConnection.key(conn)
   const sdk = createServerSdkContext(conn, scope, folders)
+
+  createEffect(() => {
+    if (isLocal()) onCleanup(folders.listen(sdk.api, connKey))
+  })
 
   const [memory] = createResource(
     () => isLocal() && sdk.connection.status() === "connected" && sdk.api,

@@ -14,7 +14,7 @@ Codeberth is an independent fork of OpenCode Desktop for Apple silicon Macs. See
 
 [Codeberth works with the OpenCode mobile app.](../guide.en.md#mobile)
 
-**[Download for macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[Install and start a chat](#start)**
+**[Download for macOS · Apple Silicon (DMG)](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Install and start a chat](#start)**
 
 [Русский](../../README.md) · English · [All languages](README.md) · [Import chats](#migration) · [Documentation](../README.md#english) · [Run from source](../build.md#english)
 
@@ -205,7 +205,11 @@ Run the app in the simulator, tap a book and swipe up. To have the agent repeat 
 
 </details>
 
-### What’s new in Codeberth 2.5.0 (22)
+### What’s new in Codeberth 2.5.0 (23)
+
+Open the list at the top of a chat to see the plan, tasks and shared files. Go to **Settings → Permissions** to check macOS access and test notifications. [Release notes in Russian](../releases/2.5.0-codeberth.23.md)
+
+### In the previous release
 
 Drag project and folder headings to reorder the sidebar. The order survives a restart. You can also color folders and find side chats in search.
 
@@ -215,7 +219,7 @@ Mark up screenshots in the browser or iOS Simulator, start a chat from a GitHub 
 
 ## Install and try it
 
-1. Check Apple menu → About This Mac. The installer is for **macOS on Apple silicon (arm64)** only. [Download the DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg) and [verify SHA-256](../guide.en.md#sha).
+1. Check Apple menu → About This Mac. The installer is for **macOS on Apple silicon (arm64)** only. [Download the DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg) and [verify SHA-256](../guide.en.md#sha).
 2. Drag Codeberth to Applications and open it there. The app has no Developer ID signature or Apple notarization. If blocked after the first launch attempt, allow Codeberth specifically in System Settings → Privacy & Security.
 3. Skip import and open a test folder with a few files. If the model list is empty, [connect a service](../guide.en.md#provider) in **Settings → Providers**, then return to the chat. Choose a model. Codeberth requires no subscription. Cloud providers may require an account, API key or payment.
 4. Ask **“Explain what’s in this folder and which file to start with. Don’t change anything.”** Compare the answer with the file list.
@@ -226,7 +230,7 @@ Chatting requires no GitHub account, terminal or separate OpenCode installation.
 
 ## What Codeberth adds to OpenCode
 
-[OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0) provides agents, models, tools, permissions and MCP, a protocol for connecting external tools. Codeberth adds side-by-side editors, extends side questions, ties context to folders and handles quota refusals according to your strategy. The bundled third-party Quota GUI plugin supplies usage analytics. The Codeberth service makes recovery decisions.
+[OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0) provides agents, models, tools, permissions and MCP, a protocol for connecting external tools. Codeberth adds side-by-side editors, extends side questions, ties context to folders and handles quota refusals according to your strategy. The Codeberth service tracks usage and applies your recovery strategy.
 
 <a name="faq"></a>
 

@@ -6,6 +6,8 @@ import { useServerSDK } from "@/runtime/server/client"
 import { useWorkspaceLocation } from "@/workspaces/location"
 import { useTabs } from "@/shell/tabs/tabs"
 import { ServerConnection } from "@/runtime/server/registry"
+import { useLanguage } from "@/runtime/i18n/language"
+import { showToast } from "@/shell/notifications/toast"
 
 export function createActiveComposerAdapter(input: {
   sessionID: string
@@ -17,6 +19,7 @@ export function createActiveComposerAdapter(input: {
   takeBack: () => Promise<void>
 }) {
   const id = input.sessionID
+  const language = useLanguage()
 
   const prompt = useComposerState()
   prompt.current()
@@ -63,7 +66,10 @@ export function createActiveComposerAdapter(input: {
         state.context.items().length === 0 &&
         data.session.pending.list(id).length === 0
 
-      const result = await server.api.session.interrupt({ sessionID: id, resume: true }).catch(() => undefined)
+      // Stop must not immediately wake the session for pending steering input.
+      const result = await server.api.session.interrupt({ sessionID: id }).catch(() => {
+        showToast({ title: language.t("common.requestFailed") })
+      })
 
       // A repeated Stop finds the execution already stopping and reports nothing interrupted.
       if (takeBack && result?.interrupted) await input.takeBack().catch(() => undefined)

@@ -11,6 +11,7 @@ export function AttachmentCard(props: {
   hover?: string
   titleRef?: (element: HTMLSpanElement) => void
   onClick?: () => void
+  onContextMenu?: (event: MouseEvent) => void
   children: JSX.Element
 }) {
   return (
@@ -23,6 +24,7 @@ export function AttachmentCard(props: {
       tabIndex={props.clickable ? 0 : undefined}
       title={props.hover}
       onClick={() => props.onClick?.()}
+      onContextMenu={props.onContextMenu}
       onKeyDown={(event) => {
         if (!props.clickable || (event.key !== "Enter" && event.key !== " ")) return
         event.preventDefault()

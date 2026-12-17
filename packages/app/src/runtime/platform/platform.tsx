@@ -1,6 +1,7 @@
 import { createSimpleContext } from "@opencode/ui/context"
 import type { AsyncStorage, SyncStorage } from "@solid-primitives/storage"
-import type { Accessor } from "solid-js"
+import type { NamespaceStorage } from "@/runtime/persistence/namespace"
+import type { Accessor, Component } from "solid-js"
 import type { DesktopMenuAction, DesktopZoomLevel } from "@/shell/commands/desktop-menu"
 import type { DraftStore } from "@/runtime/persistence/drafts"
 import type { Bridge } from "@opencode/plugin/gui/host"
@@ -34,6 +35,7 @@ export type FatalRendererErrorLog = {
 }
 
 type PlatformBase = {
+  accessSettings?: Component
   requestMicrophone?(): Promise<boolean>
   setVoiceCallActive?(active: boolean): Promise<void>
   /** App version */
@@ -48,8 +50,18 @@ type PlatformBase = {
   /** Open a local path in a local app (desktop only) */
   openPath?(path: string, app?: string): Promise<void>
 
+  /** Open a local directory in the system file manager. Return false for ordinary file links. */
+  openDirectory?(path: string): Promise<boolean>
+
   /** Reveal a local path in the system file manager; false when the path does not exist (desktop only) */
   revealPath?(path: string): Promise<boolean>
+  localServerPorts?(pid: number): Promise<readonly { host: string; port: number }[]>
+  fileMenu?(target: {
+    kind: "file" | "link" | "attachment" | "image"
+    path: string
+    selection?: string
+    read?: () => Promise<Uint8Array>
+  }): Promise<void>
 
   /** Local applications associated with a file, and the available file operations. */
   fileActions?(path: string): Promise<{
@@ -114,7 +126,7 @@ type PlatformBase = {
   saveFile?(opts: SaveFilePickerOptions, content: string): Promise<boolean>
 
   /** Storage mechanism, defaults to localStorage */
-  storage?: (name?: string) => SyncStorage | AsyncStorage
+  storage?: (name?: string) => (SyncStorage | AsyncStorage) & Partial<Pick<NamespaceStorage, "onRemote" | "flush">>
 
   /** Prompt drafts, history, and their blobs. */
   draftStore?: DraftStore

@@ -1,6 +1,6 @@
 # Instalacija i prvo pokretanje
 
-**[Codeberth 2.5.0 (22) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS)
+**[Codeberth 2.5.0 (23) · macOS · Apple Silicon](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23)** · [SHA256SUMS](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS)
 
 <a id="mobile"></a>
 
@@ -8,7 +8,7 @@ Codeberth je kompatibilan s mobilnom aplikacijom OpenCode. Na Macu otvorite post
 
 Bez Developer ID potpisa i Appleove ovjere. Usluga u oblaku može tražiti račun, ključ i plaćanje. GitHub nije obavezan. Historija se čuva lokalno. Usluga u oblaku prima upit i kontekst. Pravila pristupa mogu tražiti potvrdu.
 
-1. Iz odabranog izdanja preuzmite datoteku naziva `Codeberth-2.5.0-22-arm64.dmg`. Arhive *Source code* nisu instalacijske datoteke.
+1. Iz odabranog izdanja preuzmite datoteku naziva `Codeberth-2.5.0-23-arm64.dmg`. Arhive *Source code* nisu instalacijske datoteke.
 2. Otvorite sliku diska i povucite Codeberth u mapu „Aplikacije“. Izbacite sliku diska i pokrenite aplikaciju iz mape „Aplikacije“.
 3. Ako macOS blokira prvo pokretanje, provjerite izvor preuzimanja. Dozvola za pojedinačnu aplikaciju nalazi se pod „Postavke sistema → Privatnost i sigurnost“.
 4. Otvorite mapu projekta i odaberite dostupnog pružaoca usluge i model. Možete započeti novi razgovor ili prenijeti postojeće razgovore.
@@ -17,7 +17,7 @@ Bez Developer ID potpisa i Appleove ovjere. Usluga u oblaku može tražiti raču
 
 Otvorite panel simulatora pored razgovora. Ako Xcode još nije instaliran, kliknite na „Instaliraj Xcode iz App Storea“, zatim pokrenite Xcode i dovršite postavljanje. Ako su odabrani samo Command Line Tools, odaberite puni Xcode pod Xcode → Settings → Locations. U Codeberthu kliknite na „Osvježi listu uređaja“, a zatim na „Instaliraj alate za simulator“. Po potrebi preuzmite iOS okruženje iz panela i odaberite uređaj.
 
-[Google AI Ultra · Quota GUI](subscriptions.en.md#providers) · [Pretplate i ograničenja](readme/README.bs.md#limits)
+[Google AI Ultra · Usage](subscriptions.en.md#providers) · [Pretplate i ograničenja](readme/README.bs.md#limits)
 
 ## Radni prozor
 

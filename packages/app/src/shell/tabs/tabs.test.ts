@@ -86,7 +86,7 @@ describe("tab migration", () => {
     expect(decodeTabs(Schema.encodeSync(TabStorage.Tabs)(tabs))).toEqual(tabs)
   })
 
-  test("salvages valid closed session tabs", () => {
+  test("salvages valid closed sessions and drafts", () => {
     expect(
       Schema.decodeUnknownSync(Persistence.withInitial(TabStorage.Closed, []))([
         { tab: sessionTab("a"), index: 1 },
@@ -94,7 +94,10 @@ describe("tab migration", () => {
         { tab: { type: "draft", server, draftID: "d", directory: "/project" }, index: 0 },
         null,
       ]),
-    ).toEqual([{ tab: sessionTab("a"), index: 1 }])
+    ).toEqual([
+      { tab: sessionTab("a"), index: 1 },
+      { tab: { type: "draft", server, draftID: "d", directory: "/project" }, index: 0 },
+    ])
   })
 
   test("validates auxiliary tab state", () => {
@@ -212,10 +215,12 @@ describe("closed tab stack", () => {
     expect(latestClosedTime(stack, [sessionTab("a"), sessionTab("b")])).toBeUndefined()
   })
 
-  test("ignores draft tabs", () => {
+  test("reopens a draft with its original storage key only once", () => {
     const draft: Tab = { type: "draft", draftID: "d1", server, directory: "/tmp" }
 
-    expect(pushClosedTab([], draft, 0)).toEqual([])
+    const stack = pushClosedTab([], draft, 0)
+    expect(takeClosedTab(stack, []).entry?.tab).toEqual(draft)
+    expect(takeClosedTab(stack, [draft]).entry).toBeUndefined()
   })
 
   test("caps the stack size", () => {
@@ -225,8 +230,8 @@ describe("closed tab stack", () => {
     )
 
     expect(stack).toHaveLength(100)
-    expect(stack[0]?.tab.sessionId).toBe("s5")
-    expect(stack.at(-1)?.tab.sessionId).toBe("s104")
+    expect(stack[0]?.tab).toEqual(sessionTab("s5"))
+    expect(stack.at(-1)?.tab).toEqual(sessionTab("s104"))
   })
 
   test("keeps only the newest close record for a session", () => {
@@ -252,7 +257,7 @@ describe("closed tab stack", () => {
 
     const result = takeClosedTab(stack, [])
 
-    expect(result.entry?.tab.sessionId).toBe("b")
+    expect(result.entry?.tab).toEqual(sessionTab("b"))
     expect(result.stack).toEqual([{ tab: sessionTab("a"), index: 0 }])
   })
 
@@ -264,7 +269,7 @@ describe("closed tab stack", () => {
 
     const result = takeClosedTab(stack, [sessionTab("b")])
 
-    expect(result.entry?.tab.sessionId).toBe("a")
+    expect(result.entry?.tab).toEqual(sessionTab("a"))
     expect(result.stack).toEqual([])
   })
 
@@ -275,7 +280,10 @@ describe("closed tab stack", () => {
       { tab: sessionTab("c"), index: 2 },
     ]
 
-    expect(listClosedTabs(stack, [sessionTab("b")]).map((entry) => entry.tab.sessionId)).toEqual(["c", "a"])
+    expect(listClosedTabs(stack, [sessionTab("b")]).map((entry) => entry.tab)).toEqual([
+      sessionTab("c"),
+      sessionTab("a"),
+    ])
   })
 
   test("deduplicates previously stored close records", () => {
@@ -285,7 +293,9 @@ describe("closed tab stack", () => {
       { tab: sessionTab("a"), index: 2 },
     ]
 
-    expect(listClosedTabs(stack, []).map((entry) => [entry.tab.sessionId, entry.index])).toEqual([
+    expect(
+      listClosedTabs(stack, []).map((entry) => [entry.tab.type === "session" && entry.tab.sessionId, entry.index]),
+    ).toEqual([
       ["a", 2],
       ["b", 1],
     ])
@@ -300,8 +310,8 @@ describe("closed tab stack", () => {
 
     const result = takeClosedTab(stack, [], sessionTab("a"))
 
-    expect(result.entry?.tab.sessionId).toBe("a")
-    expect(result.stack.map((entry) => entry.tab.sessionId)).toEqual(["b", "c"])
+    expect(result.entry?.tab).toEqual(sessionTab("a"))
+    expect(result.stack.map((entry) => entry.tab)).toEqual([sessionTab("b"), sessionTab("c")])
   })
 
   test("returns no entry when everything is open or empty", () => {
@@ -332,7 +342,7 @@ describe("closed tab stack", () => {
   test("skips hidden servers when reopening closed tabs or picking the next tab after close", () => {
     const hiddenServer = ServerConnection.Key.make("https://hidden.example.test")
     const hiddenTab = (sessionId: string): SessionTab => ({ type: "session", server: hiddenServer, sessionId })
-    const skipHidden = (entry: { tab: SessionTab }) => entry.tab.server === hiddenServer
+    const skipHidden = (entry: ClosedTab) => entry.tab.server === hiddenServer
 
     const stack = [
       { tab: sessionTab("a"), index: 0, closed: 10 },

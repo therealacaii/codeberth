@@ -1,4 +1,7 @@
 export default {
+  stop: "이 답변 중지",
+  stopped: "답변을 중지했습니다",
+  queue: "대기열에 추가",
   separate: "별도 세션에서 계속",
   "separate.detail":
     "새 탭에 대화와 전송한 파일의 사본이 열립니다. 초안과 전송하지 않은 파일은 사이드 채팅에 남습니다.",

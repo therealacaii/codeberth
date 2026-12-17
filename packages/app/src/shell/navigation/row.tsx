@@ -1,6 +1,6 @@
-import { createMemo, createSignal, For, Match, onMount, Show, Switch, type JSX } from "solid-js"
+import { createMemo, createSignal, For, onMount, Show, type JSX } from "solid-js"
 import type { SessionInfo } from "@opencode/client/promise"
-import { ActivityRing } from "@opencode/ui/activity-ring"
+import { StatusMark } from "./status-mark"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Icon } from "@opencode/ui/icon"
 import { Menu } from "@opencode/ui/menu"
@@ -35,7 +35,7 @@ import { DEFAULT_ROW_LAYOUT } from "./model"
 /** What a row can do. The list passes its own props; every write goes back to the caller. */
 export type NavigationRowActions = {
   folderDrag?: (row?: SessionRow) => void
-  onOpen: (key: RowKey) => void
+  onOpen: (key: RowKey, event?: MouseEvent) => void
   onToggleSubagents?: (key: NavigationKey) => void
   onPin: (key: NavigationKey, pinned: boolean) => void
   /** Moves the session into a manual group, or out of every group with `group: undefined`. */
@@ -316,7 +316,7 @@ export function NavigationSessionRow(props: { ctx: NavigationRowContext; row: Se
             loading={props.row.status === "working"}
             muted={session().muted}
             shortcut={props.ctx.shortcut(key())}
-            onNavigate={() => props.ctx.actions.onOpen(key())}
+            onNavigate={(event) => props.ctx.actions.onOpen(key(), event)}
             active={props.row.selected}
             orientation="vertical"
             menu={menu}
@@ -509,7 +509,7 @@ function DetailedRow(props: {
           classList={{
             "opacity-50 hover:opacity-100 focus-visible:opacity-100": props.row.archived && !props.row.selected,
           }}
-          onClick={() => props.ctx.actions.onOpen(props.row.key)}
+          onClick={(event) => props.ctx.actions.onOpen(props.row.key, event)}
         >
           <RowLines
             ctx={props.ctx}
@@ -830,29 +830,6 @@ function Meta(props: { icon: string; text: string; form: "icon" | "name"; class?
         </span>
       </span>
     </Show>
-  )
-}
-
-function StatusMark(props: { status: Status }) {
-  const language = useLanguage()
-
-  return (
-    <span class="flex shrink-0" aria-hidden="true" title={language.t(`navigation.status.${props.status}`)}>
-      <Switch>
-        <Match when={props.status === "working"}>
-          <ActivityRing class="shrink-0 text-v2-icon-icon-muted" />
-        </Match>
-        <Match when={props.status === "approval" || props.status === "question"}>
-          <Icon name="comment" size="small" class="text-v2-state-fg-warning" />
-        </Match>
-        <Match when={props.status === "failed"}>
-          <Icon name="close" size="small" class="text-v2-state-fg-danger" />
-        </Match>
-        <Match when={props.status === "unread"}>
-          <Icon name="circle-check" size="small" class="text-v2-icon-icon-muted" />
-        </Match>
-      </Switch>
-    </span>
   )
 }
 

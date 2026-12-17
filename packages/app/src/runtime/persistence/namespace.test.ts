@@ -85,6 +85,27 @@ describe("namespace storage", () => {
     expect(h.calls.filter((call) => call.kind === "items")).toHaveLength(1)
   })
 
+  test("subscribers see only accepted changes, including a newer remote revision held until the local ack", async () => {
+    const h = host()
+    const storage = createNamespaceStorage(h.driver, "w")
+    const values: (string | null)[] = []
+    const stop = storage.onRemote("alerts", (value) => values.push(value))
+
+    await storage.getItem("alerts")
+    storage.accept({ alerts: "100" }, [], 1)
+    storage.accept({ alerts: "20" }, [], 0)
+    await storage.setItem("alerts", "50")
+    const flushed = storage.flush()
+
+    storage.accept({ alerts: "25" }, [], 3)
+    expect(values).toEqual(["100"])
+    await flushed
+    storage.accept({}, ["alerts"], 4)
+    stop()
+    storage.accept({ alerts: "15" }, [], 5)
+    expect(values).toEqual(["100", "25", null])
+  })
+
   test("reads its own writes immediately and coalesces them into one update", async () => {
     const h = host()
     const storage = createNamespaceStorage(h.driver, "w")

@@ -1,4 +1,7 @@
 export default {
+  stop: "Stop this answer",
+  stopped: "You stopped this answer",
+  queue: "Add to queue",
   separate: "Continue as a separate session",
   "separate.detail":
     "A new tab will contain a copy of the conversation and sent files. Your draft and unsent files stay in the side chat.",

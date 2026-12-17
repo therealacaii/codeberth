@@ -4,6 +4,10 @@ export { CodeberthSquareWave } from "./new-session/codeberth-wave"
 
 export { useCommand } from "./shell/commands/command"
 
+export { useSettings } from "./settings/model"
+
+export { versionLabel } from "@opencode/util/codeberth-version"
+
 export { currentRoute, type LayoutRoute, useCurrentRoute } from "./shell/state/layout"
 
 export { loadLocaleDict, normalizeLocale, type Locale, useLanguage } from "./runtime/i18n/language"

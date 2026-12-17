@@ -155,11 +155,44 @@ export function decodeGitHubPR(body: string): PullRequestInfo | undefined {
 
 export type GitHubPRFetcher = (ref: PullRequestRef) => Promise<PullRequestInfo | undefined>
 
-const defaultFetcher: GitHubPRFetcher = async (ref) => {
-  const response = await fetch(`https://api.github.com/repos/${ref.owner}/${ref.repo}/pulls/${ref.number}`, {
-    headers: { Accept: "application/vnd.github+json" },
+// Only the unauthenticated REST calls in this window share this limit, never gh accounts.
+export type GitHubLimit = {
+  reset: number
+  read?: (name: string, path: string, signal: AbortSignal) => Promise<string | undefined>
+}
+
+export class PublicGitHubLimit extends Error {
+  constructor(readonly reset: number) {
+    super("limited")
+  }
+}
+
+export async function publicGitHub(limit: GitHubLimit, path: string, signal?: AbortSignal) {
+  if (limit.reset > Date.now()) throw new PublicGitHubLimit(limit.reset)
+
+  const response = await fetch(`https://api.github.com/repos/${path}`, {
+    cache: "no-store",
     credentials: "omit",
-  }).catch(() => undefined)
+    redirect: "error",
+    signal,
+    headers: { Accept: "application/vnd.github+json" },
+  })
+
+  const empty = response.headers.get("x-ratelimit-remaining") === "0"
+  const retry = Number(response.headers.get("retry-after"))
+
+  if (empty) limit.reset = Math.max(limit.reset, Number(response.headers.get("x-ratelimit-reset")) * 1000 || 0)
+
+  if (response.status === 429 || (response.status === 403 && (empty || retry > 0))) {
+    if (retry > 0) limit.reset = Math.max(limit.reset, Date.now() + retry * 1000)
+    throw new PublicGitHubLimit(limit.reset)
+  }
+
+  return response
+}
+
+async function defaultFetcher(limit: GitHubLimit, ref: PullRequestRef) {
+  const response = await publicGitHub(limit, `${ref.owner}/${ref.repo}/pulls/${ref.number}`).catch(() => undefined)
 
   if (!response?.ok) return undefined
   const body = await response.text().catch(() => undefined)
@@ -168,7 +201,8 @@ const defaultFetcher: GitHubPRFetcher = async (ref) => {
 }
 
 /** Reactive, TTL-cached GitHub PR metadata lookup with in-flight deduplication and negative caching for private repos. */
-export function createGitHubPRCache(fetcher: GitHubPRFetcher = defaultFetcher, now: () => number = () => Date.now()) {
+export function createGitHubPRCache(fetcher?: GitHubPRFetcher, now: () => number = () => Date.now()) {
+  const limit = { reset: 0 }
   const [entries, setEntries] = createStore<Record<string, CacheEntry | undefined>>({})
   const inFlight = new Map<string, Promise<void>>()
 
@@ -188,7 +222,9 @@ export function createGitHubPRCache(fetcher: GitHubPRFetcher = defaultFetcher, n
 
     if (inFlight.has(ref.key)) return
 
-    const task = fetcher(ref)
+    if (limit.reset > now()) return
+
+    const task = (fetcher ? fetcher(ref) : defaultFetcher(limit, ref))
       .catch(() => undefined)
       .then((info) => {
         inFlight.delete(ref.key)
@@ -198,5 +234,5 @@ export function createGitHubPRCache(fetcher: GitHubPRFetcher = defaultFetcher, n
     inFlight.set(ref.key, task)
   }
 
-  return { read, load }
+  return { read, load, limit }
 }

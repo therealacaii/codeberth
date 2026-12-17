@@ -1,5 +1,6 @@
 import {
   createComputed,
+  createContext,
   createEffect,
   createMemo,
   createSignal,
@@ -10,6 +11,7 @@ import {
   onMount,
   Show,
   untrack,
+  useContext,
 } from "solid-js"
 import { createResizeObserver } from "@solid-primitives/resize-observer"
 import { Key } from "@solid-primitives/keyed"
@@ -393,6 +395,8 @@ function createSessionTabTracker(input: {
   }
 }
 
+export const ProjectNumbers = createContext<() => boolean>(() => false)
+
 /**
  * The keyboard shortcuts over a sidebar's session rows, in display order: ⌘1-9 pick a row (numbered while ⌘ is held),
  * ⌥↑/⌥↓ step through rows, and ⇧⌥↑/⇧⌥↓ step to the next unread one. Returns whether the number hints show.
@@ -458,19 +462,31 @@ export function createSessionRowNavigation(input: {
     },
   ])
 
+  const projects = useContext(ProjectNumbers)
+
+  const hints = createNumberNavigation(
+    () => (projects() ? [] : input.keys()),
+    (key) => input.navigate(key, true),
+  )
+
+  return () => !projects() && hints()
+}
+
+export function createNumberNavigation(keys: () => string[], navigate: (key: string) => void, group = "tab") {
+  const command = useCommand()
+
   // One registration numbers the visible rows, so a reorder, a close or a row coming into view never leaves two rows
   // holding the same number while their owners update.
-  command.register("titlebar-tab-numbers", () =>
-    input
-      .keys()
+  command.register(`titlebar-${group}-numbers`, () =>
+    keys()
       .slice(0, 9)
       .map((key, index) => ({
-        id: `tab.${index + 1}`,
+        id: `${group}.${index + 1}`,
         category: "tab",
         title: "",
         keybind: `mod+${index + 1}`,
         hidden: true,
-        onSelect: () => input.navigate(key, true),
+        onSelect: () => navigate(key),
       })),
   )
 

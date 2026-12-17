@@ -6,6 +6,7 @@ import { Clock, Effect, Option, Schema } from "effect"
 import { Credential } from "../credential.js"
 import { Integration } from "../integration.js"
 import { KV } from "../kv.js"
+import { GlmUsage } from "../usage/glm.js"
 import { QuotaRecovery } from "./recovery.js"
 
 // Unofficial personal-plan endpoints. Never use a user-configured model base URL here.
@@ -173,15 +174,7 @@ const limits = Schema.decodeUnknownOption(
     ...success,
     data: Schema.Struct({
       targetType: Schema.optional(Schema.Literal("PERSONAL")),
-      limits: Schema.Array(
-        Schema.Struct({
-          type: Schema.String,
-          unit: Schema.Int,
-          percentage: Schema.Finite.check(Schema.isBetween({ minimum: 0, maximum: 100 })),
-          usage: Schema.optional(Schema.Finite),
-          currentValue: Schema.optional(Schema.Finite),
-        }),
-      ),
+      limits: Schema.Array(GlmUsage.Limit),
     }),
   }),
 )

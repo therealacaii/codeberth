@@ -3,6 +3,7 @@ export * as ConfigPluginSource from "./source.js"
 import { Directory, Document, type Entry } from "@opencode/schema/config"
 import { ConfigPlugin } from "@opencode/schema/config/plugin"
 import { FSUtil } from "@opencode/util/fs-util"
+import { Npm } from "@opencode/util/npm"
 import { Host } from "@opencode/plugin/host"
 import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { Context, Effect, Layer, Option, PubSub, Scope, Stream } from "effect"
@@ -10,6 +11,7 @@ import path from "path"
 import { fileURLToPath, pathToFileURL } from "url"
 import { Config } from "../../config.js"
 import { Watcher } from "../../filesystem/watcher.js"
+import { Flag } from "../../flag.js"
 import { Location } from "../../location.js"
 import { PluginSourceDirectory } from "../../plugin/source-directory.js"
 import { ConfigEntryObserver } from "./entry-observer.js"
@@ -37,6 +39,7 @@ export const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
     const config = yield* Config.Service
+    const flags = yield* Flag.Service
     const watcher = yield* Watcher.Service
     const fs = yield* FSUtil.Service
     const location = yield* Location.Service
@@ -78,22 +81,22 @@ export const layer = Layer.effect(
         const entries = yield* config.entries()
         const operations = yield* scan(fs, location, entries)
         yield* watchConfiguredSources(entries, operations)
-        const bundled = process.env.OPENCODE_CODEBERTH_QUOTA_PLUGIN
-        if (!bundled || !path.isAbsolute(bundled) || !(yield* fs.isDir(bundled))) return operations
-        const external = yield* Effect.forEach(
-          operations.filter((operation) => operation.type === "add"),
-          (operation) =>
-            Effect.gen(function* () {
-              if (!path.isAbsolute(operation.target))
-                return /^opencode-quota-gui(?:@|$)/.test(operation.target)
-              const manifest = yield* Effect.tryPromise(() => Bun.file(path.join(operation.target, "package.json")).json()).pipe(
-                Effect.orElseSucceed(() => undefined),
-              )
-              return manifest?.name === "opencode-quota-gui"
-            }),
+        if (!flags.current().native_usage.enabled) return operations
+        // Exclude the old hooks before installation and activation, not just their panel.
+        return yield* Effect.filter(
+          operations,
+          Effect.fnUntraced(function* (operation) {
+            if (operation.type !== "add") return true
+            const target = path.isAbsolute(operation.target)
+              ? operation.target
+              : yield* Effect.promise(() => Npm.installs(operation.target))
+            if (!target || !path.isAbsolute(target)) return target !== "opencode-quota-gui"
+            const manifest = yield* Effect.tryPromise(() => Bun.file(path.join(target, "package.json")).json()).pipe(
+              Effect.orElseSucceed(() => undefined),
+            )
+            return manifest?.name !== "opencode-quota-gui"
+          }),
         )
-        if (external.some(Boolean)) return operations
-        return [{ type: "add" as const, target: bundled, options: {} }, ...operations]
       }),
       changes: () =>
         Stream.merge(
@@ -105,7 +108,13 @@ export const layer = Layer.effect(
             ),
             Stream.map(() => undefined),
           ),
-          Stream.fromPubSub(configuredChanges),
+          Stream.merge(
+            Stream.fromPubSub(configuredChanges),
+            flags.changes().pipe(
+              Stream.filter((keys) => keys.has("native_usage")),
+              Stream.map(() => undefined),
+            ),
+          ),
         ),
     })
   }),
@@ -114,7 +123,7 @@ export const layer = Layer.effect(
 export const node = makeLocationNode({
   service: Service,
   layer,
-  deps: [Config.node, FSUtil.node, Watcher.node, Location.node],
+  deps: [Config.node, FSUtil.node, Watcher.node, Location.node, Flag.node],
 })
 
 export const empty = makeLocationNode({

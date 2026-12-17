@@ -5,7 +5,6 @@ import { PaneEvent, type Viewport } from "./ipc"
 import {
   initialViewportToolbar,
   transitionViewportToolbar,
-  viewportToolbarAvailable,
   viewportToolbarView,
 } from "./viewport-toolbar-machine"
 
@@ -70,9 +69,11 @@ test("a failed close follows the actual page size and only notifies the visit th
   })
 })
 
-test("offers the toolbar only in local and dev builds", () => {
-  expect(viewportToolbarAvailable("local")).toBe(true)
-  expect(viewportToolbarAvailable("dev")).toBe(true)
-  expect(viewportToolbarAvailable("beta")).toBe(false)
-  expect(viewportToolbarAvailable("prod")).toBe(false)
+test("opening device controls leaves an adjacent responsive tab in normal mode", () => {
+  const first = { ...fixed, page: page({ mode: "auto" }) }
+  const opened = transitionViewportToolbar(initialViewportToolbar, { type: "toggled", context: first })
+  const other = { ...target, tabID: Browser.TabID.make("tab_22222222-2222-2222-2222-222222222222") }
+  expect(viewportToolbarView(opened.state, { ...first, target: other }).visible).toBe(false)
+  expect(viewportToolbarView(opened.state, { ...fixed, target: other }).visible).toBe(true)
+  expect(viewportToolbarView(opened.state, first).visible).toBe(true)
 })

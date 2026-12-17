@@ -12,7 +12,7 @@ Codeberth 是 OpenCode Desktop 的獨立分支。在同一視窗與 AI 同時處
 
 額度用完時，可由相容的模型繼續處理。你可以預先決定何時切換、等候多久，以及是否允許使用重設卡。
 
-**[下載 · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/Codeberth-2.5.0-22-arm64.dmg)** · [Codeberth 2.5.0 (22)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.22) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.22/SHA256SUMS) · **[安裝與首次啟動](#start)**
+**[下載 · macOS · Apple Silicon (arm64) · DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)** · [Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[安裝與首次啟動](#start)**
 
 [Русский](../../README.md) · [English](README.en.md) · 繁體中文 · [所有語言](README.md)
 
@@ -53,7 +53,7 @@ Codeberth 是 OpenCode Desktop 的獨立分支。在同一視窗與 AI 同時處
 
 可為應用程式、專案、資料夾或聊天選擇策略。資料夾策略不允許自動重設。切換後的下一次請求仍從主要模型開始。
 
-[Quota GUI · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
+[Usage · English](../subscriptions.en.md#providers) · [Русский](../subscriptions.md#providers)
 
 <a name="quota"></a>
 

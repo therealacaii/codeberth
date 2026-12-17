@@ -25,10 +25,12 @@ const instructions = [
 export function createBtw(ctx: SetupContext<typeof Btw>) {
   const [state, setState] = createSignal(createBtwState())
   // Driver handles only: the machine decides which attempt runs, these end its request.
-  const inFlight = new Map<number, AbortController>()
+  const inFlight = new Map<number, { controller: AbortController; settled: Promise<void> }>()
   // Tabs whose answer or failure arrived while they were open but not shown, by `${session key}\n${tab id}`.
   const [unread, setUnread] = createStore<Record<string, boolean | undefined>>({})
   const [opening, setOpening] = createStore<Record<string, boolean | undefined>>({})
+  const [origins, setOrigin] = createStore<Record<string, { parent: string; id: string } | undefined>>({})
+  const [reveal, setReveal] = createSignal<{ key: string; id: string; part: string; text: string }>()
   const stored = (session: SessionRef, id: string) => saved(session)?.find((item) => item.id === id)
 
   const saved = (session: SessionRef) => {
@@ -54,9 +56,9 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
 
   const run = (effect: BtwEffect, session: MountedSession | undefined) => {
     if (effect.type === "abort") {
-      const controller = inFlight.get(effect.attempt)
+      const request = inFlight.get(effect.attempt)
       inFlight.delete(effect.attempt)
-      controller?.abort()
+      request?.controller.abort()
 
       return
     }
@@ -89,6 +91,17 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
       return
     }
 
+    if (effect.type === "persist-stop") {
+      store.update((draft) => {
+        const chat = draft.chats.find((item) => item.id === effect.id)
+        const turn = chat?.followUps?.at(-1) ?? chat
+
+        if (turn) turn.stopped = effect.stopped
+      })
+
+      return
+    }
+
     if (effect.type === "persist-answer") {
       store.update((draft) => {
         const chat = draft.chats.find((item) => item.id === effect.id)
@@ -102,6 +115,7 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
 
         if (effect.model) turn.model = effect.model
       })
+      drain(session, effect.id)
 
       return
     }
@@ -111,12 +125,23 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
         const chat = draft.chats.find((item) => item.id === effect.id)
 
         if (!chat) return
-        chat.draft = undefined
-        chat.attachments = undefined
+
+        const sources = effect.queuedID
+          ? chat.queue?.find((item) => item.id === effect.queuedID)?.sources
+          : chat.draftSources
+
+        if (effect.queuedID) chat.queue = chat.queue?.filter((item) => item.id !== effect.queuedID)
+
+        if (!effect.queuedID) {
+          chat.draft = undefined
+          chat.draftQuote = undefined
+          chat.draftSources = undefined
+          chat.attachments = undefined
+        }
 
         const { files, ...turn } = effect.turn
 
-        ;(chat.followUps ??= []).push({ ...turn, files: files?.map((file) => ({ ...file })) })
+        ;(chat.followUps ??= []).push({ ...turn, sources, files: files?.map((file) => ({ ...file })) })
       })
 
       return
@@ -150,7 +175,6 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
     }
 
     // No client deadline: the server ends a stalled request with the provider's timeouts and answers it as a failure.
-    inFlight.set(effect.attempt, controller)
     const prompt = [instructions]
 
     if (effect.history) {
@@ -189,7 +213,7 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
       ? client.experimental.session.question({ ...input, files }, options)
       : client.session.generate(input, options)
 
-    request.then(
+    const settled = request.then(
       (reply) => {
         if (ctx.signal.aborted) return
         settle({ type: "generate.succeeded", ...result, text: reply.text, now: Date.now() })
@@ -202,6 +226,8 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
         settle({ type: "generate.failed", ...result, message, recoverable })
       },
     )
+
+    inFlight.set(effect.attempt, { controller, settled })
   }
 
   onCleanup(() => dispatch({ type: "disposed" }))
@@ -228,7 +254,7 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
     }
   }
 
-  const ask = (value?: string, quote?: string) => {
+  const ask = (value?: string, quote?: string, source?: { revealID: string; partID: string }) => {
     const question = value?.trim()
 
     if (!question) {
@@ -240,15 +266,46 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
     const session = ctx.sessions.current()
 
     if (!session?.id) return
+    const id = uuid()
 
     dispatch(
       {
         type: "chat.asked",
         sessionKey: session.key,
-        id: uuid(),
+        id,
         question,
         quote,
         created: Date.now(),
+        ...selection(session),
+      },
+      session,
+    )
+
+    if (source && quote)
+      ctx.stores.chats(session).update((draft) => {
+        const chat = draft.chats.find((item) => item.id === id)
+
+        if (chat) chat.sources = [{ ...source, text: quote }]
+      })
+  }
+
+  // Only an answered turn releases the next question. A stop or a network failure waits for an explicit retry.
+  const drain = (session: MountedSession, id: string) => {
+    const chat = stored(session, id)
+    const head = chat?.queue?.[0]
+
+    if (!head || head.edit !== undefined) return
+    dispatch(
+      {
+        type: "chat.continued",
+        queuedID: head.id,
+        sessionKey: session.key,
+        id,
+        question: head.question,
+        quote: head.quote,
+        files: head.files,
+        created: Date.now(),
+        saved: chat,
         ...selection(session),
       },
       session,
@@ -257,10 +314,29 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
 
   return {
     ask,
+    origin: (server: string, target: string) => origins[`${server}\n${target}`],
+    reveal,
+    setReveal,
     open,
     tab: (session: SessionRef, id: string) => btwTabView(state(), saved(session), session.key, id),
     view: (session: MountedSession, id: string) => btwChatView(state(), saved(session), session.key, id),
     stored,
+    quote: (
+      session: MountedSession,
+      id: string,
+      text?: string,
+      source?: { revealID: string; partID: string; side?: boolean },
+    ) =>
+      ctx.stores.chats(session).update((draft) => {
+        const chat = draft.chats.find((item) => item.id === id)
+
+        if (!chat) return
+        chat.draftQuote = text && [chat.draftQuote, text].filter(Boolean).join("\n\n")
+
+        if (!text) chat.draftSources = undefined
+
+        if (text && source) (chat.draftSources ??= []).push({ ...source, text })
+      }),
     draft: (session: MountedSession, id: string) => stored(session, id)?.draft ?? "",
     setDraft: (session: MountedSession, id: string, value: string) =>
       ctx.stores.chats(session).update((draft) => {
@@ -281,35 +357,21 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
     opening: (session: MountedSession, id: string) => opening[`${session.key}\n${id}`],
     separate: async (session: MountedSession, id: string) => {
       const key = `${session.key}\n${id}`
-      const chat = stored(session, id)
+      const source = stored(session, id)
       const parent = session.server.data.session.get(session.id)
 
-      if (!chat || !parent || opening[key]) return
-      const show = (target: string) => ctx.tabs.open({ server: session.server.id, id: target }, { focus: true })
+      if (!source || !parent || opening[key]) return
 
-      if (chat.sessionID) return show(chat.sessionID)
-      const now = Date.now()
-      const messages: JsonValue[] = []
-
-      for (const turn of [chat, ...(chat.followUps ?? [])]) {
-        const created = turn.created ?? now
-        const files = turn.files?.map((file) => ({ ...file, source: { type: "inline" } }))
-        const text = turn.quote ? `> ${turn.quote.replaceAll("\n", "\n> ")}\n\n${turn.question}` : turn.question
-
-        messages.push({ type: "user", id: `msg_${uuid()}`, text, time: { created }, ...(files && { files }) })
-
-        if (!turn.answer) continue
-        messages.push({
-          type: "assistant",
-          id: `msg_${uuid()}`,
-          agent: turn.agent ?? parent.agent ?? "build",
-          model: turn.model ?? parent.model ?? { providerID: "imported", id: "btw" },
-          content: [{ type: "text", text: turn.answer }],
-          finish: "stop",
-          time: { created, completed: created + (turn.duration ?? 0) },
-        })
+      const show = (target: string) => {
+        setOrigin(`${session.server.id}\n${target}`, { parent: session.id, id })
+        ctx.tabs.open({ server: session.server.id, id: target }, { focus: true })
       }
 
+      if (source.sessionID) return show(source.sessionID)
+      const current = state()
+      const live = current.status === "active" && current.sessions.get(session.key)?.get(id)
+      const pending = live && live.status === "running" ? inFlight.get(live.attempt) : undefined
+      const count = source.followUps?.length ?? 0
       setOpening(key, true)
 
       try {
@@ -319,13 +381,42 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
           confirm: ctx.t("common.open"),
         })
 
-        if (!confirmed || ctx.signal.aborted || !stored(session, id)) return
+        if (!confirmed || ctx.signal.aborted) return
+
+        // Generation returns a single reply. Copy the completed turn, never send its prompt twice.
+        if (pending) await pending.settled
+
+        if (ctx.signal.aborted) return
+        const chat = stored(session, id)
+
+        if (!chat || !(count ? chat.followUps?.[count - 1] : chat)?.answer) return
+        const now = Date.now()
+        const messages: JsonValue[] = []
+
+        for (const turn of [chat, ...(chat.followUps?.slice(0, count) ?? [])]) {
+          const created = turn.created ?? now
+          const files = turn.files?.map((file) => ({ ...file, source: { type: "inline" } }))
+          const text = turn.quote ? `> ${turn.quote.replaceAll("\n", "\n> ")}\n\n${turn.question}` : turn.question
+
+          messages.push({ type: "user", id: `msg_${uuid()}`, text, time: { created }, ...(files && { files }) })
+
+          if (!turn.answer) continue
+          messages.push({
+            type: "assistant",
+            id: `msg_${uuid()}`,
+            agent: turn.agent ?? parent.agent ?? "build",
+            model: turn.model ?? parent.model ?? { providerID: "imported", id: "btw" },
+            content: [{ type: "text", text: turn.answer }],
+            finish: "stop",
+            time: { created, completed: created + (turn.duration ?? 0) },
+          })
+        }
 
         const child = await session.server.client.experimental.session.import(
           {
             info: {
               id: `ses_${uuid()}`,
-              parentID: parent.id,
+              // A separate conversation must be editable, not a read-only subagent.
               title: chat.question.slice(0, 100),
               projectID: parent.projectID,
               location: parent.location,
@@ -355,16 +446,68 @@ export function createBtw(ctx: SetupContext<typeof Btw>) {
         if (!ctx.signal.aborted) setOpening(key, undefined)
       }
     },
+    stop: (session: MountedSession, id: string) =>
+      dispatch({ type: "chat.stopped", sessionKey: session.key, id }, session),
+    queue: (
+      session: MountedSession,
+      id: string,
+      key: string,
+      action: { type: "remove" | "save" | "cancel" } | { type: "edit"; text: string },
+    ) => {
+      ctx.stores.chats(session).update((draft) => {
+        const items = draft.chats.find((item) => item.id === id)?.queue
+        const index = items?.findIndex((item) => item.id === key) ?? -1
+
+        if (!items || index < 0) return
+        const item = items[index]
+
+        if (action.type === "remove") {
+          items.splice(index, 1)
+
+          return
+        }
+
+        if (action.type === "save" && item.edit?.trim()) item.question = item.edit.trim()
+        item.edit = action.type === "edit" ? action.text : undefined
+      })
+
+      if (action.type !== "edit") drain(session, id)
+    },
     send: (session: MountedSession, id: string) => {
       const chat = stored(session, id)
       const question = chat?.draft?.trim()
 
       if (!question) return
+      const phase = btwChatView(state(), saved(session), session.key, id).phase
+
+      if (phase === "running" || chat?.queue?.length) {
+        ctx.stores.chats(session).update((draft) => {
+          const entry = draft.chats.find((item) => item.id === id)
+
+          if (!entry) return
+          ;(entry.queue ??= []).push({
+            id: uuid(),
+            question,
+            quote: entry.draftQuote,
+            sources: entry.draftSources,
+            files: entry.attachments,
+          })
+          entry.draft = undefined
+          entry.draftQuote = undefined
+          entry.draftSources = undefined
+          entry.attachments = undefined
+        })
+
+        if (phase === "answered") drain(session, id)
+
+        return
+      }
 
       dispatch(
         {
           type: "chat.continued",
           files: chat?.attachments,
+          quote: chat?.draftQuote,
           sessionKey: session.key,
           id,
           question,

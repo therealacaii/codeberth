@@ -14,6 +14,8 @@ export interface Interface {
   readonly run: Effect.Effect<void>
   /** Lets {@link run} go, once a location has the `sqlite_fts` flag on. Later calls do nothing. */
   readonly start: Effect.Effect<void>
+  /** Let the first interactive search see existing messages on a fresh profile. */
+  readonly ready: Effect.Effect<void>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/SessionSearchBuild") {}
@@ -38,6 +40,7 @@ export const layer = Layer.effect(
   Effect.gen(function* () {
     const db = (yield* Database.Service).db
     const started = yield* Latch.make()
+    const finished = yield* Latch.make()
     const chunk = (options?: { readonly limit?: number; readonly skip?: boolean }) =>
       retryOnBusy(
         Effect.gen(function* () {
@@ -105,7 +108,11 @@ export const layer = Layer.effect(
       ),
     )
 
-    return Service.of({ run, start: started.open })
+    return Service.of({
+      run: run.pipe(Effect.ensuring(finished.open)),
+      start: started.open,
+      ready: finished.await.pipe(Effect.timeoutOption("1 second"), Effect.asVoid),
+    })
   }),
 )
 

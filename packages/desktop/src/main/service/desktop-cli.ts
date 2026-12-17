@@ -145,7 +145,13 @@ const installCli = Effect.fn("DesktopCli.install")(function* (source: string, ve
   const fs = yield* FileSystem.FileSystem
   const path = yield* Path.Path
   // x64 and ARM64 installers share userData on Windows ARM64, so a same-version switch must not reuse the other copy.
-  const stage = stageName(version)
+  // Local preview builds can ship different servers under the same release number.
+  const digest = `${source}.sha256`
+
+  const stage = existsSync(digest)
+    ? stageName(`${version}-${readFileSync(digest, "utf8").slice(0, 16)}`)
+    : stageName(version)
+
   const directory = path.join(app.getPath("userData"), "cli", stage)
   const destination = path.join(directory, executableName())
 

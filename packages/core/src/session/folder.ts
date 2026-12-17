@@ -71,3 +71,22 @@ export function context(folder: PromptInput.Folder | undefined, session: Session
   const text = folderContext(folder)
   return folderTokens(text) <= folderBudget ? text : ""
 }
+
+export function guidance(work: PromptInput.Work | undefined) {
+  if (!work) return ""
+  return [
+    work.plan === "off"
+      ? ""
+      : work.approved
+        ? `Follow the user-approved plan. Ask before changing it:\n${work.approved}`
+        : `Use plan_update for ${work.plan === "always" ? "every" : "multi-step"} requests. Keep the plan current.`,
+    work.tasks === "off"
+      ? ""
+      : `Use todowrite for ${work.tasks === "always" ? "every" : "multi-step"} requests. Update statuses as you work.`,
+    work.artifacts === "off"
+      ? ""
+      : `Use artifact_create for ${work.artifacts === "always" ? "every user-facing deliverable" : "useful user-facing deliverables"}, not source edits. For revisions create a new artifact with the same title and entry.`,
+  ]
+    .filter(Boolean)
+    .join("\n\n")
+}

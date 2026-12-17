@@ -197,6 +197,28 @@ function make(
         }),
       )
     }),
+    openDirectory: Effect.fn("DesktopFiles.openDirectory")(function* (target: string) {
+      if (!path.isAbsolute(target) || /^[\\/]{2}/.test(target)) return false
+      const info = yield* fs.stat(target).pipe(Effect.option)
+
+      if (Option.isNone(info) || info.value.type !== "Directory") return false
+      const directory = yield* fs.realPath(target).pipe(Effect.orElseSucceed(() => undefined))
+
+      if (!directory) return false
+
+      // macOS application bundles are directories too. Reveal them instead of launching them.
+      if (process.platform === "darwin" && /\.app$/i.test(directory)) {
+        shell.showItemInFolder(directory)
+
+        return true
+      }
+
+      const error = yield* Effect.promise(() => shell.openPath(directory))
+
+      if (error) shell.showItemInFolder(directory)
+
+      return true
+    }),
     revealPath: Effect.fn("DesktopFiles.revealPath")(function* (target: string) {
       const exists = yield* fs.exists(target).pipe(Effect.orElseSucceed(() => false))
 

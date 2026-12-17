@@ -93,7 +93,12 @@ export function useProviders(directory: Accessor<string | undefined>) {
     anyConnection: () => {
       if (!integrations.ready() || !ready()) return undefined
 
-      if (integrations.list().some((integration) => integration.connections.length > 0)) return true
+      if (
+        integrations
+          .list()
+          .some((integration) => integration.id !== "google-antigravity" && integration.connections.length > 0)
+      )
+        return true
 
       return providers().connected.some(
         (id) => id !== "opencode" && Object.keys(providers().all.get(id)?.models ?? {}).length > 0,

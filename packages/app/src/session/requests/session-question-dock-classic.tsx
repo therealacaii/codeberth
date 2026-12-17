@@ -162,6 +162,24 @@ export const SessionQuestionDockClassic: Component<{
       const request = props.request
       const field = request.fields[0]
 
+      if (request.metadata?.apiBackup === true && field?.type === "string")
+        return {
+          ...request,
+          fields: [
+            {
+              ...field,
+              description: language.t("quota.strategy.description.manual"),
+              options: field.options?.map((option) => ({
+                ...option,
+                label:
+                  option.value === "stop"
+                    ? language.t("common.cancel")
+                    : `${language.t("common.continue")} · ${option.label}`,
+              })),
+            },
+          ],
+        }
+
       if (request.metadata?.quota !== true || field?.type !== "string" || request.fields.length !== 1) return request
 
       const count = request.metadata.count
@@ -175,11 +193,12 @@ export const SessionQuestionDockClassic: Component<{
           }).format(Math.ceil(delay / (delay < 60000 ? 1000 : 60000)))
         : language.t("common.unknown")
 
-      const details = [
-        field.title,
-        language.t("usage.go.resetsIn", { duration }),
-        `${language.t("model.details.resets")} · ${language.t("quota.reset.available", { count: Schema.is(Schema.Int)(count) ? count : language.t("common.unknown") })}`,
-      ]
+      const details = [field.title, language.t("usage.go.resetsIn", { duration })]
+
+      if (field.title !== "claude-agent" && field.title !== "anthropic")
+        details.push(
+          `${language.t("model.details.resets")} · ${language.t("quota.reset.available", { count: Schema.is(Schema.Int)(count) ? count : language.t("common.unknown") })}`,
+        )
 
       const labels = new Map([
         ["cancel", language.t("common.cancel")],

@@ -94,7 +94,7 @@ export function TargetSessionRouteContent() {
       <ModelsProvider directory={modelDirectory()}>
         <TargetSessionSettingsCommand />
         <SessionRouteErrorBoundary sessionID={params.id} serverKey={requireServerKey(params.serverKey)}>
-          <ComposerFocusProvider sessionID={pane ? undefined : params.id}>
+          <ComposerFocusProvider sessionID={params.id}>
             <Switch>
               <Match when={view().type === "incompatible"}>
                 <SessionStatePanel>

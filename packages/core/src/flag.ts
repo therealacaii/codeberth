@@ -32,7 +32,8 @@ const make = Effect.fnUntraced(function* (updates: Stream.Stream<unknown>) {
   const overrides = yield* Overrides
   const changes = yield* PubSub.unbounded<ReadonlySet<Key>>()
   yield* Effect.addFinalizer(() => PubSub.shutdown(changes))
-  const resolveEntries = (entries: readonly Entry[]) => resolve({ entries, channel: app.channel, overrides })
+  const resolveEntries = (entries: readonly Entry[]) =>
+    resolve({ entries, channel: app.channel, overrides, codeberth: app.version.includes("-codeberth.") })
   let current = resolveEntries(yield* config.entries())
   const refresh = Effect.gen(function* () {
     const next = resolveEntries(yield* config.entries())

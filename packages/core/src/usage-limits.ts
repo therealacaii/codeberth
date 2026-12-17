@@ -73,7 +73,7 @@ export const node = makeLocationNode({
 })
 
 // One budget as `GET /api/policies/current-budgets` describes it.
-const ConsoleBudget = Schema.Struct({
+export const ConsoleBudget = Schema.Struct({
   ruleID: Schema.String,
   limitDollars: Schema.Finite,
   spentDollars: Schema.Finite,
@@ -144,28 +144,6 @@ function readBudgets(http: HttpClient.HttpClient, server: string, credential: Cr
     ),
   )
 }
-
-// Quota recovery only needs Go, independently of access to Console budgets.
-export const goAllowance = Effect.fn("UsageLimits.goAllowance")(function* () {
-  const integrations = yield* Integration.Service
-  const connection = yield* integrations.connection.active(Integration.ID.make("opencode"))
-  if (!connection) return
-  const credential = yield* integrations.connection.resolve(connection).pipe(Effect.orElseSucceed(() => undefined))
-  if (!credential || credential.type === "external") return
-  const id = credential.metadata?.orgID
-  if (typeof id !== "string" || !id) return
-  const server = ConsoleAccess.server(credential)
-  const http = yield* HttpClient.HttpClient
-  const usage = yield* readGo(http, server, credential, id).pipe(
-    Effect.timeout("5 seconds"),
-    Effect.orElseSucceed(() => null),
-  )
-  return {
-    usage,
-    name: typeof credential.metadata?.orgName === "string" ? credential.metadata.orgName : undefined,
-    url: `${server}/${encodeURIComponent(id)}/go`,
-  }
-})
 
 /**
  * The Go allowance, from the inference API that shares the Console's origin. Go refuses (403) a workspace the member

@@ -1,6 +1,7 @@
-import { For, Show, createUniqueId } from "solid-js"
+import { For, Show, createSignal, createUniqueId } from "solid-js"
 import { Button } from "@opencode/ui/button"
 import { useDialog } from "@opencode/ui/context/dialog"
+import { Dialog, DialogHeader, DialogTitleGroup, DialogFooter } from "@opencode/ui/dialog"
 import { Menu } from "@opencode/ui/menu"
 import { Select } from "@opencode/ui/select"
 import { Switch } from "@opencode/ui/switch"
@@ -40,6 +41,54 @@ export function NavigationSettingsSection() {
   const servers = useNavigationServerCount()
 
   const dialog = useDialog()
+
+  const customDays = () => {
+    const current = navigation().autoArchive
+    const title = language.t("navigation.setting.autoArchive.title")
+    const [duration, setDuration] = createSignal(current === "never" ? 14 : Number(current))
+
+    return dialog.show(() => (
+      <Dialog fit>
+        <DialogHeader>
+          <DialogTitleGroup title={title} />
+        </DialogHeader>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            const days = Number(new FormData(event.currentTarget).get("days"))
+
+            if (!Number.isSafeInteger(days) || days < 1) return
+            settings.navigation.set({ autoArchive: AUTO_ARCHIVES.find((option) => Number(option) === days) ?? days })
+            dialog.close()
+          }}
+        >
+          <label class="flex items-center gap-2 px-5 py-3">
+            <input
+              name="days"
+              autofocus
+              required
+              type="number"
+              min="1"
+              step="1"
+              aria-label={title}
+              class="w-24 rounded-md border p-2"
+              value={duration()}
+              onInput={(event) => setDuration(event.currentTarget.valueAsNumber)}
+            />
+            <Show when={Number.isSafeInteger(duration()) && duration() > 0}>
+              {language.plural("sidebar.inbox.elapsed.days", duration())}
+            </Show>
+          </label>
+          <DialogFooter>
+            <Button type="button" variant="ghost-muted" onClick={() => dialog.close()}>
+              {language.t("common.cancel")}
+            </Button>
+            <Button type="submit">{language.t("common.save")}</Button>
+          </DialogFooter>
+        </form>
+      </Dialog>
+    ))
+  }
 
   // Custom takes effect when the dialog's Done saves a layout, so cancelling keeps the previous Row details.
   const editLayout = () =>
@@ -122,6 +171,32 @@ export function NavigationSettingsSection() {
           <Show when={navigation().mode === "sessions"}>
             <SessionListRows />
           </Show>
+          <SettingsRow
+            title={language.t("navigation.setting.autoArchive.title")}
+            description={language.t("navigation.setting.autoArchive.description")}
+          >
+            <Select<(typeof AUTO_ARCHIVES)[number] | "custom">
+              data-action="settings-navigation-auto-archive"
+              options={[...AUTO_ARCHIVES, "custom" as const]}
+              current={AUTO_ARCHIVES.find((value) => value === navigation().autoArchive) ?? "custom"}
+              label={(value) => {
+                if (value === "never") return language.t("navigation.setting.autoArchive.never")
+                const current = navigation().autoArchive
+
+                if (value === "custom" && AUTO_ARCHIVES.some((option) => option === current))
+                  return language.t("navigation.setting.rowDetails.custom")
+
+                return language.plural("sidebar.inbox.elapsed.days", Number(value === "custom" ? current : value))
+              }}
+              onSelect={(value) => {
+                if (value === "custom") return void customDays()
+
+                if (value) settings.navigation.set({ autoArchive: value })
+              }}
+              placement="bottom-end"
+              gutter={6}
+            />
+          </SettingsRow>
         </SettingsList>
       </section>
     </>
@@ -174,7 +249,7 @@ function NavigationModeRow() {
 
 const TOGGLES = ["subagents", "sideChats", "archived", "runningAtBottom"] as const
 
-/** Sessions to show, Row actions, the list toggles and Auto-archive (Sessions only). */
+/** Sessions to show, Row actions and the list toggles (Sessions only). */
 function SessionListRows() {
   const language = useLanguage()
 
@@ -222,20 +297,6 @@ function SessionListRows() {
           </SettingsRow>
         )}
       </For>
-      <SettingsRow
-        title={language.t("navigation.setting.autoArchive.title")}
-        description={language.t("navigation.setting.autoArchive.description")}
-      >
-        <Select
-          data-action="settings-navigation-auto-archive"
-          options={[...AUTO_ARCHIVES]}
-          current={navigation().autoArchive}
-          label={(value) => language.t(`navigation.setting.autoArchive.${value}`)}
-          onSelect={(value) => value && settings.navigation.set({ autoArchive: value })}
-          placement="bottom-end"
-          gutter={6}
-        />
-      </SettingsRow>
     </>
   )
 }

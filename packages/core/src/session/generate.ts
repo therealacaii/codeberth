@@ -19,6 +19,9 @@ import type { AgentNotFoundError } from "./error.js"
 import { SessionHistory } from "./history.js"
 import { SessionModelRequest } from "./model-request.js"
 import { ModelRetry } from "../model-retry.js"
+import { UsageMonitor } from "../usage/service.js"
+import { CurrentGeneration } from "../usage/generation.js"
+import { UsageLedger } from "../usage/ledger.js"
 import type { Model } from "../model.js"
 import { Tool } from "@opencode/schema/tool"
 import type { Snapshot } from "../tool.js"
@@ -91,7 +94,7 @@ export const generate = Effect.fn("SessionGenerate.generate")(function* (input: 
             messages: [question],
             ...(input.output === undefined ? {} : { toolChoice: { type: "tool", name: OUTPUT_TOOL } }),
           })
-          return { session: input.session, model, prepared: req }
+          return { session: input.session, agent, model, prepared: req }
         })
       : Effect.gen(function* () {
           const selection = yield* context.select(
@@ -132,14 +135,23 @@ export const generate = Effect.fn("SessionGenerate.generate")(function* (input: 
             ],
             ...(input.output === undefined ? {} : { toolChoice: { type: "tool", name: OUTPUT_TOOL } }),
           })
-          return { session: selection.session, model, prepared: req }
+          return { session: selection.session, agent: selection.agent.id, model, prepared: req }
         })
     yield* Effect.logInfo("sending session generation request", {
       sessionID: prepared.session.id,
       providerID: prepared.model.ref.providerID,
       modelID: prepared.model.ref.id,
     })
-    const send = llm.generate(prepared.prepared.request, prepared.prepared.options).pipe(ModelRetry.retry)
+    const step = UsageLedger.step()
+    const origin: UsageLedger.Origin = {
+      operation: "generate",
+      ...((yield* CurrentGeneration) ?? { generateReason: "other", generationID: crypto.randomUUID() }),
+      sessionID: prepared.session.id,
+      parentID: prepared.session.parentID,
+      agent: prepared.agent,
+    }
+    const observe = UsageMonitor.observe(prepared.model, origin, step)
+    const send = llm.generate(prepared.prepared.request, prepared.prepared.options).pipe(observe, ModelRetry.retry)
     // Providers or gateways that only accept tool_choice: "auto" reject named toolChoice (#45953). Fall back once to
     // "auto" with only the output tool offered, nudging the model to call it.
     const response = yield* input.output === undefined
@@ -158,7 +170,10 @@ export const generate = Effect.fn("SessionGenerate.generate")(function* (input: 
                 },
                 prepared.prepared.options,
               )
-              .pipe(ModelRetry.retry),
+              .pipe(
+                UsageMonitor.observe(prepared.model, { ...origin, toolChoiceFallback: true }, step),
+                ModelRetry.retry,
+              ),
           ),
         )
     const usage = SessionUsage.record(response.usage, prepared.model.cost)

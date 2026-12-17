@@ -377,6 +377,9 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "تم بلوغ ميزانية النموذج · هذا النموذج متوقف مؤقتًا حتى إعادة التعيين",
   "ui.sessionTurn.budgetLimit.useFreeModel": "استخدام نموذج مجاني",
   "ui.sessionTurn.budgetLimit.switchModel": "تبديل النموذج",
+  "ui.sessionTurn.budget": "بلغت حد الإنفاق المحلي. غيّر الميزانية في قسم الحصة والاستخدام أو انتظر إعادة الضبط.",
+  "ui.sessionTurn.firstPrompt":
+    "الطلب الأول أكبر من نافذة السياق. الإدخال التقديري: {{estimate}} رمزًا. الحد: {{limit}}. تحقّق من حجم نافذة السياق في الخادم المحلي أو اختر نموذجًا بنافذة أكبر أو قلّل حجم الطلب أو المرفقات.",
   "ui.sessionTurn.ultra.burst": "تحدّ Google مؤقتًا من معدل الطلبات.",
   "ui.sessionTurn.ultra.unavailable":
     "هذا النموذج أو هذه الميزة غير متاحة في Google AI Ultra. اختر نموذج Gemini آخر أو استخدم مفتاح Gemini API.",

@@ -19,7 +19,7 @@ import { SessionUsage } from "@opencode/core/session/usage"
 import { location } from "./fixture/location"
 import { it } from "./lib/effect"
 
-const cacheKey = "models-dev:v5:catalog"
+const cacheKey = "models-dev:v6:catalog"
 const metaKey = `${cacheKey}:meta`
 
 test("normalizes permissive interleaved values to compatibility", () => {
@@ -1306,6 +1306,7 @@ describe("ModelsDev Service", () => {
         "models-dev:v2:catalog",
         "models-dev:v3:catalog",
         "models-dev:v4:catalog",
+        "models-dev:v5:catalog",
       ]) {
         cache.values.set(old, { updatedAt: Date.now(), digest: "old", body: "{}" })
         cache.values.set(`${old}:meta`, { updatedAt: Date.now(), digest: "old" })
@@ -1493,7 +1494,7 @@ describe("ModelsDev Service", () => {
       }).pipe(Effect.provide(buildLayer(state, cache)))
     }),
   )
-  it.live("caches gzipped compiled snapshot under v5 without writing v4 keys and is smaller than raw JSON", () =>
+  it.live("caches gzipped compiled snapshot under v6 without writing v5 keys and is smaller than raw JSON", () =>
     Effect.gen(function* () {
       const repeated = {
         acme: {
@@ -1523,8 +1524,8 @@ describe("ModelsDev Service", () => {
       expect(entry.version).toBe("unknown")
       expect(entry.digest).toBe(bodyDigest(raw))
       expect(JSON.stringify(entry).length).toBeLessThan(raw.length / 2)
-      expect(cache.values.has("models-dev:v4:catalog")).toBe(false)
-      expect(cache.values.has("models-dev:v4:catalog:meta")).toBe(false)
+      expect(cache.values.has("models-dev:v5:catalog")).toBe(false)
+      expect(cache.values.has("models-dev:v5:catalog:meta")).toBe(false)
 
       const coldState = yield* Ref.make({ ...initialState, body: "{}" })
       const cold = yield* provided(
@@ -1537,7 +1538,7 @@ describe("ModelsDev Service", () => {
     }),
   )
 
-  it.live("evicts v5 entries with a mismatched app version and refetches without ETag", () =>
+  it.live("evicts v6 entries with a mismatched app version and refetches without ETag", () =>
     Effect.gen(function* () {
       const compiled = yield* Effect.promise(() => compileModelsSnapshot(JSON.stringify(fixture)))
       const digest = bodyDigest(JSON.stringify(fixture))

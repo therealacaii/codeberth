@@ -6,7 +6,6 @@ import type { HistoryStore } from "./history/store"
 import type { Pane } from "./pane"
 import type { Profile } from "./profile"
 import { RefsStore } from "./refs"
-import { viewportToolbarAvailable } from "./viewport-toolbar-machine"
 import { BrowserPane, GitHubCheckout } from "./ipc"
 import { BrowserProfile, type ImportResult } from "./profile/ipc"
 import { BrowserSites, createSitePermissions } from "./site-permissions"
@@ -30,13 +29,55 @@ type OpenedHistory = { store?: Promise<HistoryStore> }
 const NO_COOKIES: ImportResult = { type: "imported", imported: 0, skipped: 0, protected: 0, failed: 0 }
 
 const setup: Plugin.MainSetup = (ctx) => {
-  ctx.provide(GitHubCheckout, {
+  let signingIn = false
+
+  const repositories = ctx.provide(GitHubCheckout, {
+    async review(input, caller) {
+      const { review } = await import("./github-access")
+
+      return review(input, caller.signal)
+    },
+    async work(input, caller) {
+      const { work } = await import("./github-work")
+
+      return work(input,caller.signal)
+    },
+    async signIn({ id }, caller) {
+      const { signIn, identitiesStore } = await import("./github-access")
+
+      if (signingIn) return { status: "failed" } as const
+
+      signingIn = true
+
+      const result = await signIn((code) => repositories.emit("device", { id, code }, caller.window), caller.signal).finally(() => {
+        signingIn = false
+      })
+
+      if (result.status !== "complete" || caller.signal.aborted) return result
+
+      const saved = ctx.storage.store("github-accounts", identitiesStore)
+
+      saved.set([...new Set([...saved.value, result.login])])
+
+      return result
+    },
+    async accounts(_, caller) {
+      const { accounts, identitiesStore } = await import("./github-access")
+
+      return accounts(caller.signal, ctx.storage.store("github-accounts", identitiesStore).value)
+    },
+    async catalog(input, caller) {
+      const { catalog } = await import("./github-access")
+
+      return catalog(input.login, caller.signal)
+    },
     async read({ directory }) {
       const { checkout } = await import("./github-checkout")
 
       return checkout(directory)
     },
   })
+
   let paneState = createMainPaneState<Pane>()
   const loads = new Map<number, ReturnType<typeof Promise.withResolvers<Pane>>>()
   let disposing: Promise<void> | undefined
@@ -184,7 +225,7 @@ const setup: Plugin.MainSetup = (ctx) => {
                   // Development builds log each system call for the camera and microphone, so a tester can see that
                   // the system is asked only after a click on Allow.
                   system: createSystemMedia(ctx.app.packaged ? undefined : (line) => ctx.log.write("info", line)),
-                  toolbar: viewportToolbarAvailable(ctx.app.channel),
+                  toolbar: true,
                   verifier,
                   log: ctx.log,
                   emit: (window, value) => provider.emit("event", value, window),

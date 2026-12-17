@@ -4,6 +4,7 @@ import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk"
 import { Effect, Option, Schema } from "effect"
 import { ClaudeAgentError } from "../language-model/claude-agent-error.js"
 import type { ClaudeSessions } from "./sessions.js"
+import { UsageTransport } from "../../../../usage/transport.js"
 
 export interface Storage {
   readonly get: (key: string) => Effect.Effect<unknown>
@@ -22,15 +23,12 @@ export function make(input: { readonly sessions: ClaudeSessions.Interface; reado
     return Option.getOrUndefined(Schema.decodeUnknownOption(Schema.String)(yield* input.storage.get(key)))
   })
 
-  const run = Effect.fn("ClaudeAccounts.run")(function* (
+  const rotate = Effect.fn("ClaudeAccounts.rotate")(function* (
     request: ClaudeSessions.Request,
     configDirs: readonly string[],
+    usage?: UsageTransport.AccountObserver,
   ) {
     const connection = request.connection
-    // An API key or token logs in the same way whatever the folder, so those requests never rotate.
-    if (configDirs.length < 2 || connection?.ANTHROPIC_API_KEY || connection?.ANTHROPIC_AUTH_TOKEN) {
-      return yield* input.sessions.run(request)
-    }
     const own = request.sessionID ? yield* read(key(request.sessionID)) : undefined
     const last = yield* read(LAST)
     // Side calls and new forks start on their parent chat's account, which has its transcript and prompt cache.
@@ -41,12 +39,14 @@ export function make(input: { readonly sessions: ClaudeSessions.Interface; reado
     for (let i = 0; i < dirs.length; i++) {
       const dir = dirs[i]
       const attempt = watch(request.emit)
+      if (usage) yield* usage.select(dir)
       yield* input.sessions.run({
         ...request,
         connection: { ...connection, CLAUDE_CONFIG_DIR: dir },
         emit: attempt.emit,
       })
       const error = attempt.error()
+      if (usage && error?.limited) yield* usage.rejected(attempt.limit(), attempt.status())
       if (!error) {
         // A side call never moves its chat, because the side call's model may have hit a limit of its own.
         if (request.sessionID && dir !== own) yield* input.storage.set(key(request.sessionID), dir)
@@ -59,20 +59,26 @@ export function make(input: { readonly sessions: ClaudeSessions.Interface; reado
         attempt.flush()
         return
       }
-      yield* Effect.logInfo("Claude account refused the request, retrying on the next one", {
-        from: dir,
-        to: dirs[i + 1],
-      })
+      yield* Effect.logInfo("Claude account refused the request, retrying on the next one")
     }
   })
 
-  return { run } satisfies Interface
+  return {
+    run(request, configDirs) {
+      // Capture the request's observer before crossing into the plugin's Effect runtime.
+      if (configDirs.length < 2 || request.connection?.ANTHROPIC_API_KEY || request.connection?.ANTHROPIC_AUTH_TOKEN)
+        return input.sessions.run(request)
+      return rotate(request, configDirs, UsageTransport.accounts.getStore()?.())
+    },
+  } satisfies Interface
 }
 
 function watch(emit: (message: SDKMessage) => void) {
   const failure = ClaudeAgentError.make()
   let held: SDKMessage[] | undefined = []
   let error: ClaudeAgentError.Failure | undefined
+  let limit: unknown
+  let status: number | undefined
 
   const flush = () => {
     if (!held) return
@@ -83,6 +89,9 @@ function watch(emit: (message: SDKMessage) => void) {
 
   return {
     emit(message: SDKMessage) {
+      if (message.type === "rate_limit_event" && message.rate_limit_info.status === "rejected")
+        limit = message.rate_limit_info
+      if (message.type === "result" && message.subtype === "success") status = message.api_error_status ?? undefined
       const failed = failure(message)
       if (failed) error = failed
       if (!held) {
@@ -100,5 +109,7 @@ function watch(emit: (message: SDKMessage) => void) {
     flush,
     shown: () => held === undefined,
     error: () => error,
+    limit: () => limit,
+    status: () => status,
   }
 }

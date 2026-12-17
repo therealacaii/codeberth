@@ -88,6 +88,8 @@ export const Time = Schema.Struct({
 export interface Info extends Schema.Schema.Type<typeof Info> {}
 export const Info = Schema.Struct({
   id: ID,
+  messageID: Schema.String.pipe(optional),
+  localPath: Schema.String.pipe(optional),
   provider: ProviderID,
   sessionID: SessionID.pipe(optional),
   title: Schema.String,
