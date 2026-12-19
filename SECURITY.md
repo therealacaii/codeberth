@@ -1,35 +1,67 @@
-# Codeberth security
+# Безопасность Codeberth / Codeberth security
 
-**Нашли уязвимость?** [Сообщите о ней приватно в Codeberth](https://github.com/therealacaii/codeberth/security/advisories/new). Не публикуйте детали в Issues. Укажите версию приложения и macOS, последствия и шаги воспроизведения на тестовых данных. Не прикладывайте ключи, токены или личные переписки.
+[Русский](#русский) · [English](#english)
 
-## Reporting security issues
+## Русский
 
-For Codeberth or if you are unsure where the issue belongs, [send a private report to Codeberth](https://github.com/therealacaii/codeberth/security/advisories/new). Include the app and OS versions, impact and minimal steps using synthetic data. Omit credentials and private conversations. Avoid public issues for vulnerability details.
+### Как сообщить об уязвимости
 
-If you can reproduce the issue in unmodified OpenCode, also follow [upstream’s security policy](https://github.com/anomalyco/opencode/security/policy).
+[Отправьте приватный отчёт в Codeberth](https://github.com/therealacaii/codeberth/security/advisories/new), даже если пока неясно, где возникла проблема. Не публикуйте подробности в Issues, комментариях или pull request.
 
-## Threat Model
+Укажите в отчёте:
 
-### Overview
+- версию Codeberth с номером сборки и версию macOS;
+- какие настройки нужны и как воспроизвести проблему на тестовых данных;
+- что вы ожидали, что произошло и к каким последствиям это может привести.
 
-Codeberth is an AI-powered coding assistant that runs locally on your machine. It provides an agent system with access to powerful tools including shell execution, file operations, and web access.
+Перед отправкой удалите из текста, журналов и снимков экрана пароли, ключи API, токены, личную переписку и закрытый код.
 
-### No Sandbox
+Если проблема воспроизводится и в оригинальном OpenCode, сообщите о ней также [разработчикам OpenCode](https://github.com/anomalyco/opencode/security/policy).
 
-Codeberth does **not** sandbox the agent. The permission system exists as a UX feature to help users stay aware of what actions the agent is taking - it prompts for confirmation before executing commands, writing files, etc. However, it is not designed to provide security isolation.
+### К чему у агента есть доступ
 
-If you need true isolation, use an isolated environment such as a VM.
+Агент работает на вашем компьютере. Он может выполнять команды, читать и изменять файлы, обращаться к сети. **Codeberth не изолирует агента в песочнице.** Запросы подтверждения позволяют проверить отдельные действия, но не ограничивают доступ на уровне операционной системы. Если нужна изоляция, запускайте Codeberth в виртуальной машине.
 
-### Server Mode
+Если вы отдельно запускаете HTTP-сервер, задайте `OPENCODE_SERVER_PASSWORD` для базовой HTTP-аутентификации. Без пароля любой, кто может подключиться к серверу, может получить доступ к API. Ограничьте сетевой доступ к серверу.
 
-Server mode is opt-in only. When enabled, set `OPENCODE_SERVER_PASSWORD` to require HTTP Basic Auth. Without this, the server runs unauthenticated (with a warning). It is the end user's responsibility to secure the server - any functionality it provides is not a vulnerability.
+### Что само по себе не считается уязвимостью Codeberth
 
-### Out of Scope
+- Клиент использует API сервера, к которому вы открыли доступ.
+- Агент работает за пределами папки проекта. Запросы подтверждения не создают песочницу.
+- Провайдер модели обрабатывает отправленные ему данные по своим правилам.
+- Сторонний MCP-сервер, который вы подключили, выполняет действия на своей стороне.
+- Пользователь меняет поведение приложения через собственный файл конфигурации.
 
-| Category                        | Rationale                                                               |
-| ------------------------------- | ----------------------------------------------------------------------- |
-| **Server access when opted-in** | If you enable server mode, API access is expected behavior              |
-| **Sandbox escapes**             | The permission system is not a sandbox (see above)                      |
-| **LLM provider data handling**  | Data sent to your configured LLM provider is governed by their policies |
-| **MCP server behavior**         | External MCP servers you configure are outside our trust boundary       |
-| **Malicious config files**      | Users control their own config; modifying it is not an attack vector    |
+Если Codeberth позволяет обойти включённую аутентификацию или передаёт данные не тому получателю, сообщите об этом приватно.
+
+## English
+
+### How to report a vulnerability
+
+[Send a private report to Codeberth](https://github.com/therealacaii/codeberth/security/advisories/new), even if you're unsure where the problem originates. Keep the details out of public issues, comments, and pull requests.
+
+Please include:
+
+- Your Codeberth version and build number, along with your macOS version.
+- Any required settings and the shortest steps to reproduce the problem using test data.
+- What you expected, what happened, and how it could affect users.
+
+Before submitting, remove passwords, API keys, tokens, private conversations, and confidential code from the report, logs, and screenshots.
+
+If you can also reproduce the problem in unmodified OpenCode, please [report it to the OpenCode maintainers](https://github.com/anomalyco/opencode/security/policy) as well.
+
+### What the agent can access
+
+The agent runs on your computer. It can execute commands, read and modify files, and access the network. **Codeberth does not sandbox the agent.** Confirmation prompts let you review individual actions, but they don't restrict access at the operating system level. If you need isolation, run Codeberth in a virtual machine.
+
+If you start a separate HTTP server, set `OPENCODE_SERVER_PASSWORD` to enable HTTP Basic authentication. Without a password, anyone who can reach the server may be able to use its API. Restrict network access to the server.
+
+### What isn't a Codeberth vulnerability on its own
+
+- A client uses the API of a server you've made accessible.
+- The agent works outside the project directory. Confirmation prompts don't create a sandbox.
+- A model provider handles the data you send it according to its own policies.
+- A third-party MCP server you've connected performs actions on its own system.
+- A user changes how the app behaves by editing their own configuration file.
+
+If Codeberth lets someone bypass authentication you've enabled or sends data to an unintended recipient, please report it privately.
