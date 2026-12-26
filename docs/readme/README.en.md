@@ -1,3 +1,5 @@
+> **Coming soon: Codeberth 3.0.0 on Rune** · [Read the announcement](https://github.com/therealacaii/codeberth/discussions/1)
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="../images/cover.png">
   <img width="100%" src="../images/cover.gif" alt="Codeberth. Many chats. One window. Based on OpenCode Desktop for Apple silicon Macs.">
