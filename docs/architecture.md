@@ -69,4 +69,4 @@ git diff "$base" "$fork" -- packages/cli packages/core packages/protocol package
 
 [CLI](../packages/cli/script/build.ts) · [Desktop](../packages/desktop/electron-builder.config.ts) · [Usage](../packages/core/src/usage/) · [Tests](build.md#tests)
 
-[К обзору Codeberth](../README.md)
+[К обзору Codeberth](readme/README.ru.md)

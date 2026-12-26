@@ -1,246 +1,246 @@
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/ru/cover.png">
-  <img width="100%" src="docs/images/ru/cover.gif" alt="Codeberth. Много чатов. Одно окно. Форк OpenCode Desktop для Mac с Apple Silicon.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/cover.png">
+  <img width="100%" src="docs/images/cover.gif" alt="Codeberth. Many chats. One window. An OpenCode Desktop fork for Apple silicon Macs.">
 </picture>
 
-Русский · [English](docs/readme/README.en.md) · [Руководство](docs/guide.md) · [Сборка из исходников](docs/build.md#dev)
+[Русский](docs/readme/README.ru.md) · English · [User guide](docs/guide.en.md) · [Build from source](docs/build.md#english)
 
-**Codeberth** — форк OpenCode Desktop для **Mac с Apple Silicon (arm64)**.<br>
-Ведите несколько чатов с ИИ в одном окне и проверяйте правки рядом с ответами.<br>
-Для [первого чата](#first-chat) откройте папку, выберите модель и попросите её объяснить проект.
+**Codeberth** is an OpenCode Desktop fork for **Macs with Apple silicon (arm64)**.<br>
+Keep several AI chats in one window and review changes beside the replies.<br>
+For your [first chat](#first-chat), open a folder, choose a model and ask it to explain the project.
 
-## [Скачать для macOS · Apple Silicon ↓](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)
+## [Download for macOS · Apple silicon ↓](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg)
 
-[Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Установка и первый чат](#start)**
+[Codeberth 2.5.0 (23)](https://github.com/therealacaii/codeberth/releases/tag/2.5.0-codeberth.23) · [SHA-256](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/SHA256SUMS) · **[Install and start a chat](#start)**
 
-## Содержание
+## Contents
 
-- **Начало работы:** [Установка](#start) · [Первый чат](#first-chat) · [Подключение телефона](#mobile) · [Импорт чатов](#migration)
-- **Работа с агентами:** [Несколько чатов и общие файлы](#tasks) · [Боковой вопрос `/btw`](#btw) · [Папки и поиск](#folders) · [План и уведомления](#more)
-- **Проверка правок:** [GitHub и Actions](#github) · [Встроенный браузер](#review)
-- **Подписки и лимиты:** [Настройка](#limits) · [Сравнение пяти стратегий](#resets) · [Расход токенов](#quota) · [Если ответ прервался](#recovery)
-- **Справка:** [Отличия от OpenCode](#compare) · [Частые вопросы](#faq) · [Документация](#dev)
+- **Getting started:** [Installation](#start) · [First chat](#first-chat) · [Pair your phone](#mobile) · [Import chats](#migration)
+- **Working with agents:** [Multiple chats and shared files](#tasks) · [Side questions with `/btw`](#btw) · [Folders and search](#folders) · [Plans and notifications](#more)
+- **Checking changes:** [GitHub and Actions](#github) · [Built-in browser](#review)
+- **Subscriptions and limits:** [Setup](#limits) · [Compare five strategies](#resets) · [Token usage](#quota) · [Interrupted replies](#recovery)
+- **Reference:** [Differences from OpenCode](#compare) · [FAQ](#faq) · [Documentation](#dev)
 
 <a name="start"></a>
 
-## Установка на Mac
+## Install on your Mac
 
-1. Откройте **меню Apple → Об этом Mac**. Если в строке «Чип» указано Apple M1 или новее, вам подходит готовая сборка. На Mac с процессором Intel она не работает.
-2. Скачайте [установщик DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg) и [сверьте SHA-256](docs/guide.md#sha). Откройте образ и перетащите Codeberth в «Программы».
-3. Запустите Codeberth из «Программ». У сборки нет подписи Developer ID и нотариализации Apple. Если macOS заблокирует первый запуск, откройте **Системные настройки → Конфиденциальность и безопасность**. Разрешите запуск, только если в сообщении о блокировке указано **Codeberth**.
+1. Open **Apple menu → About This Mac**. Look for an Apple M1 or newer chip. The installer does not run on Intel Macs.
+2. [Download the DMG](https://github.com/therealacaii/codeberth/releases/download/2.5.0-codeberth.23/Codeberth-2.5.0-23-arm64.dmg) and [verify SHA-256](docs/guide.en.md#sha). Open the disk image and drag Codeberth to Applications.
+3. Open Codeberth from Applications. The app has no Developer ID signature or Apple notarization. If macOS blocks the first launch, go to **System Settings → Privacy & Security**. Click **Open Anyway** only if the message names **Codeberth** as the blocked app.
 
 <a name="first-chat"></a>
 
-## Первый чат
+## Your first chat
 
-1. Разрешения и импорт можно пропустить. Откройте папку с несколькими знакомыми файлами.
-2. Выберите модель в чате. Если список пуст, откройте **Настройки → Провайдеры** и [подключите модель](docs/guide.md#provider). Подойдёт локальная модель через Ollama или облачный сервис. У Codeberth нет обязательной подписки, но провайдер может брать плату за запросы.
-3. Отправьте: **«Объясни, что находится в этой папке и с какого файла лучше начать. Ничего не меняй».** Сравните ответ со списком файлов.
+1. You can skip permissions and import for now. Open a folder with a few familiar files.
+2. Choose a model in the chat. If the list is empty, go to **Settings → Providers** and [connect a model](docs/guide.en.md#provider). Use a local model through Ollama or a cloud provider. Codeberth requires no subscription, but your provider may charge for requests.
+3. Ask **“Explain what’s in this folder and which file to start with. Don’t change anything.”** Compare the answer with the file list.
 
-Для первого чата не нужны GitHub, терминал или отдельная установка OpenCode.
+You don’t need GitHub, a terminal or a separate OpenCode installation to start chatting.
 
 <a name="mobile"></a>
 
-## Как продолжить чат на телефоне
+## Continue a chat on your phone
 
-Мобильное приложение OpenCode подключается к серверу на вашем Mac. Вы работаете с теми же чатами и файлами проекта. Переносить репозиторий и импортировать историю на телефон не нужно.
+The OpenCode mobile app connects to the server on your Mac. You work with the same chats and project files without copying the repository or importing your history on the phone.
 
-1. На Mac откройте **Codeberth → Настройки → Подключение устройств** и нажмите **«Подключить устройство»**.
-2. В приложении OpenCode на телефоне отсканируйте QR-код с экрана Mac. Если срок действия кода истёк, нажмите **«Обновить»** на Mac.
-3. На телефоне откройте тот же проект и найдите первый чат. Проверьте, что видите ответ о содержимом папки.
+1. On your Mac, open **Codeberth → Settings → Pairing** and click **Pair device**.
+2. Scan the QR code with the OpenCode app on your phone. If the code expires, click **Refresh** on your Mac.
+3. Open the same project on your phone and look for the reply about your files in your first chat.
 
-Устройства могут быть в разных сетях. Для удалённого доступа через интернет Mac должен оставаться в сети, а сервер OpenCode должен работать. Если Mac уснул, разбудите его. Если вы выключили **«Удалённый доступ»**, после включения придётся заново подключить устройства.
+The devices can use different networks. For remote access over the internet, keep your Mac online and the OpenCode server running. Wake your Mac if it goes to sleep. Turning off **Remote access** disconnects paired devices. You’ll need to pair them again after turning it back on.
 
 <a name="tasks"></a>
 
-## Несколько чатов в одном окне
+## Multiple chats in one window
 
-«Атлас» — вымышленный книжный каталог на снимках и GIF. Его репозиторий `atlas-demo/catalog`, результаты проверок GitHub, ответы агентов и статистика расхода — примеры. У вас на их месте будут данные ваших проектов.
+Atlas is the fictional book catalog in the screenshots and GIFs. Its `atlas-demo/catalog` repository, GitHub checks, agent replies and usage figures are examples. You’ll see your own project data instead.
 
-Читатель ищет «океан», открывает книгу и нажимает «Назад». Поиск сбрасывается. В одном чате попросите агента сохранить запрос в адресе страницы. Зажмите **⌥ и нажмите на чат «Фильтры»**. Справа можно обсудить проверку жанров и дат, пока слева идёт работа над поиском.
+A reader searches for “ocean”, opens a book and goes back. The search is gone. Ask one agent to keep the query in the URL. **Option-click the Filters chat** to open it on the right. You can work out how to test genres and dates while the agent works on search.
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/ru/split.png">
-  <img width="100%" src="docs/images/ru/split.gif" alt="В каждом чате «Атласа» свой вопрос и черновик">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/split.png">
+  <img width="100%" src="docs/images/split.gif" alt="Atlas with separate drafts for catalog search and filter tests">
 </picture>
 
 > [!IMPORTANT]
-> **У каждого чата свой черновик, но файлы в папке общие.** Если несколько агентов правят одну строку, более поздняя запись может затереть предыдущую. Порядок ответов в чатах не показывает, чья правка осталась на диске. Для независимых изменений [откройте отдельные рабочие копии Git](docs/guide.md#git) или поручите правки одному агенту, а остальным только проверку.
+> **Each chat has its own draft, but chats in the same folder share files.** If several agents edit the same line, a later write can overwrite an earlier change. The order of replies doesn’t tell you which edit is on disk. [Give independent tasks separate Git working copies](docs/guide.en.md#git) or ask one agent to edit and the others to review only.
 
-Закрыли вкладку раньше времени? **⇧⌘T** вернёт её вместе с текстом и вложениями.
+Closed a tab too soon? **⇧⌘T** brings back the draft and its attachments.
 
 <details>
-<summary>Как управлять чатами с клавиатуры</summary>
+<summary>Navigate chats from the keyboard</summary>
 
-| В списке сессий проекта | Сочетание |
+| In the project session list | Shortcut |
 |---|---|
-| Открыть выбранный чат | Enter |
-| Открыть его рядом | ⌥Enter |
-| Начать новый чат в этом проекте | ⌘Enter |
+| Open the selected chat | Enter |
+| Open it alongside the current chat | ⌥Enter |
+| Start a chat in this project | ⌘Enter |
 
-В разделённом окне нажмите **⌘⌥↑** или **⌘⌥↓**, чтобы перейти в другой редактор. **⌘W** закроет активную вкладку, соседний чат останется на экране.
+In split view, use **⌘⌥↑** or **⌘⌥↓** to focus the other editor. **⌘W** closes the active tab and keeps the neighboring chat on screen.
 
 </details>
 
 <a name="btw"></a>
 
-### Боковой вопрос `/btw` без остановки задачи
+### Ask a side question with `/btw`
 
-Введите `/btw А если в запросе только пробелы?` Боковой чат откроется рядом. У него своя очередь и кнопка остановки. Выделите полезную часть ответа и добавьте цитату в основной черновик. По цитате можно вернуться к исходному сообщению.
+Type `/btw What if the query is just spaces?` The side chat has its own queue and stop button. Select the useful part of the answer and quote it in your main draft. Click the quote later to jump back to its source.
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/ru/side-chat.png">
-  <img width="100%" src="docs/images/ru/side-chat.gif" alt="Вопрос о пробелах в /btw и черновик теста в основном чате">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/side-chat.png">
+  <img width="100%" src="docs/images/side-chat.gif" alt="A side question about whitespace and a draft test request in the main chat">
 </picture>
 
 <a name="github"></a>
 
-## GitHub: от красной проверки до ревью
+## GitHub: from a failed check to a pull request review
 
-Нажмите **⌘G** и найдите в «Репозиториях» карточку с красным статусом. На снимке это `atlas-demo/catalog`. Часто используемый репозиторий можно закрепить или добавить в избранное. У каждой группы свой порядок закреплений. Если отметить проверку как просмотренную, подсветка исчезнет до нового результата CI.
+Press **⌘G** and look for the red status in Repositories. In the screenshot, `atlas-demo/catalog` has a failing check. Pin frequently used repositories or add them to Favorites. Each group keeps its own pin order. Mark a result as seen to hide it until a new result arrives.
 
-![Каталог репозиториев с результатами CI и переходами к Issues, PR и Actions](docs/images/ru/github.png)
+![Repository checks with shortcuts to Issues, pull requests and Actions](docs/images/github.png)
 
-1. Откройте **Actions**, выберите ветку и запуск. Раскройте упавший шаг в журнале задания.
-2. Выделите строки ошибки и нажмите **«Передать агенту»**. Выберите чат. Фрагмент и ссылка попадут в черновик. Проверьте текст и отправьте его сами.
-3. Нажмите **«Посмотреть изменения»** под ответом. В нашем примере поиск обрезает пробелы и возвращает весь каталог при пустом запросе.
-4. Опубликуйте ветку и создайте PR из чата. В очереди ревью можно обсудить строку кода, запросить изменения или одобрить PR.
+1. Open **Actions**, choose the branch and workflow run, then inspect the failed step in the job log.
+2. Select the error lines and choose **Send to agent**. Pick a chat. The excerpt and link go into your draft for you to review and send.
+3. Click **View changes** below the reply. Here the search function trims whitespace and returns the full catalog for an empty query.
+4. Push your branch and create a pull request from the chat. Open the review queue to comment on a line, request changes or approve a PR.
 
-![Сравнение локального файла search.ts с HEAD рядом с обсуждением поиска](docs/images/ru/review.png)
+![Local changes to search.ts against HEAD beside the chat](docs/images/review.png)
 
 <details>
-<summary>Что доступно без входа и как подключить GitHub</summary>
+<summary>What works without signing in? How do I connect GitHub?</summary>
 
-Публичный PR и проверки можно посмотреть по ссылке из чата без входа. Для каталога и работы от своего имени нужны [GitHub CLI](https://cli.github.com/) и Связка ключей macOS. Включите **Настройки → Интеграции → GitHub → Расширенная интеграция** и выберите аккаунт.
+Open public pull requests and checks from chat links without signing in. For the repository catalog and actions under your own account, install [GitHub CLI](https://cli.github.com/) and use macOS Keychain. Turn on **Settings → Integrations → GitHub → Advanced integration** and choose an account.
 
-Привяжите Issue к чату, чтобы из обсуждения вернуться к исправлению. Передать можно отдельный комментарий или фрагмент кода. Для повторного запуска упавших заданий и слияния нужны соответствующие права. Перед слиянием проверьте аккаунт, ветки и результат CI.
+Link an issue to a chat to get back to the fix from the discussion. You can pass along a single comment or a selection of code. Rerunning failed jobs and merging require the corresponding permissions. Check the account, branches and CI result before merging.
 
 </details>
 
 <a name="review"></a>
 
-## Проверьте сайт глазами читателя
+## Try the fix as a reader
 
-Когда агент запустит локальный сервер, нажмите **«Открыть сервер»** в чате. Найдите «океан», откройте книгу и вернитесь назад. Остались ли на месте запрос и список книг?
+When the agent starts a local server, click **Open server** in the chat. Search for “ocean”, open a book and go back. Are the query and results still there?
 
-![Во встроенном браузере открыт каталог «Атласа», слева инструкция по проверке](docs/images/ru/browser.png)
+![The Atlas catalog open in the built-in browser beside the test steps](docs/images/browser.png)
 
-Выберите экран телефона, поверните его или задайте точную ширину. Если кнопка съехала, отметьте её на снимке. Вместе с замечанием агент получит размеры экрана и ориентацию. [Как работает браузер](docs/guide.md#browser)
+Pick a phone preset, rotate the screen or set an exact width. If a button slips out of place, mark it on the screenshot. The agent gets the viewport size and orientation with your note. [Using the browser](docs/guide.en.md#browser)
 
 <a name="limits"></a>
 
-## Подписки и лимиты: как выбрать стратегию
+## Subscriptions and limits: choose a strategy
 
-Для ночного прогона тестов можно разрешить ожидание. Для ревью, где важна конкретная модель, оставьте решение за собой. В **Настройки → Подписки и лимиты** задайте порядок подключений. Проект, папка или отдельный чат могут наследовать общую стратегию или использовать свою.
+An overnight test run can wait. For a review that needs a particular model, you might prefer to decide each time. Set the order of your connections in **Settings → Subscriptions and limits**. A project, folder or chat can inherit your strategy or use its own.
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/ru/subscription-strategies.png">
-  <img width="100%" src="docs/images/ru/subscription-strategies.gif" alt="Ручная, Экономная и Сбалансированная стратегии">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/subscription-strategies.png">
+  <img width="100%" src="docs/images/subscription-strategies.gif" alt="Manual, Economy and Balanced strategies">
 </picture>
 
 <a name="resets"></a>
 
-### Сравнение пяти стратегий
+### Compare the five strategies
 
-По умолчанию выбрана **«Сбалансированная»**. Автосбросы выключены. Пока вы их не разрешите, Codeberth пропускает шаг «сброс», поэтому «Сбалансированная» и «Непрерывная» действуют одинаково.
+**Balanced** is the default. Automatic resets are off. Until you enable them, Codeberth skips the reset step, so Balanced and Continuous follow the same order.
 
-| Стратегия | Что произойдёт и когда выбрать |
-|---|---|
-| Экономная | Бесплатная модель → подписка → ожидание → сброс. Для задач без спешки. |
-| Сбалан&shy;сированная (по умолчанию) | Подписка → бесплатная модель → сброс → ожидание. Чтобы сберечь карты, пока есть замена. |
-| Непрерывная | Сброс → подписка → бесплатная модель → ожидание. Чтобы остаться на текущей модели. |
-| Ручная | Выберите модель, сброс, ожидание или отмену при каждом отказе. |
-| Пользова&shy;тельская | Задайте свой порядок. Например, ждать до пяти минут, затем пробовать подписку, бесплатную модель и сброс. |
+| Strategy | Order of actions | Choose it to… |
+|---|---|---|
+| Economy | Free model → subscription → wait → reset | Run a low-priority task |
+| Balanced (default) | Subscription → free model → reset → wait | Save cards when a model is available |
+| Continuous | Reset → subscription → free model → wait | Stay on the same model if possible |
+| Manual | Pick an available model, reset, wait or cancel | Decide each time |
+| Custom | Example: wait → subscription → free model → reset | Wait up to five minutes before switching |
 
-Карта сброса позволяет восстановить доступ до планового обновления лимита, если сервис это поддерживает. Автосбросы включаются отдельно для каждой стратегии. Смена модели не тратит карту, но новый запрос может стоить денег.
+A reset card can restore access before the scheduled renewal on supported plans. You can enable automatic resets separately for each strategy. Switching models uses no card, but the new request may cost money.
 
-**Платный резерв выключен по умолчанию.** Для совместимого ключа OpenAI можно запрашивать подтверждение или задать бюджет автоматического резерва. Когда подписка Codex восстановится, запросы вернутся к ней. [Как настроить резерв и сбросы](docs/subscriptions.md)
+**Paid fallback is off by default.** With a compatible OpenAI key, you can require confirmation or set a budget for automatic fallback. Requests return to Codex when the subscription recovers. [Fallback and resets](docs/subscriptions.en.md)
 
 <a name="quota"></a>
 
-## Сколько осталось и на что ушли токены
+## Check remaining quota and trace token usage
 
-Кольца над чатами показывают отдельные лимиты. Например, у одной подписки могут быть окна на пять часов и на неделю. Нажмите на кольцо, чтобы проверить срок восстановления.
+Each ring above the chats tracks a separate limit. One subscription might have both a five-hour window and a weekly one. Click a ring to see when that limit renews.
 
-Откройте **⇧⌘U → Аналитика**. В «Атласе» большая часть входа пришла из кеша. На графике можно сравнить дни, а во вкладке «Модели» посмотреть, какие модели обработали запросы.
+Open **⇧⌘U → Analytics**. In Atlas, most input came from the cache. Compare days on the chart, then open Models to see which models handled the requests.
 
-<img width="472" src="docs/images/ru/quota-usage.png" alt="Расход токенов за семь дней в демонстрационном проекте">
+<img width="472" src="docs/images/quota-usage.png" alt="Seven days of token usage in the demo project">
 
-Аналитика учитывает и локальные модели. Облачные квоты для них не показываются. Число токенов, оценка стоимости по API и расход подписки могут различаться. Если провайдер не сообщил цену, она останется неизвестной.
+Local models appear in analytics without cloud quota indicators. Token counts, API-equivalent estimates and subscription usage measure different things. If there’s no price, the estimate stays unknown.
 
 <a name="recovery"></a>
 
 <details>
-<summary>Ответ прервался. Что проверить?</summary>
+<summary>What should I check if a reply stops?</summary>
 
-Посмотрите, ждёт ли агент разрешения или ответа. Если закончилась квота, проверьте срок восстановления и доступные подключения. После сбоя сети сначала проверьте, успела ли выполниться команда. Последний неудачный запрос можно повторить кнопкой в чате.
+Look for a pending question or permission request. If you hit a limit, check the renewal time and available connections. After a network failure, check whether the command already ran before retrying the last failed request in the chat.
 
 </details>
 
 <a name="folders"></a>
 
-## Папки и поиск по чатам
+## Chat folders and search
 
-В меню проекта выберите **«Новая папка чатов»**. Перетащите «Справку по поиску» в «Документацию». Теперь у авторов справки может быть своя стратегия подписок, а у разработчиков поиска своя.
+Choose **New chat folder** in the project menu. Drag Search guide into Documentation. The writers can now use a different subscription strategy from the developers working on search.
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/ru/chat-folders.png">
-  <img width="100%" src="docs/images/ru/chat-folders.gif" alt="Перенос справки в папку «Документация»">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/chat-folders.png">
+  <img width="100%" src="docs/images/chat-folders.gif" alt="Moving Search guide into Documentation">
 </picture>
 
-Если название чата забыли, введите фразу из переписки в поиске. Переход к совпадению раскроет папку и подсветит сообщение. Включите «Искать также в архиве», чтобы прочитать старое решение, оставив чат в архиве.
+Forgot the chat title? Search for a phrase from the conversation. Choosing a match expands the folder and highlights the message. Include archived chats to read an old decision without restoring the chat.
 
 <a name="migration"></a>
 
-## Перенесите историю с собой
+## Bring your history with you
 
-На первом запуске или через **⇧⌘P → Перенести чаты** выберите папку проекта и отметьте нужные переписки. Codeberth работает с историей Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor и Antigravity. Можно добавить файлы экспорта. Исходные чаты останутся на месте.
+At first launch or via **⇧⌘P → Bring your chats over**, choose a project folder and select the conversations you want. Codeberth supports Claude Code, Codex, Kimi Code CLI, OpenCode, Gemini CLI, Cursor and Antigravity. You can also add export files. The original chats stay where they are.
 
-![В мастере переноса выбраны три чата OpenCode](docs/images/ru/chat-import.png)
+![Three OpenCode chats selected in the import dialog](docs/images/chat-import.png)
 
-Инструкции и память переносятся отдельно. Проверьте правила перед импортом: договорённость для одного проекта может помешать в другом. [Источники и форматы](docs/guide.md#import)
+Import memory and instructions separately. Review the rules first: a convention from one project may get in the way of another. [Sources and formats](docs/guide.en.md#import)
 
 <a name="more"></a>
 
-## Пока агент работает
+## While your agent works
 
-- Откройте список в шапке чата. Согласуйте план, посмотрите, какой тест идёт сейчас, и заберите готовый отчёт из артефактов. Можно сравнить версии файла и сохранить копию.
-- В **Настройки → Разрешения** включите «Ответ готов», чтобы уйти в другой чат. Пробная отправка проверит доставку в Центр уведомлений macOS.
-- Для нативного приложения откройте [симулятор iOS](docs/guide.md#настройка-симулятора-ios). Экспериментальной панели нужен Xcode со средой iOS.
+- Open the list in the chat header to approve the plan, see which test is running and pick up the report from Artifacts. Compare versions and save a copy.
+- Enable reply notifications in **Settings → Permissions** before switching chats. A test notification checks delivery to macOS Notification Center.
+- For a native app, open the [iOS simulator](docs/guide.en.md#setting-up-the-ios-simulator). The experimental panel needs Xcode with an iOS runtime.
 
 <a name="compare"></a>
 
-## Чем Codeberth отличается от OpenCode Desktop
+## How Codeberth differs from OpenCode Desktop
 
-В основе — [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0). Сохранились модели, агенты, инструменты, разрешения, Skills и MCP.
+Codeberth builds on [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree/v2.5.0) and keeps its models, agents, tools, permissions, Skills and MCP support.
 
-| Что изменилось | В Codeberth |
+| Area | In Codeberth |
 |---|---|
-| Чаты | Несколько редакторов в одном окне, отдельная очередь для `/btw`, папки со своими стратегиями подписок. |
-| GitHub | Из журнала Actions можно передать ошибку в черновик чата, а из чата перейти к ревью PR. |
-| Лимиты | Кольца показывают остаток квоты. Вы выбираете, что делать при её исчерпании. |
-| Ограничения сборки | Готовый установщик только для Mac с Apple Silicon. Для Gemini нужен API-ключ. Вход по подписке Google AI через Google Desktop OAuth недоступен. Запросы по ключу могут оплачиваться отдельно. |
+| Chats | Multiple editors in one window, a separate queue for `/btw` and subscription strategies for individual folders. |
+| GitHub | Send an error from an Actions log to a chat draft, then open a PR review from the chat. |
+| Limits | Rings show remaining quota. You choose what happens when it runs out. |
+| Build limitations | The installer is for Apple silicon Macs only. Gemini requires an API key. Google AI subscription sign-in through Google Desktop OAuth is unavailable. API usage may incur separate charges. |
 
-[Все изменения в Codeberth 2.5.0 (23) по сравнению с предыдущим выпуском](docs/releases/2.5.0-codeberth.23.md)
+[Codeberth 2.5.0 (23) release notes in Russian](docs/releases/2.5.0-codeberth.23.md)
 
 <a name="faq"></a>
 
-## Частые вопросы
+## FAQ
 
-**Можно работать без облачной подписки?** Да. Подключите локальную модель и выберите её в чате. Для работы без сети заранее загрузите модель. Инструменты, которым нужен интернет, например GitHub или веб-поиск, требуют подключения.
+**Can I work without a cloud subscription?** Yes. Connect a local model and select it in the chat. Download the model ahead of time to work offline. Tools such as GitHub and web search still need an internet connection.
 
-**Как перенести привычный рабочий процесс?** Сохраните правила проекта в `AGENTS.md`, повторяемую процедуру оформите как Skill, а внешние инструменты подключите через MCP. Например, в правилах можно указать команду тестов, а в Skill описать проверку каталога перед выпуском.
+**How do I bring my workflow over?** Put project rules in `AGENTS.md`, write a Skill for recurring tasks and connect external tools through MCP. For example, put the test command in your project rules and use a Skill to describe how to check the catalog before each release.
 
-**Что делать, если несколько агентов уже изменили один файл?** Остановите задачи, которые меняют этот файл, и сохраните его копию. Нажмите «Посмотреть изменения» и сравните результат с последним коммитом. Codeberth не откатывает пересекающиеся правки автоматически. Выберите нужные строки вручную: откат всего файла может убрать и ваши незакоммиченные изменения.
+**What if several agents already edited the same file?** Stop the tasks writing to that file and save a copy. Click **View changes** to compare the result with the last commit. Codeberth doesn’t automatically roll back overlapping edits. Choose which lines to keep manually. Reverting the entire file can discard your own uncommitted changes too.
 
-**Что видит сервис модели?** В обычной локальной установке история хранится на Mac. Облачный сервис получает запрос и его контекст, включая переданные файлы, инструкции и результаты инструментов. Для команд и правок действуют правила доступа: разрешённые действия могут выполняться сразу, при запросе подтверждения агент ждёт решения, запрещённые блокируются.
+**What leaves my Mac?** With the local service, history stays on your Mac. A cloud model receives the request and its context, including supplied files, instructions and tool results. Permission rules can allow edits and commands immediately, ask you first or block them.
 
-**Сохранятся ли чаты после обновления?** Замените приложение, сохранив профиль и службу. При подключении к той же совместимой службе OpenCode её историю повторно импортировать не нужно. [Обновление приложения](docs/guide.md#обновление-приложения)
+**Will I keep my chats?** Replace the app and keep the profile and service. When connecting to the same compatible OpenCode service, you don’t need to reimport its history. [Update instructions](docs/guide.en.md#updating-the-app)
 
 <a name="dev"></a>
 
-## Документация и участие
+## Documentation and contributions
 
-[Вся документация](docs/README.md) · [Карта кода](docs/architecture.md#map) · [Сборка и проверки](docs/build.md) · [Предложить правку](CONTRIBUTING.md) · [Сообщить об ошибке](https://github.com/therealacaii/codeberth/issues/new/choose) · [Сообщить об уязвимости приватно](SECURITY.md)
+[Documentation](docs/README.md#english) · [Code map](docs/architecture.en.md#map) · [Build and test](docs/build.md#english) · [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/therealacaii/codeberth/issues/new/choose) · [Report a vulnerability privately](SECURITY.md)
 
-Автор форка — [Maksim Ziryanov (ACAII)](https://github.com/therealacaii). [Оригинальный OpenCode и его авторы](https://github.com/anomalyco/opencode) · [Лицензия MIT](LICENSE)
+Fork by [Maksim Ziryanov (ACAII)](https://github.com/therealacaii). [Original OpenCode and contributors](https://github.com/anomalyco/opencode) · [MIT license](LICENSE)

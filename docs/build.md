@@ -1,6 +1,6 @@
 # Сборка и участие в разработке
 
-[English](#english) · [Обзор](../README.md) · [Архитектура и сравнение с OpenCode](architecture.md)
+[English](#english) · [Обзор](readme/README.ru.md) · [Архитектура и сравнение с OpenCode](architecture.md)
 
 Для работы над Codeberth клонируйте `therealacaii/codeberth`, проверьте `git remote -v` и начинайте от публичной `main`. Для воспроизведения Codeberth 2.5.0 (23) используйте отдельную копию тега `2.5.0-codeberth.23`. Из корня нужны Git, Bun версии из `packageManager` (1.4.4 для этого выпуска), Node.js и npm. Для сборки приложения нужен Mac с Apple Silicon и Xcode.
 

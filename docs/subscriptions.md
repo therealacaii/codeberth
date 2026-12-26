@@ -1,6 +1,6 @@
 # Подписки и лимиты
 
-[К обзору](../README.md#limits) · [English](subscriptions.en.md) · [Выбор модели](#fallback) · [Карты](#cards) · [Поставщики](#providers)
+[К обзору](readme/README.ru.md#limits) · [English](subscriptions.en.md) · [Выбор модели](#fallback) · [Карты](#cards) · [Поставщики](#providers)
 
 ## Как выбрать стратегию
 

@@ -3,7 +3,7 @@
   <img width="100%" src="../images/cover.gif" alt="Codeberth. Many chats. One window. An OpenCode Desktop fork for Apple silicon Macs.">
 </picture>
 
-[Русский](../../README.md) · English · [User guide](../guide.en.md) · [Build from source](../build.md#english)
+[Русский](README.ru.md) · English · [User guide](../guide.en.md) · [Build from source](../build.md#english)
 
 **Codeberth** is an OpenCode Desktop fork for **Macs with Apple silicon (arm64)**.<br>
 Keep several AI chats in one window and review changes beside the replies.<br>
