@@ -95,6 +95,6 @@ Importing chats, memory notes, and project rules are separate operations. In the
 
 Codeberth checks its own GitHub Releases at startup and every 10 minutes thereafter if automatic checks are enabled. To check manually, go to **Settings → General → Updates**.
 
-When a newer release with a compatible disk image is published, select **“Download Update.”** Once the download finishes, quit Codeberth and replace the app in Applications. Automatic installation and restart are not included in this release. Updating the original OpenCode does not update Codeberth.app either: the app requires a separate release of the fork.
+When a newer release with a compatible disk image is published, select **“Download Update.”** Once the download finishes, quit Codeberth and replace the app in Applications. Automatic installation and restart are not included in this release. Updating the original OpenCode does not update Codeberth.app either: the app requires a separate release of Codeberth.
 
 [Back to the Codeberth overview](readme/README.en.md)

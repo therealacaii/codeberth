@@ -1,11 +1,11 @@
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="../images/ru/cover.png">
-  <img width="100%" src="../images/ru/cover.gif" alt="Codeberth. Много чатов. Одно окно. Форк OpenCode Desktop для Mac с Apple Silicon.">
+  <img width="100%" src="../images/ru/cover.gif" alt="Codeberth. Много чатов. Одно окно. На базе OpenCode Desktop для Mac с Apple Silicon.">
 </picture>
 
 Русский · [English](../../README.md) · [Руководство](../guide.md) · [Сборка из исходников](../build.md#dev)
 
-**Codeberth** — форк OpenCode Desktop для **Mac с Apple Silicon (arm64)**.<br>
+**Codeberth** — приложение на базе OpenCode Desktop для **Mac с Apple Silicon (arm64)**.<br>
 Ведите несколько чатов с ИИ в одном окне и проверяйте правки рядом с ответами.<br>
 Для [первого чата](#first-chat) откройте папку, выберите модель и попросите её объяснить проект.
 
@@ -243,4 +243,4 @@
 
 [Вся документация](../README.md) · [Карта кода](../architecture.md#map) · [Сборка и проверки](../build.md) · [Предложить правку](../../CONTRIBUTING.md) · [Сообщить об ошибке](https://github.com/therealacaii/codeberth/issues/new/choose) · [Сообщить об уязвимости приватно](../../SECURITY.md)
 
-Автор форка — [Maksim Ziryanov (ACAII)](https://github.com/therealacaii). [Оригинальный OpenCode и его авторы](https://github.com/anomalyco/opencode) · [Лицензия MIT](../../LICENSE)
+Автор Codeberth — [Maksim Ziryanov (ACAII)](https://github.com/therealacaii). [Оригинальный OpenCode и его авторы](https://github.com/anomalyco/opencode) · [Лицензия MIT](../../LICENSE)

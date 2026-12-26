@@ -43,6 +43,6 @@ La migrazione delle chat, delle note di memoria e delle regole del progetto avvi
 
 Nell’implementazione locale, Codeberth controlla le proprie versioni pubblicate su GitHub all’avvio e poi ogni 10 minuti, se la verifica automatica è attiva. Per un controllo manuale: **Impostazioni → Generali → Aggiornamenti**.
 
-Quando viene pubblicata una versione più recente con un’immagine disco compatibile, seleziona **«Scarica aggiornamento»**. Al termine del download, chiudi Codeberth e sostituisci l’app in «Applicazioni». La prima versione non prevede l’installazione automatica con riavvio. Aggiornare OpenCode originale non aggiorna Codeberth.app: per l’applicazione serve una versione separata del fork.
+Quando viene pubblicata una versione più recente con un’immagine disco compatibile, seleziona **«Scarica aggiornamento»**. Al termine del download, chiudi Codeberth e sostituisci l’app in «Applicazioni». La prima versione non prevede l’installazione automatica con riavvio. Aggiornare OpenCode originale non aggiorna Codeberth.app: per l’applicazione serve una versione separata di Codeberth.
 
 [Torna alla panoramica di Codeberth](readme/README.en.md)

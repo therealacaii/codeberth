@@ -33,7 +33,7 @@
 
 ## OpenCode와의 차이점 확인 방법
 
-기준 버전은 OpenCode `v2.5.0`(`e6b216fd824d02493c7696e0dd012ddead3e6135`)이며, 포크의 스냅샷은 `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`입니다. Codeberth의 공개 이력은 자체 커밋에서 시작하므로 두 트리를 비교합니다.
+기준 버전은 OpenCode `v2.5.0`(`e6b216fd824d02493c7696e0dd012ddead3e6135`)이며, Codeberth의 스냅샷은 `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`입니다. Codeberth의 공개 이력은 자체 커밋에서 시작하므로 두 트리를 비교합니다.
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

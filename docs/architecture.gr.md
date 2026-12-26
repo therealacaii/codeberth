@@ -33,7 +33,7 @@
 
 ## Πώς να ελέγξετε τις διαφορές από το OpenCode
 
-Η βάση είναι το OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`) και το στιγμιότυπο του fork είναι το `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Το δημόσιο ιστορικό του Codeberth ξεκινά από δικό του commit, οπότε συγκρίνονται δύο δέντρα:
+Η βάση είναι το OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`) και το στιγμιότυπο του Codeberth είναι το `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Το δημόσιο ιστορικό του Codeberth ξεκινά από δικό του commit, οπότε συγκρίνονται δύο δέντρα:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

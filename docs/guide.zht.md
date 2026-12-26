@@ -43,6 +43,6 @@ Codeberth 與 OpenCode 行動版相容。在 Mac 上開啟 Codeberth 的裝置�
 
 在本機版本中，如果已啟用自動檢查，Codeberth 會在啟動時檢查自己的 GitHub Releases，之後每隔 10 分鐘檢查一次。若要手動檢查，請前往 **設定 → 一般 → 更新**。
 
-如果有較新的發行版本，且提供相容的磁碟映像檔，請選擇 **「下載更新」**。下載完成後，請關閉 Codeberth，並替換「應用程式」資料夾中的 App。第一個版本不支援自動安裝後重新啟動。更新原版 OpenCode 也不會更新 Codeberth.app：這個 App 必須透過分支專案另行發行的版本更新。
+如果有較新的發行版本，且提供相容的磁碟映像檔，請選擇 **「下載更新」**。下載完成後，請關閉 Codeberth，並替換「應用程式」資料夾中的 App。第一個版本不支援自動安裝後重新啟動。更新原版 OpenCode 也不會更新 Codeberth.app：這個 App 必須透過 Codeberth 另行發行的版本更新。
 
 [返回 Codeberth 概覽](readme/README.en.md)

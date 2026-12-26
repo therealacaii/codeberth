@@ -43,6 +43,6 @@ Prijenos razgovora, bilješki iz memorije i pravila projekta zasebne su operacij
 
 U lokalnoj implementaciji Codeberth pri pokretanju provjerava vlastita izdanja na GitHubu, a zatim ih provjerava svakih 10 minuta ako je uključena automatska provjera. Za ručnu provjeru: **Postavke → Opće → Ažuriranja**.
 
-Kada bude objavljeno novije izdanje s odgovarajućom slikom diska, odaberite **„Preuzmi ažuriranje“**. Nakon preuzimanja zatvorite Codeberth i zamijenite aplikaciju u mapi „Aplikacije“. Prvo izdanje ne uključuje automatsku instalaciju s ponovnim pokretanjem. Ažuriranjem izvornog OpenCodea ne ažurira se ni Codeberth.app: za aplikaciju je potrebno zasebno izdanje forka.
+Kada bude objavljeno novije izdanje s odgovarajućom slikom diska, odaberite **„Preuzmi ažuriranje“**. Nakon preuzimanja zatvorite Codeberth i zamijenite aplikaciju u mapi „Aplikacije“. Prvo izdanje ne uključuje automatsku instalaciju s ponovnim pokretanjem. Ažuriranjem izvornog OpenCodea ne ažurira se ni Codeberth.app: za aplikaciju je potrebno zasebno izdanje aplikacije Codeberth.
 
 [Na pregled Codebertha](readme/README.en.md)

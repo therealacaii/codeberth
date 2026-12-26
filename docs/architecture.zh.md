@@ -33,7 +33,7 @@
 
 ## 如何核对与 OpenCode 的差异
 
-基准为 OpenCode `v2.5.0`（`e6b216fd824d02493c7696e0dd012ddead3e6135`），分支快照为 `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`。Codeberth 的公开历史始于自己的提交，因此这里比较的是两棵树：
+基准为 OpenCode `v2.5.0`（`e6b216fd824d02493c7696e0dd012ddead3e6135`），Codeberth 快照为 `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`。Codeberth 的公开历史始于自己的提交，因此这里比较的是两棵树：
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

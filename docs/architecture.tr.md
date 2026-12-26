@@ -33,7 +33,7 @@ Oturumlar ve yönetilen bellek hizmete aittir. Ekler, veritabanındaki kayıtlar
 
 ## OpenCode ile farklar nasıl incelenir?
 
-Temel alınan sürüm OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), fork anlık görüntüsü ise `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e` commit’idir. Codeberth’ün herkese açık geçmişi kendi commit’iyle başladığından iki ağaç karşılaştırılır:
+Temel alınan sürüm OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), Codeberth anlık görüntüsü ise `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e` commit’idir. Codeberth’ün herkese açık geçmişi kendi commit’iyle başladığından iki ağaç karşılaştırılır:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

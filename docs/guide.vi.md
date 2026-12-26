@@ -43,6 +43,6 @@ Chuyển cuộc trò chuyện, ghi chú bộ nhớ và quy tắc dự án là c�
 
 Nếu bật kiểm tra tự động, bản Codeberth chạy cục bộ sẽ kiểm tra các bản phát hành của chính mình trên GitHub khi khởi động và sau đó cứ 10 phút một lần. Để kiểm tra thủ công: **Cài đặt → Chung → Cập nhật**.
 
-Khi có bản phát hành mới hơn kèm ảnh đĩa phù hợp, hãy chọn **«Tải bản cập nhật»**. Sau khi tải xong, hãy thoát Codeberth rồi thay thế ứng dụng trong thư mục «Ứng dụng». Bản phát hành đầu tiên chưa hỗ trợ tự động cài đặt và khởi động lại. Cập nhật OpenCode gốc cũng không cập nhật Codeberth.app: ứng dụng cần bản phát hành riêng của bản fork.
+Khi có bản phát hành mới hơn kèm ảnh đĩa phù hợp, hãy chọn **«Tải bản cập nhật»**. Sau khi tải xong, hãy thoát Codeberth rồi thay thế ứng dụng trong thư mục «Ứng dụng». Bản phát hành đầu tiên chưa hỗ trợ tự động cài đặt và khởi động lại. Cập nhật OpenCode gốc cũng không cập nhật Codeberth.app: ứng dụng cần bản phát hành riêng của Codeberth.
 
 [Về trang tổng quan Codeberth](readme/README.en.md)

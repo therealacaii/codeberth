@@ -33,7 +33,7 @@
 
 ## วิธีตรวจสอบความแตกต่างจาก OpenCode
 
-รุ่นฐานคือ OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`) ส่วนสแนปช็อตของฟอร์กคือ `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e` ประวัติสาธารณะของ Codeberth เริ่มจากคอมมิตของตัวเอง จึงใช้การเปรียบเทียบทรีทั้งสอง:
+รุ่นฐานคือ OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`) ส่วนสแนปช็อตของ Codeberth คือ `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e` ประวัติสาธารณะของ Codeberth เริ่มจากคอมมิตของตัวเอง จึงใช้การเปรียบเทียบทรีทั้งสอง:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

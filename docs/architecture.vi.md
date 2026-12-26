@@ -33,7 +33,7 @@ Cây mã nguồn là một monorepo TypeScript sử dụng các workspace của 
 
 ## Cách kiểm tra khác biệt so với OpenCode
 
-Mốc cơ sở là OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), còn mốc của bản fork là `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Lịch sử công khai của Codeberth bắt đầu bằng một commit riêng, vì vậy phép so sánh được thực hiện trên hai cây mã nguồn:
+Mốc cơ sở là OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), còn mốc của Codeberth là `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Lịch sử công khai của Codeberth bắt đầu bằng một commit riêng, vì vậy phép so sánh được thực hiện trên hai cây mã nguồn:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

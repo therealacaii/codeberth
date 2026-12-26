@@ -33,7 +33,7 @@
 
 ## OpenCode との差分を確認する方法
 
-ベースは OpenCode `v2.5.0`（`e6b216fd824d02493c7696e0dd012ddead3e6135`）、フォーク側のスナップショットは `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e` です。Codeberth の公開履歴は独自のコミットから始まるため、2 つのツリーを比較します。
+ベースは OpenCode `v2.5.0`（`e6b216fd824d02493c7696e0dd012ddead3e6135`）、Codeberth のスナップショットは `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e` です。Codeberth の公開履歴は独自のコミットから始まるため、2 つのツリーを比較します。
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

@@ -43,6 +43,6 @@ Le transfert des conversations, des notes de mémoire et des règles du projet s
 
 Dans son implémentation locale, Codeberth vérifie ses propres versions publiées sur GitHub au démarrage, puis toutes les 10 minutes si la vérification automatique est activée. Pour lancer une vérification manuelle : **Paramètres → Général → Mises à jour**.
 
-Lorsqu’une version plus récente est publiée avec une image disque compatible, choisissez **« Télécharger la mise à jour »**. Une fois le téléchargement terminé, quittez Codeberth et remplacez l’application dans « Applications ». La première version ne prévoit pas d’installation automatique suivie d’un redémarrage. Mettre à jour la version d’origine d’OpenCode ne met pas non plus à jour Codeberth.app : l’application nécessite une version publiée séparément par le fork.
+Lorsqu’une version plus récente est publiée avec une image disque compatible, choisissez **« Télécharger la mise à jour »**. Une fois le téléchargement terminé, quittez Codeberth et remplacez l’application dans « Applications ». La première version ne prévoit pas d’installation automatique suivie d’un redémarrage. Mettre à jour la version d’origine d’OpenCode ne met pas non plus à jour Codeberth.app : l’application nécessite une version publiée séparément pour Codeberth.
 
 [Retour à la présentation de Codeberth](readme/README.en.md)

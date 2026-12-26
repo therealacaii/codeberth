@@ -33,7 +33,7 @@
 
 ## كيفية التحقّق من الاختلافات عن OpenCode
 
-نقطة الأساس هي OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`)، ولقطة النسخة المتفرعة هي `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. يبدأ السجل العلني لـ Codeberth بإيداع خاص به، لذا تُجرى المقارنة بين شجرتين:
+نقطة الأساس هي OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`)، ولقطة Codeberth هي `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. يبدأ السجل العلني لـ Codeberth بإيداع خاص به، لذا تُجرى المقارنة بين شجرتين:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

@@ -43,6 +43,6 @@ Przenoszenie czatów, notatek pamięci i reguł projektu to osobne operacje. W p
 
 W lokalnej implementacji Codeberth sprawdza własne wydania w GitHub Releases przy uruchomieniu, a potem co 10 minut, jeśli włączono automatyczne sprawdzanie. Sprawdzanie ręczne: **Ustawienia → Ogólne → Aktualizacje**.
 
-Jeśli opublikowano nowsze wydanie z odpowiednim obrazem, wybierz **„Pobierz aktualizację”**. Po pobraniu zamknij Codeberth i zastąp aplikację w folderze „Aplikacje”. Pierwsze wydanie nie obejmuje automatycznej instalacji z ponownym uruchomieniem. Aktualizacja oryginalnego OpenCode również nie aktualizuje Codeberth.app: aplikacja wymaga osobnego wydania forka.
+Jeśli opublikowano nowsze wydanie z odpowiednim obrazem, wybierz **„Pobierz aktualizację”**. Po pobraniu zamknij Codeberth i zastąp aplikację w folderze „Aplikacje”. Pierwsze wydanie nie obejmuje automatycznej instalacji z ponownym uruchomieniem. Aktualizacja oryginalnego OpenCode również nie aktualizuje Codeberth.app: aplikacja wymaga osobnego wydania Codeberth.
 
 [Przejdź do opisu Codeberth](readme/README.en.md)

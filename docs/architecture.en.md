@@ -58,7 +58,7 @@ The working tree is a TypeScript monorepo with Bun workspaces. The baseline Bun 
 
 ## How to check what differs from OpenCode
 
-The base is OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), and the fork snapshot is `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Codeberth’s public history starts with its own commit, so the comparison uses two trees:
+The base is OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), and the Codeberth snapshot is `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Codeberth’s public history starts with its own commit, so the comparison uses two trees:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

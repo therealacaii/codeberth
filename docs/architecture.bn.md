@@ -33,7 +33,7 @@
 
 ## OpenCode-এর সঙ্গে পার্থক্য কীভাবে যাচাই করবেন
 
-বেস হলো OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), আর ফর্কের স্ন্যাপশট হলো `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`। Codeberth-এর প্রকাশ্য ইতিহাস তার নিজস্ব একটি কমিট থেকে শুরু, তাই দুটি ট্রি তুলনা করা হয়:
+বেস হলো OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), আর Codeberth-এর স্ন্যাপশট হলো `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`। Codeberth-এর প্রকাশ্য ইতিহাস তার নিজস্ব একটি কমিট থেকে শুরু, তাই দুটি ট্রি তুলনা করা হয়:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

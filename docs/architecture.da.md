@@ -33,7 +33,7 @@ Arbejdstræet er et TypeScript-monorepositorium med Bun-arbejdsområder. Basisve
 
 ## Sådan kontrolleres forskellene fra OpenCode
 
-Udgangspunktet er OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), og øjebliksbilledet af forken er `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Codeberths offentlige historik begynder med en selvstændig commit, så sammenligningen foretages mellem to træer:
+Udgangspunktet er OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), og øjebliksbilledet af Codeberth er `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Codeberths offentlige historik begynder med en selvstændig commit, så sammenligningen foretages mellem to træer:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

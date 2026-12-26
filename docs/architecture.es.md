@@ -33,7 +33,7 @@ El árbol de trabajo es un monorepositorio de TypeScript con espacios de trabajo
 
 ## Cómo comprobar las diferencias con OpenCode
 
-La base es OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`) y la instantánea del fork es `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. El historial público de Codeberth comienza con un commit propio, por lo que se comparan dos árboles:
+La base es OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`) y la instantánea de Codeberth es `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. El historial público de Codeberth comienza con un commit propio, por lo que se comparan dos árboles:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

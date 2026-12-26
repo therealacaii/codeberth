@@ -33,7 +33,7 @@ Arbeidstreet er et TypeScript-monorepo med Bun-arbeidsområder. Grunnversjonen a
 
 ## Slik sjekker du forskjellene fra OpenCode
 
-Utgangspunktet er OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), og øyeblikksbildet av forken er `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Den offentlige Codeberth-historikken begynner med en egen commit, så sammenligningen gjøres mellom to trær:
+Utgangspunktet er OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), og øyeblikksbildet av Codeberth er `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Den offentlige Codeberth-historikken begynner med en egen commit, så sammenligningen gjøres mellom to trær:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

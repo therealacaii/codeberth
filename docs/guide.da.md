@@ -43,6 +43,6 @@ Overførsel af chats, hukommelsesnoter og projektregler er separate handlinger. 
 
 I den lokale implementering tjekker Codeberth sine egne GitHub Releases ved opstart og derefter hvert 10. minut, hvis automatisk søgning efter opdateringer er slået til. Sådan tjekker du manuelt: **Indstillinger → Generelt → Opdateringer**.
 
-Når der udkommer en nyere version med et passende diskbillede, skal du vælge **»Download opdatering«**. Luk Codeberth efter download, og erstat appen i »Programmer«. Automatisk installation med genstart er ikke med i den første udgivelse. En opdatering af det oprindelige OpenCode opdaterer heller ikke Codeberth.app: Appen kræver en separat udgivelse af forken.
+Når der udkommer en nyere version med et passende diskbillede, skal du vælge **»Download opdatering«**. Luk Codeberth efter download, og erstat appen i »Programmer«. Automatisk installation med genstart er ikke med i den første udgivelse. En opdatering af det oprindelige OpenCode opdaterer heller ikke Codeberth.app: Appen kræver en separat udgivelse af Codeberth.
 
 [Tilbage til oversigten over Codeberth](readme/README.en.md)

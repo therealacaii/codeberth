@@ -23,7 +23,7 @@ OPENCODE_CODEBERTH_PREVIEW=1 bun run dev:desktop
 
 При запуске из исходников только вход по плану Google AI Ultra требует `CODEBERTH_GOOGLE_CLIENT_ID` и `CODEBERTH_GOOGLE_CLIENT_SECRET`. [Где искать код](architecture.md#map) · [Какие проверки выбрать](#tests)
 
-Изменения направляйте в `main` форка. Опишите задачу, приложите минимальный пример и результаты локальных проверок. Для изменений интерфейса обновите все 14 локалей и проверьте узкое окно. [Сообщить об ошибке или предложить функцию](https://github.com/therealacaii/codeberth/issues/new/choose) · [Шаблон PR](../.github/pull_request_template.md)
+Изменения направляйте в `main` репозитория Codeberth. Опишите задачу, приложите минимальный пример и результаты локальных проверок. Для изменений интерфейса обновите все 14 локалей и проверьте узкое окно. [Сообщить об ошибке или предложить функцию](https://github.com/therealacaii/codeberth/issues/new/choose) · [Шаблон PR](../.github/pull_request_template.md)
 
 <a name="english"></a>
 
@@ -31,13 +31,13 @@ OPENCODE_CODEBERTH_PREVIEW=1 bun run dev:desktop
 
 [Overview](readme/README.en.md) · [Architecture and upstream comparison](architecture.en.md)
 
-Clone `therealacaii/codeberth`, verify `git remote -v` and base changes on the fork’s public `main`. To reproduce Codeberth 2.5.0 (23), use a separate checkout of `2.5.0-codeberth.23`. Install Git, the Bun version in `packageManager` (1.4.4 for this release), Node.js and npm. Packaging requires an Apple silicon Mac and Xcode.
+Clone `therealacaii/codeberth`, verify `git remote -v` and base changes on Codeberth’s public `main`. To reproduce Codeberth 2.5.0 (23), use a separate checkout of `2.5.0-codeberth.23`. Install Git, the Bun version in `packageManager` (1.4.4 for this release), Node.js and npm. Packaging requires an Apple silicon Mac and Xcode.
 
 For docs, preview Markdown, follow changed links and run `git diff --check`. For the desktop UI, run `bun install --frozen-lockfile` and then `OPENCODE_CODEBERTH_PREVIEW=1 bun run dev:desktop` from the root. Open a test folder and check your change. Stop with `Ctrl+C`. Development can reuse existing data. For a clean first launch, use the [packaged app](#isolated).
 
 Only Google AI Ultra sign-in from source needs `CODEBERTH_GOOGLE_CLIENT_ID` and `CODEBERTH_GOOGLE_CLIENT_SECRET`. [Packaging](#mac) includes the CLI and native usage tracking. See the [package map](architecture.en.md#map) and [checks](#tests).
 
-Target the fork’s `main`. Describe the problem, minimal reproduction and local checks. Update all 14 UI locales and check narrow windows for UI changes. [Codeberth issues](https://github.com/therealacaii/codeberth/issues/new/choose) · [PR template](../.github/pull_request_template.md)
+Target Codeberth’s `main`. Describe the problem, minimal reproduction and local checks. Update all 14 UI locales and check narrow windows for UI changes. [Codeberth issues](https://github.com/therealacaii/codeberth/issues/new/choose) · [PR template](../.github/pull_request_template.md)
 
 <a name="tests"></a>
 

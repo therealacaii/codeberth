@@ -43,6 +43,6 @@ Sohbetleri, bellek notlarını ve proje kurallarını aktarmak ayrı işlemlerdi
 
 Otomatik denetim etkinse Codeberth’ün yerel uygulaması, başlangıçta ve ardından 10 dakikada bir kendi GitHub Releases sayfasında güncelleme olup olmadığını denetler. Elle denetlemek için: **Ayarlar → Genel → Güncellemeler**.
 
-Uygun bir disk imajı içeren daha yeni bir sürüm yayımlandığında **“Güncellemeyi indir”** seçeneğini seçin. İndirme tamamlanınca Codeberth’ü kapatıp “Uygulamalar” klasöründeki uygulamayı yenisiyle değiştirin. Uygulamayı yeniden başlatarak otomatik kurulum ilk sürümde yer almaz. Orijinal OpenCode’u güncellemek de Codeberth.app’i güncellemez: Uygulama için fork’un ayrı bir sürümü gerekir.
+Uygun bir disk imajı içeren daha yeni bir sürüm yayımlandığında **“Güncellemeyi indir”** seçeneğini seçin. İndirme tamamlanınca Codeberth’ü kapatıp “Uygulamalar” klasöründeki uygulamayı yenisiyle değiştirin. Uygulamayı yeniden başlatarak otomatik kurulum ilk sürümde yer almaz. Orijinal OpenCode’u güncellemek de Codeberth.app’i güncellemez: Uygulama için Codeberth’in ayrı bir sürümü gerekir.
 
 [Codeberth’e genel bakış](readme/README.en.md)

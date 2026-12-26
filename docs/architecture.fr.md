@@ -33,7 +33,7 @@ L’arborescence de travail est un monorepo TypeScript organisé en espaces de t
 
 ## Comment vérifier les différences avec OpenCode
 
-La base est OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`) et l’instantané du fork est `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. L’historique public de Codeberth commence par un commit qui lui est propre ; on compare donc deux arborescences :
+La base est OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`) et l’instantané de Codeberth est `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. L’historique public de Codeberth commence par un commit qui lui est propre ; on compare donc deux arborescences :
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0

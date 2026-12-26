@@ -1,11 +1,11 @@
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="../images/cover.png">
-  <img width="100%" src="../images/cover.gif" alt="Codeberth. Many chats. One window. An OpenCode Desktop fork for Apple silicon Macs.">
+  <img width="100%" src="../images/cover.gif" alt="Codeberth. Many chats. One window. Based on OpenCode Desktop for Apple silicon Macs.">
 </picture>
 
 [Русский](README.ru.md) · English · [User guide](../guide.en.md) · [Build from source](../build.md#english)
 
-**Codeberth** is an OpenCode Desktop fork for **Macs with Apple silicon (arm64)**.<br>
+**Codeberth** is an app for **Macs with Apple silicon (arm64)** based on OpenCode Desktop.<br>
 Keep several AI chats in one window and review changes beside the replies.<br>
 For your [first chat](#first-chat), open a folder, choose a model and ask it to explain the project.
 
@@ -243,4 +243,4 @@ Codeberth builds on [OpenCode v2.5.0](https://github.com/anomalyco/opencode/tree
 
 [Documentation](../README.md#english) · [Code map](../architecture.en.md#map) · [Build and test](../build.md#english) · [Contribute](../../CONTRIBUTING.md) · [Report a bug](https://github.com/therealacaii/codeberth/issues/new/choose) · [Report a vulnerability privately](../../SECURITY.md)
 
-Fork by [Maksim Ziryanov (ACAII)](https://github.com/therealacaii). [Original OpenCode and contributors](https://github.com/anomalyco/opencode) · [MIT license](../../LICENSE)
+Codeberth by [Maksim Ziryanov (ACAII)](https://github.com/therealacaii). [Original OpenCode and contributors](https://github.com/anomalyco/opencode) · [MIT license](../../LICENSE)

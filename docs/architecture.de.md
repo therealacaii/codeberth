@@ -33,7 +33,7 @@ Der Arbeitsbaum ist ein TypeScript-Monorepository mit Bun-Workspaces. Die Basisv
 
 ## Unterschiede zu OpenCode prüfen
 
-Die Basis ist OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), der Stand des Forks ist `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Die öffentliche Git-Historie von Codeberth beginnt mit einem eigenen Commit. Deshalb werden zwei Bäume verglichen:
+Die Basis ist OpenCode `v2.5.0` (`e6b216fd824d02493c7696e0dd012ddead3e6135`), der Stand von Codeberth ist `3683d553b8c7b7bc4db2b8238abfe1c35f9e3c9e`. Die öffentliche Git-Historie von Codeberth beginnt mit einem eigenen Commit. Deshalb werden zwei Bäume verglichen:
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/opencode.git refs/tags/v2.5.0
